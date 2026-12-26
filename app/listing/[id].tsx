@@ -41,6 +41,7 @@ import {
   IconBadge,
   LoadingCards,
   MapCard,
+  MapPin,
   Overline,
   PillButton,
   PressableScale,
@@ -57,7 +58,9 @@ import {
 import { errorMessage } from '@/components/QueryState';
 import { FoundBy } from '@/features/finds/FoundBy';
 import { useRequireSignIn, visitorHeart } from '@/features/auth/useRequireSignIn';
+import { openMap } from '@/features/map/openMap';
 import { useAddToPlan } from '@/features/drafts/AddToPlanSheet';
+import { EventPhoto } from '@/features/listings/EventPhoto';
 import { useListingHeart } from '@/features/listings/useListingHeart';
 import { ShareButton } from '@/features/social/ShareSheet';
 import { ProjectSection } from '@/features/projects/ProjectSection';
@@ -82,12 +85,7 @@ import {
   useHidden,
   useSetHidden,
 } from '@/lib/queries';
-import {
-  googleMapsSearchUrl,
-  listingLink,
-  openExternalUrl,
-  openGoogleMapsSearch,
-} from '@/lib/share';
+import { listingLink, openExternalUrl } from '@/lib/share';
 import { palette, space } from '@/theme';
 
 export default function ListingDetail() {
@@ -230,10 +228,12 @@ function ListingBody({ listing: l }: { listing: Listing }) {
           </Text>
         ) : (
           <Text variant="caption" tone="secondary">
-            Photo: {l.imageCredit}
+            {l.photoAdded ? l.imageCredit : `Photo: ${l.imageCredit}`}
           </Text>
         )
       ) : null}
+
+      <EventPhoto listing={l} />
 
       {l.status === 'pending' ? (
         <Card variant="paper" contentStyle={styles.gapSm}>
@@ -417,12 +417,11 @@ function ListingBody({ listing: l }: { listing: Listing }) {
           <Text variant="bodyStrong">{l.locationName ?? l.address}</Text>
           {l.locationName && l.address ? <Text tone="secondary">{l.address}</Text> : null}
           <PillButton
-            label="Open in Google Maps"
+            label="Google Maps"
             size="sm"
             variant="ghost"
-            iconRight={ExternalLink}
-            href={googleMapsSearchUrl(l.locationName ?? l.address ?? '')}
-            onPress={() => openGoogleMapsSearch(l.locationName ?? l.address ?? '')}
+            iconLeft={MapPin}
+            onPress={() => openMap({ name: l.locationName ?? l.address ?? '', address: l.address })}
           />
         </Card>
       ) : null}

@@ -55,7 +55,8 @@ import {
   usePlanActions,
   usePlaces,
 } from '@/lib/queries';
-import { copyLink, openInMaps, planLink, planShareText } from '@/lib/share';
+import { openMap } from '@/features/map/openMap';
+import { copyLink, planLink, planShareText } from '@/lib/share';
 import { useNow } from '@/lib/useNow';
 import { space } from '@/theme';
 
@@ -454,13 +455,11 @@ function PlanBody({ plan }: { plan: PlanDetail }) {
         ) : null}
         {live && first?.location.lat != null && first.location.lng != null ? (
           <PillButton
-            label="Open in Maps"
+            label="Google Maps"
             size="sm"
             variant="ghost"
             iconLeft={Navigation}
-            onPress={() =>
-              openInMaps(first.location.name, first.location.lat!, first.location.lng!)
-            }
+            onPress={() => openMap(first.location)}
           />
         ) : null}
         {plan.isCreator && live ? (
@@ -552,7 +551,7 @@ function PlanBody({ plan }: { plan: PlanDetail }) {
             router.push({ pathname: '/listing/[id]', params: { id: st.id } });
           else if (places.data?.some((p) => p.id === st.id))
             router.push({ pathname: '/place/[id]', params: { id: st.id } });
-          else if (st.lat != null && st.lng != null) openInMaps(st.name, st.lat, st.lng);
+          else if (st.lat != null && st.lng != null) openMap(st);
         }}
         actions={actionRow}
       >

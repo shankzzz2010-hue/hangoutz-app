@@ -11,14 +11,14 @@ import {
   errorMessage,
   useToast,
 } from '@/components';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { useRequireSignIn } from '@/features/auth/useRequireSignIn';
 import type { PhotoReportReason, PlacePhoto } from '@/lib/backend';
 import { confirm } from '@/lib/confirm';
 import { usePlacePhotoActions } from '@/lib/queries';
 import { space } from '@/theme';
 
-import { checkPhoto } from './photoCheck';
-import { pickPlacePhoto } from './placePhoto';
+import { useAddPhoto } from './useAddPhoto';
 
 export const PHOTO_REASONS: readonly { value: PhotoReportReason; label: string }[] = [
   { value: 'sexual', label: 'Nudity or sexual' },
@@ -47,34 +47,10 @@ export function PlacePhotoActions({
   const toast = useToast();
   const { guard } = useRequireSignIn();
   const act = usePlacePhotoActions(placeId);
-  const [stage, setStage] = useState<string | null>(null);
+  const { profile } = useAuth();
+  const { stage, add } = useAddPhoto();
   const [reporting, setReporting] = useState(false);
   const mine = !!photo && act.mine.has(photo.id);
-
-  const add = async () => {
-    setStage('Getting it ready…');
-    try {
-      const picked = await pickPlacePhoto();
-      if (!picked) return;
-      setStage('Checking it…');
-      const verdict = await checkPhoto(picked.thumb);
-      if (verdict === 'no') {
-        toast('That photo cannot go up. Photos here must be fine for everyone, including kids.');
-        return;
-      }
-      setStage('Adding it…');
-      await act.add({ ...picked, doubt: verdict === 'unsure' });
-      toast(
-        verdict === 'unsure'
-          ? 'Thank you. Someone will look at it before it shows.'
-          : 'Your photo is up. Thank you!',
-      );
-    } catch (e) {
-      toast(errorMessage(e));
-    } finally {
-      setStage(null);
-    }
-  };
 
   const remove = async () => {
     if (!photo) return;
@@ -114,7 +90,7 @@ export function PlacePhotoActions({
           variant="ghost"
           iconLeft={Camera}
           disabled={!!stage}
-          onPress={guard('add photos', () => void add())}
+          onPress={guard('add photos', () => void add(act.add))}
         />
         {mine ? (
           <PillButton
@@ -135,7 +111,7 @@ export function PlacePhotoActions({
         ) : null}
       </View>
       <Text variant="caption" tone="secondary">
-        Only photos you took, of this place. Leave out faces of people who have not said yes.
+        {`Only photos you took, of this place. It will say “Added by ${profile ? `@${profile.username}` : 'your username'}”. Leave out faces of people who have not said yes.`}
       </Text>
       <BottomSheet
         visible={reporting}

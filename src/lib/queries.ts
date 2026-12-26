@@ -285,6 +285,31 @@ export function usePlacePhotoActions(placeId: string) {
 }
 const NO_IDS: ReadonlySet<string> = new Set();
 
+/** The picture of an event you posted; or, for anyone else's, only reporting it. */
+export function useListingPhoto(id: string) {
+  const qc = useQueryClient();
+  const signedIn = useSignedIn();
+  const key = ['listing-photo', id];
+  const mine = useQuery({
+    queryKey: key,
+    queryFn: () => backend.listings.myPhoto(id),
+    enabled: signedIn,
+  });
+  const done = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: key }),
+      qc.invalidateQueries({ queryKey: keys.listing(id) }),
+      qc.invalidateQueries({ queryKey: keys.listings }),
+    ]);
+  return {
+    mine: mine.data ?? null,
+    add: (photo: { full: string; thumb: string; doubt: boolean }) =>
+      backend.listings.addPhoto(id, photo).then(done),
+    remove: () => backend.listings.removePhoto(id).then(done),
+    report: (reason: PhotoReportReason) => backend.listings.reportPhoto(id, reason).then(done),
+  };
+}
+
 /** Admins: photos to look at. */
 export function usePhotoQueue() {
   const qc = useQueryClient();

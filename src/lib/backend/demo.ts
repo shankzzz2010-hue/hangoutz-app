@@ -3509,6 +3509,36 @@ export function createDemoBackend(stationName: (code: string) => string | null):
               createdAt: x.createdAt,
             }));
         }),
+      myPhoto: (id) =>
+        run(() => {
+          const x = state.submissions.find((s) => s.listing.id === id && s.ownerId === ME);
+          return x ? (x.listing.imageUrl ? 'up' : 'none') : null;
+        }),
+      addPhoto: (id, photo) =>
+        run(() => {
+          const x = state.submissions.find((s) => s.listing.id === id && s.ownerId === me());
+          if (!x) throw new UserFacingError('Only the person who posted it can add its photo');
+          x.listing = {
+            ...x.listing,
+            imageUrl: photo.full,
+            imageThumbUrl: photo.thumb,
+            imageCredit: 'Added by you, on this device only',
+            photoAdded: true,
+          };
+        }),
+      removePhoto: (id) =>
+        run(() => {
+          const x = state.submissions.find((s) => s.listing.id === id && s.ownerId === me());
+          if (x)
+            x.listing = {
+              ...x.listing,
+              imageUrl: null,
+              imageThumbUrl: null,
+              imageCredit: null,
+              photoAdded: false,
+            };
+        }),
+      reportPhoto: () => run(() => undefined),
       withdraw: (id) =>
         run(() => {
           const uid = me();
@@ -4457,6 +4487,17 @@ export function createDemoBackend(stationName: (code: string) => string | null):
           isSample: true,
         }));
       },
+    },
+
+    contact: {
+      send: () =>
+        run(() => {
+          throw new UserFacingError(
+            'This is the demo, so nothing is sent. Write to us in the live app.',
+          );
+        }),
+      waiting: () => run(() => []),
+      done: () => run(() => undefined),
     },
 
     metrics: {

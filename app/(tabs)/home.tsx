@@ -9,6 +9,7 @@ import {
   Pencil,
   PillButton,
   Screen,
+  Sparkles,
   Text,
   UserPlus,
   WandSparkles,
@@ -25,7 +26,7 @@ import { useNow } from '@/lib/useNow';
 import { layout, palette, radius, space, useTheme } from '@/theme';
 
 /**
- * Home is for planning (ADR-064, ADR-077): the greeting, Plan with AI beside the weather, your
+ * Home is for planning (ADR-064, ADR-077): the greeting, the planner beside the weather, your
  * friends and invitations in real numbers, and the invite card. What friends are asking lives in
  * Plans and in chats.
  */
@@ -61,13 +62,14 @@ export default function Home() {
           <View style={styles.head}>
             <WandSparkles size={20} color={palette.signal} />
             <Text variant="h2" accessibilityRole="header">
-              Plan with AI
+              Let’s plan your day
             </Text>
           </View>
           <View style={styles.doors}>
             <Describe />
             <WeatherCard />
           </View>
+          <SurpriseMe />
         </View>
 
         {profile && !profile.interests.length && !profile.customInterests.length ? (
@@ -119,6 +121,30 @@ function Describe() {
         together and the way there for everyone.
       </Text>
       <ArrowRight size={24} color={palette.white} />
+    </Pressable>
+  );
+}
+
+function SurpriseMe() {
+  const theme = useTheme();
+  return (
+    <Pressable
+      onPress={() => router.push('/surprise')}
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        styles.surprise,
+        { backgroundColor: theme.colors.raised, borderColor: palette.gold },
+        pressed && styles.pressed,
+      ]}
+    >
+      <Sparkles size={24} color={theme.dark ? palette.goldOnDark : palette.goldText} />
+      <View style={styles.flex}>
+        <Text variant="h3">Surprise me</Text>
+        <Text variant="caption" tone="secondary">
+          Spin the wheel. Only the most unusual places we know are on it.
+        </Text>
+      </View>
+      <ArrowRight size={20} color={theme.colors.onBackground} />
     </Pressable>
   );
 }
@@ -211,6 +237,14 @@ const styles = StyleSheet.create({
     backgroundColor: palette.signal,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  surprise: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    padding: space.md,
+    borderRadius: radius.card,
+    borderWidth: 1.5,
   },
   pressed: { opacity: 0.9 },
   gap: { gap: space.sm },

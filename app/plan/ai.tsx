@@ -1,4 +1,4 @@
-import { aiPlanner, MRT_STATIONS, nearestStation } from '@kaki/shared';
+import { aiPlanner } from '@kaki/shared';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -28,10 +28,11 @@ import { errorMessage } from '@/components/QueryState';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { WithTabs } from '@/features/nav/WithTabs';
 import { askedSteps, isTown, useDraft, type Row } from '@/features/planpage/draftStore';
+import { moved, Mover } from '@/features/planpage/Reorder';
+import { useStartNearMe } from '@/features/planpage/startNearMe';
 import { Unfinished } from '@/features/planpage/Unfinished';
 import { useMakePlan } from '@/features/planpage/useMakePlan';
 import { FillField } from '@/features/planpage/WhereField';
-import { useNearMe } from '@/features/places/nearMe';
 import { ideaSteps } from '@/features/plans/inspo';
 import { parseTime } from '@/features/plans/timeline';
 import { backend, isDemo } from '@/lib/backend';
@@ -65,7 +66,14 @@ const EXAMPLES: readonly { label: string; rows: Row[] }[] = [
     ],
   },
 ];
-const BUDGETS = [20, 40, 60, 100];
+const BUDGETS: readonly { label: string; from: number | null; to: number | null }[] = [
+  { label: 'Any', from: null, to: null },
+  { label: 'Under $20', from: null, to: 20 },
+  { label: '$20 to $40', from: 20, to: 40 },
+  { label: '$40 to $60', from: 40, to: 60 },
+  { label: '$60 to $100', from: 60, to: 100 },
+  { label: '$100+', from: 100, to: null },
+];
 
 /**
  * Describe your day (ADR-071): one way in. A row for each thing, with a place if they have one in
@@ -137,7 +145,7 @@ export default function AskScreen() {
     <WithTabs>
       <Screen>
         <PageContainer padded={false} style={styles.page}>
-          <ScreenHeader title="Describe your day" fallback="/home" />
+          <ScreenHeader inline title="Describe your day" fallback="/home" />
           {found ? (
             <Options
               found={found}
@@ -222,14 +230,22 @@ function useStages(on: boolean): string {
   return STAGES[n]!;
 }
 
-function Remove({ label, onPress }: { label: string; onPress: () => void }) {
+function Remove({
+  label,
+  below,
+  onPress,
+}: {
+  label: string;
+  below?: boolean;
+  onPress: () => void;
+}) {
   const theme = useTheme();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.remove, below && styles.below, pressed && styles.pressed]}
     >
       <X size={20} color={theme.colors.onBackgroundMuted} />
     </Pressable>
@@ -254,6 +270,25 @@ function Rows() {
   const only = steps.length === 1 ? steps[0]!.what : '';
   const [added, setAdded] = useState(0);
   const nearMe = useStartNearMe();
+  const wide = useWindowDimensions().width >= 760;
+  const where = (r: Row, i: number) => (
+    <View style={styles.where}>
+      <FillField
+        bare
+        label="Where"
+        accessibilityLabel={`Where for activity ${i + 1}, optional`}
+        value={r.where}
+        onChange={(v) => {
+          set(i, { where: v });
+          if (aiPlanner.isNearMe(v) && !aiPlanner.isNearMe(r.where)) void nearMe();
+        }}
+        maxLength={80}
+        placeholder={i ? aiPlanner.NEAR_THE_REST : aiPlanner.NEAR_ME}
+        fill={i ? aiPlanner.NEAR_THE_REST : aiPlanner.NEAR_ME}
+        places
+      />
+    </View>
+  );
   return (
     <View style={styles.form}>
       <View style={styles.gap}>
@@ -262,49 +297,58 @@ function Rows() {
         </Text>
         {steps.map((r, i) => (
           <View key={i} style={styles.activity}>
-            <View style={styles.row}>
-              <View style={styles.what}>
-                <TextField
-                  label={`Activity ${i + 1}`}
-                  accessibilityLabel={`Activity ${i + 1}`}
-                  autoFocus={i > 0 && i === added}
-                  value={r.what}
-                  onChangeText={(what) => set(i, { what })}
-                  maxLength={120}
-                />
+            {steps.length > 1 ? (
+              <Mover
+                stacked
+                name={r.what.trim() || `activity ${i + 1}`}
+                index={i}
+                count={steps.length}
+                onMove={(by) => ask({ steps: moved(steps, i, by) })}
+              />
+            ) : null}
+            <View style={styles.fields}>
+              <View style={styles.row}>
+                <View style={styles.what}>
+                  <TextField
+                    bare
+                    label={`Activity ${i + 1}`}
+                    placeholder={i ? 'Then what?' : 'Run, movie, Korean food'}
+                    autoFocus={i > 0 && i === added}
+                    value={r.what}
+                    onChangeText={(what) => set(i, { what })}
+                    maxLength={120}
+                  />
+                </View>
+                {wide ? where(r, i) : null}
+                {steps.length > 1 ? (
+                  <Remove
+                    label={`Remove activity ${i + 1}`}
+                    onPress={() => ask({ steps: steps.filter((_, n) => n !== i) })}
+                  />
+                ) : null}
               </View>
-              <View style={styles.where}>
-                <FillField
-                  label="Where (optional)"
-                  accessibilityLabel={`Where for activity ${i + 1}, optional`}
-                  value={r.where}
-                  onChange={(where) => {
-                    set(i, { where });
-                    if (aiPlanner.isNearMe(where) && !aiPlanner.isNearMe(r.where)) void nearMe();
-                  }}
-                  maxLength={80}
-                  placeholder={i ? aiPlanner.NEAR_THE_REST : aiPlanner.NEAR_ME}
-                  fill={i ? aiPlanner.NEAR_THE_REST : aiPlanner.NEAR_ME}
-                  places
-                />
+              <View style={styles.row}>
+                {wide ? null : where(r, i)}
+                <View style={styles.what}>
+                  <TextField
+                    bare
+                    label="Notes"
+                    accessibilityLabel={`Notes for activity ${i + 1}, optional`}
+                    value={r.note ?? ''}
+                    onChangeText={(note) => set(i, { note })}
+                    placeholder={wide ? `Notes: ${notesLike(r.what).toLowerCase()}` : 'Notes'}
+                    maxLength={160}
+                  />
+                </View>
               </View>
-              {steps.length > 1 ? (
-                <Remove
-                  label={`Remove activity ${i + 1}`}
-                  onPress={() => ask({ steps: steps.filter((_, n) => n !== i) })}
-                />
-              ) : null}
             </View>
-            <TextField
-              label="Notes (optional)"
-              accessibilityLabel={`Notes for activity ${i + 1}, optional`}
-              value={r.note ?? ''}
-              onChangeText={(note) => set(i, { note })}
-              placeholder={notesLike(r.what)}
-              maxLength={160}
-            />
           </View>
         ))}
+        {wide ? null : (
+          <Text variant="caption" tone="secondary">
+            {`Notes can say: ${notesLike(steps.at(-1)!.what).toLowerCase()}.`}
+          </Text>
+        )}
         {steps.length < aiPlanner.MAX_STEPS ? (
           <PillButton
             size="sm"
@@ -457,52 +501,36 @@ function TimeBox(props: {
           const m = t.trim() ? parseTime(t) : null;
           props.onChange(m === null ? null : toHHMM(m));
         }}
-        placeholder="Any time"
+        placeholder="Any, or 7.30pm"
         maxLength={10}
         autoCapitalize="none"
         autoCorrect={false}
         error={bad ? 'Try 7pm, 7.30pm or 19:30' : (props.problem ?? null)}
-        hint={props.value ? said(props.value) : 'Like 7.30pm'}
+        {...(props.value && said(props.value) !== typed.trim() ? { hint: said(props.value) } : {})}
       />
     </View>
   );
 }
 
-/** "Near me": the nearest station's name goes into "You're coming from", where you can see it. */
-function useStartNearMe() {
-  const toast = useToast();
-  const ask = useDraft((s) => s.ask);
-  const locate = useNearMe((s) => s.locate);
-  return async () => {
-    const now = useDraft.getState();
-    if (now.fromTouched && now.from.trim()) return;
-    const r = await locate();
-    const me = useNearMe.getState().me;
-    const near = r === 'ok' && me ? nearestStation(me, MRT_STATIONS) : null;
-    if (near && near.metres < 15_000) ask({ from: near.station.name, fromTouched: true });
-    else if (!useDraft.getState().from.trim())
-      toast('We could not find you. Type your town under “You’re coming from”.');
-  };
-}
-
 function Budget() {
-  const budget = useDraft((s) => s.budget);
+  const { budget, budgetFrom } = useDraft();
   const ask = useDraft((s) => s.ask);
+  const now = BUDGETS.find((b) => b.from === budgetFrom && b.to === budget) ?? BUDGETS[0]!;
   return (
     <View style={styles.tight}>
       <Text variant="overline" tone="secondary">
-        Budget each, up to
+        Budget each
       </Text>
       <ChipGroup
-        options={[
-          { value: '', label: 'Any' },
-          ...BUDGETS.map((b) => ({ value: String(b), label: `$${b}` })),
-        ]}
-        selected={[budget == null ? '' : String(budget)]}
+        options={BUDGETS.map((b) => ({ value: b.label, label: b.label }))}
+        selected={[now.label]}
         multiple={false}
         wrap
         accessibilityLabel="Budget for each person"
-        onChange={(v) => ask({ budget: v[0] ? Number(v[0]) : null })}
+        onChange={(v) => {
+          const b = BUDGETS.find((x) => x.label === v[0]) ?? BUDGETS[0]!;
+          ask({ budget: b.to, budgetFrom: b.from });
+        }}
       />
     </View>
   );
@@ -584,6 +612,7 @@ function Who() {
               />
             </View>
             <Remove
+              below
               label={`Remove ${o.name.trim() || `friend ${i + 1}`}`}
               onPress={() => ask({ others: others.filter((_, n) => n !== i) })}
             />
@@ -749,19 +778,21 @@ function OptionCard({
 }
 
 const styles = StyleSheet.create({
-  page: { gap: space.md, maxWidth: 880 },
-  form: { gap: space.md },
+  page: { gap: space.sm, maxWidth: 880 },
+  form: { gap: space.sm },
   tight: { gap: space.xs },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  gap: { gap: space.sm },
+  gap: { gap: space.xs },
   pressed: { opacity: 0.6 },
-  // Level with the field, below its label.
-  remove: { width: 44, height: 52, marginTop: 22, alignItems: 'center', justifyContent: 'center' },
+  remove: { width: 36, height: 44, alignItems: 'center', justifyContent: 'center' },
+  // Beside a field with a label, level with the field itself.
+  below: { marginTop: 26 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xs },
-  activity: { gap: space.xs, marginBottom: space.sm },
+  activity: { flexDirection: 'row', alignItems: 'center', gap: space.xxs },
+  fields: { flex: 1, minWidth: 0, gap: 6 },
   what: { flex: 5, minWidth: 0 },
   where: { flex: 5, minWidth: 0 },
-  pair: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  pair: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   half: { flex: 1, minWidth: 140 },
   calendar: { maxWidth: 380 },
   friend: {

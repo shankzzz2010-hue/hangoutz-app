@@ -11,20 +11,21 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Clock, DoorOpen, Heart, MapPin, Text, Users, X } from '@/components';
+import { Clock, DoorOpen, Heart, MapPin, Text, X } from '@/components';
 import { motion, palette, radius, space, useReducedMotion, useTheme } from '@/theme';
 
 import { MetList } from './MetList';
 import { stars } from './StopSheet';
 import { costOf } from './draftPage';
 import { STOP_ICON, stopWash } from './PlanPage';
+import { WhyList } from './WhyList';
 
 export type CardFacts = {
   type: string;
   /** "About 8 min walk from Jurong Lake Gardens". */
   near: string | null;
-  /** "You 20 min, Ben 35 min". */
-  everyone: string | null;
+  /** Why it is worth a look, how far it is first. */
+  why: readonly aiPlanner.Why[];
   /** Who said they like this kind of thing. */
   forWhom: string | null;
 };
@@ -144,12 +145,20 @@ export function SwipeCard({
         <Text variant="h2" accessibilityRole="header">
           {c.name}
         </Text>
-        {about && about.length <= 140 ? <Text>{about}</Text> : null}
-        <MetList met={c.met} />
+        {about && about.length <= 140 && !facts.why.some((w) => w.key === 'known') ? (
+          <Text>{about}</Text>
+        ) : null}
+        <WhyList why={facts.why} />
+        <MetList
+          met={
+            facts.why.length
+              ? c.met?.filter((m) => m.state === 'no' || m.state === 'unknown')
+              : c.met
+          }
+        />
         {facts.forWhom ? <Fact icon={Heart} text={facts.forWhom} /> : null}
         {hours ? <Fact icon={DoorOpen} text={hours} /> : null}
-        {facts.near ? <Fact icon={Clock} text={facts.near} /> : null}
-        {facts.everyone ? <Fact icon={Users} text={facts.everyone} /> : null}
+        {facts.near && !facts.why.length ? <Fact icon={Clock} text={facts.near} /> : null}
         {c.address ? <Fact icon={MapPin} text={c.address} /> : null}
         <Text variant="caption" tone="secondary">
           {rated ?? c.attribution ?? ''}

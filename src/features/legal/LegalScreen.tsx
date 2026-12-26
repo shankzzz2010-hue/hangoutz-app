@@ -1,7 +1,10 @@
 import { Linking, StyleSheet, View } from 'react-native';
 
-import { Card, Screen, ScreenHeader, Text } from '@/components';
+import { router } from 'expo-router';
+import { Card, PillButton, Screen, ScreenHeader, Text } from '@/components';
 import { space } from '@/theme';
+
+import { CONTACT_PATH } from './operator';
 
 export type LegalSection = {
   heading: string;
@@ -9,33 +12,19 @@ export type LegalSection = {
   links?: { label: string; url: string }[];
 };
 
-/** Plain, readable legal text on paper. Drafts carry a visible "TO BE REVIEWED" banner. */
+/** Plain, readable legal text on paper, with a way to write to us at the end. */
 export function LegalScreen({
   title,
   updated,
   sections,
-  draft = true,
 }: {
   title: string;
   updated: string;
   sections: LegalSection[];
-  draft?: boolean;
 }) {
   return (
     <Screen>
-      <ScreenHeader
-        title={title}
-        overline={[...(draft ? ['Draft'] : []), `Updated ${updated}`]}
-        fallback="/"
-      />
-      {draft ? (
-        <Card variant="signal" padding={space.md} style={styles.gap}>
-          <Text variant="bodyStrong" tone="white">
-            TO BE REVIEWED. This is a placeholder draft, not legal advice. It must be checked by the
-            founder (and ideally a lawyer) before launch.
-          </Text>
-        </Card>
-      ) : null}
+      <ScreenHeader title={title} overline={[`Updated ${updated}`]} fallback="/" />
       <Card variant="paper" contentStyle={styles.body}>
         {sections.map((s) => (
           <View key={s.heading} style={styles.section}>
@@ -61,13 +50,19 @@ export function LegalScreen({
             ))}
           </View>
         ))}
+        <PillButton
+          label="Contact us"
+          variant="ink"
+          onPress={() => router.push(CONTACT_PATH)}
+          style={styles.start}
+        />
       </Card>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  gap: { marginBottom: space.sm },
+  start: { alignSelf: 'flex-start' },
   body: { gap: space.lg },
   section: { gap: space.xs },
   link: { paddingVertical: 6 },

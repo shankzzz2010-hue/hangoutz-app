@@ -211,7 +211,7 @@ export function validatePlan(plan: Plan, req: Requirements): Verdict {
     add(`mealgap:${meals[i]!.id}`, gap >= 180, `${gap} minutes between meals`);
   }
   // Budget.
-  if (req.budgetPerPerson) {
+  if (req.budgetPerPerson && req.budgetPerPerson.max < 5000) {
     const known = plan.stops.filter((s) => s.candidate.cost);
     const total = known.reduce((n, s) => n + (s.candidate.cost!.min ?? 0), 0);
     const ok = total <= req.budgetPerPerson.max;

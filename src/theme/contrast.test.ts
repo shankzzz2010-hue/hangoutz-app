@@ -41,6 +41,12 @@ const TEXT_PAIRS: [string, string, string][] = [
   ['successText on paper-2', p.successText, p.paper2],
   ['successText on white', p.successText, p.white],
   ['signalOnDark on canvas-dark', p.signalOnDark, p.canvasDark],
+  // Reasons (ADR-079).
+  ['goldText on goldSoft', p.goldText, p.goldSoft],
+  ['goldOnDark on goldDeep', p.goldOnDark, p.goldDeep],
+  ['goldText on white', p.goldText, p.white],
+  ['goldOnDark on ink-2', p.goldOnDark, p.ink2],
+  ['goldOnDark on ink', p.goldOnDark, p.ink],
 ];
 
 const NON_TEXT_PAIRS: [string, string, string][] = [
@@ -50,6 +56,8 @@ const NON_TEXT_PAIRS: [string, string, string][] = [
   ['signal icon on ink-2', p.signal, p.ink2],
   ['success tick on ink', p.success, p.ink],
   ['successOnLight tick on paper', p.successOnLight, p.paper],
+  ['gold edge on white', p.gold, p.white],
+  ['gold edge on ink-2', p.gold, p.ink2],
 ];
 
 describe('colour contrast (WCAG AA)', () => {

@@ -48,6 +48,7 @@ export function useMakePlan() {
                 startTime: s.startTime,
                 endTime: s.endTime,
                 budget: s.budget,
+                budgetFrom: s.budgetFrom,
                 ...(others.length ? { group: others.length + 1 } : {}),
               },
             }),

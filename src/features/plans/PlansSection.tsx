@@ -167,14 +167,14 @@ function Tabs({
   );
 }
 
-/** "Plan with AI" (planner v1): type the day you want in your own words. */
+/** "Let's plan your day" (planner v1): type the day you want in your own words. */
 function AiTextCard() {
   const theme = useTheme();
   return (
     <Pressable
       onPress={() => router.push('/plan/ai')}
       accessibilityRole="button"
-      accessibilityLabel="Plan with AI. Describe your day in your own words."
+      accessibilityLabel="Let’s plan your day. Describe your day in your own words."
       style={({ pressed }) => [
         styles.ai,
         { backgroundColor: theme.colors.raised, borderColor: theme.colors.line },
@@ -185,7 +185,7 @@ function AiTextCard() {
         <WandSparkles size={22} color={palette.white} />
       </View>
       <View style={styles.grow}>
-        <Text variant="h3">Plan with AI</Text>
+        <Text variant="h3">Let’s plan your day</Text>
         <Text variant="caption" tone="secondary">
           Say what you want, however unusual. We search Google Maps and give you real choices for
           each stop.

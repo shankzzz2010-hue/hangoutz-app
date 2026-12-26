@@ -68,7 +68,8 @@ import {
   useToggleHeart,
   useToggleVisit,
 } from '@/lib/queries';
-import { openExternalUrl, openInMaps, placeLink } from '@/lib/share';
+import { openMap } from '@/features/map/openMap';
+import { openExternalUrl, placeLink } from '@/lib/share';
 import { palette, space } from '@/theme';
 
 export default function PlaceDetail() {
@@ -293,10 +294,10 @@ function PlaceBody({ place }: { place: Place }) {
           url={placeLink(place.id)}
         />
         <PillButton
-          label="Open in Maps"
+          label="Google Maps"
           variant="ink"
           iconLeft={Navigation}
-          onPress={() => openInMaps(place.name, place.lat, place.lng)}
+          onPress={() => openMap(place)}
         />
       </View>
 

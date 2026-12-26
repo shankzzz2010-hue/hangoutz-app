@@ -21,6 +21,8 @@ type Asked = {
   startTime: string | null;
   endTime: string | null;
   budget: number | null;
+  /** The bottom of the range; with no top it is "$100 and up". */
+  budgetFrom: number | null;
   from: string;
   /** They typed it (or tapped "Near me"), so their saved town never overwrites it. */
   fromTouched: boolean;
@@ -47,6 +49,8 @@ type State = Asked & {
   best: Record<string, string>;
   /** Stops they named exactly, or chose before: nothing to pick. */
   settled: string[];
+  /** The order they moved the activities into; empty is as typed. */
+  order: string[];
   /** This plan's place in the unfinished ones (kept.ts). */
   keptId: string | null;
   /** These swipes already shaped the person's next suggestions. */
@@ -57,6 +61,7 @@ type State = Asked & {
   goTo: (step: number) => void;
   choose: (stopId: string, candidateId: string) => void;
   settle: (stopIds: string[]) => void;
+  arrange: (stopIds: string[]) => void;
   teach: () => void;
   /** The same day with more cards, or the picks put in: nothing to undo. */
   refresh: (draft: AiDraft) => void;
@@ -86,6 +91,7 @@ const BLANK: Asked = {
   startTime: null,
   endTime: null,
   budget: null,
+  budgetFrom: null,
   from: '',
   fromTouched: false,
   groupId: null,
@@ -104,6 +110,7 @@ const NOTHING = {
   step: 0,
   best: {},
   settled: [],
+  order: [],
   keptId: null,
 };
 
@@ -132,6 +139,7 @@ export const useDraft = create<State>((set, get) => ({
       return { films: film ? { ...rest, [stopId]: film } : rest };
     }),
   look: (key) => set((s) => ({ looked: [...s.looked, key] })),
+  arrange: (order) => set({ order }),
   teach: () => set({ taught: true }),
   goTo: (step) => set({ step }),
   choose: (stopId, candidateId) => set((s) => ({ best: { ...s.best, [stopId]: candidateId } })),

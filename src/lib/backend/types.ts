@@ -137,7 +137,7 @@ export type PlacePhoto = {
   credit: string | null;
   sourceUrl: string | null;
   representative: boolean;
-  /** Someone on Hangoutz added it, so it can be reported. Who did is never known here. */
+  /** Someone on Hangoutz added it, so it can be reported. `credit` says their username. */
   reportable?: boolean;
 };
 /** Totals about the whole app, for its private statistics page. Never anything about one person. */
@@ -171,8 +171,19 @@ export type AppStats = {
 };
 export type PhotoReportReason = 'sexual' | 'violent' | 'person' | 'wrong' | 'other';
 /** A photo an admin should look at. */
+export type ContactAbout = 'privacy' | 'harm' | 'copyright' | 'other';
+export type ContactMessage = {
+  id: string;
+  about: ContactAbout;
+  body: string;
+  replyTo: string;
+  link: string | null;
+  createdAt: string;
+};
 export type PhotoToCheck = {
   id: string;
+  /** Of a place, or the picture of an event. */
+  of: 'place' | 'event';
   placeName: string;
   path: string;
   url: string;
@@ -1142,6 +1153,11 @@ export interface Backend {
      */
     submit(input: ListingSubmission): Promise<{ id: string }>;
     /** Your own submissions, newest first, with their review status. */
+    /** Yours to add a photo to, and where it stands; null for anyone else's. */
+    myPhoto(id: string): Promise<'none' | 'up' | 'waiting' | null>;
+    addPhoto(id: string, photo: { full: string; thumb: string; doubt: boolean }): Promise<void>;
+    removePhoto(id: string): Promise<void>;
+    reportPhoto(id: string, reason: PhotoReportReason): Promise<void>;
     mySubmissions(): Promise<Submission[]>;
     /** Withdraw (delete) one of your submissions while it is still pending. */
     withdraw(id: string): Promise<void>;
@@ -1327,6 +1343,13 @@ export interface Backend {
     /** Opt-in: the planning area used, without a name on it, to suggest a fair place to meet. */
     meetingArea(): Promise<string | null>;
     setMeetingArea(area: string | null): Promise<void>;
+  };
+
+  /** Writing to us, signed in or not; only admins read it. */
+  contact: {
+    send(m: Pick<ContactMessage, 'about' | 'body' | 'replyTo' | 'link'>): Promise<void>;
+    waiting(): Promise<ContactMessage[]>;
+    done(id: string): Promise<void>;
   };
 
   metrics: {

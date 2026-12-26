@@ -63,7 +63,7 @@ export function assignmentsOf(plan: Plan, req: Req): Assignment[] {
 }
 
 /** Other good places kept with each stop, so changing one's mind costs no new search. */
-export const KEPT_CHOICES = 19;
+export const KEPT_CHOICES = 99;
 
 const plainName = (s: string) =>
   s
@@ -296,6 +296,31 @@ export async function applyEdit(
           req = { ...req, slots: req.slots.map((s) => (s.id === slot.id ? slot : s)) };
         }
         list[i] = b;
+      }
+      // The day runs in the order the picks come in, so moving an activity sticks.
+      const place = new Map(edit.picks.map((p, n) => [p.stopId, n]));
+      if (edit.picks.length === list.length) {
+        const was = list.map((a) => a.stopId);
+        list.sort((x, y) => place.get(x.stopId ?? '')! - place.get(y.stopId ?? '')!);
+        const order = new Map(list.map((a, n) => [a.slot.id, n]));
+        req = {
+          ...req,
+          slots: req.slots
+            .map((s) => ({ ...s, order: order.get(s.id) ?? s.order }))
+            .sort((x, y) => x.order - y.order),
+        };
+        // One that moved finds a new time; "not before" still holds, as for a single move.
+        list = list.map((a, n) =>
+          was[n] === a.stopId || !a.slot.time
+            ? a
+            : {
+                ...a,
+                slot: {
+                  ...a.slot,
+                  time: a.slot.time.notBefore ? { notBefore: a.slot.time.notBefore } : {},
+                },
+              },
+        );
       }
       if (new Set(list.map((a) => a.candidate.id)).size < list.length)
         throw new EditError(

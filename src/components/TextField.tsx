@@ -15,6 +15,8 @@ type Props = Omit<TextInputProps, 'style' | 'ref'> & {
   /** Rendered at the right edge inside the field (e.g. an availability tick). */
   trailing?: React.ReactNode;
   size?: 'md' | 'lg';
+  /** A slim field in a form of many: the label is for screen readers, the placeholder for the eye. */
+  bare?: boolean;
 };
 
 /** Rounded input on paper or ink cards. Label always visible (no placeholder-as-label). */
@@ -25,6 +27,7 @@ export function TextField({
   error,
   trailing,
   size = 'md',
+  bare = false,
   onFocus,
   onBlur,
   ...rest
@@ -35,12 +38,15 @@ export function TextField({
   const message = error ?? hint;
   return (
     <View style={styles.wrap}>
-      <Text variant="caption" tone="secondary">
-        {label}
-      </Text>
+      {bare ? null : (
+        <Text variant="caption" tone="secondary">
+          {label}
+        </Text>
+      )}
       <View
         style={[
           styles.box,
+          bare && styles.bare,
           {
             backgroundColor: dark ? palette.ink3 : palette.white,
             borderColor: error
@@ -73,6 +79,7 @@ export function TextField({
           style={[
             styles.input,
             size === 'lg' && styles.large,
+            bare && styles.slim,
             { color: dark ? palette.white : palette.ink },
           ]}
         />
@@ -110,5 +117,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
     outlineStyle: 'none' as never,
   },
+  bare: { minHeight: layout.minTouch, paddingHorizontal: space.sm },
+  slim: { paddingVertical: space.xs },
   large: { fontFamily: fonts.headSemi, fontSize: 24, letterSpacing: 6 },
 });

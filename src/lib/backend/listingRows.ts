@@ -171,8 +171,10 @@ export function toListing(r: ListingRow, imageUrl: (path: string) => string | nu
     tags: r.tags,
     // Representative photos are shown again, always labelled (ADR-057).
     imageUrl: shown ? imageUrl(shown) : null,
-    imageThumbUrl: shown?.startsWith('commons/') ? imageUrl(`thumbs/${shown}`) : null,
+    imageThumbUrl:
+      shown && /^(commons|community)\//.test(shown) ? imageUrl(`thumbs/${shown}`) : null,
     imageCredit: shown ? r.image_credit : null,
+    photoAdded: !!shown?.startsWith('community/'),
     imageSourceUrl: shown ? r.image_source_url : null,
     imageRepresentative: !!shown && r.image_representative === true,
     sourceUrl: r.source_url,

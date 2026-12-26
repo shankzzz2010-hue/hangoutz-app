@@ -183,7 +183,10 @@ describe('the request that failed on 24 December 2026', () => {
     const r = await plan('a spa');
     const s = r.plan.stops[0]!;
     expect(s.alternatives.length).toBeGreaterThanOrEqual(1);
+    // Google's answers lead; places only our open data knows come after them, with no stars.
+    expect(s.candidate.provider).toBe('google_places');
     for (const c of [s.candidate, ...s.alternatives]) {
+      if (c.provider !== 'google_places') continue;
       expect(c.scores!.accuracy).toBeGreaterThanOrEqual(75);
       // Google's stars are shown, and never become our score.
       expect(c.scores!.desirability).toBeNull();

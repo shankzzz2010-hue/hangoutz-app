@@ -40,6 +40,8 @@ export type CandidateQuery = {
   activity?: string;
   /** The malls asked for, so a source with building outlines can prove a venue is inside one. */
   malls?: readonly MallRecord[];
+  /** How many to bring back at most, when more than the usual 80 are wanted. */
+  limit?: number;
 };
 
 export type RetrieveSources = {
@@ -388,6 +390,7 @@ async function retrieveExact(
     lat: centre.lat,
     lng: centre.lng,
     radiusM,
+    limit: 160,
     kind: slot.kind,
     ...(slot.cuisine ? { cuisine: slot.cuisine } : {}),
     ...(slot.title ? { title: slot.title } : {}),
@@ -565,6 +568,78 @@ async function retrieveExact(
   };
 }
 
+/** Enough to fill the screen five times over: people asked to see everything (ADR-079). */
+export const BROAD = 100;
+
+/**
+ * Fills the list out with every other place that answers the stop, from our own places and the open
+ * data: nearest first, then the whole island. It costs no search. Google's answers stay ahead of
+ * them, and a place both know is shown once, as Google's.
+ */
+async function broaden(
+  got: Retrieved,
+  slot: Slot,
+  rc: ResolvedContainer | null,
+  near: { lat: number; lng: number },
+  src: RetrieveSources,
+  dietary: readonly string[],
+): Promise<Retrieved> {
+  if (!got.inside.length || slot.venue || slot.kind === 'rest' || slot.kind === 'fixed') return got;
+  if (rc?.maybeBrands.length || needsEvent(slot) || got.inside.length >= BROAD) return got;
+  const malls = rc?.malls ?? [];
+  const at = rc?.malls[0] ?? rc?.points[0] ?? near;
+  const words = slot.dish ?? slot.query ?? slot.title;
+  const ask = (radiusM: number): CandidateQuery => ({
+    lat: at.lat,
+    lng: at.lng,
+    radiusM,
+    kind: slot.kind,
+    ...(slot.cuisine ? { cuisine: slot.cuisine } : {}),
+    ...(slot.title ? { title: slot.title } : {}),
+    ...(words ? { text: words } : {}),
+    ...(malls.length ? { malls } : {}),
+    ...(slot.activity ? { activity: slot.activity } : {}),
+    ...(slot.dish ? { dish: slot.dish } : {}),
+    ...(dietary.length && slot.kind === 'meal' ? { dietary } : {}),
+    ...(slot.mealType === 'dessert' ? { sweet: true } : {}),
+  });
+  const radii = rc ? [Math.max(400, rc.radiusM)] : [WIDER_M, ISLAND_M];
+  const found = (
+    await Promise.all(
+      radii.flatMap((m) =>
+        [src.open, src.catalogue].map(
+          (f) => f?.(ask(m)).catch(() => [] as Candidate[]) ?? Promise.resolve([] as Candidate[]),
+        ),
+      ),
+    )
+  ).flat();
+  const all = slot.kind === 'movie' ? [...found, ...allCinemas(src.fetchedAt)] : found;
+  const same = (a: Candidate, b: Candidate) =>
+    distanceKm(a, b) <= 0.3 &&
+    (plainName(a.name) === plainName(b.name) ||
+      phraseIn(a.name, b.name) ||
+      phraseIn(b.name, a.name));
+  const extra: Candidate[] = [];
+  const cards = mergeSamePlace(dedupe(all))
+    .map((c) => proveContainment(c, malls))
+    .filter(
+      (c) =>
+        !isHidden(c, slot, src.hidden ?? []) &&
+        (src.adult || !forAdults(c)) &&
+        matchWhat(c, slot, dietary).ok &&
+        insideContainer(c, rc),
+    )
+    .sort((a, b) => distanceKm(a, at) - distanceKm(b, at));
+  for (const c of cards) {
+    if (got.inside.length + extra.length >= BROAD) break;
+    if (got.inside.some((x) => x.id === c.id || same(x, c)) || extra.some((x) => same(x, c)))
+      continue;
+    const m = laneOf(c, slot);
+    extra.push(m ? { ...c, lane: m.lane, ...(m.why ? { about: m.why, pick: true } : {}) } : c);
+  }
+  return extra.length ? { ...got, inside: [...got.inside, ...extra] } : got;
+}
+
 /** What to look for when the words themselves found nothing: the closest activity we know. */
 export function closestReading(
   slot: Slot,
@@ -592,7 +667,14 @@ export async function retrieveForSlot(
   src: RetrieveSources,
   dietary: readonly string[] = [],
 ): Promise<Retrieved> {
-  const got = await retrieveExact(slot, rc, near, src, dietary);
+  const got = await broaden(
+    await retrieveExact(slot, rc, near, src, dietary),
+    slot,
+    rc,
+    near,
+    src,
+    dietary,
+  );
   if (got.inside.length || got.relaxed.length || got.notes.length || needsEvent(slot)) return got;
   const close = closestReading(slot);
   if (!close) return got;

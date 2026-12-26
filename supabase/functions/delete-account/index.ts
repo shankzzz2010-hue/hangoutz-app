@@ -25,6 +25,24 @@ Deno.serve(
         throw new HttpError(500, 'Could not delete your account. Please try again.');
       }
     }
+    // Photos they added to places and events, both sizes.
+    const { data: added, error: addedError } = await sb.rpc('photo_files_of', { p_user: userId });
+    if (addedError) {
+      console.error('delete-account photos', addedError.message);
+      throw new HttpError(500, 'Could not delete your account. Please try again.');
+    }
+    for (const bucket of ['place-photos', 'listing-images']) {
+      const paths = ((added ?? []) as { bucket: string; path: string }[])
+        .filter((f) => f.bucket === bucket)
+        .flatMap((f) => [f.path, `thumbs/${f.path}`]);
+      for (let i = 0; i < paths.length; i += 100) {
+        const { error } = await sb.storage.from(bucket).remove(paths.slice(i, i + 100));
+        if (error) {
+          console.error('delete-account remove photos', error.message);
+          throw new HttpError(500, 'Could not delete your account. Please try again.');
+        }
+      }
+    }
     const { error } = await sb.auth.admin.deleteUser(userId);
     if (error) {
       console.error('delete-account', error.message);

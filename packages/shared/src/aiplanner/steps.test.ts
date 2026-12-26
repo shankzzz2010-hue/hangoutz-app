@@ -192,7 +192,7 @@ describe('a day as rows', () => {
   });
   it('lets times they named themselves settle it', () => {
     expect(day([{ what: 'run' }, { what: 'sushi dinner' }, { what: 'thai lunch' }])).toEqual([
-      'activity:Run in a park',
+      'activity:Run',
       'meal:lunch',
       'meal:dinner',
     ]);
@@ -271,7 +271,7 @@ describe('a day as rows', () => {
       for (const [i, c] of at.slice(1).entries()) expect(distanceKm(at[i]!, c)).toBeLessThan(4);
     }
   });
-  it('keeps a chain near where they said, and any park for a plain run', async () => {
+  it('keeps a chain near where they said, and anywhere to run for a plain run', async () => {
     const r = await generate('', deps(), {
       steps: [{ what: 'mcdonalds', where: 'Tampines' }],
       date: '2026-12-26',
@@ -280,7 +280,7 @@ describe('a day as rows', () => {
       "TEST McDonald's East",
     ]);
     expect(day([{ what: 'run' }, { what: 'a walk in a park' }])).toEqual([
-      'activity:Run in a park',
+      'activity:Run',
       'activity:Walk in a park',
     ]);
   });

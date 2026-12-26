@@ -135,8 +135,8 @@ function catalogueSource(user: SupabaseClient, fetchedAt: string) {
     let query = near();
     if (want.column === 'activity') {
       const got = await Promise.all([
-        want.values.length ? near().in('name', want.values).limit(60) : null,
-        want.kinds?.length ? near().in('kind', want.kinds).limit(60) : null,
+        want.values.length ? near().in('name', want.values).limit(100) : null,
+        want.kinds?.length ? near().in('kind', want.kinds).limit(400) : null,
       ]);
       const rows = got.flatMap((x) => (x?.data ?? []) as CatalogueRow[]);
       return [...new Map(rows.map((r) => [r.id, r])).values()]
@@ -147,7 +147,7 @@ function catalogueSource(user: SupabaseClient, fetchedAt: string) {
       // Words from the parser are letters and digits only, so no wildcard can come in.
       for (const w of want.values) query = query.ilike('name', `%${w.replace(/[^a-z0-9]/gi, '')}%`);
     else query = query.in(want.column, want.values);
-    const r = await query.limit(60);
+    const r = await query.limit(400);
     return ((r.data ?? []) as CatalogueRow[])
       .filter((row) => !want.name || want.name.test(row.name))
       .map((row) => candidateFromCatalogue(row, fetchedAt, photo))

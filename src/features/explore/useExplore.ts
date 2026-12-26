@@ -8,6 +8,7 @@ import {
   discoverTab,
   judge,
   matchesExplore,
+  surprises,
   type DiscoverTab,
   type ExploreFilters,
   type FriendSummary,
@@ -187,8 +188,21 @@ export function useExplore(
     () => (result?.items ?? []).filter((j) => !isHiddenCard(j.card, hidden.set)),
     [result, hidden.set],
   );
+  /** Only the most unusual, for the wheel. */
+  const wheel = useMemo(
+    () =>
+      judged
+        ? surprises(
+            judged.all.filter((j) => !isHiddenCard(j.card, hidden.set)),
+            judged.ctx,
+            judged.seen,
+          )
+        : [],
+    [judged, hidden.set],
+  );
   return {
     items,
+    surprises: wheel,
     layers: layers.map((l) => ({
       ...l,
       items: l.items.filter((j) => !isHiddenCard(j.card, hidden.set)),

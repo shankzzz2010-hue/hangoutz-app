@@ -64,7 +64,7 @@ export function sgDay(iso: string): string {
   return new Date(Date.parse(iso) + 8 * 3600_000).toISOString().slice(0, 10);
 }
 
-/** The note "Plan with AI" saves with a stop: what it is, how long, and the estimated price. */
+/** The note the day planner saves with a stop: what it is, how long, and the estimated price. */
 export function stopNote(kind: string, minutes: number, cost: CostRange | null): string {
   let price = '';
   if (cost?.max === 0) price = ' · free';

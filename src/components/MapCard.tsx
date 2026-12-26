@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { PlacePinMap } from '@/features/map/PlacePinMap';
-import { openInMaps } from '@/lib/share';
+import { openMap } from '@/features/map/openMap';
 import { space } from '@/theme';
 
 import { Card } from './Card';
@@ -19,7 +19,7 @@ type Props = {
   detail?: string | null;
 };
 
-/** Where it is: a pin on the map, the address, and one button out to the phone's maps app. */
+/** Where it is: a pin on the map, the address, and one button for Google Maps, opened here. */
 export function MapCard({ id, name, address, lat, lng, detail }: Props) {
   return (
     <Card variant="paper" padding={0} contentStyle={styles.card}>
@@ -37,11 +37,11 @@ export function MapCard({ id, name, address, lat, lng, detail }: Props) {
           </Text>
         ) : null}
         <PillButton
-          label="Open in Maps"
+          label="Google Maps"
           size="sm"
           variant="ink"
           iconLeft={Navigation}
-          onPress={() => openInMaps(name, lat, lng)}
+          onPress={() => openMap({ name, address, lat, lng })}
           style={styles.start}
         />
       </View>

@@ -132,7 +132,14 @@ export const requirementsSchema = z.object({
   /** When they want to be done, if they said. */
   endTime: hhmm.optional(),
   group: z.number().int().min(1).max(30).optional(),
-  budgetPerPerson: z.object({ max: z.number().min(0).max(5000), hard: z.boolean() }).optional(),
+  budgetPerPerson: z
+    .object({
+      max: z.number().min(0).max(5000),
+      hard: z.boolean(),
+      /** From this much: "$60 to $100" is not after the cheapest place. */
+      min: z.number().min(0).max(5000).optional(),
+    })
+    .optional(),
   transport: z.enum(['public', 'walk', 'drive']),
   slots: z.array(slotSchema).max(8),
   /** Hard for every meal: halal, vegetarian, vegan. */
@@ -238,6 +245,8 @@ export type Candidate = {
   amenities?: Amenities;
   /** Each thing in this person's note, and what is known about it here. */
   met?: Met[];
+  /** Hearts on Hangoutz: friends coming or not, and everyone else. Counts, never names. */
+  likes?: { friends: number; people: number };
   cuisineProv: Provenance | null;
   /** The mall this venue is proven to be inside, and how it was proven. */
   mallId: string | null;

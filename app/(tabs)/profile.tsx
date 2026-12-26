@@ -17,6 +17,7 @@ import {
   FileText,
   ListingTile,
   Lock,
+  MessageCircle,
   LogOut,
   MapPin,
   Overline,
@@ -404,6 +405,12 @@ export default function ProfileTab() {
             icon={FileText}
             label="Terms of Use"
             onPress={() => router.push('/legal/terms')}
+          />
+          <LinkRow
+            icon={MessageCircle}
+            label="Contact us"
+            caption="Report harm, ask about your data, or say hello"
+            onPress={() => router.push('/legal/contact')}
           />
           <LinkRow
             icon={FileText}

@@ -12,6 +12,7 @@ import {
   ChipGroup,
   Heart,
   LayoutGrid,
+  ListOrdered,
   MapPin,
   PageContainer,
   Pencil,
@@ -32,6 +33,8 @@ import { WithTabs } from '@/features/nav/WithTabs';
 import { isTown, useDraft } from '@/features/planpage/draftStore';
 import { useFriendTastes } from '@/features/planpage/friendTastes';
 import { FinalRow, openPhotos, OptionTile } from '@/features/planpage/OptionTile';
+import { moved, Mover, OrderSheet } from '@/features/planpage/Reorder';
+import { useStartNearMe } from '@/features/planpage/startNearMe';
 import { SwipeCard } from '@/features/planpage/SwipeCard';
 import { backend, type AiDraft } from '@/lib/backend';
 import { palette, radius, space, useTheme } from '@/theme';
@@ -55,12 +58,21 @@ export default function PickScreen() {
   );
 }
 
+/** How many places show at first, and how many each tap on the plus adds. */
+const PAGE = 20;
+
 /** Where each person sets off from. Looked up for this plan, kept in memory only. */
 function useFrom(draft: AiDraft) {
   const others = useDraft((s) => s.others);
-  const known = others
-    .map((o, i) => ({ name: o.name.trim() || `Friend ${i + 1}`, area: o.area.trim() }))
-    .filter((o) => isTown(o.area));
+  const typed = useDraft((s) => s.from).trim();
+  const start = draft.plan.start;
+  const known = [
+    // Said after the plan was made: looked up here, so the nearest places can come first.
+    ...(!start && isTown(typed) ? [{ name: 'You', area: typed }] : []),
+    ...others
+      .map((o, i) => ({ name: o.name.trim() || `Friend ${i + 1}`, area: o.area.trim() }))
+      .filter((o) => isTown(o.area)),
+  ];
   const q = useQuery({
     queryKey: ['pick-from', known],
     queryFn: () =>
@@ -82,7 +94,6 @@ function useFrom(draft: AiDraft) {
     staleTime: Infinity,
     gcTime: 0,
   });
-  const start = draft.plan.start;
   return [
     ...(start ? [{ name: 'You', lat: start.lat, lng: start.lng }] : []),
     ...(q.data ?? []).filter((x): x is NonNullable<typeof x> => !!x),
@@ -103,11 +114,21 @@ function Pick({ draft }: { draft: AiDraft }) {
   const insets = useSafeAreaInsets();
   const st = useDraft();
   const { swipes, films, others, best, settled } = st;
-  const { stops } = draft.plan;
+  const { order } = st;
+  const stops = useMemo(
+    () =>
+      order.length
+        ? [...draft.plan.stops].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+        : draft.plan.stops,
+    [draft.plan.stops, order],
+  );
   const from = useFrom(draft);
   const [busy, setBusy] = useState<null | 'more' | 'plan'>(null);
   const [flying, setFlying] = useState<'yes' | 'no' | null>(null);
   const [view, setView] = useState<'all' | 'swipe'>('all');
+  const [shown, setShown] = useState<Record<string, number>>({});
+  const [ordering, setOrdering] = useState(false);
+  const nearMe = useStartNearMe();
 
   const byId = useMemo(
     () => new Map(stops.flatMap((s) => aiPlanner.cardsOf(s)).map((c) => [c.id, c])),
@@ -152,6 +173,29 @@ function Pick({ draft }: { draft: AiDraft }) {
       placeAsked: !!slotOf(s)?.container,
     };
     return { cards: aiPlanner.orderDeck(aiPlanner.cardsOf(s), ctx), ctx };
+  };
+
+  /** Why each of the first few is worth a look. How far it is comes first, always. */
+  const reasonsFor = (
+    s: aiPlanner.Stop,
+    c: Candidate,
+    after: Candidate | null,
+    all: readonly Candidate[],
+  ) => {
+    const points = from.length ? from : after ? [after] : [];
+    const far = aiPlanner.farFor(c, points);
+    return aiPlanner.cardReasons(c, {
+      from,
+      after,
+      nearest: from.length > 0 && all.every((x) => aiPlanner.farFor(x, points) >= far),
+      sport: aiPlanner.isSport(slotOf(s)),
+    });
+  };
+  /** The day in another order. What was liked and chosen stays with its activity. */
+  const arrange = (ids: string[]) => {
+    const now = stop?.id;
+    st.arrange(ids);
+    if (now) st.goTo(ids.filter((x) => !settled.includes(x)).indexOf(now));
   };
 
   /** Looks again round the last place liked, when what is here is far away, or for more to see. */
@@ -281,6 +325,8 @@ function Pick({ draft }: { draft: AiDraft }) {
 
   const count = stop ? liked(stop.id).length : 0;
   const slot = stop ? slotOf(stop) : null;
+  const many = stop ? (shown[stop.id] ?? PAGE) : PAGE;
+  const rest = Math.max(0, (deck?.cards.length ?? 0) - many);
   const nextStop = open[step + 1];
   return (
     <View style={styles.fill}>
@@ -326,21 +372,44 @@ function Pick({ draft }: { draft: AiDraft }) {
                 </Text>
                 <Text tone="secondary">
                   {view === 'all'
-                    ? `${deck.cards.length === 1 ? 'One place fits' : `All ${deck.cards.length} places that fit`}. Tap every one you like. You choose the best one at the end.`
+                    ? `${deck.cards.length === 1 ? 'One place fits' : `${deck.cards.length} places that fit, best first`}. Tap every one you like. You choose the best one at the end.`
                     : 'Swipe left if you like it, right if you don’t.'}
                 </Text>
                 <NoteLine slot={slot} />
+                {from.length || slot?.container ? null : (
+                  <PillButton
+                    size="sm"
+                    variant="ghost"
+                    iconLeft={MapPin}
+                    label="Show what’s nearest to me"
+                    onPress={() => void nearMe()}
+                    style={styles.start}
+                  />
+                )}
               </View>
-              <ChipGroup
-                options={[
-                  { value: 'all', label: 'See them all', icon: LayoutGrid },
-                  { value: 'swipe', label: 'Swipe', icon: Heart },
-                ]}
-                selected={[view]}
-                multiple={false}
-                accessibilityLabel="How to look through them"
-                onChange={(v) => v[0] && setView(v[0] as 'all' | 'swipe')}
-              />
+              <View style={styles.head}>
+                <ChipGroup
+                  options={[
+                    { value: 'all', label: 'See them all', icon: LayoutGrid },
+                    { value: 'swipe', label: 'Swipe', icon: Heart },
+                  ]}
+                  selected={[view]}
+                  multiple={false}
+                  accessibilityLabel="How to look through them"
+                  onChange={(v) => v[0] && setView(v[0] as 'all' | 'swipe')}
+                />
+                {stops.length > 1 ? (
+                  <PillButton
+                    size="sm"
+                    variant="ghost"
+                    iconLeft={ListOrdered}
+                    label="Order"
+                    accessibilityLabel="Change the order of the day"
+                    onPress={() => setOrdering(true)}
+                    disabled={!!busy}
+                  />
+                ) : null}
+              </View>
               {slot?.kind === 'movie' && (!slot.title || films[stop.id]) ? (
                 <Films
                   date={draft.plan.date}
@@ -351,12 +420,17 @@ function Pick({ draft }: { draft: AiDraft }) {
               {view === 'all' ? (
                 <>
                   <View style={styles.grid}>
-                    {deck.cards.map((c) => (
+                    {deck.cards.slice(0, many).map((c, i) => (
                       <OptionTile
                         key={c.id}
                         c={c}
                         type={said({ ...stop, candidate: c })}
                         near={deck.ctx.after ? nearLine(deck.ctx.after as Candidate, c) : null}
+                        why={
+                          i < aiPlanner.WHY_CARDS
+                            ? reasonsFor(stop, c, deck.ctx.after as Candidate | null, deck.cards)
+                            : []
+                        }
                         on={swipes.some(
                           (x) => x.stopId === stop.id && x.candidateId === c.id && x.yes,
                         )}
@@ -369,13 +443,21 @@ function Pick({ draft }: { draft: AiDraft }) {
                     size="sm"
                     variant="ghost"
                     iconLeft={Plus}
-                    label={busy === 'more' ? 'Looking…' : 'Find more places'}
-                    disabled={!!busy}
-                    onPress={() =>
-                      void lookAgain(stop).then(
-                        (ok) => ok || toast('That’s every place we could find for this one.'),
-                      )
+                    label={
+                      rest
+                        ? `Show ${Math.min(PAGE, rest)} more`
+                        : busy === 'more'
+                          ? 'Looking…'
+                          : 'Find more places'
                     }
+                    disabled={!!busy}
+                    onPress={() => {
+                      setShown((x) => ({ ...x, [stop.id]: many + PAGE }));
+                      if (!rest)
+                        void lookAgain(stop).then(
+                          (ok) => ok || toast('That’s every place we could find for this one.'),
+                        );
+                    }}
                     style={styles.centre}
                   />
                 </>
@@ -401,9 +483,7 @@ function Pick({ draft }: { draft: AiDraft }) {
                       facts={{
                         type: said({ ...stop, candidate: top }),
                         near: deck.ctx.after ? nearLine(deck.ctx.after as Candidate, top) : null,
-                        everyone: from.length
-                          ? `${from.map((f) => `${f.name} ${minutesTo(f, top)} min`).join(', ')} (estimates)`
-                          : null,
+                        why: reasonsFor(stop, top, deck.ctx.after as Candidate | null, deck.cards),
                         forWhom: ((who) =>
                           who.length
                             ? `Suits ${who.map((i) => people[i]!.name).join(' and ')}`
@@ -440,8 +520,8 @@ function Pick({ draft }: { draft: AiDraft }) {
                     size="sm"
                     variant="ghost"
                     iconLeft={MapPin}
-                    label="Photos on Google Maps"
-                    accessibilityLabel={`Photos of ${top.name} on Google Maps`}
+                    label="See it on Google Maps"
+                    accessibilityLabel={`${top.name} on Google Maps`}
                     onPress={() => openPhotos(top)}
                     style={styles.centre}
                   />
@@ -468,7 +548,7 @@ function Pick({ draft }: { draft: AiDraft }) {
                 </Text>
                 <Text tone="secondary">
                   {last.length > 1
-                    ? `One for each activity. As chosen now, getting between them takes about ${between} min in all.`
+                    ? `One for each activity, and the arrows change their order. As it is now, getting between them takes about ${between} min in all.`
                     : 'One of the places you liked.'}
                 </Text>
               </View>
@@ -478,12 +558,29 @@ function Pick({ draft }: { draft: AiDraft }) {
                     <Text variant="h3" accessibilityRole="header" style={styles.flex}>
                       {`${stops.indexOf(s) + 1}. ${said(s)}`}
                     </Text>
+                    {stops.length > 1 ? (
+                      <Mover
+                        name={said(s)}
+                        index={stops.indexOf(s)}
+                        count={stops.length}
+                        disabled={!!busy}
+                        onMove={(by) =>
+                          st.arrange(
+                            moved(
+                              stops.map((x) => x.id),
+                              stops.indexOf(s),
+                              by,
+                            ),
+                          )
+                        }
+                      />
+                    ) : null}
                     {settled.includes(s.id) ? null : (
                       <PillButton
                         size="sm"
                         variant="ghost"
                         iconLeft={Pencil}
-                        label="See all again"
+                        label={wide ? 'See all again' : 'See all'}
                         accessibilityLabel={`See every place for ${said(s)} again`}
                         onPress={() => go(open.indexOf(s))}
                         disabled={!!busy}
@@ -508,6 +605,7 @@ function Pick({ draft }: { draft: AiDraft }) {
                                 : 'Our pick of these'
                               : null
                         }
+                        why={reasonsFor(s, c, near, cards)}
                         onPress={() => st.choose(s.id, c.id)}
                       />
                     ))}
@@ -519,6 +617,16 @@ function Pick({ draft }: { draft: AiDraft }) {
           <View style={styles.foot} />
         </PageContainer>
       </Screen>
+      {ordering ? (
+        <OrderSheet
+          items={stops.map((s) => ({ id: s.id, name: said(s) }))}
+          onClose={() => setOrdering(false)}
+          onDone={(ids) => {
+            arrange(ids);
+            setOrdering(false);
+          }}
+        />
+      ) : null}
       <View
         pointerEvents="box-none"
         style={[styles.sticky, { bottom: FLOATING_SPACE + Math.max(insets.bottom, 0) - space.sm }]}
@@ -562,6 +670,7 @@ function Pick({ draft }: { draft: AiDraft }) {
                   : 'Skip. Hangoutz picks this one'
               }
               onPress={() => go(step + 1)}
+              style={styles.centre}
               disabled={!!busy}
             />
           ) : (
@@ -570,6 +679,7 @@ function Pick({ draft }: { draft: AiDraft }) {
               iconLeft={Check}
               label={busy === 'plan' ? 'Working out times…' : 'See my plan'}
               onPress={() => void finish()}
+              style={styles.centre}
               disabled={!!busy}
             />
           )}
@@ -733,6 +843,7 @@ const styles = StyleSheet.create({
   tight: { gap: space.xs },
   gap: { gap: space.md },
   flex: { flex: 1, minWidth: 0 },
+  start: { alignSelf: 'flex-start' },
   centre: { alignSelf: 'center' },
   middle: { textAlign: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, justifyContent: 'center' },

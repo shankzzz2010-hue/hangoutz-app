@@ -31,7 +31,7 @@ import { backend, UserFacingError, type PlanAction, type PublicPlan } from '@/li
 import { APP_NAME, PUBLIC_WEB_URL, STORE_LINKS } from '@/lib/config';
 import { getGuestName, getGuestToken, setGuestName } from '@/lib/guest';
 import { usePublicPlan } from '@/lib/queries';
-import { openInMaps } from '@/lib/share';
+import { openMap } from '@/features/map/openMap';
 import { useNow } from '@/lib/useNow';
 import { palette, space } from '@/theme';
 
@@ -227,12 +227,10 @@ function VoteBody({
           ) : null}
           {first.location.lat != null && first.location.lng != null ? (
             <PillButton
-              label="Open in Maps"
+              label="Google Maps"
               variant="ink"
               iconLeft={Navigation}
-              onPress={() =>
-                openInMaps(first.location.name, first.location.lat!, first.location.lng!)
-              }
+              onPress={() => openMap(first.location)}
               style={styles.start}
             />
           ) : null}

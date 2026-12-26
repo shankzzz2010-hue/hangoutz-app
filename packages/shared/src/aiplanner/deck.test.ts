@@ -4,13 +4,16 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import {
+  cardReasons,
   cardsOf,
   completeWhere,
+  farFor,
   isNearTheRest,
   isSettled,
   needsMore,
   orderDeck,
   suits,
+  WHY_CARDS,
 } from './deck.ts';
 import { applyEdit, EditError } from './edit.ts';
 import { openPlacesFrom, rowsFromFile, type OpenPlacesFile } from './open.ts';
@@ -159,6 +162,8 @@ describe('turning swipes into the day', () => {
     const d = await day();
     const s = d.plan.stops.at(-1)!;
     const near = { lat: 1.353, lng: 103.944 };
+    // Everything here fits on one plan now, so start as if only the first few had been kept.
+    s.alternatives = s.alternatives.filter((c) => distanceKm(near, c) > 5).slice(0, 3);
     const out = await editPlan(d.plan, d.requirements, { op: 'more', stopId: s.id, near }, deps());
     const now = out.plan.stops.at(-1)!;
     expect(now.candidate.id).toBe(s.candidate.id);
@@ -223,5 +228,63 @@ describe('ways to get there', () => {
       )) as unknown as typeof fetch;
     const got = await wayOptions({ lat: 1.333, lng: 103.742 }, { lat: 1.345, lng: 103.75 }, '2026-12-26', '10:00', async () => 't', '', f); // prettier-ignore
     expect(got.map((l) => l.segments?.[0]?.line ?? l.mode)).toEqual(['66', '105', 'walk', 'drive']);
+  });
+});
+
+describe('a broad list with reasons (ADR-079)', () => {
+  const home = { lat: 1.3151, lng: 103.7654 }; // Clementi
+  const plan = async (steps: { what: string; note?: string }[]) => {
+    const r = await generate('', deps(), { steps, date: '2026-12-27' });
+    if (r.kind !== 'plan') throw new Error('expected a plan');
+    return r;
+  };
+  it('finds many different answers to "run": open air, tracks and gyms', async () => {
+    const r = await plan([{ what: 'run' }]);
+    const cards = orderDeck(cardsOf(r.plan.stops[0]!), { from: [home] });
+    expect(cards.length).toBeGreaterThan(60);
+    const lanes = new Set(cards.slice(0, 20).map((c) => c.lane));
+    expect(lanes.size).toBeGreaterThanOrEqual(3);
+    // No chain fills the first screen.
+    expect(cards.slice(0, 10).filter((c) => /^Anytime/.test(c.name)).length).toBeLessThanOrEqual(1);
+  });
+  it('knows every open cinema for "movie"', async () => {
+    const r = await plan([{ what: 'movie' }]);
+    expect(cardsOf(r.plan.stops[0]!).length).toBeGreaterThan(18);
+  });
+  it('puts what the note asks for ahead of a shorter walk', async () => {
+    const r = await plan([{ what: 'run', note: 'outdoors' }]);
+    const cards = orderDeck(cardsOf(r.plan.stops[0]!), { from: [home] });
+    expect(cards.slice(0, 6).every((c) => c.met?.[0]?.state !== 'no')).toBe(true);
+  });
+  it('always says how far the first ten are, nearest first of all, for one and for two', async () => {
+    const r = await plan([{ what: 'korean food' }]);
+    const both = [
+      { name: 'You', ...home },
+      { name: 'Ben', lat: 1.3, lng: 103.8 },
+    ];
+    for (const from of [both.slice(0, 1), both]) {
+      const cards = orderDeck(cardsOf(r.plan.stops[0]!), { from });
+      const nearest = cards.reduce((a, b) => (farFor(b, from) < farFor(a, from) ? b : a));
+      expect(cards.indexOf(nearest)).toBeLessThan(3);
+      for (const c of cards.slice(0, WHY_CARDS)) {
+        const why = cardReasons(c, { from, nearest: c === nearest });
+        expect(why[0]!.key).toBe('near');
+        expect(why[0]!.text).toMatch(/\d+ min/);
+      }
+      expect(cardReasons(nearest, { from, nearest: true })[0]!.text).toMatch(
+        from.length === 1 ? /^Nearest to you/ : /^Nearest to both of you/,
+      );
+    }
+  });
+  it('keeps the order the activities were moved into', async () => {
+    const d = await day();
+    const ids = d.plan.stops.map((s) => s.id);
+    const turned = [ids[1]!, ids[0]!, ...ids.slice(2)];
+    const picks = turned.map((stopId) => ({
+      stopId,
+      candidateId: d.plan.stops.find((s) => s.id === stopId)!.candidate.id,
+    }));
+    const out = await applyEdit(d.plan, d.requirements, { op: 'choose', picks }, deps());
+    expect(out.plan.stops.map((s) => s.id)).toEqual(turned);
   });
 });

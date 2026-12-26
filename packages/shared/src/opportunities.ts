@@ -370,6 +370,8 @@ export type OpportunitySummary = ListingTiming & {
   /** A 640px copy for cards (`thumbs/<image_path>`), when one is made; fall back to imageUrl. */
   imageThumbUrl?: string | null;
   imageCredit: string | null;
+  /** The person who posted it added the picture, so it can be reported. */
+  photoAdded?: boolean;
   /** The photo's Commons file page, linked from the credit. */
   imageSourceUrl: string | null;
   /** The photo shows the kind of event, not this one; the app labels it "Representative photo". */

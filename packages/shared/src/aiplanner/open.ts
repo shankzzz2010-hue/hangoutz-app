@@ -35,6 +35,7 @@ export type OpenPlacesArgs = {
   p_postals: string[] | null;
   p_street: string | null;
   p_pattern: string | null;
+  p_limit?: number;
 };
 
 const EATING = ['restaurant', 'cafe', 'food_court'];
@@ -56,6 +57,7 @@ export function openPlacesArgs(q: CandidateQuery): OpenPlacesArgs[] {
     p_lat: q.lat,
     p_lng: q.lng,
     p_radius_m: Math.round(q.radiusM),
+    ...(q.limit ? { p_limit: q.limit } : {}),
     p_categories: null,
     p_kinds: null,
     p_words: null,
@@ -190,7 +192,7 @@ export function candidateFromOpenPlace(row: OpenPlaceRow, fetchedAt: string): Ca
 export function searchOpenPlaces(
   rows: readonly OpenPlaceRow[],
   a: OpenPlacesArgs,
-  limit = 80,
+  limit = a.p_limit ?? 80,
 ): OpenPlaceRow[] {
   const d = a.p_radius_m / 111_000;
   const re = a.p_pattern ? new RegExp(a.p_pattern.replace(/\\y/g, '\\b')) : null;

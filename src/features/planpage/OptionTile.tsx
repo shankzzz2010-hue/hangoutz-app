@@ -5,20 +5,21 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Check, Heart, MapPin, PillButton, PressableScale, Text } from '@/components';
-import { googleMapsSearchUrl, googlePlaceUrl, openExternalUrl } from '@/lib/share';
+import { openMap } from '@/features/map/openMap';
 import { palette, radius, space, useTheme } from '@/theme';
 
 import { costOf } from './draftPage';
 import { MetList } from './MetList';
 import { STOP_ICON, stopWash } from './PlanPage';
+import { WhyList } from './WhyList';
 import { stars } from './StopSheet';
 
 export const openPhotos = (c: aiPlanner.Candidate) =>
-  openExternalUrl(
-    c.provider === 'google_places'
-      ? googlePlaceUrl(c.providerId, c.name)
-      : googleMapsSearchUrl(`${c.name} ${c.address ?? 'Singapore'}`),
-  );
+  openMap({
+    name: c.name,
+    address: c.address,
+    ...(c.provider === 'google_places' ? { googleId: c.providerId } : {}),
+  });
 
 /** The place's own photo, or its colour and icon. */
 export function PlaceArt({ c, height }: { c: aiPlanner.Candidate; height: number }) {
@@ -48,6 +49,7 @@ export function OptionTile({
   c,
   type,
   near,
+  why = [],
   on,
   basis,
   onPress,
@@ -55,6 +57,8 @@ export function OptionTile({
   c: aiPlanner.Candidate;
   type: string;
   near: string | null;
+  /** For the first few: what is good about it, in gold. */
+  why?: readonly aiPlanner.Why[];
   on: boolean;
   basis: `${number}%`;
   onPress: () => void;
@@ -78,7 +82,7 @@ export function OptionTile({
           accessibilityRole="checkbox"
           accessibilityState={{ checked: on }}
           aria-checked={on}
-          accessibilityLabel={`${c.name}. ${[type, cost, near].filter(Boolean).join(', ')}`}
+          accessibilityLabel={`${c.name}. ${[type, cost, ...(why.length ? why.map((w) => w.text) : [near])].filter(Boolean).join(', ')}`}
           style={styles.grow}
         >
           <View>
@@ -94,13 +98,19 @@ export function OptionTile({
             <Text variant="caption" tone="secondary">
               {[type, cost].filter(Boolean).join(' · ')}
             </Text>
-            {near ? (
+            <WhyList why={why} />
+            {near && !why.length ? (
               <Text variant="caption" tone="secondary">
                 {near}
               </Text>
             ) : null}
-            <MetList met={c.met} short />
-            {rated || c.attribution ? (
+            <MetList
+              met={
+                why.length ? c.met?.filter((m) => m.state === 'no' || m.state === 'unknown') : c.met
+              }
+              short
+            />
+            {(rated && !why.some((w) => w.key === 'google')) || (!rated && c.attribution) ? (
               <Text variant="caption" tone="secondary">
                 {rated ?? c.attribution}
               </Text>
@@ -111,8 +121,8 @@ export function OptionTile({
           size="sm"
           variant="ghost"
           iconLeft={MapPin}
-          label="Photos"
-          accessibilityLabel={`Photos of ${c.name} on Google Maps`}
+          label="Map"
+          accessibilityLabel={`${c.name} on Google Maps`}
           onPress={() => openPhotos(c)}
           style={styles.photos}
         />
@@ -128,12 +138,14 @@ export function FinalRow({
   near,
   on,
   best,
+  why = [],
   onPress,
 }: {
   c: aiPlanner.Candidate;
   type: string;
   near: string | null;
   on: boolean;
+  why?: readonly aiPlanner.Why[];
   /** Why it is the one we would take, when there is a choice. */
   best: string | null;
   onPress: () => void;
@@ -165,9 +177,12 @@ export function FinalRow({
         ) : null}
         <Text variant="bodyStrong">{c.name}</Text>
         <Text variant="caption" tone="secondary">
-          {[type, costOf(c.cost), near].filter(Boolean).join(' · ')}
+          {[type, costOf(c.cost), why.length ? null : near].filter(Boolean).join(' · ')}
         </Text>
-        <MetList met={c.met} />
+        <WhyList why={why} />
+        <MetList
+          met={why.length ? c.met?.filter((m) => m.state === 'no' || m.state === 'unknown') : c.met}
+        />
         {stars(c) ? (
           <Text variant="caption" tone="secondary">
             {stars(c)}

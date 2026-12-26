@@ -73,6 +73,31 @@ export function occasion(c: Candidate, slot: Slot, req: Requirements): number {
   return 1;
 }
 
+/** What sort of place it is, for telling neighbours in a list apart. */
+const sortOf = (c: Candidate) =>
+  c.lane != null ? `lane${c.lane}` : (c.cuisine[0] ?? c.tags?.[0] ?? c.category);
+
+/**
+ * Variety: the best one stays first, and after it no two of the same sort sit side by side while a
+ * different one nearly as good is waiting. Nothing is dropped; a place moves up a few spots at most.
+ */
+export function vary(list: readonly Scored[]): Scored[] {
+  const left = [...list];
+  const out: Scored[] = [];
+  const last: string[] = [];
+  while (left.length) {
+    const ahead = left.slice(0, 8);
+    const best = left[0]!.score;
+    let i = ahead.findIndex((s) => best - s.score <= 15 && !last.includes(sortOf(s.candidate)));
+    if (i < 0) i = 0;
+    const [next] = left.splice(i, 1);
+    out.push(next!);
+    last.push(sortOf(next!.candidate));
+    if (last.length > 2) last.shift();
+  }
+  return out;
+}
+
 /** Best first. Below 75 nothing is shown: fewer choices beat a list padded with near misses. */
 export function rank(
   cs: Candidate[],
@@ -126,5 +151,12 @@ export function rank(
   const against = (s: Scored) =>
     !!s.candidate.met?.some((m) => m.state === 'no' && /^(?:in|out)door$/.test(m.key));
   const right = all.filter((s) => !against(s));
-  return distinct(right.length ? right : all, !!slot.venue);
+  const pool = right.length ? right : all;
+  if (slot.venue) return distinct(pool, true);
+  // Every cinema counts: two of one chain show different films at different times.
+  const first = slot.kind === 'movie' ? pool : distinct(pool);
+  const heads = new Set(first);
+  // A chain's other branches come after everything else, a few of each, so they never crowd it.
+  const rest = pool.filter((s) => !heads.has(s));
+  return [...(slot.cuisine?.length || slot.dish || slot.kind === 'movie' ? first : vary(first)), ...rest]; // prettier-ignore
 }

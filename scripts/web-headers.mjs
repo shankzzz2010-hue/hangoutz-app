@@ -67,7 +67,8 @@ async function contentSecurityPolicy(indexHtml, supabaseUrl, pictures = '') {
       'https://api-open.data.gov.sg',
       gsi,
     ],
-    'frame-src': ["'self'", gsi],
+    // Google's embedded map, in the map sheet.
+    'frame-src': ["'self'", gsi, 'https://www.google.com', 'https://maps.google.com'],
     'worker-src': ["'self'", 'blob:'],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],

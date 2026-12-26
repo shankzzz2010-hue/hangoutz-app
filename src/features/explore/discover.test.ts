@@ -6,6 +6,7 @@ import {
   isOuting,
   judge,
   searchCards,
+  surprises,
   type DiscoverTab,
 } from '@kaki/shared';
 
@@ -221,5 +222,18 @@ describe('the front page (ADR-071)', () => {
       ),
     ).toEqual([]);
     expect(all.some((j) => j.card.name === 'Raffles Institution')).toBe(false);
+  });
+});
+
+describe('Surprise me', () => {
+  it('holds only unusual things with a reason, never two of the same and few of one kind', async () => {
+    const { all, ctx } = await explore({}, 'you');
+    const got = surprises(all, ctx);
+    expect(got.length).toBeGreaterThan(16);
+    expect(got.every((s) => s.why.length > 5 && !isCommon(s.judged.card))).toBe(true);
+    expect(new Set(got.map((s) => s.judged.card.key)).size).toBe(got.length);
+    const skip = new Set([got[0]!.judged.card.key]);
+    expect(surprises(all, ctx, skip).some((s) => skip.has(s.judged.card.key))).toBe(false);
+    if (process.env.SHOW) console.log(got.map((s) => `${s.judged.card.name}: ${s.why}`).join('\n'));
   });
 });

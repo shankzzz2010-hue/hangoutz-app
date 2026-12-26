@@ -22,6 +22,7 @@ export type DayFrame = {
   startTime?: string | null;
   endTime?: string | null;
   budget?: number | null;
+  budgetFrom?: number | null;
   group?: number | null;
 };
 export const MAX_STEPS = 8;
@@ -58,6 +59,20 @@ function slotsOf(step: Step, now: Date, malls: readonly MallRecord[]): Slot[] {
   // "a walk in a park", "beach picnic": any park will do. "run jurong lake gardens": that one.
   const place = where || rest;
   const plain = place.replace(/^(?:a|an|the|any|some)\s+/i, '');
+  // "Run" with no place: parks, tracks and gyms, wherever they are. A note narrows it.
+  if (act && !place && /^(?:run|jog)/i.test(verb))
+    return [
+      {
+        id: 'x',
+        order: 0,
+        kind: 'activity',
+        title: 'Run',
+        query: 'run',
+        activity: 'running',
+        containerHardness: 'soft',
+        userRequested: true,
+      },
+    ];
   if (act && (GENERIC.test(plain) || (!place && ON_FOOT.test(verb)))) {
     const any = parseRules(plain || 'park', now, malls).slots[0];
     const said = `${verb} in a ${plain || 'park'}`;
@@ -290,7 +305,19 @@ export function withFrame(req: Requirements, frame: DayFrame = {}): Requirements
     ...req,
     ...(frame.startTime ? { startTime: frame.startTime } : {}),
     ...(frame.endTime ? { endTime: frame.endTime } : {}),
-    ...(frame.budget != null ? { budgetPerPerson: { max: frame.budget, hard: true } } : {}),
+    // "$100 and up" has no top: it only says a treat is welcome.
+    ...(frame.budget == null && frame.budgetFrom
+      ? { budgetPerPerson: { max: 5000, min: frame.budgetFrom, hard: false } }
+      : {}),
+    ...(frame.budget != null
+      ? {
+          budgetPerPerson: {
+            max: frame.budget,
+            hard: true,
+            ...(frame.budgetFrom ? { min: frame.budgetFrom } : {}),
+          },
+        }
+      : {}),
     ...(frame.group ? { group: Math.min(30, Math.max(1, frame.group)) } : {}),
   };
 }

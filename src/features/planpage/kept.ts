@@ -26,6 +26,7 @@ export type KeptPlan = {
   startTime: string | null;
   endTime: string | null;
   budget: number | null;
+  budgetFrom?: number | null;
   /** When the first stop starts, so the day opens again at the same hour. */
   begins: string | null;
   /** Empty until places were picked. */
@@ -58,7 +59,7 @@ export function keptStops(d: AiDraft): KeptStop[] {
 export const keep = (
   id: string,
   d: AiDraft,
-  asked: Pick<KeptPlan, 'steps' | 'startTime' | 'endTime' | 'budget'>,
+  asked: Pick<KeptPlan, 'steps' | 'startTime' | 'endTime' | 'budget' | 'budgetFrom'>,
   picked: boolean,
 ): KeptPlan => ({
   id,
@@ -69,6 +70,7 @@ export const keep = (
   startTime: asked.startTime,
   endTime: asked.endTime,
   budget: asked.budget,
+  budgetFrom: asked.budgetFrom ?? null,
   begins: d.plan.stops[0]?.start ?? null,
   stops: picked ? keptStops(d) : [],
 });

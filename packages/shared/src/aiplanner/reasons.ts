@@ -122,7 +122,13 @@ export function buildReasons(
     out.push({ type: 'request_match', text: `You asked for ${slot.title}` });
   }
   for (const p of practical) out.push({ type: 'practical', text: p });
-  if (req.budgetPerPerson && c.cost && c.cost.max != null && c.cost.max <= req.budgetPerPerson.max)
+  if (
+    req.budgetPerPerson &&
+    req.budgetPerPerson.max < 5000 &&
+    c.cost &&
+    c.cost.max != null &&
+    c.cost.max <= req.budgetPerPerson.max
+  )
     out.push({ type: 'practical', text: `Fits your $${req.budgetPerPerson.max} budget` });
   return out.slice(0, 2);
 }

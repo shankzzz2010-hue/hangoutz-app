@@ -16,30 +16,25 @@ type Props = {
 };
 
 /**
- * Placeholder mark: two rounded strokes (two people's paths) curving in from below and
- * meeting at one point (the place). Swap this file to change the logo everywhere.
+ * The founder's logo (2026-12-26): two friends reaching out to each other, which makes an H. Drawn
+ * on the grid of his picture. `scripts/generate-icons.js` has the same shape for the app icons.
  */
 export function LogoMark({ size = 40, onDark }: Omit<Props, 'wordmark'>) {
   const surface = useSurface();
   const dark = onDark ?? isDarkSurface(surface);
   const fg = dark ? palette.white : palette.ink;
   return (
-    <Svg width={size} height={size} viewBox="0 0 48 48">
+    <Svg width={size} height={size} viewBox="360 352 533 533">
+      <Circle cx={437} cy={422.5} r={70.5} fill={fg} />
       <Path
-        d="M9 42 C 9 28, 15 20, 24 17"
-        stroke={fg}
-        strokeWidth={6}
-        strokeLinecap="round"
-        fill="none"
+        d="M375 573A62 62 0 0 1 498 573V598H601A26 26 0 0 1 601 650H518A20 20 0 0 0 498 670V824A61.5 61.5 0 0 1 375 824Z"
+        fill={fg}
       />
+      <Circle cx={817} cy={422.5} r={70.5} fill={palette.signal} />
       <Path
-        d="M39 42 C 39 28, 33 20, 24 17"
-        stroke={palette.signal}
-        strokeWidth={6}
-        strokeLinecap="round"
-        fill="none"
+        d="M879 573A62 62 0 0 0 756 573V598H653A26 26 0 0 0 653 650H736A20 20 0 0 1 756 670V824A61.5 61.5 0 0 0 879 824Z"
+        fill={palette.signal}
       />
-      <Circle cx={24} cy={8} r={4.5} fill={palette.signal} />
     </Svg>
   );
 }

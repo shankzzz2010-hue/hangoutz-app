@@ -3,8 +3,6 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
-  ArrowDown,
-  ArrowUp,
   Card,
   Minus,
   PageContainer,
@@ -18,6 +16,7 @@ import {
   useToast,
 } from '@/components';
 import { errorMessage, QueryView } from '@/components/QueryState';
+import { Mover } from '@/features/planpage/Reorder';
 import { LocationField } from '@/features/plans/LocationField';
 import { editableStops, moveStop, shiftTime } from '@/features/plans/editStops';
 import { formatDay, formatTime } from '@/features/plans/time';
@@ -146,7 +145,17 @@ function Editor({ plan }: { plan: PlanDetail }) {
       </Text>
       {stops.map((st, i) => (
         <Card key={`${st.location.name}-${i}`} variant="paper" contentStyle={styles.gapSm}>
-          <Text variant="h3">{st.location.name}</Text>
+          <View style={styles.head}>
+            <Text variant="h3" style={styles.flex}>
+              {`${i + 1}. ${st.location.name}`}
+            </Text>
+            <Mover
+              name={st.location.name}
+              index={i}
+              count={stops.length}
+              onMove={(by) => setStops((s) => moveStop(s, i, by))}
+            />
+          </View>
           {st.location.address ? (
             <Text variant="caption" tone="secondary">
               {st.location.address}
@@ -209,22 +218,6 @@ function Editor({ plan }: { plan: PlanDetail }) {
               />
             ) : null}
             <PillButton
-              label="Earlier"
-              size="sm"
-              variant="ghost"
-              iconLeft={ArrowUp}
-              disabled={i === 0}
-              onPress={() => setStops((s) => moveStop(s, i, -1))}
-            />
-            <PillButton
-              label="Later"
-              size="sm"
-              variant="ghost"
-              iconLeft={ArrowDown}
-              disabled={i === stops.length - 1}
-              onPress={() => setStops((s) => moveStop(s, i, 1))}
-            />
-            <PillButton
               label="Remove"
               size="sm"
               variant="ghost"
@@ -275,6 +268,8 @@ const styles = StyleSheet.create({
   gap: { gap: space.md },
   gapSm: { gap: space.xs },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.xs },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  flex: { flex: 1, minWidth: 0 },
   time: { borderRadius: radius.pill, paddingHorizontal: space.sm },
   bold: { fontWeight: '700' },
 });

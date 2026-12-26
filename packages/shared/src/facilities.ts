@@ -159,6 +159,7 @@ export type Met = { key: NeedKey; label: string; state: NeedState; text: string 
 export type Known = {
   lat: number;
   lng: number;
+  name?: string;
   category: string;
   tags?: readonly string[];
   indoor?: boolean | null;
@@ -168,12 +169,15 @@ export type Known = {
 };
 
 const OPEN_AIR = /^(?:park|national_park|beach|garden|botanical_garden|hiking_area|nature_reserve|nature_preserve|playground|dog_park|athletic_field|campground|picnic_ground|marina|state_park|city_park|lake|farm|trail)$/; // prettier-ignore
-const ROOFED = /^(?:gym|fitness_center|shopping_mall|movie_theater|museum|library|bowling_alley|art_gallery|restaurant|cafe|spa|karaoke|video_arcade|indoor_playground|yoga_studio|department_store|food_court|supermarket|book_store|coffee_shop|bakery)$/; // prettier-ignore
+const ROOFED = /^(?:gym|fitness_center|fitness_studio|boxing_gym|dance_studio|shopping_mall|movie_theater|museum|library|bowling_alley|art_gallery|restaurant|cafe|spa|karaoke|video_arcade|indoor_playground|yoga_studio|department_store|food_court|supermarket|book_store|coffee_shop|bakery)$/; // prettier-ignore
 
 /** Under a roof, in the open, or not known. Never a guess from a name. */
 export function underRoof(c: Known): boolean | null {
   if (c.indoor != null) return c.indoor;
-  const first = c.tags?.[0] ?? c.category;
+  // The broad types say nothing about a roof; the one after them does.
+  const tags = (c.tags ?? []).filter((t) => !/^(sport_or_fitness_facility|stadium_arena)$/.test(t));
+  const first = tags[0] ?? c.category;
+  if (/stadium$/.test(first)) return /\bindoor\b/i.test(c.name ?? '') ? null : false;
   if (OPEN_AIR.test(first) || c.category === 'park') return false;
   return ROOFED.test(first) || c.category === 'cinema' || c.category === 'museum' ? true : null;
 }

@@ -530,9 +530,24 @@ const TRACKS: ActivityLane = {
   not: 'skate|arena|gym|restaurant',
 };
 
+/** "Run" means anywhere you can run: a park, a track or a treadmill (founder, 2026-12-26). */
+const RUN_PARKS: ActivityLane = {
+  label: 'Parks and paths',
+  pk: 'park|coast|reserve',
+  k: 'park|national_park|hiking_trail',
+  name: '\\b(park connector|waterway|reservoir park)\\b',
+  not: 'car ?park|playground|theme|water ?park|skate|dog run|fitness corner|allotment|business park|industrial',
+};
+const RUN_GYMS: ActivityLane = {
+  label: 'Gyms with treadmills',
+  k: 'gym|fitness_center|fitness_centre',
+  name: '\\b(activesg gym|anytime fitness|fitness first|gymm?boxx|virgin active|snap fitness)\\b',
+  not: 'yoga|pilates|boxing|climb|boulder|crossfit|muay|spin|dance|kids|gymnast|ems|barre|swim',
+};
+
 export const ACTIVITIES: readonly Activity[] = [
   // Sport and movement
-  { key: 'running', label: 'Running', topic: 'sports_fitness', words: 'runs?|running|jog|jogs|jogging|running routes?|5k|10k|morning run|night run|run club|running clubs?|parkruns?|triathlons?|marathons?|half marathon|spartan( race)?|obstacle (course|race)s?', i: ['running', 'running_clubs'], also: [2, 3], lanes: [PARKRUN, RUN_SPOTS, { label: 'Running shops', name: '\\brunning (company|lab|shop)\\b' }, TRACKS] },
+  { key: 'running', label: 'Running', topic: 'sports_fitness', words: 'runs?|running|jog|jogs|jogging|running routes?|5k|10k|morning run|night run|run club|running clubs?|parkruns?|triathlons?|marathons?|half marathon|spartan( race)?|obstacle (course|race)s?', i: ['running', 'running_clubs'], also: [2], lanes: [PARKRUN, RUN_SPOTS, { label: 'Running shops', name: '\\brunning (company|lab|shop)\\b' }, TRACKS, RUN_PARKS, RUN_GYMS] },
   { key: 'trail_running', label: 'Trail running', topic: 'sports_fitness', words: 'trail runs?|trail running', i: ['trail_running'], also: [2], lanes: [{ label: 'Forest trails', picks: FOREST }, { label: 'Hills', picks: HILLS }, PARKRUN] },
   { key: 'gym', label: 'Gym', topic: 'sports_fitness', words: 'gyms?|work ?outs?|fitness|exercise|training|crossfit|hyrox|gymm?ing|working out|street work ?out', i: ['gym'], lanes: GYM_LANES },
   { key: 'strength', label: 'Strength training', topic: 'sports_fitness', words: 'lifting|weights|powerlifting|weight ?lifting', i: ['strength_training', 'personal_training'], also: [2], lanes: [{ label: 'Strength gyms', n: 'strength' }, { label: 'CrossFit & HYROX', n: 'crossfit' }, CLIMB, { label: 'Personal training', name: '\\bpersonal training\\b' }] },

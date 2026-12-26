@@ -137,6 +137,15 @@ export const parseRequest = async (text: string, deps: PlannerDeps): Promise<Rea
 const ORDERED =
   /\b(then|after(?:wards| that)?|before|followed by|(?:end|start|finish) (?:with|at|off)|finally|first)\b/i;
 
+/** Who likes it, in numbers, for the reasons on its card. */
+function withLikes(c: Candidate, s: SocialContext): Candidate {
+  const ids = [c.id, c.catalogueId];
+  const friends = new Set(s.hearts.filter((h) => ids.includes(h.candidateId)).map((h) => h.friendId)).size; // prettier-ignore
+  const by = s.liked?.get(c.id) ?? (c.catalogueId ? s.liked?.get(c.catalogueId) : undefined);
+  const people = by?.community ?? 0;
+  return friends || people ? { ...c, likes: { friends, people } } : c;
+}
+
 let counter = 0;
 const defaultId = () => `stop_${Date.now().toString(36)}_${(counter++).toString(36)}`;
 
@@ -582,6 +591,7 @@ export async function buildPlan(
       );
       continue;
     }
+    for (const r of ranked) r.candidate = withLikes(r.candidate, slotSocial);
     lists.push({ slot, ranked, social: slotSocial, kept: k, locked: i >= 0 });
     used.add(ranked[0]!.candidate.id);
     prev = ranked[0]!.candidate;
@@ -692,7 +702,7 @@ export async function buildPlan(
     lists.map(() => 0),
     leastTravel(lists, start, 6),
     leastTravel(lists, start, 2),
-    ...(req.budgetPerPerson ? [cheapestPicks(lists)] : []),
+    ...(req.budgetPerPerson && !req.budgetPerPerson.min ? [cheapestPicks(lists)] : []),
   ].filter((p) => {
     const k = p.join();
     if (
@@ -1060,7 +1070,9 @@ export async function moreChoices(
   const next: Plan = {
     ...plan,
     stops: plan.stops.map((s) =>
-      s.id === stopId ? { ...s, alternatives: [...s.alternatives, ...fresh].slice(0, 40) } : s,
+      s.id === stopId
+        ? { ...s, alternatives: [...s.alternatives, ...fresh].slice(0, KEPT_CHOICES) }
+        : s,
     ),
   };
   return { plan: next, requirements: req, verdict: validatePlan(next, req) };

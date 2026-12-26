@@ -106,6 +106,8 @@ import {
   type Person,
   type AppStats,
   type PhotoReportReason,
+  type PhotoToCheck,
+  type ContactAbout,
   type Place,
   type PlaceRef,
   type PlaceReview,
@@ -924,9 +926,29 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
         must(await sb.rpc('report_place_photo', { p_image: photoId, p_reason: reason }));
       },
       async photosToCheck() {
-        const { data, error } = await sb.rpc('admin_photo_reports');
+        const [{ data, error }, events] = await Promise.all([
+          sb.rpc('admin_photo_reports'),
+          sb.rpc('admin_listing_photo_reports'),
+        ]);
         if (error) return [];
-        return (
+        const ofEvents: PhotoToCheck[] = (
+          (events.data ?? []) as {
+            id: string;
+            title: string;
+            path: string;
+            hidden: boolean;
+            reasons: PhotoReportReason[];
+          }[]
+        ).map((r) => ({
+          id: r.id,
+          of: 'event',
+          placeName: r.title,
+          path: r.path,
+          url: `${storageBase}/listing-images/${r.path}`,
+          hidden: r.hidden,
+          reasons: r.reasons,
+        }));
+        const ofPlaces = (
           data as {
             id: string;
             place_name: string;
@@ -936,18 +958,27 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
           }[]
         ).map((r) => ({
           id: r.id,
+          of: 'place' as const,
           placeName: r.place_name,
           path: r.storage_path,
           url: `${storageBase}/place-photos/${r.storage_path}`,
           hidden: r.hidden,
           reasons: r.reasons,
         }));
+        return [...ofEvents, ...ofPlaces];
       },
       async decidePhoto(photo, keep) {
-        must(await sb.rpc('admin_photo_decide', { p_image: photo.id, p_keep: keep }));
+        const event = photo.of === 'event';
+        must(
+          event
+            ? await sb.rpc('admin_listing_photo_decide', { p_listing: photo.id, p_keep: keep })
+            : await sb.rpc('admin_photo_decide', { p_image: photo.id, p_keep: keep }),
+        );
         // Gone for good, not only out of sight: the picture's own address must stop working too.
         if (!keep && photo.path.startsWith('community/'))
-          await sb.storage.from('place-photos').remove([photo.path, `thumbs/${photo.path}`]);
+          await sb.storage
+            .from(event ? 'listing-images' : 'place-photos')
+            .remove([photo.path, `thumbs/${photo.path}`]);
       },
       async myHearts() {
         const id = await uid();
@@ -2095,6 +2126,37 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
         ) as { id: string };
         return { id: row.id };
       },
+      async myPhoto(id) {
+        const { data, error } = await sb.rpc('my_listing_photo', { p_listing: id });
+        return error ? null : (data as 'none' | 'up' | 'waiting' | null);
+      },
+      async addPhoto(id, photo) {
+        await uid();
+        const path = `community/${crypto.randomUUID()}.jpg`;
+        const box = sb.storage.from('listing-images');
+        const put = async (at: string, uri: string) => {
+          const bytes = await (await fetch(uri)).arrayBuffer();
+          const up = await box.upload(at, bytes, { contentType: 'image/jpeg', upsert: false });
+          if (up.error) fail(up.error, 'Could not add the photo. You can add 10 a day.');
+        };
+        let was: string | null = null;
+        try {
+          await put(path, photo.full);
+          await put(`thumbs/${path}`, photo.thumb);
+          was = must(await sb.rpc('add_listing_photo', { p_listing: id, p_path: path, p_doubt: photo.doubt })) as string | null; // prettier-ignore
+        } catch (e) {
+          await box.remove([path, `thumbs/${path}`]);
+          throw e;
+        }
+        if (was) await box.remove([was, `thumbs/${was}`]);
+      },
+      async removePhoto(id) {
+        const path = must(await sb.rpc('remove_listing_photo', { p_listing: id })) as string;
+        await sb.storage.from('listing-images').remove([path, `thumbs/${path}`]);
+      },
+      async reportPhoto(id, reason) {
+        must(await sb.rpc('report_listing_photo', { p_listing: id, p_reason: reason }));
+      },
       async mySubmissions() {
         await uid();
         const rows = must(await sb.rpc('my_submissions')) as {
@@ -3192,6 +3254,43 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
             url: r.url,
             isSample: r.is_sample,
           }));
+      },
+    },
+
+    contact: {
+      async send(m) {
+        must(
+          await sb.rpc('send_contact_message', {
+            p_about: m.about,
+            p_body: m.body,
+            p_reply_to: m.replyTo,
+            p_link: m.link,
+          }),
+        );
+      },
+      async waiting() {
+        const { data, error } = await sb.rpc('admin_contact_messages');
+        if (error) return [];
+        return (
+          data as {
+            id: string;
+            about: ContactAbout;
+            body: string;
+            reply_to: string;
+            link: string | null;
+            created_at: string;
+          }[]
+        ).map((r) => ({
+          id: r.id,
+          about: r.about,
+          body: r.body,
+          replyTo: r.reply_to,
+          link: r.link,
+          createdAt: r.created_at,
+        }));
+      },
+      async done(id) {
+        must(await sb.rpc('admin_contact_done', { p_id: id }));
       },
     },
 

@@ -17,21 +17,42 @@ type Props = {
   /** Where Back goes when there is no history (deep link straight into this screen). */
   fallback?: string;
   right?: ReactNode;
+  /** Title beside Back, for pages where the content should start at the top. */
+  inline?: boolean;
 };
 
 /** Back pill + optional overline and h1, for stack screens. */
-export function ScreenHeader({ title, overline, back = true, fallback = '/', right }: Props) {
+export function ScreenHeader({
+  title,
+  overline,
+  back = true,
+  fallback = '/',
+  right,
+  inline,
+}: Props) {
+  const go = () => (router.canGoBack() ? router.back() : router.replace(fallback as never));
+  if (inline && title)
+    return (
+      <View style={styles.inline}>
+        <PillButton
+          label=""
+          accessibilityLabel="Back"
+          size="sm"
+          variant="ghost"
+          iconLeft={ArrowLeft}
+          onPress={go}
+        />
+        <Text variant="h1" accessibilityRole="header" style={styles.flex}>
+          {title}
+        </Text>
+        {right}
+      </View>
+    );
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
         {back ? (
-          <PillButton
-            label="Back"
-            size="sm"
-            variant="ghost"
-            iconLeft={ArrowLeft}
-            onPress={() => (router.canGoBack() ? router.back() : router.replace(fallback as never))}
-          />
+          <PillButton label="Back" size="sm" variant="ghost" iconLeft={ArrowLeft} onPress={go} />
         ) : (
           <View />
         )}
@@ -49,5 +70,7 @@ export function ScreenHeader({ title, overline, back = true, fallback = '/', rig
 
 const styles = StyleSheet.create({
   wrap: { gap: space.sm, marginBottom: space.lg },
+  inline: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  flex: { flex: 1, minWidth: 0 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });

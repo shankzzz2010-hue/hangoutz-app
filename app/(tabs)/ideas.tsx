@@ -35,6 +35,7 @@ import {
   Screen,
   SearchBar,
   SlidersHorizontal,
+  Sparkles,
   Text,
   X,
   errorMessage,
@@ -275,7 +276,14 @@ export default function Explore() {
               Explore
             </Text>
             <View style={styles.chips}>
-              {signedIn ? (
+              <PillButton
+                label="Surprise me"
+                iconLeft={Sparkles}
+                size="sm"
+                variant="ghost"
+                onPress={() => router.push('/surprise')}
+              />
+              {signedIn && width > 420 ? (
                 <PillButton
                   label="Drafts"
                   size="sm"

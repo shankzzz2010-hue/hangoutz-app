@@ -4,7 +4,7 @@ import { LegalScreen, type LegalSection } from '@/features/legal/LegalScreen';
 
 const SECTIONS: LegalSection[] = [
   {
-    heading: 'Places in "Plan with AI"',
+    heading: 'Places in “Let’s plan your day”',
     body: [
       '© Overture Maps Foundation (overturemaps.org), release 2026-12-16.0, under the Community Data License Agreement, Permissive, version 2.0 (cdla.dev/permissive-2-0).',
       'Some of those records come from Foursquare Open Source Places: Copyright 2024 Foursquare Labs, Inc., under the Apache License, Version 2.0 (apache.org/licenses/LICENSE-2.0). We changed them: we kept Singapore only, removed phone numbers, closed and doubtful listings, and grouped the kinds.',
@@ -31,7 +31,9 @@ const SECTIONS: LegalSection[] = [
   },
   {
     heading: 'Photos',
-    body: ['Every photo names its photographer and licence on its own page.'],
+    body: [
+      'Every photo from Wikimedia Commons names its photographer and licence on its own page. A photo someone added in the app says “Added by” and their username.',
+    ],
   },
 ];
 
@@ -48,7 +50,6 @@ export default function Credits() {
       title="Credits"
       updated="25 December 2026"
       sections={tiles.links?.length ? [...SECTIONS, tiles] : SECTIONS}
-      draft={false}
     />
   );
 }

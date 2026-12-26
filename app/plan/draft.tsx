@@ -9,6 +9,7 @@ import {
   ArrowUp,
   Check,
   CircleAlert,
+  ListOrdered,
   Pencil,
   PillButton,
   Plus,
@@ -30,6 +31,7 @@ import { useDraft } from '@/features/planpage/draftStore';
 import { keep, useKeptStore } from '@/features/planpage/kept';
 import { EveryonesWay } from '@/features/planpage/EveryonesWay';
 import { dayMonth, PlanPage } from '@/features/planpage/PlanPage';
+import { OrderSheet } from '@/features/planpage/Reorder';
 import { StopSheet } from '@/features/planpage/StopSheet';
 import { moveTicks } from '@/features/planpage/useTicks';
 import { RouteMap } from '@/features/plans/RouteMap';
@@ -72,6 +74,7 @@ function Draft({ draft }: { draft: AiDraft }) {
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState<{ id: string; mode: 'about' | 'swap' } | null>(null);
   const [changing, setChanging] = useState(false);
+  const [ordering, setOrdering] = useState(false);
   const [addText, setAddText] = useState('');
 
   const { plan, verdict } = draft;
@@ -91,11 +94,13 @@ function Draft({ draft }: { draft: AiDraft }) {
   const ticks = `draft-${plan.date}`;
 
   // Every change is kept as it happens, so leaving this page loses nothing.
-  const { keptId, steps, startTime, endTime, budget } = st;
+  const { keptId, steps, startTime, endTime, budget, budgetFrom } = st;
   useEffect(() => {
     if (keptId && draft.plan.stops.length)
-      useKeptStore.getState().put(keep(keptId, draft, { steps, startTime, endTime, budget }, true));
-  }, [draft, keptId, steps, startTime, endTime, budget]);
+      useKeptStore
+        .getState()
+        .put(keep(keptId, draft, { steps, startTime, endTime, budget, budgetFrom }, true));
+  }, [draft, keptId, steps, startTime, endTime, budget, budgetFrom]);
 
   async function remove() {
     const ok = await confirm('Delete this plan?', 'It can’t be brought back.', {
@@ -302,6 +307,16 @@ function Draft({ draft }: { draft: AiDraft }) {
                 disabled={busy}
               />
             )}
+            {plan.stops.length > 1 ? (
+              <PillButton
+                size="sm"
+                variant="ghost"
+                iconLeft={ListOrdered}
+                label="Change the order"
+                onPress={() => setOrdering(true)}
+                disabled={busy}
+              />
+            ) : null}
             <PillButton
               size="sm"
               variant="ghost"
@@ -350,7 +365,7 @@ function Draft({ draft }: { draft: AiDraft }) {
                       size="sm"
                       variant="ghost"
                       iconLeft={ArrowUp}
-                      label="Earlier"
+                      label="15 min earlier"
                       accessibilityLabel={`${s.candidate.name} 15 minutes earlier`}
                       onPress={() => void edit({ op: 'shift', stopId: s.id, minutes: -15 })}
                       disabled={busy}
@@ -359,7 +374,7 @@ function Draft({ draft }: { draft: AiDraft }) {
                       size="sm"
                       variant="ghost"
                       iconLeft={ArrowDown}
-                      label="Later"
+                      label="15 min later"
                       accessibilityLabel={`${s.candidate.name} 15 minutes later`}
                       onPress={() => void edit({ op: 'shift', stopId: s.id, minutes: 15 })}
                       disabled={busy}
@@ -428,6 +443,27 @@ function Draft({ draft }: { draft: AiDraft }) {
           }
         />
       </PlanPage>
+      {ordering ? (
+        <OrderSheet
+          items={plan.stops.map((s, i) => ({
+            id: s.id,
+            name: s.candidate.name,
+            ...(page.stops[i] ? { type: page.stops[i].type } : {}),
+          }))}
+          onClose={() => setOrdering(false)}
+          onDone={(ids) => {
+            setOrdering(false);
+            // One go for the whole order: times and routes are worked out once.
+            void edit({
+              op: 'choose',
+              picks: ids.map((id) => ({
+                stopId: id,
+                candidateId: plan.stops.find((s) => s.id === id)!.candidate.id,
+              })),
+            });
+          }}
+        />
+      ) : null}
       <StopSheet
         stop={open}
         mode={sheet?.mode ?? 'about'}

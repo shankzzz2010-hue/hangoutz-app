@@ -7,11 +7,13 @@ import {
   type SubmittableType,
 } from '@kaki/shared';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Image } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
   Autocomplete,
+  Camera,
   Card,
   Checkbox,
   ChipGroup,
@@ -24,7 +26,10 @@ import {
   useToast,
 } from '@/components';
 import { errorMessage } from '@/components/QueryState';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { PhotoRules } from '@/features/listings/EventPhoto';
 import { planningAreaAt } from '@/features/map/areas';
+import { useAddPhoto, type ReadyPhoto } from '@/features/places/useAddPhoto';
 import { LocationField } from '@/features/plans/LocationField';
 import { WhenPicker } from '@/features/plans/WhenPicker';
 import { backend, type StopLocation, type Submission } from '@/lib/backend';
@@ -34,7 +39,7 @@ import {
   useOrganisationDirectory,
   useSubmissionActions,
 } from '@/lib/queries';
-import { space } from '@/theme';
+import { radius, space } from '@/theme';
 
 const TYPES = SUBMITTABLE_TYPES.map((t) => ({ value: t, label: TYPE_LABELS[t].one }));
 const CATS = CATEGORIES.filter((c) => c.key !== 'study_spaces').map((c) => ({
@@ -107,6 +112,9 @@ export default function NewListing() {
   const [age, setAge] = useState('any');
   const [registrationUrl, setRegistrationUrl] = useState('');
   const [sourceUrl, setSourceUrl] = useState('');
+  const [photo, setPhoto] = useState<ReadyPhoto | null>(null);
+  const picker = useAddPhoto();
+  const { profile } = useAuth();
   const [honest, setHonest] = useState(false);
   /** Errors show after the first try, then update live as fields are fixed. */
   const [tried, setTried] = useState(false);
@@ -170,6 +178,13 @@ export default function NewListing() {
         }
       }
       const { id } = await submit(parsed.data);
+      // The event is in either way: a photo that fails can be added from its own page.
+      if (photo)
+        await backend.listings
+          .addPhoto(id, photo)
+          .catch(() =>
+            toast('Your event is in, but the photo did not upload. Add it on its page.'),
+          );
       toast(
         input.audience === 'friends'
           ? 'Live now. Only your friends can see it.'
@@ -247,10 +262,44 @@ export default function NewListing() {
             <Text variant="caption" tone="secondary">
               {audience === 'friends'
                 ? 'Live straight away. Only you and your friends see it, with your name on it.'
-                : 'Our team checks it first, then anyone can find it. Your name is never shown on it.'}
+                : 'Our team checks it first, then anyone can find it. Your name is not on it, unless you add a photo.'}
             </Text>
           </Card>
         )}
+
+        <Card variant="paper" contentStyle={styles.gap}>
+          <Text variant="h3" accessibilityRole="header">
+            Add a photo
+          </Text>
+          {photo ? (
+            <Image
+              source={photo.full}
+              style={styles.photo}
+              contentFit="cover"
+              accessibilityLabel="The photo you picked"
+            />
+          ) : null}
+          <View style={styles.photoRow}>
+            <PillButton
+              label={picker.stage ?? (photo ? 'Change it' : 'Choose a photo')}
+              size="sm"
+              variant={photo ? 'ghost' : 'ink'}
+              iconLeft={Camera}
+              disabled={!!picker.stage || busy}
+              onPress={() => void picker.pick().then((p) => p && setPhoto(p))}
+            />
+            {photo ? (
+              <PillButton
+                label="Remove it"
+                size="sm"
+                variant="ghost"
+                iconLeft={Trash2}
+                onPress={() => setPhoto(null)}
+              />
+            ) : null}
+          </View>
+          <PhotoRules username={profile?.username} />
+        </Card>
 
         <Card variant="paper" contentStyle={styles.gap}>
           <Text variant="h3" accessibilityRole="header">
@@ -575,6 +624,8 @@ function MySubmissions() {
 const styles = StyleSheet.create({
   stack: { gap: space.md },
   gap: { gap: space.sm },
+  photo: { width: '100%', height: 200, borderRadius: radius.sm },
+  photoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   gapSm: { gap: space.xs },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
 });

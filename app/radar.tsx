@@ -29,6 +29,7 @@ import {
 import { CATEGORY_LABEL } from '@/components/categoryIcon';
 import { PlanChecks } from '@/features/give/PlanChecks';
 import { Desk } from '@/features/radar/Desk';
+import { ContactInbox } from '@/features/places/ContactInbox';
 import { PhotoChecks } from '@/features/places/PhotoChecks';
 import { EditDraft } from '@/features/radar/EditDraft';
 import { useRadar, useRadarAllowed } from '@/lib/queries';
@@ -149,6 +150,7 @@ function Review() {
       ) : (
         <EmptyState headline="All done" body="Nothing is waiting. See you next week." />
       )}
+      <ContactInbox busy={busy} act={act} />
       <PhotoChecks busy={busy} act={act} />
       <PlanChecks busy={busy} act={act} />
       <Rechecks radar={radar} busy={busy} act={act} />

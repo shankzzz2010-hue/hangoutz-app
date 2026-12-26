@@ -730,3 +730,34 @@ const takeTurns = <J>(queues: readonly (readonly J[])[]): J[] =>
   Array.from({ length: Math.max(0, ...queues.map((q) => q.length)) }, (_, i) =>
     queues.flatMap((q) => (i < q.length ? [q[i]!] : [])),
   ).flat();
+
+/** How many the "Surprise me" wheel holds, and how deep the pool it draws them from is. */
+export const WHEEL_SIZE = 8;
+export const SURPRISE_POOL = 48;
+
+/**
+ * For "Surprise me" (ADR-079): only places and events with proof that they are unusual (a rare kind
+ * of place, or a line somebody checked), the best of them first by our own scores, and no more than
+ * three of one kind. Nothing everyday, nothing already seen or hidden, and never Google's stars.
+ */
+export function surprises<J extends Judged>(
+  all: readonly J[],
+  ctx: Pick<DiscoverContext, 'today'>,
+  skip: ReadonlySet<string> = new Set(),
+): { judged: J; why: string }[] {
+  const of = new Map<string, number>();
+  return oneOfEach(all.filter((j) => j.tier === 0 && !skip.has(j.card.key)))
+    .flatMap((j) => {
+      const u = discoveryParts(j.card, ctx).unique;
+      return u ? [{ judged: j, why: u.why, score: u.score * 0.5 + j.heis * 0.3 + j.score * 0.2 }] : []; // prettier-ignore
+    })
+    .sort((a, b) => b.score - a.score || a.judged.card.key.localeCompare(b.judged.card.key))
+    .filter(({ judged: { card } }) => {
+      const kind = card.niche?.key ?? card.placeKind ?? card.topic ?? card.kind;
+      const n = of.get(kind) ?? 0;
+      of.set(kind, n + 1);
+      return n < 3;
+    })
+    .slice(0, SURPRISE_POOL)
+    .map(({ judged, why }) => ({ judged, why }));
+}

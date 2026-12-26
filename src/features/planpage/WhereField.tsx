@@ -40,6 +40,7 @@ type Props = {
   /** Finish what was typed with a real place name. */
   places?: boolean;
   maxLength: number;
+  bare?: boolean;
 };
 
 /**
@@ -72,6 +73,7 @@ export function FillField(p: Props) {
         onChangeText={p.onChange}
         maxLength={p.maxLength}
         placeholder={p.placeholder}
+        bare={p.bare}
         onKeyPress={onKeyPress}
         onPressIn={() => {
           const now = Date.now();
@@ -80,8 +82,8 @@ export function FillField(p: Props) {
         }}
       />
       {/* The line is always there, so the page never jumps under someone's finger. */}
-      {p.places ? (
-        <View style={styles.line}>
+      {p.places && (!p.bare || (p.value.trim() && suggestion)) ? (
+        <View style={p.bare ? undefined : styles.line}>
           {p.value.trim() && suggestion ? (
             <Pressable
               onPress={take}

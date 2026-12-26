@@ -39,6 +39,15 @@ export const palette = {
   ringFriend: '#FF5A3C',
   ringClose: '#7A1FA2',
   ringCloseMid: '#D6186F',
+  /**
+   * Gold is for one thing: why a place is worth a look (founder, 2026-12-26, ADR-079). `gold` is
+   * for edges and icons, never small text.
+   */
+  gold: '#B8862B',
+  goldText: '#6E4C08',
+  goldSoft: '#FAF0D7',
+  goldOnDark: '#F0C766',
+  goldDeep: '#2E2611',
   success: '#58B26E',
   successOnLight: '#3D8250',
   successText: '#2C6338',

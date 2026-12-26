@@ -9,6 +9,7 @@ import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { ConfirmHost, ToastProvider } from '@/components';
 import { FocusOnNavigate } from '@/components/FocusOnNavigate';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
+import { MapSheet } from '@/features/map/MapSheet';
 import { queryClient } from '@/lib/queries';
 import { isPublicPath } from '@/lib/routes';
 import { initSentry } from '@/lib/sentry';
@@ -38,6 +39,7 @@ export default function RootLayout() {
         <AuthProvider>
           <RootStack />
           <ConfirmHost />
+          <MapSheet />
         </AuthProvider>
       </ToastProvider>
     </QueryClientProvider>
@@ -116,6 +118,7 @@ function RootStack() {
           <Stack.Screen name="plan/pick" options={{ fullScreenGestureEnabled: false }} />
           <Stack.Screen name="plan/draft" />
           <Stack.Screen name="plan/edit" />
+          <Stack.Screen name="surprise" />
           <Stack.Screen name="plan/[id]" />
           <Stack.Screen name="plans/past" />
           <Stack.Screen name="plans/drafts" />
@@ -142,6 +145,7 @@ function RootStack() {
         <Stack.Screen name="stats" />
         <Stack.Screen name="legal/privacy" />
         <Stack.Screen name="legal/terms" />
+        <Stack.Screen name="legal/contact" />
         <Stack.Screen name="legal/credits" />
         <Stack.Screen name="_design" />
         <Stack.Screen name="+not-found" />

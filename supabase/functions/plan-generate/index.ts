@@ -81,6 +81,7 @@ const bodySchema = z
         startTime: hhmm.nullish(),
         endTime: hhmm.nullish(),
         budget: z.number().min(0).max(1000).nullish(),
+        budgetFrom: z.number().min(0).max(1000).nullish(),
         group: z.number().int().min(1).max(30).nullish(),
       })
       .optional(),

@@ -86,7 +86,10 @@ export function accuracyOf(
     [
       cap != null && c.cost
         ? c.cost.min <= cap
-          ? 100
+          ? // Out to spend a bit: a food court still shows, after places worth the treat.
+            (req.budgetPerPerson?.min ?? 0) >= 60 && slot.kind === 'meal' && (c.cost.max ?? 99) < 20
+            ? 60
+            : 100
           : 0
         : cheap && c.cost
           ? c.cost.min <= 15

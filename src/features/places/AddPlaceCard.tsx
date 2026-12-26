@@ -10,23 +10,14 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import {
-  Card,
-  ChipGroup,
-  ExternalLink,
-  PillButton,
-  Plus,
-  Text,
-  TextField,
-  useToast,
-} from '@/components';
+import { Card, ChipGroup, MapPin, PillButton, Plus, Text, TextField, useToast } from '@/components';
 import { CATEGORY_LABEL } from '@/components/categoryIcon';
 import { errorMessage } from '@/components/QueryState';
 import { placeArea } from '@/features/map/areas';
 import { LocationField } from '@/features/plans/LocationField';
 import { backend, type StopLocation } from '@/lib/backend';
 import { keys } from '@/lib/queries';
-import { googleMapsSearchUrl, openGoogleMapsSearch } from '@/lib/share';
+import { openMap } from '@/features/map/openMap';
 import { space } from '@/theme';
 
 /**
@@ -113,9 +104,8 @@ export function AddPlaceCard({ initialName = '' }: { initialName?: string }) {
               label={`Look up "${name.trim()}" on Google Maps`}
               size="sm"
               variant="ghost"
-              iconRight={ExternalLink}
-              href={googleMapsSearchUrl(name)}
-              onPress={() => openGoogleMapsSearch(name)}
+              iconLeft={MapPin}
+              onPress={() => openMap({ name })}
             />
           ) : null}
           <LocationField

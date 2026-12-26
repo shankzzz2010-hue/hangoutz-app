@@ -106,6 +106,7 @@ export type { LucideIcon } from 'lucide-react-native';
 export { default as ArrowDown } from 'lucide-react-native/icons/arrow-down';
 export { default as ArrowUp } from 'lucide-react-native/icons/arrow-up';
 export { default as Bus } from 'lucide-react-native/icons/bus';
+export { default as ListOrdered } from 'lucide-react-native/icons/list-ordered';
 export { default as Camera } from 'lucide-react-native/icons/camera';
 export { default as Gamepad2 } from 'lucide-react-native/icons/gamepad-2';
 export { default as Leaf } from 'lucide-react-native/icons/leaf';

@@ -101,16 +101,6 @@ export async function shareUsername(username: string): Promise<void> {
   await Share.share({ message });
 }
 
-/** Apple Maps on iOS, Google Maps elsewhere, both by coordinates (no API key needed). */
-export function openInMaps(name: string, lat: number, lng: number): void {
-  const q = encodeURIComponent(name.replace(/^SAMPLE · /, ''));
-  const url =
-    Platform.OS === 'ios'
-      ? `https://maps.apple.com/?q=${q}&ll=${lat},${lng}`
-      : `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-  openExternalUrl(url);
-}
-
 /**
  * A Google Maps search link for a free-text query, kept to Singapore. Opens Google Maps itself:
  * no API key, no cost, and nothing from Google is fetched or stored by us (spec 11.1).
@@ -130,8 +120,4 @@ export function googlePlaceUrl(placeId: string, label: string): string {
 export function openExternalUrl(url: string): void {
   if (Platform.OS === 'web') window.open(url, '_blank', 'noopener,noreferrer');
   else void Linking.openURL(url);
-}
-
-export function openGoogleMapsSearch(query: string): void {
-  openExternalUrl(googleMapsSearchUrl(query));
 }
