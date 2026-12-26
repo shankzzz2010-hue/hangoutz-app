@@ -43,9 +43,11 @@ jobs:
         run: |
           jq -r 'to_entries[] | select(.key | startswith("EXPO_PUBLIC_")) | "\(.key)=\(.value | gsub("\\s+$"; ""))"' \
             <<<"$VARS" > .env
-          # Google's sign-in client (public by design: it is in every sign-in address). A repository
-          # variable of the same name wins. Without it Google names Supabase instead of this site.
-          grep -q '^EXPO_PUBLIC_GOOGLE_CLIENT_ID=.' .env || echo 'EXPO_PUBLIC_GOOGLE_CLIENT_ID=152924888850-jfgghr0a9obmoup3j9slo5nr69ipbpbc.apps.googleusercontent.com' >> .env
+          # Google's sign-in client (public by design: it is in every sign-in address). Set here, over
+          # any saved variable: it must be the client that Supabase's Google provider has, and the
+          # variable still holds the one from before 26 December 2026.
+          sed -i '/^EXPO_PUBLIC_GOOGLE_CLIENT_ID=/d' .env
+          echo 'EXPO_PUBLIC_GOOGLE_CLIENT_ID=152924888850-jfgghr0a9obmoup3j9slo5nr69ipbpbc.apps.googleusercontent.com' >> .env
 
       # The same command as on a computer: builds, uploads, then checks the real addresses.
       - name: Build, publish and check
