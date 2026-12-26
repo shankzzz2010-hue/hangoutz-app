@@ -162,6 +162,8 @@ export function siteHead(html, origin = '') {
     ...(origin ? [`<meta property="og:url" content="${origin}/">`] : []),
     `<meta property="og:image" content="${origin}/og-link.png">`,
     '<meta name="twitter:card" content="summary_large_image">',
+    // Proves to Google that the site is ours (Search Console, shankzzz2010). Taking it out undoes that.
+    '<meta name="google-site-verification" content="pSXxTJaJx1ZSenWWkYsx4CqbmFVNKt6iJ9X0_fOQSB8">',
   ].join('');
   return html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
