@@ -1,0 +1,74 @@
+import { useEffect, useRef } from 'react';
+
+import type { LeafletMapProps } from './LeafletMap.types';
+import type { FromMap, ToMap } from './mapHtml';
+
+/**
+ * Keeps the page in sync with props. Messages wait until the page says it is ready, then
+ * the latest pins / focus / position are replayed.
+ */
+export function useMapBridge(post: (m: ToMap) => void, props: LeafletMapProps) {
+  const ready = useRef(false);
+  const { pins, selected, focus, me, onPinPress, fitKey, lines, onDrop } = props;
+  const canDrop = !!onDrop;
+  const latest = useRef({ pins, selected, focus, me, fitKey, lines, canDrop });
+  const fitted = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    latest.current = { pins, selected, focus, me, fitKey, lines, canDrop };
+  });
+
+  /** Zoom to show every pin, once per fitKey (a new mode or filter), after pins arrive. */
+  const fit = () => {
+    const l = latest.current;
+    if (l.fitKey !== undefined && l.fitKey !== fitted.current && l.pins.length > 0) {
+      fitted.current = l.fitKey;
+      post({ type: 'fit' });
+    }
+  };
+  const flush = () => {
+    const l = latest.current;
+    post({ type: 'pins', pins: l.pins, selected: l.selected, lines: l.lines });
+    fit();
+    // A focus sent before the map was ready was dropped; replay it, after any fit.
+    if (l.focus) post({ type: 'focus', ...l.focus });
+    if (l.me) post({ type: 'me', ...l.me });
+    if (l.canDrop) post({ type: 'drop', on: true });
+  };
+
+  useEffect(() => {
+    if (!ready.current) return;
+    post({ type: 'pins', pins, selected, lines });
+    fit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pins, selected, fitKey, lines]);
+  useEffect(() => {
+    if (ready.current && focus) post({ type: 'focus', ...focus });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus]);
+  useEffect(() => {
+    if (ready.current && me) post({ type: 'me', ...me });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me]);
+
+  useEffect(() => {
+    if (ready.current) post({ type: 'drop', on: canDrop });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canDrop]);
+
+  return (raw: string) => {
+    let m: FromMap;
+    try {
+      m = JSON.parse(raw) as FromMap;
+    } catch {
+      return;
+    }
+    if (m.type === 'ready') {
+      ready.current = true;
+      flush();
+    } else if (m.type === 'pin') {
+      onPinPress(m.id);
+    } else if (m.type === 'drop') {
+      onDrop?.({ lat: m.lat, lng: m.lng });
+    }
+  };
+}

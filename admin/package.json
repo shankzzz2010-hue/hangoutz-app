@@ -1,0 +1,26 @@
+{
+  "name": "@kaki/admin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Internal admin dashboard: places, photos, CSV import, geocoding, reports. Runs locally for free.",
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@kaki/shared": "workspace:*",
+    "@supabase/supabase-js": "2.120.0",
+    "next": "16.5.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "~19.3.3",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

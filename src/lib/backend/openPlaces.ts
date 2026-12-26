@@ -1,0 +1,141 @@
+/**
+ * Open-data venues as `Place` (ADR-071). Explore gets the ones in a niche; search finds the rest.
+ * Each keeps its Overture id: the database makes it a place of ours, with the same id, the first
+ * time someone hearts, rates or plans it (`keep_open_place()`).
+ */
+import {
+  activityOf,
+  activityQuery,
+  aiPlanner,
+  NICHE_BY_KEY,
+  nicheOf,
+  nicheText,
+  type Activity,
+} from '@kaki/shared';
+
+import type { Place } from './types';
+
+export type OpenRow = aiPlanner.OpenPlaceRow & { niche?: string | null };
+
+const CATEGORY: Record<string, Place['category']> = {
+  cafe: 'cafe',
+  restaurant: 'restaurant',
+  food_court: 'hawker',
+  museum: 'museum',
+  park: 'outdoor',
+  shopping: 'shopping',
+  activity: 'sport',
+};
+const KIND: Record<string, string> = {
+  cafe: 'cafe',
+  restaurant: 'restaurant',
+  food_court: 'hawker',
+  museum: 'museum',
+  park: 'park',
+  shopping: 'mall',
+  library: 'library',
+  cinema: 'cinema',
+};
+
+const areas = new Map<string, string>();
+function areaAt(id: string, at: { lat: number; lng: number }): string {
+  const had = areas.get(id);
+  if (had) return had;
+  const found = aiPlanner.HOME_AREAS.find((n) => aiPlanner.inArea(at, n, 0)) ?? 'Singapore';
+  areas.set(id, found);
+  return found;
+}
+
+export function openToPlace(r: OpenRow): Place {
+  const niche =
+    (r.niche !== undefined ? (r.niche ? NICHE_BY_KEY.get(r.niche) : null) : nicheOf(r)) ?? null;
+  return {
+    id: r.id,
+    name: r.name,
+    slug: r.id,
+    category: niche?.category ?? CATEGORY[r.category] ?? 'other',
+    description: niche?.line ?? 'Found through open map data. Check the details before you go.',
+    address: r.address ?? 'Singapore',
+    area: areaAt(r.id, r),
+    lat: r.lat,
+    lng: r.lng,
+    nearestMrtCode: null,
+    nearestMrtName: null,
+    walkMinutes: null,
+    priceBand: 2,
+    priceKnown: false,
+    tags: [],
+    indoor: r.category !== 'park',
+    openingHours: null,
+    photoUrl: null,
+    photoThumbUrl: null,
+    photoCredit: null,
+    photoSourceUrl: null,
+    photoRepresentative: false,
+    kind: niche?.kind ?? KIND[r.category] ?? null,
+    website: r.website?.startsWith('https://') ? r.website : null,
+    weather: null,
+    // Only used to sort "newest": being in the data is not news.
+    createdAt: '2026-01-01T00:00:00Z',
+    niche: niche?.key ?? null,
+    openData: true,
+    openKinds: r.kinds,
+  };
+}
+
+const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+/** Ours first, then every venue in a niche that we do not already hold. */
+export function withOpenPlaces(ours: readonly Place[], open: readonly OpenRow[]): Place[] {
+  const ids = new Set(ours.map((p) => p.id));
+  const near = new Map<string, Place[]>();
+  for (const p of ours) near.set(plain(p.name), [...(near.get(plain(p.name)) ?? []), p]);
+  const same = (r: OpenRow) =>
+    (near.get(plain(r.name)) ?? []).some(
+      (p) => Math.abs(p.lat - r.lat) < 0.003 && Math.abs(p.lng - r.lng) < 0.003,
+    );
+  return [
+    ...ours,
+    ...open.filter((r) => aiPlanner.stillThere(r) && !ids.has(r.id) && !same(r)).map(openToPlace),
+  ];
+}
+
+export const searchWords = (q: string) =>
+  q
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w.length > 1)
+    .map((w) => (w.length > 4 ? w.replace(/s$/, '') : w))
+    .slice(0, 5);
+
+/** Everything the open data holds for an activity (ADR-072), surest first. */
+export function activityRows(rows: readonly OpenRow[], a: Activity): OpenRow[] {
+  const q = activityQuery(a);
+  const kinds = new Set(q.kinds);
+  const name = q.pattern ? new RegExp(q.pattern) : null;
+  const niches = new Set(q.niches);
+  return rows.filter(
+    (r) =>
+      aiPlanner.stillThere(r) &&
+      (r.kinds.some((k) => kinds.has(k)) ||
+        !!name?.test(nicheText(r.name)) ||
+        niches.has((r.niche !== undefined ? r.niche : nicheOf(r)?.key) ?? '')),
+  );
+}
+
+export function searchOpenRows(rows: readonly OpenRow[], query: string): Place[] {
+  const asked = activityOf(query);
+  if (asked) return activityRows(rows, asked.activity).map(openToPlace);
+  const words = searchWords(query);
+  if (!words.length) return [];
+  return rows
+    .filter((r) => {
+      if (!aiPlanner.stillThere(r)) return false;
+      const text = `${r.name} ${r.kinds.join(' ')}`.toLowerCase().replace(/_/g, ' ').replace(/['’]/g, ''); // prettier-ignore
+      return words.every((w) => text.includes(w));
+    })
+    .sort((a, b) => Number(!!nicheOf(b)) - Number(!!nicheOf(a)) || b.confidence - a.confidence)
+    .slice(0, 60)
+    .map(openToPlace);
+}

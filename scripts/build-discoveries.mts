@@ -1,0 +1,116 @@
+/**
+ * Radar's starting drafts (v4 release 6, ADR-068), from data/curated/discoveries.tsv (researched on
+ * official pages, our own words) and data/curated/discovery-pins.tsv (addresses and pins from OneMap).
+ *
+ *   node scripts/build-discoveries.mts
+ *
+ * Writes supabase/seed/discoveries.sql: drafts that wait for the review, never live posts, and the
+ * list of official pages. Safe to run again: a draft that is already there, decided or not, stays
+ * exactly as it is.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { planningAreaAt } from '../src/features/map/areas.ts';
+import { PLACE_KIND_BY_KEY } from '../packages/shared/src/placeKinds.ts';
+
+const root = path.resolve(import.meta.dirname, '..');
+const read = (file: string): Record<string, string>[] => {
+  const [head, ...lines] = fs
+    .readFileSync(path.join(root, file), 'utf8')
+    .replace(/\n$/, '')
+    .split('\n');
+  const cols = head!.split('\t');
+  return lines.map((l) => {
+    const cells = l.split('\t');
+    if (cells.length !== cols.length)
+      throw new Error(`${file}: ${cells[0]} has ${cells.length} cells`);
+    return Object.fromEntries(cols.map((c, i) => [c, cells[i]!]));
+  });
+};
+const CHECKED = '2026-12-25';
+const PLACE_CATEGORIES =
+  'cafe hawker restaurant dessert workshop outdoor museum sport shopping event other'.split(' ');
+const LISTING_CATEGORIES =
+  'arts_culture community social_impact environment education career_skills tech_innovation sports_fitness outdoors health_wellbeing music_performance food games_hobbies study_spaces other'.split(
+    ' ',
+  );
+
+const pins = new Map(read('data/curated/discovery-pins.tsv').map((r) => [r.key!, r]));
+const photos = new Map(
+  (fs.existsSync(path.join(root, 'data/curated/discovery-photos.tsv'))
+    ? read('data/curated/discovery-photos.tsv')
+    : []
+  ).map((r) => [r.key!, r]),
+);
+const rows = read('data/curated/discoveries.tsv');
+
+const bad: string[] = [];
+const keys = new Set<string>();
+for (const r of rows) {
+  const at = `${r.key}: `;
+  if (keys.has(r.key!)) bad.push(`${at}twice`);
+  keys.add(r.key!);
+  if (!/^https:\/\//.test(r.source_url!) || !r.source_name) bad.push(`${at}no source`);
+  if (r.why!.length < 10 || r.why!.length > 160) bad.push(`${at}why is ${r.why!.length} long`);
+  if (r.kind && !PLACE_KIND_BY_KEY.has(r.kind as never)) bad.push(`${at}kind ${r.kind}`);
+  if (!(r.target === 'place' ? PLACE_CATEGORIES : LISTING_CATEGORIES).includes(r.category!))
+    bad.push(`${at}category ${r.category}`);
+  if (r.target === 'event' && !r.starts_on && !r.ends_on && !r.when_text) bad.push(`${at}no when`);
+}
+for (const k of [...pins.keys(), ...photos.keys()]) if (!keys.has(k)) bad.push(`unknown ${k}`);
+const food = rows.filter((r) => r.food).length;
+if (rows.length < 80) bad.push(`only ${rows.length}`);
+if (food > rows.length / 4) bad.push(`${food} of ${rows.length} are food`);
+if (bad.length) throw new Error(bad.join('\n'));
+
+const q = (s: string | undefined | null) => (s ? `'${s.replaceAll("'", "''")}'` : 'null');
+const n = (s: string | undefined | null) => (s ? String(Number(s)) : 'null');
+const title = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+const REGION: Record<string, string> = { Central: 'central', East: 'east', North: 'north', 'North-East': 'north-east', West: 'west' }; // prettier-ignore
+
+const areas = new Map<string, number>();
+const values = rows.map((r) => {
+  const pin = pins.get(r.key!);
+  const area = pin ? planningAreaAt(Number(pin.lat), Number(pin.lng)) : null;
+  if (area) areas.set(area.name, (areas.get(area.name) ?? 0) + 1);
+  const photo = photos.get(r.key!);
+  return `  (${[
+    q(`research:${r.key}`), q(r.target), q(r.name), q(r.why), q(r.description), q(r.category), q(r.kind),
+    r.place_slug ? `(select id from public.places where slug = ${q(r.place_slug)})` : 'null',
+    q(r.location), q(pin?.address ?? r.address), q(pin?.postal_code), q(area && title(area.name)), q(area && REGION[area.region]),
+    n(pin?.lat), n(pin?.lng), `${q(r.starts_on)}::date`, `${q(r.ends_on)}::date`, `${q(r.opened_on)}::date`, q(r.when_text),
+    q(r.price_type), n(r.price_min), n(r.price_max), q(r.price_text), n(r.minimum_age), r.gem ? 'true' : 'false',
+    q(r.source_url), q(r.source_name), `${q(r.key!.startsWith('show-') ? '2026-12-26' : CHECKED)}::date`, q(photo?.photo_path), q(photo?.credit), q(photo?.source),
+  ].join(', ')})`; // prettier-ignore
+});
+
+const kindOf = (s: string) =>
+  /museum|gallery|stpi|objectifs/i.test(s) ? 'museum'
+  : /esplanade|theatre|film/i.test(s) ? 'theatre'
+  : /library/i.test(s) ? 'library'
+  : /board|nparks|botanic|pub|authority|parliament|defence force|science centre|kallang/i.test(s) ? 'agency'
+  : /sentosa|mandai|gardens by the bay|adventure|snow city/i.test(s) ? 'attraction'
+  : 'organiser'; // prettier-ignore
+const sources = [...new Map(rows.map((r) => [r.source_name!, r.source_url!]))];
+
+const sql = `-- Generated by scripts/build-discoveries.mts. Do not edit by hand.
+-- ${rows.length} drafts for the Radar review, researched on ${CHECKED}. Nothing here is live until approved.
+insert into public.radar_drafts (key, target, name, why, description, category, kind, place_id, location_name,
+  address, postal_code, area, region, lat, lng, starts_on, ends_on, opened_on, when_text, price_type,
+  price_min, price_max, price_text, minimum_age, hidden_gem, source_url, source_name, checked_on,
+  photo_path, photo_credit, photo_source_url, origin)
+select v.*, 'research' from (values
+${values.join(',\n')}
+) v
+on conflict (key) do nothing;
+
+-- Where they came from. A person opens these: none is read automatically until its terms are read.
+insert into public.radar_sources (name, kind, url) values
+${sources.map(([name, url]) => `  (${q(name)}, ${q(kindOf(name))}, ${q(url)})`).join(',\n')}
+on conflict (url) do nothing;
+`;
+fs.writeFileSync(path.join(root, 'supabase/seed/discoveries.sql'), sql);
+const free = rows.filter((r) => r.price_type === 'free').length;
+console.log(`${rows.length} drafts: ${rows.filter((r) => r.target === 'place').length} places, ${rows.filter((r) => r.target === 'event').length} events; ${food} food, ${free} free, ${photos.size} photos, ${sources.length} sources, ${areas.size} areas`); // prettier-ignore
+console.log([...areas].sort((a, b) => b[1] - a[1]).map(([a, c]) => `${a} ${c}`).join(', ')); // prettier-ignore

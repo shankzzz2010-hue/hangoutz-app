@@ -1,0 +1,250 @@
+key	label	section	also	related	kinds	sure_kinds	proof	adults_only	first	categories	tags
+studying	Studying	Studying & learning	study|revision|homework|mugging|study sessions	library_study|cafe_study|group_study|exam_revision|bookstores|book_clubs	library|study|cafe	library|study			1	cafe	near_campus
+library_study	Library study	Studying & learning	solo study|library|quiet study	studying|group_study|quiet_reading|exam_revision|cafe_study	library|study	library	library study|solo study|quiet study				
+group_study	Group study	Studying & learning	study group|study with friends|project work	studying|library_study|cafe_study|tutoring|exam_revision	study|library|community_space	study	group study|study group|study with friends|project work				
+cafe_study	Cafe study	Studying & learning	study cafe|laptop cafe	studying|cafe_hopping|cafe_working|specialty_coffee|group_study	cafe|study		cafe study|study cafe|laptop cafe				
+exam_revision	Exam revision spots	Studying & learning	exams|o levels|a levels|finals	studying|library_study|group_study|cafe_study	study|library	study	exam revision spots|exam revision|o levels|a levels|finals				
+quiet_reading	Quiet reading	Studying & learning	read|quiet place	reading|library_study|bookstores|book_clubs|poetry	library|cafe|garden	library	quiet reading				
+reading	Reading	Studying & learning	books|library|novels|book club	quiet_reading|bookstores|book_clubs|poetry|library_study	library|cafe	library	library|libraries			cafe	
+bookstores	Bookstore browsing	Studying & learning	bookshop|books|indie bookstore	reading|book_clubs|zines|vinyl|quiet_reading	mall		bookstore browsing|bookstores|bookshop|indie bookstore				
+book_clubs	Book clubs	Studying & learning	reading group|book discussion	reading|bookstores|poetry|hobby_meetups|debate	library|cafe		book clubs|reading group|book discussion				
+language_exchange	Language exchange	Studying & learning	practise languages|conversation	languages|hobby_meetups|book_clubs|cafe_hopping	cafe|library|community_space		language exchange|practise languages|conversation				
+languages	Language classes	Studying & learning	learning languages|mandarin|japanese|korean|malay|french|language exchange	language_exchange|public_lectures|tutoring|calligraphy	community_space						
+tutoring	Peer tutoring	Studying & learning	tuition|study help	studying|group_study|mentoring|languages	library|community_space|study		peer tutoring|tutoring|tuition|study help				
+public_lectures	Public lectures	Studying & learning	lecture|free talk|seminar	academic_talks|debate|museums|science_centres|stem_workshops	library|community_space		public lectures|free talk|seminar				
+academic_talks	Academic talks	Studying & learning	seminar|university talk|panel	public_lectures|debate|industry_conferences|stem_workshops	library|community_space		academic talks|seminar|university talk				
+debate	Debate	Studying & learning	public speaking|toastmasters|mun	public_lectures|academic_talks|improv|book_clubs	community_space		debate|public speaking|toastmasters|mun				
+stem_workshops	STEM workshops	Studying & learning	robotics|electronics|science workshop|maker	coding|science_centres|hackathons|diy_projects|model_building	workshop|library		stem workshops|robotics|electronics|science workshop|maker				
+coding	Coding & tech	Studying & learning	programming|ai|tech meetup|developer|hackathon	hackathons|stem_workshops|startup_networking|mechanical_keyboards	community_space|library		coding tech|coding|programming|ai|tech meetup|developer|hackathon				
+writing	Writing	Studying & learning	creative writing|journaling|poetry	poetry|zines|cafe_study|book_clubs|open_mics	cafe|library		writers festival|writing|creative writing|journaling|poetry				
+science_centres	Science centres	Studying & learning	science museum|planetarium	stem_workshops|museums|aquariums|stargazing|war_history	museum|attraction		science centre|planetarium|science museum				
+cafe_working	Working from a cafe	Work & careers	remote work|wfh|laptop	coworking|cafe_study|specialty_coffee|team_sessions	cafe		working from a cafe|cafe working|remote work|wfh|laptop				
+coworking	Coworking	Work & careers	shared office|hot desk	cafe_working|team_sessions|startup_networking|professional_networking	study|community_space		coworking|shared office|hot desk				
+team_sessions	Team sessions	Work & careers	meeting room|project meeting	coworking|cafe_working|hackathons|group_study	study|community_space		team sessions|meeting room|project meeting				
+entrepreneurship	Startups & side hustles	Work & careers	business|side hustle|founder|networking	startup_networking|entrepreneur_meetups|entrepreneurship_workshops|hackathons	community_space		startups side hustles|entrepreneurship|side hustle|founder|networking				
+startup_networking	Startup networking	Work & careers	founders|tech networking	entrepreneurship|entrepreneur_meetups|professional_networking|hackathons	community_space		startup networking|founders|tech networking				
+entrepreneur_meetups	Entrepreneur meetups	Work & careers	founder meetup|business meetup	entrepreneurship|startup_networking|entrepreneurship_workshops	community_space		entrepreneur meetups|founder meetup|business meetup				
+professional_networking	Professional networking	Work & careers	networking|meet professionals	startup_networking|industry_conferences|career_fairs	community_space		professional networking|networking|meet professionals				
+industry_conferences	Industry conferences	Work & careers	conference|expo|trade show	professional_networking|academic_talks|career_fairs	attraction|community_space		industry conferences|conference|expo|trade show				
+career_fairs	Career fairs	Work & careers	job fair|jobs|internships	cv_clinics|interview_coaching|professional_networking	community_space		career fairs|job fair|jobs|internships				
+cv_clinics	CV & portfolio clinics	Work & careers	resume|cv|portfolio review	career_fairs|interview_coaching|professional_networking	community_space|library		cv portfolio clinics|cv clinics|resume|cv|portfolio review				
+interview_coaching	Interview coaching	Work & careers	mock interview|interview practice	cv_clinics|career_fairs|debate	community_space		interview coaching|mock interview|interview practice				
+entrepreneurship_workshops	Business workshops	Work & careers	entrepreneurship workshop|business class	entrepreneurship|entrepreneur_meetups|startup_networking	workshop|community_space		business workshops|entrepreneurship workshops|entrepreneurship workshop|business class				
+hackathons	Hackathons	Work & careers	hack|build|tech competition	coding|stem_workshops|team_sessions|entrepreneurship	community_space		hackathons|hack|tech competition				
+cafe_hopping	Cafe hopping	Food & drink	coffee|cafes|cute cafe|brunch	specialty_coffee|brunch|bakeries|dessert_hopping|cafe_study|cat_cafes	cafe	cafe	cafe hopping|cafes|cute cafe|brunch		2	cafe	
+specialty_coffee	Specialty coffee	Food & drink	latte|pour over|barista|roastery	cafe_hopping|tea_tasting|brunch|cafe_working	cafe		specialty coffee|latte|pour over|barista|roastery				
+tea_tasting	Tea tasting	Food & drink	tea house|chinese tea|matcha	specialty_coffee|cafe_hopping|calligraphy|desserts	cafe		tea tasting|tea house|chinese tea|matcha				
+brunch	Brunch	Food & drink	breakfast|eggs|pancakes	cafe_hopping|bakeries|specialty_coffee|trying_restaurants	cafe|restaurant		brunch|breakfast|eggs|pancakes				
+hawker_hunting	Hawker hopping	Food & drink	food|makan|kopitiam|hawker centre|hawker hunting	hawker_trails|cheap_eats|local_cuisine|supper|wet_markets	hawker	hawker			6	hawker	hawker
+hawker_trails	Hawker food trails	Food & drink	food trail|michelin hawker|chicken rice|laksa	hawker_hunting|local_cuisine|cheap_eats|heritage_walks	hawker	hawker					
+desserts	Desserts	Food & drink	ice cream|bingsu|cake|sweet|bubble tea|boba	dessert_hopping|bakeries|cafe_hopping|bubble_tea	dessert|cafe	dessert	desserts|ice cream|bingsu|cake|sweet|bubble tea|boba		16	dessert	
+dessert_hopping	Dessert hopping	Food & drink	dessert cafe|gelato|waffles	desserts|bakeries|bubble_tea|cafe_hopping	dessert|cafe	dessert	dessert hopping|dessert cafe|gelato|waffles				
+bubble_tea	Bubble tea	Food & drink	boba|bbt|milk tea	desserts|dessert_hopping|cafe_hopping	cafe|dessert		bubble tea|boba|bbt|milk tea				
+bakeries	Bakeries	Food & drink	bread|pastries|croissant|sourdough	cafe_hopping|baking|brunch|desserts	cafe		bakeries|bread|pastries|croissant|sourdough				
+supper	Late-night supper	Food & drink	prata|night|midnight food|supper	hawker_hunting|cheap_eats|night_photography|karaoke	hawker|restaurant						supper
+cheap_eats	Cheap eats	Food & drink	budget food|student meals|affordable food	hawker_hunting|supper|hawker_trails|local_cuisine	hawker|restaurant	hawker					
+local_cuisine	Local cuisine trails	Food & drink	peranakan|nonya|local food	hawker_trails|katong|wet_markets|heritage_walks	hawker|restaurant	hawker	food street				
+wet_markets	Wet markets	Food & drink	market|tekka|fresh produce	farmers_markets|hawker_hunting|cooking_classes|local_cuisine	hawker|mall		tekka centre|tekka market|market and hawker centre|market and food centre|wet markets|tekka|fresh produce				
+farmers_markets	Farmers' markets	Food & drink	organic market|local produce	wet_markets|farm_visits|craft_fairs|gardening	mall		farmers markets				
+food_festivals	Food festivals	Food & drink	food fair|ramadan bazaar|food event	hawker_trails|trying_restaurants|flea_markets|craft_fairs	hawker|attraction		food festival|ramadan bazaar|food fair|food event				
+trying_restaurants	Trying new restaurants	Food & drink	foodie|dinner|restaurants	brunch|local_cuisine|group_dinners|food_festivals	restaurant	restaurant	trying new restaurants|trying restaurants|foodie			restaurant	
+cooking	Cooking & baking	Food & drink	recipes|cook|baking	cooking_classes|baking|wet_markets|farmers_markets	workshop		cooking baking|cooking|recipes|cook|baking			workshop	
+cooking_classes	Cooking classes	Food & drink	learn to cook|culinary	cooking|baking|local_cuisine|wet_markets	workshop		cooking classes|learn to cook|culinary				
+baking	Baking classes	Food & drink	cake decorating|bread making	cooking_classes|bakeries|cooking|desserts	workshop		baking classes|baking|cake decorating|bread making				
+gym	Gym	Fitness & wellness	weights|fitness|workout|lifting	strength_training|hiit|personal_training|climbing|boxing	fitness|stadium	fitness	gym|weights|lifting		17	sport	
+strength_training	Strength training	Fitness & wellness	powerlifting|barbell|calisthenics	gym|personal_training|hiit|boot_camps	fitness|stadium	fitness	strength training|powerlifting|barbell|calisthenics				
+personal_training	Personal training	Fitness & wellness	trainer|coach|pt	gym|strength_training|hiit|pilates	stadium		personal training|trainer|coach|pt				
+hiit	HIIT	Fitness & wellness	circuit|interval training|crossfit	gym|boot_camps|spin|boxing	stadium|fitness		hiit|interval training|crossfit				
+boot_camps	Outdoor boot camps	Fitness & wellness	bootcamp|park workout	hiit|running_clubs|gym|tai_chi	park|fitness		outdoor boot camps|boot camps|bootcamp|park workout				
+pilates	Pilates	Fitness & wellness	reformer|core	yoga|barre|personal_training|spas	stadium		pilates|reformer|core				
+yoga	Yoga	Fitness & wellness	stretching|hot yoga|aerial yoga|pilates|Yoga & pilates	pilates|barre|tai_chi|spas	stadium|park		yoga|stretching|hot yoga|aerial yoga|pilates|yoga pilates			sport	
+barre	Barre	Fitness & wellness	ballet workout	pilates|yoga|dance|spin	stadium		barre|ballet workout				
+spin	Spin classes	Fitness & wellness	indoor cycling|spinning	hiit|cycling|barre|gym	stadium		spin classes|spin|indoor cycling|spinning				
+zumba	Zumba	Fitness & wellness	dance fitness|aerobics	dance|kpop_dance|latin_dance|hiit	stadium|community_space		zumba|dance fitness|aerobics				
+tai_chi	Tai chi	Fitness & wellness	qigong	yoga|martial_arts|boot_camps|botanic_gardens	park		tai chi|qigong				
+swimming	Swimming	Fitness & wellness	pool|laps|swim	snorkelling|aquariums|beach|saunas	pool	pool	swimming|laps			sport	
+saunas	Saunas & ice baths	Fitness & wellness	sauna|ice bath|cold plunge|recovery	spas|swimming|yoga	attraction		saunas ice baths|saunas|sauna|ice bath|cold plunge|recovery				
+spas	Spas	Fitness & wellness	massage|facial|onsen|balinese spa	saunas|skincare|yoga|nail_art	attraction		spas|massage|onsen|balinese spa				
+badminton	Badminton	Sports	shuttlecock|court	pickleball|tennis|table_tennis|squash	court|stadium	court	badminton|shuttlecock		4	sport	
+pickleball	Pickleball	Sports	paddle	badminton|tennis|table_tennis|squash	court|stadium		pickleball|paddle				
+tennis	Tennis	Sports	racket	badminton|pickleball|squash|table_tennis	court|stadium		tennis|racket				
+table_tennis	Table tennis	Sports	ping pong	badminton|pickleball|billiards|squash	court|stadium		table tennis|ping pong				
+squash	Squash	Sports	squash court	tennis|badminton|pickleball	court|stadium		squash|squash court				
+basketball	Basketball	Sports	bball|hoops|streetball	football|volleyball|watching_sport|futsal	court|stadium		basketball|bball|streetball			sport	
+football	Football	Sports	soccer|futsal	futsal|watching_sport|frisbee|basketball	stadium	stadium	football|futsal			sport	
+futsal	Futsal	Sports	indoor football|five a side	football|basketball|watching_sport	court|stadium		futsal|indoor football|five a side				
+volleyball	Volleyball	Sports	indoor volleyball	beach_volleyball|basketball|badminton	court|stadium		volleyball|indoor volleyball				
+beach_volleyball	Beach volleyball	Sports	beach sports	volleyball|beach|frisbee	coast		beach volleyball|beach sports				
+frisbee	Ultimate frisbee	Sports	disc|frisbee	football|beach_volleyball|running_clubs|picnics	park|stadium		ultimate frisbee|frisbee|disc				
+bowling	Bowling	Sports	tenpin	billiards|arcades|mini_golf|karaoke	arcade		bowling|superbowl|tenpin				
+billiards	Billiards & snooker	Sports	pool table|8 ball|snooker	bowling|darts|arcades|table_tennis	arcade		billiards snooker|billiards|pool table|8 ball|snooker				
+darts	Darts	Sports	dart bar	billiards|bowling|board_games	arcade		darts|dart bar				
+driving_range	Driving range	Sports	golf	mini_golf|tennis|bowling	golf	golf	driving range				
+mini_golf	Mini golf	Sports	putt putt|crazy golf	driving_range|bowling|arcades|theme_parks	golf|arcade		mini golf|putt putt|crazy golf				
+roller_skating	Roller skating	Sports	rollerblading|inline skating	ice_skating|skateboarding|cycling	park|arcade		roller skating|rollerblading|inline skating				
+ice_skating	Ice skating	Sports	ice rink|skating	roller_skating|trampoline_parks|indoor_skydiving	arcade|stadium		ice skating|ice rink|skating				
+skateboarding	Skateboarding	Sports	skatepark|longboard	roller_skating|streetwear|parkour|bmx	park		skate park|skatepark|skateboarding|longboard				
+trampoline_parks	Trampoline parks	Sports	bounce|trampoline	parkour|ice_skating|laser_tag|indoor_climbing	arcade|kids_play		trampoline parks|bounce|trampoline				
+archery	Archery	Sports	bow and arrow|archery tag	fencing|laser_tag|axe_throwing	stadium|arcade		archery|bow and arrow|archery tag				
+axe_throwing	Axe throwing	Sports	axes	archery|escape_rooms|laser_tag	arcade		axe throwing|axes				
+fencing	Fencing	Sports	sword|foil|epee	archery|martial_arts|boxing	stadium		fencing|sword|foil|epee				
+martial_arts	Martial arts	Sports	taekwondo|bjj|judo|karate|silat|boxing|muay thai	boxing|muay_thai|tai_chi|fencing	stadium		martial arts|taekwondo|bjj|judo|karate|silat|boxing|muay thai			sport	
+boxing	Boxing	Sports	boxing gym|kickboxing	muay_thai|martial_arts|hiit|gym	stadium		boxing|boxing gym|kickboxing				
+muay_thai	Muay Thai	Sports	thai boxing	boxing|martial_arts|hiit	stadium		muay thai|thai boxing				
+parkour	Parkour	Sports	free running	skateboarding|trampoline_parks|bouldering	park		parkour|free running				
+watching_sport	Watching live sport	Sports	match|stadium|spl	football|basketball|motorsport|esports	stadium		watching live sport|watching sport|spl				
+motorsport	Motorsport	Sports	f1|grand prix|racing	go_karting|sim_racing|watching_sport	attraction		grand prix|motorsport|f1				
+hiking	Hiking	Nature & outdoors	trails|nature walks|macritchie|treetop walk|parks|nature|Hiking & nature walks	park_connectors|reservoir_walks|mangroves|guided_nature_walks|trail_running|birdwatching	reserve|park	reserve	nature reserve|nature park|treetop|trail|boardwalk|quarry|macritchie|hiking|hiking nature walks		3	outdoor	
+park_connectors	Park connector walks	Nature & outdoors	pcn|rail corridor|walking	hiking|cycling|reservoir_walks|running	park|reserve		park connector|rail corridor|park connector walks|pcn				
+cycling	Cycling	Nature & outdoors	biking|bicycle|pcn	night_cycling|park_connectors|island_trips|bmx	park|coast		cycling|cyclist|bike|biking|bicycle|pcn		9	outdoor	
+night_cycling	Night cycling	Nature & outdoors	night ride	cycling|night_photography|supper|skyline_views	park|coast		night cycling|night ride				
+bmx	BMX & mountain biking	Nature & outdoors	bike park|mtb|mountain bike	cycling|skateboarding|trail_running	park|reserve		bmx mountain biking|bmx|bike park|mtb|mountain bike				
+reservoir_walks	Reservoir walks	Nature & outdoors	macritchie|bedok reservoir|lower peirce	hiking|park_connectors|kayaking|birdwatching	reserve|park		macritchie reservoir|bedok reservoir|lower peirce|upper peirce|lower seletar reservoir|upper seletar reservoir|pandan reservoir|kranji reservoir|reservoir walks				
+mangroves	Mangrove boardwalks	Nature & outdoors	sungei buloh|wetlands|pasir ris	birdwatching|hiking|guided_nature_walks|nature_photography	reserve		wetland|mangrove|sungei buloh|berlayer creek|chek jawa|mangrove boardwalks				
+birdwatching	Birdwatching	Nature & outdoors	birds|hornbill|birding	nature_photography|mangroves|guided_nature_walks|wildlife	reserve|park	reserve	bird|birdwatching|hornbill|birding				
+guided_nature_walks	Guided nature walks	Nature & outdoors	nature tour|intertidal walk	hiking|birdwatching|mangroves|botanic_gardens	reserve|garden		guided nature walks|nature tour|intertidal walk				
+nature_photography	Nature photography	Nature & outdoors	macro|wildlife photography	birdwatching|photography|mangroves|sunrise_sunset	reserve|garden	reserve|garden	nature photography|macro|wildlife photography				
+botanic_gardens	Botanic Gardens	Nature & outdoors	gardens|orchids|gardens by the bay	picnics|plants|guided_nature_walks|tai_chi	garden	garden	botanic gardens|gardens by the bay|orchids				
+gardening	Community gardening	Nature & outdoors	allotment|grow vegetables	plants|farm_visits|farmers_markets|botanic_gardens	allotment|garden	allotment	community gardening|gardening|allotment|grow vegetables				
+plants	Terrariums & plants	Nature & outdoors	plant shop|terrarium|houseplants|bonsai	gardening|botanic_gardens|crafts|candles_perfume	garden|workshop		native plant|terrariums plants|plants|plant shop|terrarium|houseplants|bonsai				
+farm_visits	Farm visits	Nature & outdoors	kranji|farm|goat farm	gardening|farmers_markets|wildlife|animal_shelters	attraction		goat farm|farm community|frog farm|farmstay|farm visits				
+picnics	Picnics	Nature & outdoors	picnic mat|park hangout	botanic_gardens|kite_flying|beach|sunrise_sunset	garden|park	garden|park	picnics|picnic mat		21	outdoor	free
+kite_flying	Kite flying	Nature & outdoors	kites|marina barrage	picnics|beach|skyline_views	park		kite|kite flying				
+geocaching	Geocaching	Nature & outdoors	treasure hunt	hiking|urban_exploring|park_connectors	park|reserve		geocaching				
+beach	Beach days	Nature & outdoors	sentosa|east coast|sand|sea	picnics|beach_volleyball|island_trips|paddleboarding|sunrise_sunset	coast	coast	beach days		11	outdoor	
+island_trips	Island day trips	Nature & outdoors	pulau ubin|st john's island|lazarus|ferry	beach|cycling|snorkelling|hiking	coast		pulau ubin|lazarus island|st johns island|kusu island|sisters islands|ferry|island day trips|island trips|lazarus				
+sunrise_sunset	Sunrise & sunset spots	Nature & outdoors	sunset|sunrise|golden hour	skyline_views|photography|beach|picnics	coast|park|landmark	coast	sunrise sunset spots|sunrise sunset|sunrise|golden hour				
+stargazing	Stargazing	Nature & outdoors	astronomy|telescope|stars	science_centres|night_photography|sunrise_sunset	park|coast		stargazing|astronomy|telescope				
+skyline_views	Skyline views	Nature & outdoors	viewpoint|rooftop|city view	night_photography|architecture_walks|sunrise_sunset|civic_district	landmark|attraction		skypark|flyer|marina barrage|merlion park|henderson waves|skyline|observation deck|mount faber|skyline views|viewpoint|rooftop|city view		22		
+wildlife	Zoos & wildlife	Nature & outdoors	zoo|night safari|river wonders|animals	aquariums|birdwatching|farm_visits|pets	attraction|reserve		singapore zoo|night safari|river wonders|bird paradise|zoo|zoos wildlife|wildlife				
+aquariums	Aquariums	Nature & outdoors	oceanarium|fish|sea life	wildlife|snorkelling|science_centres|scuba	attraction		aquarium|oceanarium|sea life				
+running	Running	Nature & outdoors	jogging|marathon|run	running_clubs|trail_running|park_connectors|boot_camps	park|stadium		marathon|running track|running|jogging		23	outdoor	
+running_clubs	Running clubs	Nature & outdoors	run club|group run	running|trail_running|hobby_meetups|boot_camps	park|stadium		running clubs|run club|group run				
+trail_running	Trail running	Nature & outdoors	trail run	running|hiking|running_clubs|bmx	reserve		trail running|trail run				
+dog_walks	Dog walks	Nature & outdoors	dog run|dog park|puppy	pets|park_connectors|cat_cafes|picnics	park		dog run|dog walks|dog park|puppy				
+kayaking	Kayaking	Water & adventure	kayak|paddle	canoeing|paddleboarding|dragon_boating|mangroves	water_sports|coast		kayaking|kayak|paddle				
+canoeing	Canoeing	Water & adventure	canoe	kayaking|dragon_boating|paddleboarding	water_sports		canoeing|canoe				
+dragon_boating	Dragon boating	Water & adventure	dragonboat|paddle team	kayaking|canoeing|sailing|gym	water_sports		dragon boat|dragon boating|dragonboat|paddle team				
+paddleboarding	Stand-up paddling	Water & adventure	sup|paddle board	kayaking|beach|wakeboarding|sailing	water_sports|coast		stand up paddling|paddleboarding|sup|paddle board				
+sailing	Sailing	Water & adventure	yacht|dinghy	dragon_boating|wakeboarding|kayaking|fishing	water_sports|coast		sailing|yacht club|dinghy				
+wakeboarding	Wakeboarding	Water & adventure	cable ski|wake park	paddleboarding|skateboarding|indoor_skydiving	water_sports		wakeboarding|cable ski|wake park				
+snorkelling	Snorkelling	Water & adventure	snorkel|reef	scuba|island_trips|swimming|aquariums	coast|water_sports		snorkelling|snorkel|reef				
+scuba	Scuba diving	Water & adventure	diving|padi|dive	snorkelling|aquariums|island_trips|swimming	water_sports		scuba diving|scuba|diving|padi|dive				
+fishing	Fishing	Water & adventure	prawning|angling|pier	sailing|kayaking|beach	coast|water_sports		prawning|fishing				
+indoor_skydiving	Indoor skydiving	Water & adventure	ifly|wind tunnel	trampoline_parks|bouldering|theme_parks	attraction		indoor skydiving|ifly|wind tunnel				
+climbing	Climbing	Water & adventure	rock climbing|wall|bouldering	bouldering|indoor_climbing|gym|parkour	climbing	climbing	climbing|rock climbing|wall|bouldering			sport	
+indoor_climbing	Indoor climbing	Water & adventure	top rope|climbing gym	bouldering|climbing|gym|trampoline_parks	climbing	climbing	indoor climbing|top rope|climbing gym				
+bouldering	Bouldering	Water & adventure	boulder|climbing gym	indoor_climbing|climbing|parkour|yoga	climbing	climbing	bouldering|boulder|climbing gym		20		
+crafts	Crafts	Arts & crafts	handmade|handicraft|pottery|crochet|knitting|Crafts & DIY	diy_projects|crochet_knitting|pottery|craft_fairs|origami	workshop		crafts|handmade|handicraft|pottery|crochet|knitting|crafts diy			workshop	
+diy_projects	DIY projects	Arts & crafts	diy|woodwork|make things|maker	upcycling|model_building|mechanical_keyboards|crafts|leathercraft|stem_workshops	workshop		diy projects|diy|woodwork|make things|maker				
+upcycling	Upcycling	Arts & crafts	repair|recycle|repair kopitiam	diy_projects|sewing|thrifting|crafts	workshop		upcycling|repair|recycle|repair kopitiam				
+model_building	Model building	Arts & crafts	gunpla|gundam|miniatures|warhammer	building_bricks|diy_projects|anime|collectibles	workshop|mall		model building|gunpla|gundam|miniatures|warhammer				
+building_bricks	Building bricks	Arts & crafts	lego|bricks	model_building|diy_projects|collectibles|board_games	mall|workshop		building bricks|lego|bricks				
+mechanical_keyboards	Mechanical keyboards	Arts & crafts	keycaps|custom keyboard|switches	diy_projects|console_custom|coding|video_games	mall|workshop		mechanical keyboards|keycaps|custom keyboard|switches				
+console_custom	Console customising	Arts & crafts	console mod|retro console|controller	mechanical_keyboards|video_games|diy_projects|gaming_lounges	mall|workshop		console customising|console custom|console mod|retro console|controller				
+pottery	Pottery classes	Arts & crafts	ceramics|clay|handbuilding	wheel_throwing|pottery_painting|art_jamming|crafts	workshop		pottery classes|pottery|ceramics|clay|handbuilding		8		
+wheel_throwing	Wheel throwing	Arts & crafts	pottery wheel|ceramics	pottery|pottery_painting|crafts|art_jamming	workshop		wheel throwing|pottery wheel|ceramics				
+pottery_painting	Pottery painting	Arts & crafts	paint ceramics|mug painting	pottery|art_jamming|painting|wheel_throwing	workshop		pottery painting|paint ceramics|mug painting				
+art	Drawing & art	Arts & crafts	sketching|art|urban sketching|drawing|Drawing & painting	painting|life_drawing|art_jamming|galleries	workshop|museum		drawing art|sketching|urban sketching|drawing|drawing painting			workshop|museum	
+art_jamming	Art jamming	Arts & crafts	paint and sip|canvas	painting|pottery_painting|art|crafts	workshop		art jamming|paint and sip|canvas				
+life_drawing	Life drawing	Arts & crafts	figure drawing	art|painting|galleries	workshop		life drawing|figure drawing				
+painting	Painting	Arts & crafts	watercolour|acrylic|oil painting	art_jamming|art|chinese_brush|life_drawing	workshop		painting|watercolour|acrylic|oil painting				
+calligraphy	Calligraphy	Arts & crafts	brush lettering|hand lettering	chinese_brush|writing|painting|zines	workshop		calligraphy|brush lettering|hand lettering				
+chinese_brush	Chinese brush painting	Arts & crafts	ink painting|shufa	calligraphy|painting|tea_tasting|chinatown	workshop		chinese brush painting|chinese brush|ink painting|shufa				
+origami	Origami	Arts & crafts	paper folding	crafts|zines|calligraphy	workshop|library		origami|paper folding				
+crochet_knitting	Crochet & knitting	Arts & crafts	yarn|crochet|knitting|amigurumi	sewing|crafts|craft_fairs|upcycling	workshop		crochet knitting|crochet|knitting|amigurumi				
+sewing	Sewing	Arts & crafts	tailoring|embroidery|quilting	crochet_knitting|upcycling|fashion|leathercraft	workshop		sewing|tailoring|embroidery|quilting				
+leathercraft	Leathercraft	Arts & crafts	leather wallet|leather	sewing|jewellery|diy_projects|crafts	workshop		leathercraft|leather wallet				
+jewellery	Jewellery making	Arts & crafts	rings|silversmith|beads	leathercraft|candles_perfume|crafts|craft_fairs	workshop		jewellery making|jewellery|silversmith				
+candles_perfume	Candles & perfume	Arts & crafts	scent|candle making|perfume workshop	jewellery|plants|crafts|skincare	workshop		candles perfume|scent|candle making|perfume workshop				
+zines	Zines	Arts & crafts	print|risograph|self publishing	writing|poetry|craft_fairs|bookstores|calligraphy	workshop|mall		zines|risograph|self publishing				
+craft_fairs	Craft fairs	Arts & crafts	art market|makers market|boutiques	flea_markets|crafts|zines|vintage	mall|attraction		craft fair|art market|makers market|boutiques				
+photography	Photography	Arts & crafts	photos|camera|photo walk|film camera	film_photography|night_photography|nature_photography|architecture_walks|content_creation	landmark|garden	landmark	photography|photo walk|film camera		14	outdoor|museum	
+film_photography	Film photography	Arts & crafts	film camera|analog|35mm|darkroom	photography|photo_booths|vintage|night_photography	mall|landmark		film photography|film camera|analog|35mm|darkroom				
+night_photography	Night photography	Arts & crafts	long exposure|city lights	photography|skyline_views|stargazing|night_cycling	landmark		night photography|long exposure|city lights				
+photo_booths	Photo booths	Arts & crafts	life4cuts|photobooth|purikura	film_photography|content_creation|kpop|arcades	mall|arcade		photo booths|life4cuts|photobooth|purikura				
+content_creation	Content creation	Arts & crafts	vlog|tiktok|reels|filming	photography|photo_booths|cafe_hopping|streetwear	landmark|cafe		content creation|vlog|tiktok|reels				
+karaoke	Karaoke	Music & shows	ktv|singing	singing_lessons|open_mics|supper|kpop	cinema		karaoke|ktv		19		
+live_music	Live gigs	Music & shows	concerts|gigs|bands|indie music|Live music & gigs	open_mics|jazz|busking|classical|band_jamming	cinema|community_space		music festival|live music|gig|concert|esplanade theatres|live gigs|indie music|live music gigs		10	event	
+jazz	Jazz	Music & shows	jazz bar|swing	live_music|classical|vinyl|open_mics	cinema|community_space		jazz|jazz bar|swing				
+classical	Classical concerts	Music & shows	orchestra|symphony|esplanade	jazz|musicals|theatre|instrument_lessons	cinema|landmark		classical concerts|classical|orchestra|symphony				
+theatre	Theatre	Music & shows	plays|drama|acting|standup|musicals|Theatre & comedy	musicals|improv|comedy|classical	cinema		victoria theatre|esplanade theatres|drama centre|theatre festival			event	
+musicals	Musicals	Music & shows	broadway|musical theatre	theatre|classical|singing_lessons|comedy	cinema		musicals|broadway|musical theatre				
+comedy	Stand-up comedy	Music & shows	standup|comedy show	improv|open_mics|theatre|live_music	cinema		comedy|stand up comedy|standup|comedy show				
+improv	Improv	Music & shows	improvisation|theatre games	comedy|theatre|debate|open_mics	cinema|community_space		improv|improvisation|theatre games				
+singing_lessons	Singing lessons	Music & shows	vocal|choir	karaoke|musicals|open_mics|instrument_lessons	workshop		singing lessons|vocal|choir				
+playing_music	Playing music	Music & shows	guitar|piano|band|ukulele	instrument_lessons|band_jamming|busking|open_mics	workshop		playing music|guitar|piano|band|ukulele				
+instrument_lessons	Instrument lessons	Music & shows	guitar lesson|piano lesson|drums	playing_music|band_jamming|singing_lessons|classical	workshop		instrument lessons|guitar lesson|piano lesson|drums				
+band_jamming	Band jamming	Music & shows	jam studio|jam session|rehearsal	playing_music|live_music|open_mics|instrument_lessons	workshop		band jamming|jam studio|jam session|rehearsal				
+busking	Busking	Music & shows	street performance|street music	live_music|open_mics|playing_music|people_watching	landmark|mall		busking|street performance|street music				
+open_mics	Open mics	Music & shows	open mic night|spoken word	poetry|comedy|busking|live_music	cafe|community_space		open mics|open mic night|spoken word				
+poetry	Poetry	Music & shows	spoken word|slam	open_mics|writing|book_clubs|zines	library|cafe		poetry|spoken word|slam				
+vinyl	Vinyl records	Music & shows	record store|records|crate digging	jazz|vintage|bookstores|live_music	mall		vinyl records|vinyl|record store|records|crate digging				
+kpop	K-pop	Music & shows	kpop|korean music	kpop_events|kpop_dance|photo_booths|collectibles	mall		k pop|kpop|korean music		24		
+kpop_events	K-pop fan events	Music & shows	cupsleeve|fan meet|photocards	kpop|collectibles|photo_booths|kpop_dance	mall|cafe		k pop fan events|kpop events|cupsleeve|fan meet|photocards				
+dance	Dance	Music & shows	ballet|contemporary|dance class|kpop dance|hip hop	kpop_dance|latin_dance|zumba|barre	workshop|community_space		dance|ballet|dance class|kpop dance|hip hop			workshop	
+kpop_dance	Hip-hop & K-pop dance	Music & shows	kpop dance|hip hop|street dance	dance|kpop|zumba|kpop_events	workshop|community_space		hip hop k pop dance|kpop dance|hip hop|street dance				
+latin_dance	Salsa, bachata & ballroom	Music & shows	salsa|bachata|ballroom|swing dance	dance|zumba|live_music	workshop|community_space		salsa bachata ballroom|latin dance|salsa|bachata|ballroom|swing dance				
+board_games	Board games	Games & tech	tabletop|board game cafe|catan|card games|dnd	card_games|dnd|chess|mahjong|escape_rooms	cafe|arcade		board games|tabletop|board game cafe|catan|card games|dnd		5	cafe	
+chess	Chess	Games & tech	chess club	board_games|mahjong|card_games	community_space|library		chess|chess club				
+mahjong	Mahjong	Games & tech	mj	board_games|chess|card_games|group_dinners	community_space		mahjong|mj				
+card_games	Trading cards	Games & tech	pokemon cards|magic the gathering|yugioh|tcg	board_games|collectibles|dnd|anime	mall|arcade		trading cards|card games|magic the gathering|yugioh|tcg				
+dnd	Dungeons & Dragons	Games & tech	dnd|tabletop rpg|roleplay	board_games|card_games|model_building|improv	cafe|arcade		dungeons dragons|dnd|tabletop rpg|roleplay				
+escape_rooms	Escape rooms	Games & tech	puzzle room|mystery	board_games|laser_tag|vr|arcades	escape_room	escape_room	escape rooms|mystery		12		
+arcades	Arcades	Games & tech	claw machine|timezone|rhythm games	bowling|vr|photo_booths|laser_tag|sim_racing	arcade		arcades|claw machine|timezone|rhythm games				
+vr	Virtual reality	Games & tech	vr arena|vr games	arcades|laser_tag|escape_rooms|sim_racing	vr|arcade	vr	virtual reality|vr|vr arena|vr games				
+video_games	Video games	Games & tech	gaming|mobile legends|valorant|switch|esports	gaming_lounges|esports|arcades|vr|console_custom	arcade		video games|gaming|mobile legends|valorant|esports				
+gaming_lounges	PC & console lounges	Games & tech	lan shop|cyber cafe|ps5	video_games|esports|arcades|sim_racing	arcade		pc console lounges|gaming lounges|lan shop|cyber cafe|ps5				
+esports	Esports	Games & tech	tournament|valorant|league of legends	gaming_lounges|video_games|watching_sport|sim_racing	arcade|stadium		esports|tournament|valorant|league of legends				
+sim_racing	Sim racing	Games & tech	racing simulator|f1 simulator	go_karting|motorsport|vr|arcades	arcade		sim racing|racing simulator|f1 simulator				
+laser_tag	Laser tag	Games & tech	nerf|paintball	escape_rooms|vr|trampoline_parks|archery	arcade		laser tag|nerf|paintball				
+go_karting	Go-karting	Games & tech	karting|kart	sim_racing|motorsport|laser_tag	attraction|arcade		go karting|karting|kart				
+movies	Cinema	Games & tech	movies|film	indie_films|anime|theatre|photo_booths	cinema		cinema|shaw theatres|movies		18		
+indie_films	Indie films	Games & tech	film festival|the projector|arthouse	movies|theatre|galleries	cinema		indie films|film festival|the projector|arthouse				
+anime	Anime & cosplay	Games & tech	manga|cosplay|comics|otaku|Anime & manga	collectibles|model_building|card_games|arcades	mall		anime|anime cosplay|cosplay|otaku|anime manga				
+collectibles	Blind boxes & collectibles	Games & tech	blind box|popmart|figurines|labubu|toys	card_games|anime|model_building|kpop_events	mall		blind boxes collectibles|collectibles|blind box|popmart|figurines|labubu				
+theme_parks	Theme parks	Games & tech	roller coaster|universal studios|rides	wildlife|arcades|indoor_skydiving|mini_golf	attraction		universal studios singapore|theme park|wild wild wet|adventure cove|roller coaster|universal studios				
+museums	Museums	Culture & exploring	history|national museum|exhibitions|Museums & galleries	galleries|exhibitions|war_history|heritage_walks|science_centres	museum	museum	national museum|exhibitions|museums galleries		7	museum	
+galleries	Art galleries	Culture & exploring	gallery|contemporary art	museums|exhibitions|murals|art	museum		art gallery|national gallery|stpi|gillman barracks|institute of contemporary arts|singapore art museum|art galleries|galleries				
+exhibitions	Exhibitions	Culture & exploring	exhibit|art show|immersive	galleries|museums|craft_fairs|science_centres	museum|attraction	museum	exhibition|biennale|art week|art show|immersive				
+heritage_walks	Heritage walks	Culture & exploring	history tour|heritage trail|walking tour	chinatown|little_india|kampong_gelam|katong|war_history	historic|landmark	historic	heritage trail|heritage centre|heritage walks|walking tour				
+chinatown	Chinatown	Culture & exploring	temple street|buddha tooth	heritage_walks|little_india|hawker_trails|chinese_brush	landmark|historic|worship		chinatown|buddha tooth relic|temple street				
+little_india	Little India	Culture & exploring	tekka|serangoon road|mustafa	heritage_walks|kampong_gelam|wet_markets|worship	landmark|historic|worship		little india|tekka centre|mustafa centre|tekka|mustafa				
+kampong_gelam	Kampong Gelam	Culture & exploring	haji lane|arab street|sultan mosque	heritage_walks|little_india|murals|vintage	landmark|historic|worship		kampong gelam|kampong glam|haji lane|arab street|sultan mosque|malay heritage centre				
+katong	Katong & Joo Chiat	Culture & exploring	joo chiat|peranakan houses|east side	heritage_walks|local_cuisine|cafe_hopping|architecture_walks	landmark|historic		katong antique house|joo chiat|peranakan houses|katong joo chiat|katong|east side				
+civic_district	Civic District	Culture & exploring	padang|city hall|esplanade	architecture_walks|museums|skyline_views|heritage_walks	historic|landmark		civic district|padang|national gallery singapore|victoria theatre|asian civilisations museum|old hill street police station				
+murals	Murals & public art	Culture & exploring	street art|graffiti|wall art	galleries|photography|kampong_gelam|architecture_walks	landmark		mural|street art|murals public art|graffiti|wall art				
+architecture_walks	Architecture walks	Culture & exploring	buildings|brutalist|hdb	civic_district|photography|katong|skyline_views	landmark|historic		architecture|henderson waves|architecture walks|brutalist				
+war_history	War history	Culture & exploring	fort siloso|ww2|battlebox|changi	museums|heritage_walks|civic_district|hiking	historic|museum		fort siloso|battlebox|battle box|changi chapel|reflections at bukit chandu|old ford factory|kranji war|labrador|civilian war|johore battery|fort canning|war memorial|fort pasir panjang|war history|ww2				
+worship	Places of worship	Culture & exploring	temple|mosque|church|heritage temple	heritage_walks|little_india|chinatown|architecture_walks	worship	worship					
+faith	Faith groups	Culture & exploring	church|mosque|temple|cell group	volunteering|worship|hobby_meetups	worship|community_space						
+thrifting	Thrifting	Culture & exploring	thrift shop|secondhand|preloved|salvation army	vintage|flea_markets|upcycling|fashion	mall		thrifting|thrift shop|secondhand|preloved|salvation army		13		
+vintage	Vintage shopping	Culture & exploring	retro|antiques	thrifting|vinyl|flea_markets|film_photography	mall		antique house|vintage|vintage shopping|retro				
+flea_markets	Flea markets & pasar malam	Culture & exploring	night market|bazaar|pasar malam	thrifting|craft_fairs|vintage|food_festivals	mall|attraction		flea market|ramadan bazaar|hari raya puasa geylang serai bazaar|night market|pasar malam				
+shopping	Shopping	Culture & exploring	malls|window shopping|orchard	streetwear|fashion|vintage|sneakers	mall	mall				shopping	
+hidden_gems	Hidden gems	Culture & exploring	exploring|secret spots|underrated|Finding hidden gems	urban_exploring|heritage_walks|murals|transit_rides	landmark|historic|park						hidden_gem
+urban_exploring	City wandering	Culture & exploring	exploring|walkabout|neighbourhoods	hidden_gems|architecture_walks|transit_rides|people_watching	landmark	landmark	neighbourhood walk|city wandering|urban exploring|walkabout				
+transit_rides	Bus & train rides for fun	Culture & exploring	mrt|bus ride|double decker|trains	urban_exploring|people_watching|hidden_gems	landmark		bus train rides for fun|transit rides|mrt|bus ride|double decker				
+people_watching	People-watching	Culture & exploring	sit and watch|bench	doing_nothing|cafe_hopping|urban_exploring|busking	landmark|cafe		people watching|sit and watch				
+doing_nothing	Doing nothing somewhere nice	Culture & exploring	chill|relax|slack|rest	people_watching|picnics|beach|quiet_reading	park|garden|coast	park	doing nothing somewhere nice|doing nothing|slack				
+fashion	Fashion	Style & beauty	clothes|ootd|style|thrift|vintage|Fashion & thrifting	streetwear|thrifting|vintage|sewing	mall		fashion week|fashion|ootd|thrift|vintage|fashion thrifting			shopping	
+streetwear	Streetwear	Style & beauty	hypebeast|haji lane|brands	sneakers|fashion|thrifting|skateboarding	mall		streetwear|hypebeast|haji lane				
+sneakers	Sneakers	Style & beauty	kicks|sneakerhead|shoes	streetwear|fashion|basketball|collectibles	mall		sneakers|kicks|sneakerhead				
+nail_art	Nail art	Style & beauty	manicure|nails|gel nails	makeup|skincare|spas	mall		nail art|manicure|nails|gel nails				
+makeup	Make-up	Style & beauty	cosmetics|makeup class	skincare|nail_art|fashion|content_creation	mall|workshop		make up|makeup|cosmetics|makeup class				
+skincare	Skincare	Style & beauty	facial|beauty	makeup|spas|nail_art|candles_perfume	mall		skincare				
+first_dates	First dates	People & community	date night|date ideas	trying_restaurants|mini_golf|pottery|sunrise_sunset|movies	restaurant|attraction|cafe			yes			
+group_dinners	Group dinners	People & community	catch up|hotpot|bbq	trying_restaurants|board_games|karaoke|supper	restaurant	restaurant					
+hobby_meetups	Hobby meetups	People & community	meetup|interest group|club	book_clubs|running_clubs|board_games|language_exchange	community_space		hobby meetups|meetup|interest group				
+speed_friending	Speed-friending	People & community	make friends|meet people	hobby_meetups|group_dinners|board_games|language_exchange	cafe|community_space		speed friending|make friends|meet people	yes			
+volunteering	Volunteering	People & community	charity|helping|vwo|via	event_volunteering|food_distribution|beach_cleanups|elderly_befriending|mentoring	community_space		volunteer|volunteering|charity|helping|vwo|via		15		
+food_distribution	Food distribution	People & community	food bank|soup kitchen|meals	volunteering|elderly_befriending|event_volunteering	community_space		food distribution|food bank|soup kitchen				
+mentoring	Tutoring & mentoring	People & community	teach|mentor|tuition volunteer	volunteering|tutoring|elderly_befriending	community_space		tutoring mentoring|mentoring|mentor|tuition volunteer				
+elderly_befriending	Elderly befriending	People & community	seniors|befriend|active ageing	volunteering|food_distribution|mentoring	community_space		elderly befriending|seniors|befriend|active ageing				
+beach_cleanups	Beach clean-ups	People & community	coastal cleanup|trash	park_cleanups|volunteering|beach|mangroves	coast		beach clean ups|beach cleanups|coastal cleanup|trash				
+park_cleanups	Park clean-ups	People & community	litter picking|plogging	beach_cleanups|volunteering|park_connectors|gardening	park		park clean ups|park cleanups|litter picking|plogging				
+animal_shelters	Animal shelters	People & community	spca|dog shelter|cat shelter|adopt	pets|volunteering|cat_cafes|dog_walks	community_space		animal shelters|spca|dog shelter|cat shelter|adopt				
+event_volunteering	Event volunteering	People & community	usher|crew|event helper	volunteering|food_distribution|running_clubs	community_space		event volunteering|usher|event helper				
+blood_donation	Blood donation	People & community	donate blood|blood bank	volunteering|event_volunteering|food_distribution	community_space		blood donation|donate blood|blood bank				
+pets	Pets & animals	People & community	dogs|cats|rabbits|cat cafe	dog_walks|cat_cafes|animal_shelters|wildlife	park|cafe						
+cat_cafes	Cat cafes	People & community	cats|kitty cafe	pets|cafe_hopping|animal_shelters	cafe		cat cafes|kitty cafe				

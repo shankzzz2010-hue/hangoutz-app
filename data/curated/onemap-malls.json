@@ -1,0 +1,1471 @@
+{
+  "source": "OneMap search (Singapore Land Authority), Singapore Open Data Licence, via the search-location edge function",
+  "fetched_at": "2026-12-19",
+  "names": {
+    "Jem": [
+      {
+        "name": "Jem",
+        "address": "50 Jurong Gateway Road Jem Singapore 608549",
+        "lat": 1.333293344734624,
+        "lng": 103.743278742341,
+        "postalCode": "608549"
+      }
+    ],
+    "Westgate": [
+      {
+        "name": "Westgate",
+        "address": "3 Gateway Drive Westgate Singapore 608532",
+        "lat": 1.334157675568678,
+        "lng": 103.7427664844237,
+        "postalCode": "608532"
+      },
+      {
+        "name": "Westgate Tower",
+        "address": "1 Gateway Drive Westgate Tower Singapore 608531",
+        "lat": 1.334599257412886,
+        "lng": 103.7429444516193,
+        "postalCode": "608531"
+      }
+    ],
+    "Jurong Point": [
+      {
+        "name": "Golden Village (Gv Jurong Point)",
+        "address": "1 Jurong West Central 2 Golden Village (Gv Jurong Point) Singapore 648886",
+        "lat": 1.339452004363197,
+        "lng": 103.7066850129261,
+        "postalCode": "648886"
+      },
+      {
+        "name": "Jurong Point",
+        "address": "1 Jurong West Central 2 Jurong Point Singapore 648886",
+        "lat": 1.339452716614461,
+        "lng": 103.7066850128896,
+        "postalCode": "648886"
+      },
+      {
+        "name": "Jurong Point Foodcourt",
+        "address": "1 Jurong West Central 2 Jurong Point Foodcourt Singapore 648886",
+        "lat": 1.340400380037503,
+        "lng": 103.7066740585597,
+        "postalCode": "648886"
+      },
+      {
+        "name": "New Horizon Centre (Jurong Point)",
+        "address": "1 Jurong West Central 2 New Horizon Centre (Jurong Point) Singapore 648886",
+        "lat": 1.339738866121781,
+        "lng": 103.7067895535881,
+        "postalCode": "648886"
+      }
+    ],
+    "IMM": [
+      {
+        "name": "Imm Building",
+        "address": "2 Jurong East Street 21 Imm Building Singapore 609601",
+        "lat": 1.334875261180072,
+        "lng": 103.7468947730077,
+        "postalCode": "609601"
+      },
+      {
+        "name": "Imm Building (Taxi Stand)",
+        "address": "Imm Building (Taxi Stand)",
+        "lat": 1.334582772788377,
+        "lng": 103.746326509084,
+        "postalCode": null
+      },
+      {
+        "name": "Immanuel Congregation (Singapore)",
+        "address": "30 Dover Avenue Immanuel Congregation (Singapore) Singapore 139790",
+        "lat": 1.306638973875783,
+        "lng": 103.7824128667116,
+        "postalCode": "139790"
+      },
+      {
+        "name": "Immigration And Checkpoints Authority",
+        "address": "10 Kallang Road Immigration And Checkpoints Authority Singapore 208718",
+        "lat": 1.306538292898323,
+        "lng": 103.8625710728514,
+        "postalCode": "208718"
+      },
+      {
+        "name": "Immunos",
+        "address": "8a Biomedical Grove Immunos Singapore 138648",
+        "lat": 1.302101271093222,
+        "lng": 103.793724128024,
+        "postalCode": "138648"
+      }
+    ],
+    "Bugis Junction": [
+      {
+        "name": "Bugis Junction",
+        "address": "200 Victoria Street Bugis Junction Singapore 188021",
+        "lat": 1.299112874758746,
+        "lng": 103.8554111737572,
+        "postalCode": "188021"
+      },
+      {
+        "name": "Bugis Junction (Car Park Entrance)",
+        "address": "Bugis Junction (Car Park Entrance)",
+        "lat": 1.299145886523933,
+        "lng": 103.855951702136,
+        "postalCode": null
+      },
+      {
+        "name": "Bugis Junction Towers",
+        "address": "230 Victoria Street Bugis Junction Towers Singapore 188024",
+        "lat": 1.299812607759799,
+        "lng": 103.8559553992625,
+        "postalCode": "188024"
+      }
+    ],
+    "Plaza Singapura": [
+      {
+        "name": "Plaza Singapura",
+        "address": "68 Orchard Road Plaza Singapura Singapore 238839",
+        "lat": 1.300747709639166,
+        "lng": 103.8450475734307,
+        "postalCode": "238839"
+      }
+    ],
+    "VivoCity": [
+      {
+        "name": "Vivocity",
+        "address": "1 Harbourfront Walk Vivocity Singapore 098585",
+        "lat": 1.264293167839738,
+        "lng": 103.8223046936493,
+        "postalCode": "098585"
+      },
+      {
+        "name": "Vivocity Station (S1)",
+        "address": "83 Telok Blangah Road Vivocity Station (S1) Singapore 098886",
+        "lat": 1.265050842627599,
+        "lng": 103.8216245803924,
+        "postalCode": "098886"
+      }
+    ],
+    "Tampines Mall": [
+      {
+        "name": "Tampines Mall",
+        "address": "4 Tampines Central 5 Tampines Mall Singapore 529510",
+        "lat": 1.352527372785196,
+        "lng": 103.9446987510717,
+        "postalCode": "529510"
+      },
+      {
+        "name": "Tampines Mall (Car Park Entrance A)",
+        "address": "Tampines Mall (Car Park Entrance A)",
+        "lat": 1.352759258679618,
+        "lng": 103.9451461508028,
+        "postalCode": null
+      },
+      {
+        "name": "Tampines Mall (Car Park Entrance B)",
+        "address": "Tampines Mall (Car Park Entrance B)",
+        "lat": 1.352831913092814,
+        "lng": 103.94439771475,
+        "postalCode": null
+      }
+    ],
+    "Causeway Point": [
+      {
+        "name": "Causeway Point",
+        "address": "1 Woodlands Square Causeway Point Singapore 738099",
+        "lat": 1.436070065080311,
+        "lng": 103.7859815242531,
+        "postalCode": "738099"
+      },
+      {
+        "name": "Causeway Point (Car Park Entrance)",
+        "address": "Causeway Point (Car Park Entrance)",
+        "lat": 1.43593382656025,
+        "lng": 103.7866212255665,
+        "postalCode": null
+      }
+    ],
+    "Northpoint City": [
+      {
+        "name": "Northpoint City",
+        "address": "930 Yishun Avenue 2 Northpoint City Singapore 769098",
+        "lat": 1.429698486262892,
+        "lng": 103.8357764914675,
+        "postalCode": "769098"
+      },
+      {
+        "name": "Northpoint City (North Wing)",
+        "address": "930 Yishun Avenue 2 Northpoint City (North Wing) Singapore 769098",
+        "lat": 1.429466608376663,
+        "lng": 103.8357907144584,
+        "postalCode": "769098"
+      }
+    ],
+    "AMK Hub": [
+      {
+        "name": "Amk Hub",
+        "address": "53 Ang Mo Kio Avenue 3 Amk Hub Singapore 569933",
+        "lat": 1.369389226903445,
+        "lng": 103.8484779659393,
+        "postalCode": "569933"
+      }
+    ],
+    "NEX": [
+      {
+        "name": "Nex",
+        "address": "23 Serangoon Central Nex Singapore 556083",
+        "lat": 1.350769352578452,
+        "lng": 103.8722961438613,
+        "postalCode": "556083"
+      },
+      {
+        "name": "Nexus @One-North",
+        "address": "1 Fusionopolis Link Nexus @One-North Singapore 138542",
+        "lat": 1.299254682294053,
+        "lng": 103.7896077327493,
+        "postalCode": "138542"
+      },
+      {
+        "name": "Nexus International School (Singapore)",
+        "address": "1 Aljunied Walk Nexus International School (Singapore) Singapore 387293",
+        "lat": 1.320803832320556,
+        "lng": 103.8787293921758,
+        "postalCode": "387293"
+      }
+    ],
+    "Paya Lebar Quarter": [
+      {
+        "name": "Paya Lebar Quarter",
+        "address": "10 Paya Lebar Road Paya Lebar Quarter Singapore 409057",
+        "lat": 1.317708868989965,
+        "lng": 103.8934146635971,
+        "postalCode": "409057"
+      },
+      {
+        "name": "Shaw Theatres Paya Lebar Quarter",
+        "address": "10 Paya Lebar Road Shaw Theatres Paya Lebar Quarter Singapore 409057",
+        "lat": 1.317523846375965,
+        "lng": 103.8927244289936,
+        "postalCode": "409057"
+      }
+    ],
+    "ION Orchard": [
+      {
+        "name": "Ion Orchard",
+        "address": "2 Orchard Turn Ion Orchard Singapore 238801",
+        "lat": 1.303979741445055,
+        "lng": 103.832032328465,
+        "postalCode": "238801"
+      }
+    ],
+    "Ngee Ann City": [
+      {
+        "name": "Ngee Ann City",
+        "address": "391 Orchard Road Ngee Ann City Singapore 238872",
+        "lat": 1.30224168528687,
+        "lng": 103.8351819122968,
+        "postalCode": "238872"
+      }
+    ],
+    "313@Somerset": [
+      {
+        "name": "313 @ Somerset",
+        "address": "313 Orchard Road 313 @ Somerset Singapore 238895",
+        "lat": 1.301014364040584,
+        "lng": 103.8383606644851,
+        "postalCode": "238895"
+      },
+      {
+        "name": "313 @ Somerset (Car Park Entrance)\n313 @ Somerset",
+        "address": "313 @ Somerset (Car Park Entrance) 313 @ Somerset",
+        "lat": 1.300680731300169,
+        "lng": 103.8380036345583,
+        "postalCode": null
+      }
+    ],
+    "Suntec City": [
+      {
+        "name": "Golden Village (Gv Suntec City)",
+        "address": "3 Temasek Boulevard Golden Village (Gv Suntec City) Singapore 038983",
+        "lat": 1.29485990186642,
+        "lng": 103.860333693777,
+        "postalCode": "038983"
+      },
+      {
+        "name": "Suntec City",
+        "address": "Suntec City",
+        "lat": 1.295466755896756,
+        "lng": 103.8585850260156,
+        "postalCode": null
+      },
+      {
+        "name": "Suntec City Mall",
+        "address": "3 Temasek Boulevard Suntec City Mall Singapore 038983",
+        "lat": 1.295931894771942,
+        "lng": 103.8590144067362,
+        "postalCode": "038983"
+      }
+    ],
+    "Raffles City": [
+      {
+        "name": "Raffles City Shopping Centre",
+        "address": "252 North Bridge Road Raffles City Shopping Centre Singapore 179103",
+        "lat": 1.293893578633135,
+        "lng": 103.8531199046559,
+        "postalCode": "179103"
+      },
+      {
+        "name": "Raffles City Tower",
+        "address": "250 North Bridge Road Raffles City Tower Singapore 179101",
+        "lat": 1.293976709928736,
+        "lng": 103.853333627297,
+        "postalCode": "179101"
+      }
+    ],
+    "Funan": [
+      {
+        "name": "Funan",
+        "address": "107 North Bridge Road Funan Singapore 179105",
+        "lat": 1.291347596977954,
+        "lng": 103.8499897900843,
+        "postalCode": "179105"
+      },
+      {
+        "name": "Funan O1",
+        "address": "107 North Bridge Road Funan O1 Singapore 179105",
+        "lat": 1.291372583842625,
+        "lng": 103.8502824832958,
+        "postalCode": "179105"
+      },
+      {
+        "name": "Funan O2",
+        "address": "109 North Bridge Road Funan O2 Singapore 179097",
+        "lat": 1.291119640281415,
+        "lng": 103.8498750388073,
+        "postalCode": "179097"
+      }
+    ],
+    "Waterway Point": [
+      {
+        "name": "Shaw Theatres Waterway Point",
+        "address": "83 Punggol Central Shaw Theatres Waterway Point Singapore 828761",
+        "lat": 1.406536116905548,
+        "lng": 103.9019881717096,
+        "postalCode": "828761"
+      },
+      {
+        "name": "Waterway Point",
+        "address": "83 Punggol Central Waterway Point Singapore 828761",
+        "lat": 1.406484621320066,
+        "lng": 103.9021056807848,
+        "postalCode": "828761"
+      }
+    ],
+    "Compass One": [
+      {
+        "name": "Compass One",
+        "address": "1 Sengkang Square Compass One Singapore 545078",
+        "lat": 1.39205314156707,
+        "lng": 103.8950705438402,
+        "postalCode": "545078"
+      },
+      {
+        "name": "Compass One (Car Park Entrance)",
+        "address": "Compass One (Car Park Entrance)",
+        "lat": 1.392341560193054,
+        "lng": 103.8947695703235,
+        "postalCode": null
+      }
+    ],
+    "Tampines 1": [
+      {
+        "name": "Tampines One",
+        "address": "10 Tampines Central 1 Tampines One Singapore 529536",
+        "lat": 1.35425637962116,
+        "lng": 103.9450717480269,
+        "postalCode": "529536"
+      }
+    ],
+    "Century Square": [
+      {
+        "name": "Century Square",
+        "address": "2 Tampines Central 5 Century Square Singapore 529509",
+        "lat": 1.35236829566862,
+        "lng": 103.9438123022526,
+        "postalCode": "529509"
+      },
+      {
+        "name": "Century Square (Car Park Entrance)",
+        "address": "Century Square (Car Park Entrance)",
+        "lat": 1.352771947325578,
+        "lng": 103.9438206196043,
+        "postalCode": null
+      },
+      {
+        "name": "Century Square (Taxi Stand)",
+        "address": "Century Square (Taxi Stand)",
+        "lat": 1.352265428809146,
+        "lng": 103.9433844886555,
+        "postalCode": null
+      },
+      {
+        "name": "Gv Century Square",
+        "address": "2 Tampines Central 5 Gv Century Square Singapore 529509",
+        "lat": 1.352409838657638,
+        "lng": 103.9438900337036,
+        "postalCode": "529509"
+      }
+    ],
+    "Bedok Mall": [
+      {
+        "name": "Bedok Mall",
+        "address": "311 New Upper Changi Road Bedok Mall Singapore 467360",
+        "lat": 1.324736327847299,
+        "lng": 103.929256259998,
+        "postalCode": "467360"
+      },
+      {
+        "name": "Bedok Mall (Car Park Entrance)",
+        "address": "Bedok Mall (Car Park Entrance)",
+        "lat": 1.324082631336144,
+        "lng": 103.9286615636022,
+        "postalCode": null
+      },
+      {
+        "name": "Djitsun Mall Bedok",
+        "address": "445 Bedok North Street 1 Djitsun Mall Bedok Singapore 469661",
+        "lat": 1.326119703294682,
+        "lng": 103.9295544956149,
+        "postalCode": "469661"
+      }
+    ],
+    "Jewel Changi Airport": [
+      {
+        "name": "Jewel Changi Airport",
+        "address": "78 Airport Boulevard Jewel Changi Airport Singapore 819666",
+        "lat": 1.360341006610217,
+        "lng": 103.9890775502096,
+        "postalCode": "819666"
+      }
+    ],
+    "West Mall": [
+      {
+        "name": "West Mall",
+        "address": "1 Bukit Batok Central Link West Mall Singapore 658713",
+        "lat": 1.350021075943163,
+        "lng": 103.7492164938305,
+        "postalCode": "658713"
+      }
+    ],
+    "Clementi Mall": [
+      {
+        "name": "The Clementi Mall",
+        "address": "3155 Commonwealth Avenue West The Clementi Mall Singapore 129588",
+        "lat": 1.314896196393653,
+        "lng": 103.764423054189,
+        "postalCode": "129588"
+      }
+    ],
+    "The Star Vista": [
+      {
+        "name": "The Star Vista",
+        "address": "1 Vista Exchange Green The Star Vista Singapore 138617",
+        "lat": 1.306970440383233,
+        "lng": 103.7884202741146,
+        "postalCode": "138617"
+      }
+    ],
+    "Great World": [
+      {
+        "name": "Great World City",
+        "address": "1 Kim Seng Promenade Great World City Singapore 237994",
+        "lat": 1.293422726500028,
+        "lng": 103.8320221466545,
+        "postalCode": "237994"
+      },
+      {
+        "name": "Great World MRT Station (Te15)",
+        "address": "351 River Valley Road Great World MRT Station (Te15) Singapore 238384",
+        "lat": 1.293948161693831,
+        "lng": 103.8337208377308,
+        "postalCode": "238384"
+      },
+      {
+        "name": "Great World MRT Station Exit 1",
+        "address": "Great World MRT Station Exit 1",
+        "lat": 1.293316456779603,
+        "lng": 103.8339066309139,
+        "postalCode": null
+      },
+      {
+        "name": "Great World MRT Station Exit 2",
+        "address": "Great World MRT Station Exit 2",
+        "lat": 1.292866563678588,
+        "lng": 103.8326055629772,
+        "postalCode": null
+      },
+      {
+        "name": "Great World MRT Station Exit 3",
+        "address": "Great World MRT Station Exit 3",
+        "lat": 1.293829771306573,
+        "lng": 103.8327333800036,
+        "postalCode": null
+      },
+      {
+        "name": "Great World MRT Station Exit 4",
+        "address": "Great World MRT Station Exit 4",
+        "lat": 1.296030279213624,
+        "lng": 103.8330452010763,
+        "postalCode": null
+      },
+      {
+        "name": "Great World MRT Station Exit 5",
+        "address": "Great World MRT Station Exit 5",
+        "lat": 1.296533356684658,
+        "lng": 103.833402514731,
+        "postalCode": null
+      },
+      {
+        "name": "Great World MRT Station Exit 6",
+        "address": "Great World MRT Station Exit 6",
+        "lat": 1.29318404228584,
+        "lng": 103.8328332271379,
+        "postalCode": null
+      }
+    ],
+    "Parkway Parade": [
+      {
+        "name": "Parkway Parade",
+        "address": "80 Marine Parade Road Parkway Parade Singapore 449269",
+        "lat": 1.301069755063101,
+        "lng": 103.9052794915233,
+        "postalCode": "449269"
+      }
+    ],
+    "Hillion Mall": [
+      {
+        "name": "Hillion Mall",
+        "address": "17 Petir Road Hillion Mall Singapore 678278",
+        "lat": 1.37843100827587,
+        "lng": 103.7628427898765,
+        "postalCode": "678278"
+      }
+    ],
+    "Lot One": [
+      {
+        "name": "Shaw Theatres Lot One",
+        "address": "21 Choa Chu Kang Avenue 4 Shaw Theatres Lot One Singapore 689812",
+        "lat": 1.385069923256194,
+        "lng": 103.7452388682375,
+        "postalCode": "689812"
+      }
+    ],
+    "Junction 8": [
+      {
+        "name": "Junction 8",
+        "address": "9 Bishan Place Junction 8 Singapore 579837",
+        "lat": 1.350481253450499,
+        "lng": 103.848760473211,
+        "postalCode": "579837"
+      }
+    ],
+    "Thomson Plaza": [
+      {
+        "name": "Thomson Plaza",
+        "address": "301 Upper Thomson Road Thomson Plaza Singapore 574408",
+        "lat": 1.354669024964243,
+        "lng": 103.830919782333,
+        "postalCode": "574408"
+      }
+    ],
+    "City Square Mall": [
+      {
+        "name": "City Square Mall",
+        "address": "180 Kitchener Road City Square Mall Singapore 208539",
+        "lat": 1.311421031076843,
+        "lng": 103.8566240199911,
+        "postalCode": "208539"
+      },
+      {
+        "name": "City Square Mall (Car Park Entrance)",
+        "address": "City Square Mall (Car Park Entrance)",
+        "lat": 1.31140621250395,
+        "lng": 103.8560361928286,
+        "postalCode": null
+      },
+      {
+        "name": "Leap Schoolhouse @ City Square Mall Pte Ltd",
+        "address": "180 Kitchener Road Leap Schoolhouse @ City Square Mall Pte Ltd Singapore 208539",
+        "lat": 1.31139349427342,
+        "lng": 103.856487111691,
+        "postalCode": "208539"
+      }
+    ],
+    "Bugis+": [
+      {
+        "name": "Bugis+",
+        "address": "201 Victoria Street Bugis+ Singapore 188067",
+        "lat": 1.299603689902971,
+        "lng": 103.8542423474883,
+        "postalCode": "188067"
+      },
+      {
+        "name": "Bugis+ (Car Park Entrance)",
+        "address": "Bugis+ (Car Park Entrance)",
+        "lat": 1.299214717328252,
+        "lng": 103.8540030285344,
+        "postalCode": null
+      }
+    ],
+    "Seletar Mall": [
+      {
+        "name": "The Seletar Mall",
+        "address": "33 Sengkang West Avenue The Seletar Mall Singapore 797653",
+        "lat": 1.391470153746278,
+        "lng": 103.876125507257,
+        "postalCode": "797653"
+      }
+    ],
+    "Our Tampines Hub": [
+      {
+        "name": "Hawker Centre @ Our Tampines Hub",
+        "address": "1 Tampines Walk Hawker Centre @ Our Tampines Hub Singapore 528523",
+        "lat": 1.35354740485205,
+        "lng": 103.9403811045466,
+        "postalCode": "528523"
+      },
+      {
+        "name": "Our Tampines Hub",
+        "address": "1 Tampines Walk Our Tampines Hub Singapore 528523",
+        "lat": 1.353133598288117,
+        "lng": 103.9404081353108,
+        "postalCode": "528523"
+      }
+    ],
+    "Toh Guan Road": [
+      {
+        "name": "Toh Guan Road",
+        "address": "Toh Guan Road",
+        "lat": 1.336700851566303,
+        "lng": 103.7476153935622,
+        "postalCode": null
+      },
+      {
+        "name": "Toh Guan Road East",
+        "address": "Toh Guan Road East",
+        "lat": 1.33738259395282,
+        "lng": 103.7524809349136,
+        "postalCode": null
+      }
+    ],
+    "Jurong East MRT Station": [
+      {
+        "name": "Jurong East MRT Station (Je5)",
+        "address": "10 Jurong East Street 12 Jurong East MRT Station (Je5) Singapore 609690",
+        "lat": 1.333752297480463,
+        "lng": 103.7416389772453,
+        "postalCode": "609690"
+      },
+      {
+        "name": "Jurong East MRT Station Exit A",
+        "address": "Jurong East MRT Station Exit A",
+        "lat": 1.33400861029636,
+        "lng": 103.7417351187352,
+        "postalCode": null
+      },
+      {
+        "name": "Jurong East MRT Station Exit B",
+        "address": "Jurong East MRT Station Exit B",
+        "lat": 1.332530159766772,
+        "lng": 103.7426431106586,
+        "postalCode": null
+      },
+      {
+        "name": "Jurong East MRT Station Exit C",
+        "address": "Jurong East MRT Station Exit C",
+        "lat": 1.332753416861304,
+        "lng": 103.7427536025355,
+        "postalCode": null
+      },
+      {
+        "name": "Jurong East MRT Station Exit D",
+        "address": "Jurong East MRT Station Exit D",
+        "lat": 1.333576522894671,
+        "lng": 103.7422923503236,
+        "postalCode": null
+      }
+    ]
+  },
+  "postal": {
+    "Jem": [
+      {
+        "name": "Jem",
+        "address": "50 Jurong Gateway Road Jem Singapore 608549",
+        "lat": 1.333293344734624,
+        "lng": 103.743278742341,
+        "postalCode": "608549"
+      },
+      {
+        "name": "Shaw Theatres Jem",
+        "address": "50 Jurong Gateway Road Shaw Theatres Jem Singapore 608549",
+        "lat": 1.333405372040609,
+        "lng": 103.743287772999,
+        "postalCode": "608549"
+      }
+    ],
+    "Westgate": [
+      {
+        "name": "My First Skool",
+        "address": "3 Gateway Drive My First Skool Singapore 608532",
+        "lat": 1.334025294816948,
+        "lng": 103.7425860149433,
+        "postalCode": "608532"
+      },
+      {
+        "name": "Westgate",
+        "address": "3 Gateway Drive Westgate Singapore 608532",
+        "lat": 1.334157675568678,
+        "lng": 103.7427664844237,
+        "postalCode": "608532"
+      }
+    ],
+    "Jurong Point": [
+      {
+        "name": "Golden Village (Gv Jurong Point)",
+        "address": "1 Jurong West Central 2 Golden Village (Gv Jurong Point) Singapore 648886",
+        "lat": 1.339452004363197,
+        "lng": 103.7066850129261,
+        "postalCode": "648886"
+      },
+      {
+        "name": "Jurong Point",
+        "address": "1 Jurong West Central 2 Jurong Point Singapore 648886",
+        "lat": 1.339452716614461,
+        "lng": 103.7066850128896,
+        "postalCode": "648886"
+      },
+      {
+        "name": "Jurong Point Foodcourt",
+        "address": "1 Jurong West Central 2 Jurong Point Foodcourt Singapore 648886",
+        "lat": 1.340400380037503,
+        "lng": 103.7066740585597,
+        "postalCode": "648886"
+      },
+      {
+        "name": "New Horizon Centre (Jurong Point)",
+        "address": "1 Jurong West Central 2 New Horizon Centre (Jurong Point) Singapore 648886",
+        "lat": 1.339738866121781,
+        "lng": 103.7067895535881,
+        "postalCode": "648886"
+      }
+    ],
+    "IMM": [
+      {
+        "name": "Imm Building",
+        "address": "2 Jurong East Street 21 Imm Building Singapore 609601",
+        "lat": 1.334875261180072,
+        "lng": 103.7468947730077,
+        "postalCode": "609601"
+      }
+    ],
+    "Bugis Junction": [
+      {
+        "name": "Bugis Junction",
+        "address": "200 Victoria Street Bugis Junction Singapore 188021",
+        "lat": 1.299112874758746,
+        "lng": 103.8554111737572,
+        "postalCode": "188021"
+      }
+    ],
+    "Plaza Singapura": [
+      {
+        "name": "7eleven Dhoby Ghaut MRT Station",
+        "address": "68 Orchard Road 7eleven Dhoby Ghaut MRT Station Singapore 238839",
+        "lat": 1.299794699988933,
+        "lng": 103.8451170000804,
+        "postalCode": "238839"
+      },
+      {
+        "name": "Newage Gaia Dhoby Ghaut MRT Station",
+        "address": "68 Orchard Road Newage Gaia Dhoby Ghaut MRT Station Singapore 238839",
+        "lat": 1.299697100107529,
+        "lng": 103.8450823999678,
+        "postalCode": "238839"
+      },
+      {
+        "name": "Plaza Singapura",
+        "address": "68 Orchard Road Plaza Singapura Singapore 238839",
+        "lat": 1.300747709639166,
+        "lng": 103.8450475734307,
+        "postalCode": "238839"
+      },
+      {
+        "name": "Qb House Dhoby Ghaut MRT Station",
+        "address": "68 Orchard Road Qb House Dhoby Ghaut MRT Station Singapore 238839",
+        "lat": 1.299745099916001,
+        "lng": 103.8451020000824,
+        "postalCode": "238839"
+      }
+    ],
+    "VivoCity": [
+      {
+        "name": "Golden Village (Gv Vivocity)",
+        "address": "1 Harbourfront Walk Golden Village (Gv Vivocity) Singapore 098585",
+        "lat": 1.264313824927611,
+        "lng": 103.8220734383498,
+        "postalCode": "098585"
+      },
+      {
+        "name": "Harbourfront Library",
+        "address": "1 Harbourfront Walk Harbourfront Library Singapore 098585",
+        "lat": 1.263810298771068,
+        "lng": 103.8231429589557,
+        "postalCode": "098585"
+      },
+      {
+        "name": "Moriah Assembly Of God",
+        "address": "1 Harbourfront Walk Moriah Assembly Of God Singapore 098585",
+        "lat": 1.264274340614429,
+        "lng": 103.8225962224159,
+        "postalCode": "098585"
+      },
+      {
+        "name": "Vivocity",
+        "address": "1 Harbourfront Walk Vivocity Singapore 098585",
+        "lat": 1.264293167839738,
+        "lng": 103.8223046936493,
+        "postalCode": "098585"
+      }
+    ],
+    "Tampines Mall": [
+      {
+        "name": "Golden Village (Gv Tampines)",
+        "address": "4 Tampines Central 5 Golden Village (Gv Tampines) Singapore 529510",
+        "lat": 1.352504683309722,
+        "lng": 103.9446825747687,
+        "postalCode": "529510"
+      },
+      {
+        "name": "Tampines Mall",
+        "address": "4 Tampines Central 5 Tampines Mall Singapore 529510",
+        "lat": 1.352527372785196,
+        "lng": 103.9446987510717,
+        "postalCode": "529510"
+      }
+    ],
+    "Causeway Point": [
+      {
+        "name": "Causeway Point",
+        "address": "1 Woodlands Square Causeway Point Singapore 738099",
+        "lat": 1.436070065080311,
+        "lng": 103.7859815242531,
+        "postalCode": "738099"
+      },
+      {
+        "name": "My Cinema",
+        "address": "1 Woodlands Square My Cinema Singapore 738099",
+        "lat": 1.436126663718806,
+        "lng": 103.7861811561541,
+        "postalCode": "738099"
+      }
+    ],
+    "Northpoint City": [
+      {
+        "name": "Northpoint City",
+        "address": "930 Yishun Avenue 2 Northpoint City Singapore 769098",
+        "lat": 1.429698486262892,
+        "lng": 103.8357764914675,
+        "postalCode": "769098"
+      },
+      {
+        "name": "Northpoint City (North Wing)",
+        "address": "930 Yishun Avenue 2 Northpoint City (North Wing) Singapore 769098",
+        "lat": 1.429466608376663,
+        "lng": 103.8357907144584,
+        "postalCode": "769098"
+      },
+      {
+        "name": "Yishun Library",
+        "address": "930 Yishun Avenue 2 Yishun Library Singapore 769098",
+        "lat": 1.429314160805541,
+        "lng": 103.8365229536009,
+        "postalCode": "769098"
+      }
+    ],
+    "AMK Hub": [
+      {
+        "name": "Abundant Life Family Church",
+        "address": "53 Ang Mo Kio Avenue 3 Abundant Life Family Church Singapore 569933",
+        "lat": 1.369235614054031,
+        "lng": 103.848693181185,
+        "postalCode": "569933"
+      },
+      {
+        "name": "Amk Hub",
+        "address": "53 Ang Mo Kio Avenue 3 Amk Hub Singapore 569933",
+        "lat": 1.369389226903445,
+        "lng": 103.8484779659393,
+        "postalCode": "569933"
+      },
+      {
+        "name": "Ang Mo Kio Library",
+        "address": "53 Ang Mo Kio Avenue 3 Ang Mo Kio Library Singapore 569933",
+        "lat": 1.369287543235664,
+        "lng": 103.8478398069601,
+        "postalCode": "569933"
+      },
+      {
+        "name": "Hdb Branch Office Hdb Ang Mo Kio Branch",
+        "address": "53 Ang Mo Kio Avenue 3 Hdb Branch Office Hdb Ang Mo Kio Branch Singapore 569933",
+        "lat": 1.369181114864725,
+        "lng": 103.8481875089601,
+        "postalCode": "569933"
+      },
+      {
+        "name": "The Little Skool-House International Pte Ltd",
+        "address": "53 Ang Mo Kio Avenue 3 The Little Skool-House International Pte Ltd Singapore 569933",
+        "lat": 1.369248917430342,
+        "lng": 103.8483992257621,
+        "postalCode": "569933"
+      }
+    ],
+    "NEX": [
+      {
+        "name": "Cs Montessori Kindergarten @ Serangoon",
+        "address": "23 Serangoon Central Cs Montessori Kindergarten @ Serangoon Singapore 556083",
+        "lat": 1.350675514359746,
+        "lng": 103.8718616238739,
+        "postalCode": "556083"
+      },
+      {
+        "name": "Nex",
+        "address": "23 Serangoon Central Nex Singapore 556083",
+        "lat": 1.350769352578452,
+        "lng": 103.8722961438613,
+        "postalCode": "556083"
+      },
+      {
+        "name": "Serangoon Bus Interchange",
+        "address": "23 Serangoon Central Serangoon Bus Interchange Singapore 556083",
+        "lat": 1.350769352304727,
+        "lng": 103.8722961433174,
+        "postalCode": "556083"
+      },
+      {
+        "name": "Serangoon Library",
+        "address": "23 Serangoon Central Serangoon Library Singapore 556083",
+        "lat": 1.350313083876525,
+        "lng": 103.8729294701216,
+        "postalCode": "556083"
+      },
+      {
+        "name": "Shaw Theatrres Nex",
+        "address": "23 Serangoon Central Shaw Theatrres Nex Singapore 556083",
+        "lat": 1.350731853918475,
+        "lng": 103.8723132081845,
+        "postalCode": "556083"
+      },
+      {
+        "name": "The Veterinary Clinic Pte Ltd (Nex Mall Branch)",
+        "address": "23 Serangoon Central The Veterinary Clinic Pte Ltd (Nex Mall Branch) Singapore 556083",
+        "lat": 1.350888821517239,
+        "lng": 103.8721156724692,
+        "postalCode": "556083"
+      }
+    ],
+    "Paya Lebar Quarter": [
+      {
+        "name": "Paya Lebar Quarter",
+        "address": "10 Paya Lebar Road Paya Lebar Quarter Singapore 409057",
+        "lat": 1.317708868989965,
+        "lng": 103.8934146635971,
+        "postalCode": "409057"
+      },
+      {
+        "name": "Plq Mall",
+        "address": "10 Paya Lebar Road Plq Mall Singapore 409057",
+        "lat": 1.317561159209999,
+        "lng": 103.8928366944319,
+        "postalCode": "409057"
+      },
+      {
+        "name": "Shaw Theatres Paya Lebar Quarter",
+        "address": "10 Paya Lebar Road Shaw Theatres Paya Lebar Quarter Singapore 409057",
+        "lat": 1.317523846375965,
+        "lng": 103.8927244289936,
+        "postalCode": "409057"
+      }
+    ],
+    "ION Orchard": [
+      {
+        "name": "Ion Orchard",
+        "address": "2 Orchard Turn Ion Orchard Singapore 238801",
+        "lat": 1.303979741445055,
+        "lng": 103.832032328465,
+        "postalCode": "238801"
+      },
+      {
+        "name": "Orchard Road",
+        "address": "2 Orchard Turn Orchard Road Singapore 238801",
+        "lat": 1.304097857878989,
+        "lng": 103.8322519024681,
+        "postalCode": "238801"
+      },
+      {
+        "name": "Orchard Road Post Office",
+        "address": "2 Orchard Turn Orchard Road Post Office Singapore 238801",
+        "lat": 1.304035779101195,
+        "lng": 103.8313951295729,
+        "postalCode": "238801"
+      }
+    ],
+    "Ngee Ann City": [
+      {
+        "name": "Ngee Ann City",
+        "address": "391 Orchard Road Ngee Ann City Singapore 238872",
+        "lat": 1.30224168528687,
+        "lng": 103.8351819122968,
+        "postalCode": "238872"
+      },
+      {
+        "name": "Takashimaya Shopping Centre",
+        "address": "391 Orchard Road Takashimaya Shopping Centre Singapore 238872",
+        "lat": 1.302308816940969,
+        "lng": 103.8347498042439,
+        "postalCode": "238872"
+      }
+    ],
+    "313@Somerset": [
+      {
+        "name": "313 @ Somerset",
+        "address": "313 Orchard Road 313 @ Somerset Singapore 238895",
+        "lat": 1.301014364040584,
+        "lng": 103.8383606644851,
+        "postalCode": "238895"
+      }
+    ],
+    "Suntec City": [
+      {
+        "name": "Golden Village (Gv Suntec City)",
+        "address": "3 Temasek Boulevard Golden Village (Gv Suntec City) Singapore 038983",
+        "lat": 1.29485990186642,
+        "lng": 103.860333693777,
+        "postalCode": "038983"
+      },
+      {
+        "name": "Josiah Montessori : City Childcare Centre",
+        "address": "3 Temasek Boulevard Josiah Montessori : City Childcare Centre Singapore 038983",
+        "lat": 1.295019628045276,
+        "lng": 103.8577616764666,
+        "postalCode": "038983"
+      },
+      {
+        "name": "Suntec City Mall",
+        "address": "3 Temasek Boulevard Suntec City Mall Singapore 038983",
+        "lat": 1.295931894771942,
+        "lng": 103.8590144067362,
+        "postalCode": "038983"
+      }
+    ],
+    "Raffles City": [
+      {
+        "name": "Raffles City Shopping Centre",
+        "address": "252 North Bridge Road Raffles City Shopping Centre Singapore 179103",
+        "lat": 1.293893578633135,
+        "lng": 103.8531199046559,
+        "postalCode": "179103"
+      },
+      {
+        "name": "Raffles City Tower",
+        "address": "252 North Bridge Road Raffles City Tower Singapore 179103",
+        "lat": 1.294076444830724,
+        "lng": 103.8533318270875,
+        "postalCode": "179103"
+      }
+    ],
+    "Funan": [
+      {
+        "name": "Funan",
+        "address": "107 North Bridge Road Funan Singapore 179105",
+        "lat": 1.291347596977954,
+        "lng": 103.8499897900843,
+        "postalCode": "179105"
+      },
+      {
+        "name": "Funan O1",
+        "address": "107 North Bridge Road Funan O1 Singapore 179105",
+        "lat": 1.291372583842625,
+        "lng": 103.8502824832958,
+        "postalCode": "179105"
+      },
+      {
+        "name": "Golden Village (Gv Funan)",
+        "address": "107 North Bridge Road Golden Village (Gv Funan) Singapore 179105",
+        "lat": 1.291244006042426,
+        "lng": 103.849984790048,
+        "postalCode": "179105"
+      }
+    ],
+    "Waterway Point": [
+      {
+        "name": "My First Skool",
+        "address": "83 Punggol Central My First Skool Singapore 828761",
+        "lat": 1.406409648800998,
+        "lng": 103.9021303526263,
+        "postalCode": "828761"
+      },
+      {
+        "name": "Shaw Theatres Waterway Point",
+        "address": "83 Punggol Central Shaw Theatres Waterway Point Singapore 828761",
+        "lat": 1.406536116905548,
+        "lng": 103.9019881717096,
+        "postalCode": "828761"
+      },
+      {
+        "name": "Waterway Point",
+        "address": "83 Punggol Central Waterway Point Singapore 828761",
+        "lat": 1.406484621320066,
+        "lng": 103.9021056807848,
+        "postalCode": "828761"
+      }
+    ],
+    "Compass One": [
+      {
+        "name": "Compass One",
+        "address": "1 Sengkang Square Compass One Singapore 545078",
+        "lat": 1.39205314156707,
+        "lng": 103.8950705438402,
+        "postalCode": "545078"
+      },
+      {
+        "name": "Sengkang Library",
+        "address": "1 Sengkang Square Sengkang Library Singapore 545078",
+        "lat": 1.391933554694749,
+        "lng": 103.8950263872557,
+        "postalCode": "545078"
+      }
+    ],
+    "Tampines 1": [
+      {
+        "name": "Tampines One",
+        "address": "10 Tampines Central 1 Tampines One Singapore 529536",
+        "lat": 1.35425637962116,
+        "lng": 103.9450717480269,
+        "postalCode": "529536"
+      }
+    ],
+    "Century Square": [
+      {
+        "name": "Century Square",
+        "address": "2 Tampines Central 5 Century Square Singapore 529509",
+        "lat": 1.35236829566862,
+        "lng": 103.9438123022526,
+        "postalCode": "529509"
+      },
+      {
+        "name": "Gv Century Square",
+        "address": "2 Tampines Central 5 Gv Century Square Singapore 529509",
+        "lat": 1.352409838657638,
+        "lng": 103.9438900337036,
+        "postalCode": "529509"
+      }
+    ],
+    "Bedok Mall": [
+      {
+        "name": "Bedok Integrated Transport Hub",
+        "address": "311 New Upper Changi Road Bedok Integrated Transport Hub Singapore 467360",
+        "lat": 1.324736328121042,
+        "lng": 103.9292562597261,
+        "postalCode": "467360"
+      },
+      {
+        "name": "Bedok Mall",
+        "address": "311 New Upper Changi Road Bedok Mall Singapore 467360",
+        "lat": 1.324736327847299,
+        "lng": 103.929256259998,
+        "postalCode": "467360"
+      }
+    ],
+    "Jewel Changi Airport": [
+      {
+        "name": "Jewel Changi Airport",
+        "address": "78 Airport Boulevard Jewel Changi Airport Singapore 819666",
+        "lat": 1.360341006610217,
+        "lng": 103.9890775502096,
+        "postalCode": "819666"
+      },
+      {
+        "name": "Shaw Theatres Jewel",
+        "address": "78 Airport Boulevard Shaw Theatres Jewel Singapore 819666",
+        "lat": 1.360411104729793,
+        "lng": 103.9894262029133,
+        "postalCode": "819666"
+      },
+      {
+        "name": "Yotelair Singapore Changi Airport",
+        "address": "78 Airport Boulevard Yotelair Singapore Changi Airport Singapore 819666",
+        "lat": 1.35993782064433,
+        "lng": 103.9900029421619,
+        "postalCode": "819666"
+      }
+    ],
+    "West Mall": [
+      {
+        "name": "Bukit Batok Central Post Office",
+        "address": "1 Bukit Batok Central Link Bukit Batok Central Post Office Singapore 658713",
+        "lat": 1.34992152880217,
+        "lng": 103.7491719901835,
+        "postalCode": "658713"
+      },
+      {
+        "name": "Bukit Batok Library",
+        "address": "1 Bukit Batok Central Link Bukit Batok Library Singapore 658713",
+        "lat": 1.349765790386568,
+        "lng": 103.7492061816354,
+        "postalCode": "658713"
+      },
+      {
+        "name": "West Mall",
+        "address": "1 Bukit Batok Central Link West Mall Singapore 658713",
+        "lat": 1.350021075943163,
+        "lng": 103.7492164938305,
+        "postalCode": "658713"
+      }
+    ],
+    "Clementi Mall": [
+      {
+        "name": "Clementi Bus Interchange",
+        "address": "3155 Commonwealth Avenue West Clementi Bus Interchange Singapore 129588",
+        "lat": 1.314966522855597,
+        "lng": 103.7642704675928,
+        "postalCode": "129588"
+      },
+      {
+        "name": "Clementi Library",
+        "address": "3155 Commonwealth Avenue West Clementi Library Singapore 129588",
+        "lat": 1.314986729546534,
+        "lng": 103.7647246807748,
+        "postalCode": "129588"
+      },
+      {
+        "name": "The Clementi Mall",
+        "address": "3155 Commonwealth Avenue West The Clementi Mall Singapore 129588",
+        "lat": 1.314896196393653,
+        "lng": 103.764423054189,
+        "postalCode": "129588"
+      }
+    ],
+    "The Star Vista": [
+      {
+        "name": "New Creation Church",
+        "address": "1 Vista Exchange Green New Creation Church Singapore 138617",
+        "lat": 1.306950824203536,
+        "lng": 103.7882872765609,
+        "postalCode": "138617"
+      },
+      {
+        "name": "The Star",
+        "address": "1 Vista Exchange Green The Star Singapore 138617",
+        "lat": 1.306871930089799,
+        "lng": 103.7884743980428,
+        "postalCode": "138617"
+      },
+      {
+        "name": "The Star Performing Art Centre",
+        "address": "1 Vista Exchange Green The Star Performing Art Centre Singapore 138617",
+        "lat": 1.306848819886297,
+        "lng": 103.7882145312786,
+        "postalCode": "138617"
+      },
+      {
+        "name": "The Star Vista",
+        "address": "1 Vista Exchange Green The Star Vista Singapore 138617",
+        "lat": 1.306970440383233,
+        "lng": 103.7884202741146,
+        "postalCode": "138617"
+      }
+    ],
+    "Great World": [
+      {
+        "name": "Brighton Montessori Centres Pte. Ltd.",
+        "address": "1 Kim Seng Promenade Brighton Montessori Centres Pte. Ltd. Singapore 237994",
+        "lat": 1.293802351050669,
+        "lng": 103.8317579110563,
+        "postalCode": "237994"
+      },
+      {
+        "name": "Embassy Of The Republic Of Kazakhstan",
+        "address": "1 Kim Seng Promenade Embassy Of The Republic Of Kazakhstan Singapore 237994",
+        "lat": 1.29341062822852,
+        "lng": 103.8318525696313,
+        "postalCode": "237994"
+      },
+      {
+        "name": "Golden Village (Gv Grand)",
+        "address": "1 Kim Seng Promenade Golden Village (Gv Grand) Singapore 237994",
+        "lat": 1.293172204447739,
+        "lng": 103.8320952756327,
+        "postalCode": "237994"
+      },
+      {
+        "name": "Great World City",
+        "address": "1 Kim Seng Promenade Great World City Singapore 237994",
+        "lat": 1.293422726500028,
+        "lng": 103.8320221466545,
+        "postalCode": "237994"
+      }
+    ],
+    "Parkway Parade": [
+      {
+        "name": "Marine Parade Post Office",
+        "address": "80 Marine Parade Road Marine Parade Post Office Singapore 449269",
+        "lat": 1.301041960873014,
+        "lng": 103.9055050058467,
+        "postalCode": "449269"
+      },
+      {
+        "name": "My First Skool",
+        "address": "80 Marine Parade Road My First Skool Singapore 449269",
+        "lat": 1.301191314688392,
+        "lng": 103.9051135905271,
+        "postalCode": "449269"
+      },
+      {
+        "name": "Parkway Parade",
+        "address": "80 Marine Parade Road Parkway Parade Singapore 449269",
+        "lat": 1.301069755063101,
+        "lng": 103.9052794915233,
+        "postalCode": "449269"
+      }
+    ],
+    "Hillion Mall": [
+      {
+        "name": "Bukit Panjang Integrated Transport Hub",
+        "address": "17 Petir Road Bukit Panjang Integrated Transport Hub Singapore 678278",
+        "lat": 1.378431008002136,
+        "lng": 103.7628427898765,
+        "postalCode": "678278"
+      },
+      {
+        "name": "Hillion Mall",
+        "address": "17 Petir Road Hillion Mall Singapore 678278",
+        "lat": 1.37843100827587,
+        "lng": 103.7628427898765,
+        "postalCode": "678278"
+      },
+      {
+        "name": "Pcf Sparkletots Preschool @ Cashew (Cc)",
+        "address": "17 Petir Road Pcf Sparkletots Preschool @ Cashew (Cc) Singapore 678278",
+        "lat": 1.378349720349406,
+        "lng": 103.7627411748693,
+        "postalCode": "678278"
+      }
+    ],
+    "Lot One": [
+      {
+        "name": "Choa Chu Kang Library",
+        "address": "21 Choa Chu Kang Avenue 4 Choa Chu Kang Library Singapore 689812",
+        "lat": 1.38493874036123,
+        "lng": 103.7450224766765,
+        "postalCode": "689812"
+      },
+      {
+        "name": "Lot One, Shoppers' Mall",
+        "address": "21 Choa Chu Kang Avenue 4 Lot One, Shoppers' Mall Singapore 689812",
+        "lat": 1.38497459672379,
+        "lng": 103.7450117663881,
+        "postalCode": "689812"
+      },
+      {
+        "name": "Shaw Theatres Lot One",
+        "address": "21 Choa Chu Kang Avenue 4 Shaw Theatres Lot One Singapore 689812",
+        "lat": 1.385069923256194,
+        "lng": 103.7452388682375,
+        "postalCode": "689812"
+      }
+    ],
+    "Junction 8": [
+      {
+        "name": "Golden Village (Gv Bishan)",
+        "address": "9 Bishan Place Golden Village (Gv Bishan) Singapore 579837",
+        "lat": 1.35042215656701,
+        "lng": 103.8488261892686,
+        "postalCode": "579837"
+      },
+      {
+        "name": "Junction 8",
+        "address": "9 Bishan Place Junction 8 Singapore 579837",
+        "lat": 1.350481253450499,
+        "lng": 103.848760473211,
+        "postalCode": "579837"
+      }
+    ],
+    "Thomson Plaza": [
+      {
+        "name": "Thomson Plaza",
+        "address": "301 Upper Thomson Road Thomson Plaza Singapore 574408",
+        "lat": 1.354669024964243,
+        "lng": 103.830919782333,
+        "postalCode": "574408"
+      }
+    ],
+    "City Square Mall": [
+      {
+        "name": "City Square Mall",
+        "address": "180 Kitchener Road City Square Mall Singapore 208539",
+        "lat": 1.311421031076843,
+        "lng": 103.8566240199911,
+        "postalCode": "208539"
+      },
+      {
+        "name": "Golden Village (Gv City Square)",
+        "address": "180 Kitchener Road Golden Village (Gv City Square) Singapore 208539",
+        "lat": 1.311305171114103,
+        "lng": 103.8564217716258,
+        "postalCode": "208539"
+      },
+      {
+        "name": "Leap Schoolhouse @ City Square Mall Pte Ltd",
+        "address": "180 Kitchener Road Leap Schoolhouse @ City Square Mall Pte Ltd Singapore 208539",
+        "lat": 1.31139349427342,
+        "lng": 103.856487111691,
+        "postalCode": "208539"
+      },
+      {
+        "name": "Mindchamps Preschool @ City Square Pte. Ltd",
+        "address": "180 Kitchener Road Mindchamps Preschool @ City Square Pte. Ltd Singapore 208539",
+        "lat": 1.31139349427342,
+        "lng": 103.856487111691,
+        "postalCode": "208539"
+      }
+    ],
+    "Bugis+": [
+      {
+        "name": "Albert Mall Trishaw Park",
+        "address": "Victoria Street Albert Mall Trishaw Park Singapore 188067",
+        "lat": 1.299660165028486,
+        "lng": 103.853518084567,
+        "postalCode": "188067"
+      },
+      {
+        "name": "Bugis+",
+        "address": "201 Victoria Street Bugis+ Singapore 188067",
+        "lat": 1.299603689902971,
+        "lng": 103.8542423474883,
+        "postalCode": "188067"
+      },
+      {
+        "name": "Gv Bugis+",
+        "address": "201 Victoria Street Gv Bugis+ Singapore 188067",
+        "lat": 1.299705229591346,
+        "lng": 103.8543306275228,
+        "postalCode": "188067"
+      }
+    ],
+    "Seletar Mall": [
+      {
+        "name": "The Seletar Mall",
+        "address": "33 Sengkang West Avenue The Seletar Mall Singapore 797653",
+        "lat": 1.391470153746278,
+        "lng": 103.876125507257,
+        "postalCode": "797653"
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+# Migrations and row-level security tests. Runs only when a pull request touches the database.
+name: CI database
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/**'
+      - 'supabase/seed/**'
+      - 'supabase/tests/**'
+      - 'scripts/build-seed.mts'
+      - 'scripts/db-test.sh'
+      - '.github/workflows/ci-db.yml'
+
+concurrency:
+  group: ci-db-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # The seed generator imports packages/shared, which needs zod.
+      - run: pnpm install --frozen-lockfile
+
+      # The seed is generated from TypeScript sources; fail if someone edited one but not the other.
+      - name: Generated seed is up to date
+        run: |
+          node scripts/build-seed.mts
+          git diff --exit-code supabase/seed
+
+      - name: Migrations + RLS / RPC tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: bash scripts/db-test.sh

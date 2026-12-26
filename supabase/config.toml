@@ -1,0 +1,100 @@
+# Supabase CLI config (optional: only needed for `supabase start` / `supabase db push`).
+# The hosted project is configured in the dashboard; see docs/README.md.
+project_id = "kaki"
+
+[api]
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed/seed.sql", "./seed/community-clubs.sql", "./seed/curated-listings.sql", "./seed/curated-places.sql"]
+
+[realtime]
+enabled = true
+
+[storage]
+enabled = true
+file_size_limit = "5MiB"
+
+[auth]
+site_url = "kaki://"
+additional_redirect_urls = ["http://localhost:8081"]
+enable_signup = true
+jwt_expiry = 3600
+
+[auth.email]
+enable_signup = true
+# 6-digit codes instead of magic links: the email template must include {{ .Token }}.
+otp_length = 6
+otp_expiry = 600
+double_confirm_changes = true
+enable_confirmations = false
+
+[auth.rate_limit]
+email_sent = 30
+
+[edge_runtime]
+enabled = true
+
+[functions.get-plan-public]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.cast-vote]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.search-location]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+# radar-run is called by the database itself once a week, with a single-use ticket instead of a login.
+[functions.radar-run]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+# photo-import takes no input and only does work already approved in photo_queue (ADR-076).
+[functions.photo-import]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+# create-plan, claim-guest, delete-account, generate-plan and the AI planner's plan-* functions keep verify_jwt = true (the default):
+# the gateway rejects calls without a valid user or anon JWT before our code runs.
+# Every function names the shared import map, so hosted deploys resolve "zod" and supabase-js.
+[functions.create-plan]
+import_map = "./functions/deno.json"
+
+[functions.claim-guest]
+import_map = "./functions/deno.json"
+
+[functions.delete-account]
+import_map = "./functions/deno.json"
+
+[functions.generate-plan]
+import_map = "./functions/deno.json"
+
+[functions.plan-generate]
+import_map = "./functions/deno.json"
+
+[functions.plan-edit]
+import_map = "./functions/deno.json"
+
+[functions.plan-confirm-showtime]
+import_map = "./functions/deno.json"
+
+[functions.plan-details]
+import_map = "./functions/deno.json"
+
+[functions.plan-options]
+import_map = "./functions/deno.json"
+
+[functions.plan-route]
+import_map = "./functions/deno.json"
+
+[functions.whats-on]
+import_map = "./functions/deno.json"

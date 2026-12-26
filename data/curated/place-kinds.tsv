@@ -1,0 +1,514 @@
+slug	name	category	kind
+x-by-kita	[X] by Kita	other	community_space
+11-telok-blangah-crescent-market-and-food-centre	11 Telok Blangah Crescent Market and Food Centre	hawker	hawker
+112-jalan-bukit-merah-market-and-food-centre	112 Jalan Bukit Merah Market and Food Centre	hawker	hawker
+17-upper-boon-keng-market-and-food-centre	17 Upper Boon Keng Market and Food Centre	hawker	hawker
+28-hongkong-street	28 HongKong Street	other	bar
+50a-marine-terrace-food-centre	50A Marine Terrace Food Centre	hawker	hawker
+51-old-airport-road-food-centre	51 Old Airport Road Food Centre	hawker	hawker
+80-circuit-road-market-and-food-centre	80 Circuit Road Market and Food Centre	hawker	hawker
+84-marine-parade-central-market-and-food-centre	84 Marine Parade Central Market and Food Centre	hawker	hawker
+85-fengshan-centre	85 Fengshan Centre	hawker	hawker
+adam-park	Adam Park	other	historic
+adam-road-food-centre	Adam Road Food Centre	hawker	hawker
+adventure-cove-waterpark	Adventure Cove Waterpark	other	attraction
+adventure-playwoods-bidadari-park	Adventure Playwoods @ Bidadari Park	outdoor	playground
+aida-park	Aida Park	outdoor	park
+albert-centre	Albert Centre	hawker	hawker
+albert-mall-trishaw-park	Albert Mall Trishaw Park	outdoor	park
+alexandra-hospital	Alexandra Hospital	other	historic
+alexandra-village-food-centre	Alexandra Village Food Centre	hawker	hawker
+aljunied-117-market-and-food-centre	Aljunied 117 Market and Food Centre	hawker	hawker
+aljunied-park	Aljunied Park	outdoor	park
+allotment-garden-aljunied-park	Allotment Garden @ Aljunied Park	outdoor	allotment
+allotment-garden-ang-mo-kio-town-garden-west	Allotment Garden @ Ang Mo Kio Town Garden West	outdoor	allotment
+allotment-garden-bedok-reservoir-park	Allotment Garden @ Bedok Reservoir Park	outdoor	allotment
+allotment-garden-bishan-ang-mo-kio-park	Allotment Garden @ Bishan-Ang Mo Kio Park	outdoor	allotment
+allotment-garden-bukit-canberra	Allotment Garden @ Bukit Canberra	outdoor	allotment
+allotment-garden-bukit-gombak-park	Allotment Garden @ Bukit Gombak Park	outdoor	allotment
+allotment-garden-clementi-woods-park	Allotment Garden @ Clementi Woods Park	outdoor	allotment
+allotment-garden-east-coast-park-area-a	Allotment Garden @ East Coast Park (Area A)	outdoor	allotment
+allotment-garden-east-coast-park-area-b	Allotment Garden @ East Coast Park (Area B)	outdoor	allotment
+allotment-garden-east-coast-park-area-d	Allotment Garden @ East Coast Park (Area D)	outdoor	allotment
+allotment-garden-hortpark	Allotment Garden @ HortPark	outdoor	allotment
+allotment-garden-jurong-central-park	Allotment Garden @ Jurong Central Park	outdoor	allotment
+allotment-garden-jurong-lake-gardens	Allotment Garden @ Jurong Lake Gardens	outdoor	allotment
+allotment-garden-kallang-riverside-park	Allotment Garden @ Kallang Riverside Park	outdoor	allotment
+allotment-garden-kent-ridge-park	Allotment Garden @ Kent Ridge Park	outdoor	allotment
+allotment-garden-one-north-park	Allotment Garden @ One North Park	outdoor	allotment
+allotment-garden-punggol-waterway-park	Allotment Garden @ Punggol Waterway Park	outdoor	allotment
+allotment-garden-sengkang-riverside-park	Allotment Garden @ Sengkang Riverside Park	outdoor	allotment
+allotment-garden-sun-plaza-park	Allotment Garden @ Sun Plaza Park	outdoor	allotment
+allotment-garden-tiong-bahru-park	Allotment Garden @ Tiong Bahru Park	outdoor	allotment
+allotment-garden-villa-verde-park	Allotment Garden @ Villa Verde Park	outdoor	allotment
+allotment-garden-west-coast-park	Allotment Garden @ West Coast Park	outdoor	allotment
+allotment-garden-woodlands-waterfront-park	Allotment Garden @ Woodlands Waterfront Park	outdoor	allotment
+allotment-garden-yishun-neighbourhood-park	Allotment Garden @ Yishun Neighbourhood Park	outdoor	allotment
+amoy-street-food-centre	Amoy Street Food Centre	hawker	hawker
+ang-mo-kio-628-market	Ang Mo Kio 628 Market	hawker	hawker
+ang-mo-kio-724-market	Ang Mo Kio 724 Market	hawker	hawker
+ang-mo-kio-library	Ang Mo Kio Library	other	library
+ang-mo-kio-linear-park	Ang Mo Kio Linear Park	outdoor	park
+ang-mo-kio-town-garden-east	Ang Mo Kio Town Garden East	outdoor	garden
+ang-mo-kio-town-garden-west	Ang Mo Kio Town Garden West	outdoor	garden
+ann-siang-hill-park	Ann Siang Hill Park	outdoor	reserve
+armenian-church	Armenian Church	other	worship
+arthur-park	Arthur Park	outdoor	park
+artscience-museum	ArtScience Museum	other	museum
+asian-civilisations-museum	Asian Civilisations Museum	museum	museum
+ayer-rajah-food-centre	Ayer Rajah Food Centre	hawker	hawker
+ayer-rajah-market	Ayer Rajah Market	hawker	hawker
+balestier-plain	Balestier Plain	other	historic
+bangsawan-park	Bangsawan Park	outdoor	park
+batu-berlayar	Batu Berlayar	other	historic
+beach-road-police-station	Beach Road Police Station	other	historic
+bedok-food-centre	Bedok Food Centre	hawker	hawker
+bedok-reservoir-park	Bedok Reservoir Park	outdoor	reserve
+bedok-south-blk-16-food-centre	Bedok South Blk 16 Food Centre	hawker	hawker
+bedok-stadium	Bedok Stadium	sport	stadium
+bedok-town-park	Bedok Town Park	outdoor	park
+bendemeer-market-and-food-centre	Bendemeer Market and Food Centre	hawker	hawker
+beo-crescent-market	Beo Crescent Market	hawker	hawker
+berlayer-creek	Berlayer Creek	outdoor	park
+berseh-food-centre	Berseh Food Centre	hawker	hawker
+bidadari-park	Bidadari Park	outdoor	park
+bishan-stadium	Bishan Stadium	sport	stadium
+bishan-swimming-complex	Bishan Swimming Complex	sport	pool
+bishan-ang-mo-kio-park	Bishan-Ang Mo Kio Park	outdoor	park
+boon-lay-place-market-and-food-village	Boon Lay Place Market and Food Village	hawker	hawker
+bougainvillea-park	Bougainvillea Park	outdoor	park
+boundary-road-park	Boundary Road Park	outdoor	park
+bras-basah-bugis	Bras Basah.Bugis	other	landmark
+brook-s-park	Brook's Park	outdoor	park
+buddha-tooth-relic-temple-and-museum	Buddha Tooth Relic Temple and Museum	other	museum
+bukit-batok-nature-park	Bukit Batok Nature Park	outdoor	park
+bukit-batok-swimming-complex	Bukit Batok Swimming Complex	sport	pool
+bukit-batok-town-park	Bukit Batok Town Park	outdoor	park
+bukit-brown-cemetery	Bukit Brown Cemetery	other	historic
+bukit-canberra	Bukit Canberra	outdoor	park
+bukit-chermin-boardwalk	Bukit Chermin Boardwalk	outdoor	reserve
+bukit-gombak-park	Bukit Gombak Park	outdoor	park
+bukit-gombak-stadium	Bukit Gombak Stadium	sport	stadium
+bukit-merah-central-food-centre	Bukit Merah Central Food Centre	hawker	hawker
+bukit-merah-view-115-market-and-food-centre	Bukit Merah View 115 Market and Food Centre	hawker	hawker
+bukit-timah-nature-reserve	Bukit Timah Nature Reserve	outdoor	reserve
+bulim-park	Bulim Park	outdoor	park
+bunga-rampai-park	Bunga Rampai Park	outdoor	park
+cambridge-park	Cambridge Park	outdoor	park
+capitaspring-sky-garden	CapitaSpring Sky Garden	outdoor	garden
+capitol-building	Capitol Building	other	landmark
+carpmael-park	Carpmael Park	outdoor	park
+cashew-crescent-fitness-corner	Cashew Crescent Fitness Corner	sport	fitness
+casual-poet-library	Casual Poet Library	other	library
+casuarina-exploration-coney-island-park	Casuarina Exploration @ Coney Island Park	outdoor	coast
+central-catchment-nature-reserve	Central Catchment Nature Reserve	outdoor	reserve
+central-sikh-temple	Central Sikh Temple	other	worship
+changi-beach-park	Changi Beach Park	outdoor	coast
+changi-murals	Changi Murals	other	historic
+changi-museum	Changi Museum	museum	museum
+changi-point-promenade	Changi Point Promenade	outdoor	park
+changi-point-waterfront-park	Changi Point Waterfront Park	outdoor	park
+changi-village-hawker-centre	Changi Village Hawker Centre	hawker	hawker
+chek-jawa	Chek Jawa	outdoor	park
+cheng-san-market-and-cooked-food-centre	Cheng San Market and Cooked Food Centre	hawker	hawker
+chestnut-nature-park	Chestnut Nature Park	outdoor	park
+chijmes	CHIJMES	other	landmark
+chinatown-food-street	Chinatown Food Street	other	hawker
+chinatown-heritage-centre	Chinatown Heritage Centre	museum	museum
+chinese-heritage-centre	Chinese Heritage Centre	museum	museum
+choa-chu-kang-stadium	Choa Chu Kang Stadium	sport	stadium
+chomp-chomp-food-centre	Chomp Chomp Food Centre	hawker	hawker
+chong-boon-market-and-food-centre	Chong Boon Market and Food Centre	hawker	hawker
+chuan-lane-park	Chuan Lane Park	outdoor	park
+chui-eng-free-school	Chui Eng Free School	other	historic
+circuit-road-blk-89-food-centre	Circuit Road Blk 89 Food Centre	hawker	hawker
+city-green	City Green	outdoor	park
+civic-district	Civic District	other	landmark
+civilian-war-memorial	Civilian War Memorial	outdoor	historic
+clementi-ave-2-market-and-food-centre	Clementi Ave 2 Market and Food Centre	hawker	hawker
+clementi-ave-3-blk-448-food-centre	Clementi Ave 3 Blk 448 Food Centre	hawker	hawker
+clementi-stadium	Clementi Stadium	sport	stadium
+clementi-swimming-complex	Clementi Swimming Complex	sport	pool
+clementi-woods-park	Clementi Woods Park	outdoor	park
+clifford-pier	Clifford Pier	other	historic
+coastal-playgrove-east-coast-park	Coastal PlayGrove @ East Coast Park	outdoor	playground
+commonwealth-crescent-market	Commonwealth Crescent Market	hawker	hawker
+como-adventure-grove-singapore-botanic-gardens	COMO Adventure Grove @ Singapore Botanic Gardens	outdoor	garden
+coney-island-park	Coney Island Park	outdoor	coast
+coronation-park	Coronation Park	outdoor	park
+cow-play-cow-moo	Cow Play Cow Moo	other	arcade
+curiosity-cove	Curiosity Cove	other	kids_play
+custom-house	Custom House	other	historic
+dairy-farm-nature-park	Dairy Farm Nature Park	outdoor	park
+dalhousie-obelisk	Dalhousie Obelisk	outdoor	park
+delta-swimming-complex	Delta Swimming Complex	sport	pool
+design-orchard	Design Orchard	other	community_space
+dhoby-ghaut-green	Dhoby Ghaut Green	outdoor	park
+downtown-east	Downtown East	other	community_space
+duchess-park	Duchess Park	outdoor	park
+dunman-food-centre	Dunman Food Centre	hawker	hawker
+duxton-plain-park	Duxton Plain Park	outdoor	park
+east-coast-lagoon-food-village	East Coast Lagoon Food Village	hawker	hawker
+east-coast-park	East Coast Park	outdoor	coast
+ee-hoe-hean-club	Ee Hoe Hean Club	other	historic
+elementum	Elementum	other	community_space
+empress-road-market-and-food-centre	Empress Road Market and Food Centre	hawker	hawker
+enabling-village	Enabling Village	other	community_space
+esplanade-park	Esplanade Park	outdoor	park
+esplanade-theatres-on-the-bay	Esplanade Theatres on the Bay	other	landmark
+etc-by-growthbeans	etc by growthbeans	other	community_space
+eunos-crescent-food-centre	Eunos Crescent Food Centre	hawker	hawker
+eurasian-heritage-centre	Eurasian Heritage Centre	museum	museum
+far-east-organization-children-s-garden	Far East Organization Children's Garden	outdoor	garden
+farquhar-garden	Farquhar Garden	outdoor	garden
+farrer-park-tennis-centre	Farrer Park Tennis Centre	sport	court
+fernvale-park	Fernvale Park	outdoor	park
+flying-trapeze	Flying Trapeze	sport	arcade
+forest-exploration-trail-rifle-range-nature-park	Forest Exploration Trail @ Rifle Range Nature Park	outdoor	reserve
+forest-ramble-jurong-lake-gardens	Forest Ramble @ Jurong Lake Gardens	outdoor	playground
+fort-canning-command-centre	Fort Canning Command Centre	other	historic
+fort-canning-park	Fort Canning Park	outdoor	historic
+fuk-tak-chi-museum	Fuk Tak Chi Museum	museum	museum
+gardens-by-the-bay	Gardens by the Bay	outdoor	garden
+gate-of-hope	Gate of Hope	other	historic
+gelenggang-park	Gelenggang Park	outdoor	park
+geneo	Geneo	other	community_space
+geylang-bahru-market-and-food-centre	Geylang Bahru Market and Food Centre	hawker	hawker
+geylang-east-park	Geylang East Park	outdoor	park
+geylang-east-public-library	Geylang East Public Library	other	library
+geylang-east-swimming-complex	Geylang East Swimming Complex	sport	pool
+geylang-serai-market	Geylang Serai Market	hawker	hawker
+ghim-moh-food-centre	Ghim Moh Food Centre	hawker	hawker
+gillman-barracks	Gillman Barracks	other	landmark
+golden-mile-food-centre	Golden Mile Food Centre	hawker	hawker
+green-lane-park	Green Lane Park	outdoor	park
+guoco-midtown	Guoco Midtown	other	community_space
+guoco-tower	Guoco Tower	other	study
+haig-road-market-and-cooked-food-centre	Haig Road Market and Cooked Food Centre	hawker	hawker
+hajjah-fatimah-mosque	Hajjah Fatimah Mosque	other	worship
+hampstead-wetlands-park	Hampstead Wetlands Park	outdoor	reserve
+hanis-cafe-wilkie-edge	Hanis Cafe @ Wilkie Edge	cafe	cafe
+harbourfront-library	Harbourfront Library	other	library
+havelock-road-cooked-food-centre	Havelock Road Cooked Food Centre	hawker	hawker
+hay-dairies-goat-farm	Hay Dairies Goat Farm	outdoor	park
+henderson-waves	Henderson Waves	outdoor	park
+hindhede-nature-park	Hindhede Nature Park	outdoor	park
+holland-drive-market-and-food-centre	Holland Drive Market and Food Centre	hawker	hawker
+holland-village-market-and-food-centre	Holland Village Market and Food Centre	hawker	hawker
+holland-village-park	Holland Village Park	outdoor	park
+hong-lim-food-centre-and-market	Hong Lim Food Centre and Market	hawker	hawker
+hong-lim-park	Hong Lim Park	outdoor	park
+hong-san-see-temple	Hong San See Temple	other	worship
+hortpark	HortPark	outdoor	park
+hougang-105-hainanese-village-centre	Hougang 105 Hainanese Village Centre	hawker	hawker
+hougang-sports-centre	Hougang Sports Centre	sport	stadium
+hougang-swimming-complex	Hougang Swimming Complex	sport	pool
+hv-little-library	HV Little Library	other	library
+indian-national-army-memorial	Indian National Army Memorial	other	historic
+indian-national-army-monument	Indian National Army Monument	outdoor	park
+institute-of-contemporary-arts-singapore	Institute of Contemporary Arts Singapore	museum	museum
+institute-of-mental-health	Institute of Mental Health	other	historic
+istana-park	Istana Park	outdoor	park
+jacob-ballas-children-s-garden	Jacob Ballas Children's Garden	outdoor	garden
+jalan-besar-stadium	Jalan Besar Stadium	sport	stadium
+jalan-besar-swimming-complex	Jalan Besar Swimming Complex	sport	pool
+jamae-mosque	Jamae Mosque	other	worship
+japanese-cemetery-park	Japanese Cemetery Park	outdoor	park
+jewel-changi-airport	Jewel Changi Airport	shopping	mall
+johore-battery	Johore Battery	other	historic
+joo-chiat-katong	Joo Chiat/Katong	other	landmark
+jubilee-park	Jubilee Park	outdoor	park
+jurong-central-park	Jurong Central Park	outdoor	park
+jurong-east-stadium	Jurong East Stadium	sport	stadium
+jurong-east-swimming-complex	Jurong East Swimming Complex	sport	pool
+jurong-lake-gardens	Jurong Lake Gardens	outdoor	garden
+jurong-west-stadium	Jurong West Stadium	sport	stadium
+jurong-west-swimming-complex	Jurong West Swimming Complex	sport	pool
+kaki-bukit-511-market-and-food-centre	Kaki Bukit 511 Market and Food Centre	hawker	hawker
+kallang-airport	Kallang Airport	other	historic
+kallang-bahru-therapeutic-garden	Kallang Bahru Therapeutic Garden	outdoor	therapeutic
+kallang-estate-fresh-market-and-food-centre	Kallang Estate Fresh Market and Food Centre	hawker	hawker
+kallang-gasworks	Kallang Gasworks	other	historic
+kallang-riverside-park	Kallang Riverside Park	outdoor	park
+kallang-tennis-hub	Kallang Tennis Hub	sport	court
+kallang-water-sports-centre	Kallang Water Sports Centre	sport	water_sports
+kampong-glam-park	Kampong Glam Park	outdoor	park
+kampung-admiralty	Kampung Admiralty	other	community_space
+kandang-kerbau-hospital	Kandang Kerbau Hospital	other	historic
+kandis-garden	Kandis Garden	outdoor	garden
+katong-antique-house	Katong Antique House	museum	museum
+katong-swimming-complex	Katong Swimming Complex	sport	pool
+kebun-baru-food-centre	Kebun Baru Food Centre	hawker	hawker
+kebun-baru-market-and-food-centre	Kebun Baru Market and Food Centre	hawker	hawker
+kent-ridge-park	Kent Ridge Park	outdoor	park
+keong-saik-bakery	Keong Saik Bakery	cafe	cafe
+keppel-harbour	Keppel Harbour	other	historic
+kim-keat-palm-market-and-food-centre	Kim Keat Palm Market and Food Centre	hawker	hawker
+kim-seng-park	Kim Seng Park	outdoor	park
+king-s-dock-park	King's Dock Park	outdoor	park
+kiztopia	Kiztopia	other	kids_play
+kovan-hougang-market-and-food-centre	Kovan Hougang Market and Food Centre	hawker	hawker
+kpmg-wellness-garden-east-coast-park	KPMG Wellness Garden @ East Coast Park	outdoor	therapeutic
+kranji-beach	Kranji Beach	other	historic
+kranji-coastal-nature-park	Kranji Coastal Nature Park	outdoor	coast
+kranji-marshes	Kranji Marshes	outdoor	park
+kranji-war-memorial	Kranji War Memorial	outdoor	historic
+kreta-ayer-square	Kreta Ayer Square	outdoor	park
+kukoh-21-food-centre	Kukoh 21 Food Centre	hawker	hawker
+kusu-island	Kusu Island	outdoor	coast
+kwan-im-thong-hood-cho-temple	Kwan Im Thong Hood Cho Temple	other	worship
+labrador-battery	Labrador Battery	other	historic
+labrador-nature-reserve	Labrador Nature Reserve	outdoor	reserve
+labrador-park	Labrador Park	outdoor	park
+lakeside-grove-fitness-corner	Lakeside Grove Fitness Corner	sport	fitness
+lakeside-grove-playground	Lakeside Grove Playground	outdoor	playground
+lasalle-college-of-the-arts	LASALLE College of the Arts	other	landmark
+lau-pa-sat	Lau Pa Sat	other	hawker
+lazarus-island	Lazarus Island	outdoor	coast
+lee-kong-chian-natural-history-museum	Lee Kong Chian Natural History Museum	museum	museum
+lentor-modern-mall	Lentor Modern Mall	other	mall
+library-orchard	Library@Orchard	other	library
+lim-bo-seng-memorial	Lim Bo Seng Memorial	outdoor	historic
+little-india	Little India	other	landmark
+lower-barracks	Lower Barracks	other	historic
+lower-peirce-reservoir-park	Lower Peirce Reservoir Park	outdoor	reserve
+lower-seletar-reservoir-park	Lower Seletar Reservoir Park	outdoor	reserve
+macritchie-reservoir-park	MacRitchie Reservoir Park	outdoor	reserve
+maghain-aboth-synagogue	Maghain Aboth Synagogue	other	worship
+malay-heritage-centre	Malay Heritage Centre	museum	museum
+mandai-executive-golf-course	Mandai Executive Golf Course	sport	golf
+marina-barrage	Marina Barrage	outdoor	park
+marina-bay-sands	Marina Bay Sands	other	landmark
+marina-bay-sands-casino	Marina Bay Sands Casino	other	casino
+marina-one	Marina One	other	study
+maxwell-food-centre	Maxwell Food Centre	hawker	hawker
+mayflower-market	Mayflower Market	hawker	hawker
+mei-chin-road-market	Mei Chin Road Market	hawker	hawker
+membina-community	MEMBINA Community	other	community_space
+merdeka-bridge	Merdeka Bridge	other	historic
+merlion-park	Merlion Park	outdoor	park
+middle-road-church	Middle Road Church	other	worship
+mint-museum-of-toys	MINT Museum of Toys	museum	museum
+mount-emily-park	Mount Emily Park	outdoor	park
+mount-faber-and-cable-car	Mount Faber and Cable Car	other	attraction
+mount-faber-park	Mount Faber Park	outdoor	park
+mustafa-centre	Mustafa Centre	shopping	mall
+national-archives-of-singapore	National Archives of Singapore	museum	museum
+national-design-centre	National Design Centre	museum	museum
+national-gallery-singapore	National Gallery Singapore	museum	museum
+national-library-building	National Library Building	other	library
+national-museum-of-singapore	National Museum of Singapore	museum	museum
+national-theatre-site	National Theatre site	other	historic
+native-plant-centre	Native Plant Centre	outdoor	park
+nature-playgarden-admiralty-park	Nature Playgarden @ Admiralty Park	outdoor	playground
+nature-playgarden-ang-mo-kio-linear-park	Nature Playgarden @ Ang Mo Kio Linear Park	outdoor	playground
+nature-playgarden-arthur-park	Nature Playgarden @ Arthur Park	outdoor	playground
+nature-playgarden-bedok-town-park	Nature Playgarden @ Bedok Town Park	outdoor	playground
+nature-playgarden-bukit-gombak-park	Nature Playgarden @ Bukit Gombak Park	outdoor	playground
+nature-playgarden-kim-seng-park	Nature Playgarden @ Kim Seng Park	outdoor	playground
+nature-playgarden-marsiling-park	Nature Playgarden @ Marsiling Park	outdoor	playground
+nature-playgarden-one-north-park	Nature Playgarden @ One-north Park	outdoor	playground
+nature-playgarden-pasir-panjang-park	Nature Playgarden @ Pasir Panjang Park	outdoor	playground
+nature-playgarden-pasir-ris-park	Nature Playgarden @ Pasir Ris Park	outdoor	playground
+nature-playgarden-sembawang-park	Nature Playgarden @ Sembawang Park	outdoor	playground
+nature-playgarden-sengkang-riverside-park	Nature Playgarden @ Sengkang Riverside Park	outdoor	playground
+nature-playgarden-tampines-boulevard-park	Nature Playgarden @ Tampines Boulevard Park	outdoor	playground
+nature-playgarden-villa-verde-park	Nature Playgarden @ Villa Verde Park	outdoor	playground
+nature-playgarden-west-coast-park	Nature Playgarden @ West Coast Park	outdoor	playground
+nature-playgarden-woodlands-healing-garden	Nature Playgarden @ Woodlands Healing Garden	outdoor	playground
+nature-playgarden-yishun-park	Nature Playgarden @ Yishun Park	outdoor	playground
+nature-playgarden-yishun-pond-park	Nature Playgarden @ Yishun Pond Park	outdoor	playground
+new-upper-changi-road-blk-208b-food-centre	New Upper Changi Road Blk 208B Food Centre	hawker	hawker
+new-upper-changi-road-blk-58-food-centre	New Upper Changi Road Blk 58 Food Centre	hawker	hawker
+newton-food-centre	Newton Food Centre	hawker	hawker
+night-safari	Night Safari	other	attraction
+north-bridge-road-market	North Bridge Road Market	hawker	hawker
+northshore-plaza	Northshore Plaza	other	mall
+novena-park	Novena Park	outdoor	park
+nus-baba-house	NUS Baba House	museum	museum
+nus-museum	NUS Museum	museum	museum
+ocbc-aquatic-centre	OCBC Aquatic Centre	sport	pool
+ocbc-arena	OCBC Arena	sport	stadium
+odeon-towers	Odeon Towers	other	community_space
+old-ford-factory	Old Ford Factory	museum	museum
+old-supreme-court	Old Supreme Court	other	historic
+omar-kampong-malacca-mosque	Omar Kampong Malacca Mosque	other	worship
+one-holland-village	One Holland Village	other	study
+one-north-park	One-North Park	outdoor	park
+open-farm-community	Open Farm Community	cafe	cafe
+our-tampines-hub	Our Tampines Hub	other	study
+outram-road-prison-site	Outram Road Prison site	other	historic
+padang	Padang	outdoor	park
+pandan-reservoir-fitness-corner	Pandan Reservoir Fitness Corner	sport	fitness
+pasir-panjang-battle-site	Pasir Panjang Battle Site	other	historic
+pasir-panjang-food-centre	Pasir Panjang Food Centre	hawker	hawker
+pasir-panjang-machine-gun-pillbox	Pasir Panjang Machine-Gun Pillbox	other	historic
+pasir-panjang-park	Pasir Panjang Park	outdoor	park
+pasir-ris-town-park	Pasir Ris Town Park	outdoor	park
+pearl-s-hill-city-park	Pearl's Hill City Park	outdoor	reserve
+pearl-s-hill-school	Pearl's Hill School	other	historic
+pek-kio-park	Pek Kio Park	outdoor	park
+people-s-park-food-centre	People's Park Food Centre	hawker	hawker
+peranakan-museum	Peranakan Museum	museum	museum
+perennial-business-city	Perennial Business City	other	community_space
+pinnacle-duxton	Pinnacle@Duxton	other	landmark
+plq	PLQ	other	community_space
+pondok-peranakan-gelam-club	Pondok Peranakan Gelam Club	other	historic
+pulau-ubin	Pulau Ubin	outdoor	coast
+punggol-coast-mall	Punggol Coast Mall	other	mall
+punggol-waterway-park	Punggol Waterway Park	outdoor	park
+queen-elizabeth-walk	Queen Elizabeth Walk	other	historic
+raffles-girls-school	Raffles Girls' School	other	historic
+raffles-hotel	Raffles Hotel	other	landmark
+raffles-institution	Raffles Institution	other	historic
+raffles-landing-site	Raffles Landing Site	other	landmark
+raffles-place-park	Raffles Place Park	outdoor	park
+rail-corridor	Rail Corridor	outdoor	park
+raintree-cove-east-coast-park	Raintree Cove @ East Coast Park	outdoor	coast
+red-dot-design-museum	Red Dot Design Museum	museum	museum
+redhill-food-centre	Redhill Food Centre	hawker	hawker
+redhill-market	Redhill Market	hawker	hawker
+reflections-at-bukit-chandu	Reflections at Bukit Chandu	museum	museum
+republic-of-singapore-yacht-club	Republic of Singapore Yacht Club	other	historic
+resorts-world-sentosa	Resorts World Sentosa	other	coast
+resorts-world-sentosa-casino	Resorts World Sentosa Casino	other	casino
+rifle-range-nature-park	Rifle Range Nature Park	outdoor	park
+river-valley-irregulars	River Valley Irregulars	other	community_space
+river-wonders	River Wonders	other	attraction
+rochester-commons	Rochester Commons	other	community_space
+s-e-a-aquarium	S.E.A. Aquarium	other	attraction
+sakya-muni-buddha-gaya-temple	Sakya Muni Buddha Gaya Temple	other	worship
+sarimbun-beach	Sarimbun Beach	other	historic
+seletar-aerospace-park	Seletar Aerospace Park	outdoor	park
+seletar-airfield	Seletar Airfield	other	historic
+sembawang-hills-food-centre	Sembawang Hills Food Centre	hawker	hawker
+sembawang-hot-spring-park	Sembawang Hot Spring Park	outdoor	park
+sengkang-grand-mall	Sengkang Grand Mall	other	mall
+sengkang-riverside-park	Sengkang Riverside Park	outdoor	park
+serangoon-garden-market	Serangoon Garden Market	hawker	hawker
+serangoon-stadium	Serangoon Stadium	sport	stadium
+serangoon-swimming-complex	Serangoon Swimming Complex	sport	pool
+sgh-bicentennial-garden	SGH Bicentennial Garden	outdoor	garden
+shaw-theatres-lido	Shaw Theatres Lido	other	cinema
+shunfu-mart-food-centre	Shunfu Mart Food Centre	hawker	hawker
+sime-road-camp	Sime Road Camp	other	historic
+sime-road-machine-gun-pillbox	Sime Road Machine-Gun Pillbox	other	historic
+sims-vista-market-and-food-centre	Sims Vista Market and Food Centre	hawker	hawker
+singapore-art-museum-at-8q	Singapore Art Museum at 8Q	museum	museum
+singapore-badminton-hall	Singapore Badminton Hall	other	court
+singapore-botanic-gardens	Singapore Botanic Gardens	outdoor	garden
+singapore-botanic-gardens-learning-forest	Singapore Botanic Gardens Learning Forest	outdoor	reserve
+singapore-chin-kang-huay-kuan	Singapore Chin Kang Huay Kuan	other	historic
+singapore-chinese-girls-school	Singapore Chinese Girls' School	other	historic
+singapore-city-gallery	Singapore City Gallery	museum	museum
+singapore-coins-and-notes-museum	Singapore Coins and Notes Museum	museum	museum
+singapore-cricket-club	Singapore Cricket Club	sport	stadium
+singapore-flyer	Singapore Flyer	other	attraction
+singapore-polo-club	Singapore Polo Club	sport	stadium
+singapore-recreation-club	Singapore Recreation Club	sport	stadium
+singapore-science-centre	Singapore Science Centre	other	attraction
+singapore-zoo	Singapore Zoo	other	attraction
+skyline-luge-singapore	Skyline Luge Singapore	sport	arcade
+somerset-skate-park	Somerset Skate Park	sport	stadium
+springleaf-nature-park	Springleaf Nature Park	outdoor	park
+sri-krishnan-temple	Sri Krishnan Temple	other	worship
+sri-mariamman-temple	Sri Mariamman Temple	other	worship
+sri-senpaga-vinayagar-temple	Sri Senpaga Vinayagar Temple	other	worship
+sri-veeramakaliamman-temple	Sri Veeramakaliamman Temple	other	worship
+st-andrew-s-cathedral	St Andrew's Cathedral	other	worship
+st-margaret-s-school	St. Margaret's School	other	historic
+state-courts-heritage-gallery	State Courts Heritage Gallery	museum	museum
+sultan-mosque	Sultan Mosque	other	worship
+sun-plaza-park	Sun Plaza Park	outdoor	park
+sun-yat-sen-memorial-hall	Sun Yat Sen Memorial Hall	museum	museum
+sungei-buloh-wetland-reserve	Sungei Buloh Wetland Reserve	outdoor	reserve
+superbowl	Superbowl	other	arcade
+syonan-jinja-site	Syonan Jinja site	other	historic
+taman-jurong-market-and-food-centre	Taman Jurong Market and Food Centre	hawker	hawker
+tampines-boulevard-park	Tampines Boulevard Park	outdoor	park
+tampines-eco-green	Tampines Eco Green	outdoor	park
+tampines-round-market-and-food-centre	Tampines Round Market and Food Centre	hawker	hawker
+tanglin-halt-market	Tanglin Halt Market	hawker	hawker
+tanjong-pagar-park	Tanjong Pagar Park	outdoor	park
+teban-gardens-market-and-food-centre	Teban Gardens Market and Food Centre	hawker	hawker
+teck-ghee-square-food-centre	Teck Ghee Square Food Centre	hawker	hawker
+tekka-centre	Tekka Centre	hawker	hawker
+telok-ayer-green	Telok Ayer Green	outdoor	park
+telok-ayer-park	Telok Ayer Park	outdoor	park
+telok-blangah-food-centre	Telok Blangah Food Centre	hawker	hawker
+telok-blangah-hill-park	Telok Blangah Hill Park	outdoor	reserve
+telok-blangah-market	Telok Blangah Market	hawker	hawker
+telok-blangah-rise-market	Telok Blangah Rise Market	hawker	hawker
+tengah-linear-woods	Tengah Linear Woods	outdoor	park
+the-cenotaph	The Cenotaph	outdoor	park
+the-interlace	The Interlace	other	landmark
+the-linq-beauty-world	The LINQ @ Beauty World	other	community_space
+the-third-place-bishan	The Third Place Bishan	other	community_space
+therapeutic-garden-bedok-reservoir-park	Therapeutic Garden @ Bedok Reservoir Park	outdoor	therapeutic
+therapeutic-garden-bishan-ang-mo-kio-park	Therapeutic Garden @ Bishan-Ang Mo Kio Park	outdoor	therapeutic
+therapeutic-garden-bukit-canberra	Therapeutic Garden @ Bukit Canberra	outdoor	therapeutic
+therapeutic-garden-choa-chu-kang-park	Therapeutic Garden @ Choa Chu Kang Park	outdoor	therapeutic
+therapeutic-garden-compassvale-park	Therapeutic Garden @ Compassvale Park	outdoor	therapeutic
+therapeutic-garden-hortpark	Therapeutic Garden @ HortPark	outdoor	therapeutic
+therapeutic-garden-lakeside-garden	Therapeutic Garden @ Lakeside Garden	outdoor	therapeutic
+therapeutic-garden-pasir-ris-park	Therapeutic Garden @ Pasir Ris Park	outdoor	therapeutic
+therapeutic-garden-pek-kio-park	Therapeutic Garden @ Pek Kio Park	outdoor	therapeutic
+therapeutic-garden-punggol-park	Therapeutic Garden @ Punggol Park	outdoor	therapeutic
+therapeutic-garden-punggol-waterway-park	Therapeutic Garden @ Punggol Waterway Park	outdoor	therapeutic
+therapeutic-garden-sembawang-park	Therapeutic Garden @ Sembawang Park	outdoor	therapeutic
+therapeutic-garden-sun-plaza-park	Therapeutic Garden @ Sun Plaza Park	outdoor	therapeutic
+therapeutic-garden-telok-blangah-hill-park	Therapeutic Garden @ Telok Blangah Hill Park	outdoor	therapeutic
+therapeutic-garden-tiong-bahru-park	Therapeutic Garden @ Tiong Bahru Park	outdoor	therapeutic
+therapeutic-garden-west-coast-park	Therapeutic Garden @ West Coast Park	outdoor	therapeutic
+therapeutic-garden-yishun-pond-park	Therapeutic Garden @ Yishun Pond Park	outdoor	therapeutic
+thomson-nature-park	Thomson Nature Park	outdoor	park
+tiong-bahru-market	Tiong Bahru Market	hawker	hawker
+tiong-bahru-park	Tiong Bahru Park	outdoor	park
+tiong-bahru-sit-flats	Tiong Bahru SIT Flats	other	landmark
+toa-payoh-lorong-4-blk-93-food-centre	Toa Payoh Lorong 4 Blk 93 Food Centre	hawker	hawker
+toa-payoh-lorong-5-blk-75-food-centre	Toa Payoh Lorong 5 Blk 75 Food Centre	hawker	hawker
+toa-payoh-lorong-8-blk-210-food-centre	Toa Payoh Lorong 8 Blk 210 Food Centre	hawker	hawker
+toa-payoh-vista-market	Toa Payoh Vista Market	hawker	hawker
+toa-payoh-west-market-and-food-court	Toa Payoh West Market and Food Court	hawker	hawker
+touchpoint-marine-parade	TOUCHpoint@Marine Parade	other	community_space
+trapped	Trapped	other	escape_room
+trifecta-singapore	Trifecta Singapore	sport	stadium
+trinity-theological-college	Trinity Theological College	other	historic
+tzu-chi-humanistic-youth-centre	Tzu Chi Humanistic Youth Centre	other	study
+united-chinese-library	United Chinese Library	other	library
+universal-studios-singapore	Universal Studios Singapore	other	attraction
+upper-barracks	Upper Barracks	other	historic
+upper-peirce-reservoir-park	Upper Peirce Reservoir Park	outdoor	reserve
+upper-seletar-reservoir-park	Upper Seletar Reservoir Park	outdoor	reserve
+victoria-memorial-hall	Victoria Memorial Hall	other	historic
+victoria-theatre	Victoria Theatre	other	landmark
+villa-verde-park	Villa Verde Park	outdoor	park
+void-deck-art-gallery-gek-poh-ville	Void Deck Art Gallery @ Gek Poh Ville	other	museum
+wan-to-play	Wan To Play	other	kids_play
+war-memorial-park	War Memorial Park	outdoor	historic
+well-collective	Well Collective	cafe	cafe
+west-coast-park	West Coast Park	outdoor	coast
+west-mall	West Mall	other	mall
+whampoa-park-therapeutic-garden	Whampoa Park Therapeutic Garden	outdoor	therapeutic
+wilmar-international-headquarters-garden	Wilmar International Headquarters garden	other	garden
+windsor-nature-park	Windsor Nature Park	outdoor	park
+woodlands-healing-garden	Woodlands Healing Garden	outdoor	garden
+woodlands-regional-library	Woodlands Regional Library	other	library
+woodlands-stadium	Woodlands Stadium	sport	stadium
+woodlands-swimming-complex	Woodlands Swimming Complex	sport	pool
+woodlands-town-park-east	Woodlands Town Park East	outdoor	park
+woodlands-waterfront-park	Woodlands Waterfront Park	outdoor	park
+xiao-guilin	Xiao Guilin	outdoor	park
+yeung-ching-school	Yeung Ching School	other	historic
+yio-chu-kang-stadium	Yio Chu Kang Stadium	sport	stadium
+yio-chu-kang-swimming-complex	Yio Chu Kang Swimming Complex	sport	pool
+yishun-neighbourhood-park	Yishun Neighbourhood Park	outdoor	park
+yishun-pond-park	Yishun Pond Park	outdoor	park
+yishun-stadium	Yishun Stadium	sport	stadium
+yishun-swimming-complex	Yishun Swimming Complex	sport	pool
+youth-olympic-park	Youth Olympic Park	outdoor	park
+yuhua-market-and-hawker-centre	Yuhua Market and Hawker Centre	hawker	hawker
+yuhua-village-market-and-food-centre	Yuhua Village Market and Food Centre	hawker	hawker
+yunnan-park	Yunnan Park	outdoor	park
+zhenghua-nature-park	Zhenghua Nature Park	outdoor	park
+zion-riverside-food-centre	Zion Riverside Food Centre	hawker	hawker

@@ -1,0 +1,221 @@
+import {
+  ACTIVITIES,
+  ACTIVITY_BY_KEY,
+  activityCards,
+  activityOf,
+  discoverLayers,
+  EMPTY_EXPLORE_FILTERS,
+  discoverTab,
+  judge,
+  matchesExplore,
+  type DiscoverTab,
+  type ExploreFilters,
+  type FriendSummary,
+} from '@kaki/shared';
+import { useQuery } from '@tanstack/react-query';
+import { useDeferredValue, useMemo, useState } from 'react';
+
+import { useAuth } from '@/features/auth/AuthProvider';
+import { useNearMe } from '@/features/places/nearMe';
+import { backend } from '@/lib/backend';
+import { sgDate } from '@/lib/backend/exploreEntries';
+import {
+  useExploreFacts,
+  useFriendHearts,
+  useFriends,
+  useFriendsInterested,
+  useHidden,
+  useInterestCatalogue,
+  useListings,
+  useMyBasics,
+  useMyHearts,
+  useMyVisits,
+  usePlaces,
+} from '@/lib/queries';
+
+import {
+  exploreCards,
+  exploreContext,
+  isHiddenCard,
+  sharedLines,
+  townPoint,
+} from './discoverCards';
+import { entryOf, find, type ExploreJudged, type Found } from './find';
+
+export type { ExploreJudged };
+
+const NONE: ReadonlySet<string> = new Set();
+
+/** Everything Explore shows, worked out on this device: no list of what you like leaves it. */
+export function useExplore(
+  tab: DiscoverTab,
+  filters: ExploreFilters,
+  activityKey: string | null = null,
+) {
+  const { session, profile } = useAuth();
+  const places = usePlaces();
+  const listings = useListings();
+  const catalogue = useInterestCatalogue();
+  const { facts, trending, signals, friendsLike } = useExploreFacts();
+  const hearts = useMyHearts();
+  const visits = useMyVisits();
+  const hidden = useHidden();
+  const friendHearts = useFriendHearts();
+  const interested = useFriendsInterested();
+  const people = useFriends();
+  const basics = useMyBasics();
+  const me = useNearMe((s) => s.me);
+  const [today] = useState(() => sgDate(new Date()));
+
+  // The order is settled when a tab opens. A heart or a "Not for me" must not shuffle the page
+  // under someone's thumb; the card itself changes at once.
+  const [settled, setSettled] = useState<{
+    tab: DiscoverTab;
+    hearts: ReadonlySet<string>;
+    hidden: ReadonlySet<string>;
+  } | null>(null);
+  const personal = !session || (!!hearts.data && !!hidden.data && !visits.isPending);
+  if (personal && settled?.tab !== tab)
+    setSettled({ tab, hearts: hearts.data ?? NONE, hidden: hidden.data ? hidden.set : NONE });
+
+  // The rest of the 37,000 open venues, only for words someone typed into the search box.
+  const activity = activityKey ? (ACTIVITY_BY_KEY.get(activityKey) ?? null) : null;
+  const asked = useDeferredValue(filters.query.trim() || (activity?.label ?? ''));
+  const more = useQuery({
+    queryKey: ['open-search', asked.toLowerCase()],
+    queryFn: () => backend.places.searchOpen(asked),
+    enabled: asked.length >= 3,
+    staleTime: 10 * 60_000,
+  });
+  const extra = asked.length >= 3 ? more.data : undefined;
+  const cards = useMemo(() => {
+    const ours = places.data ?? [];
+    const had = new Set(ours.map((p) => p.id));
+    const all = extra ? [...ours, ...extra.filter((p) => !had.has(p.id))] : ours;
+    return exploreCards(all, listings.data ?? [], facts.data ?? new Map(), today);
+  }, [places.data, extra, listings.data, facts.data, today]);
+  const shared = useMemo(() => sharedLines(cards), [cards]);
+
+  const town = basics.data?.homeArea ?? null;
+  const near = useMemo(() => (me ? { ...me, name: 'you' } : townPoint(town)), [me, town]);
+  const friends = useMemo(() => {
+    const out = new Map<string, FriendSummary[]>();
+    const add = (key: string, who: readonly FriendSummary[]) => {
+      const had = out.get(key) ?? [];
+      out.set(key, [...had, ...who.filter((p) => !had.some((h) => h.id === p.id))]);
+    };
+    const byId = new Map((people.data?.friends ?? []).map((p) => [p.id, p]));
+    for (const [id, who] of friendHearts.data ?? []) if (who.length) add(`place:${id}`, who);
+    for (const [id, who] of interested.data ?? []) if (who.length) add(`event:${id}`, who);
+    for (const [id, ids] of friendsLike.data ?? [])
+      add(
+        `place:${id}`,
+        ids.flatMap((x) => byId.get(x) ?? []),
+      );
+    return out;
+  }, [people.data, friendHearts.data, interested.data, friendsLike.data]);
+
+  // The interest list changes what the words mean, so it is part of what this depends on.
+  const list = catalogue.data;
+  const judged = useMemo(() => {
+    if (!settled || !list) return null;
+    const visited = visits.data ?? new Map<string, string>();
+    const { ctx, picked, lookFor } = exploreContext(
+      cards,
+      {
+        profile,
+        hearts: settled.hearts,
+        hidden: settled.hidden,
+        visited,
+        friends,
+        friendCount: people.data?.friends.length ?? 0,
+        popular: new Set((trending.data ?? []).map((t) => `${t.kind}:${t.id}`)),
+        signals: signals.data ?? new Map(),
+        near,
+      },
+      today,
+    );
+    const seen = new Set([
+      ...[...settled.hearts].map((id) => `place:${id}`),
+      ...[...visited.keys()].map((id) => `place:${id}`),
+    ]);
+    return { all: cards.map((c) => judge(c, ctx)), ctx, picked, lookFor, seen };
+  }, [settled, list, visits.data, cards, profile, friends, people.data, trending.data, signals.data, near, today]); // prettier-ignore
+
+  const result = useMemo(() => {
+    if (!judged) return null;
+    const only = judged.all.filter(({ card }) =>
+      matchesExplore(entryOf({ card } as ExploreJudged), {
+        ...EMPTY_EXPLORE_FILTERS,
+        ...filters,
+        query: '',
+        ...(activity ? { topics: [] } : {}),
+      }),
+    );
+    if (filters.query.trim()) return { need: null, ours: false, ...find(only, filters, today) };
+    if (activity) return { items: activityCards(only, activity, today), need: null, ours: false };
+    return discoverTab(tab, only, judged.ctx, judged);
+  }, [judged, filters, activity, tab, today]);
+
+  /** What a typed search has to say for itself. */
+  const found = result && 'mended' in result ? (result as Found) : null;
+  const layers = useMemo(
+    () => (judged ? discoverLayers(judged.all, judged.ctx, judged) : []),
+    [judged],
+  );
+  /** Everything friends chose to share, most of them first, for the wheel. */
+  const friendPicks = useMemo(
+    () =>
+      (judged?.all ?? [])
+        .flatMap((j) => {
+          const who = friends.get(j.card.key) ?? [];
+          return who.length && !isHiddenCard(j.card, hidden.set)
+            ? [{ judged: j, friends: who }]
+            : [];
+        })
+        .sort((a, b) => b.friends.length - a.friends.length || b.judged.score - a.judged.score)
+        .slice(0, 40),
+    [judged, friends, hidden.set],
+  );
+  /** What people do in the chosen topics, for the second row of chips. */
+  const activities = useMemo(
+    () => ACTIVITIES.filter((a) => filters.topics.includes(a.topic)),
+    [filters.topics],
+  );
+
+  const items = useMemo(
+    () => (result?.items ?? []).filter((j) => !isHiddenCard(j.card, hidden.set)),
+    [result, hidden.set],
+  );
+  return {
+    items,
+    layers: layers.map((l) => ({
+      ...l,
+      items: l.items.filter((j) => !isHiddenCard(j.card, hidden.set)),
+    })),
+    activities,
+    friendPicks,
+    /** Said above the results when the exact thing is missing from our lists. */
+    gap: (filters.query.trim() ? activityOf(filters.query)?.activity : activity)?.gap ?? null,
+    /** The closest activity we know, when the exact words found little. `exact` of them came first. */
+    closest: found?.closest ? { label: found.closest, exact: found.exact ?? 0 } : null,
+    /** A spelling put right, to say so. */
+    mended: found?.mended ?? null,
+    looking: asked.length >= 3 && more.isFetching,
+    need: result?.need ?? null,
+    ours: !!result?.ours,
+    lookFor: judged?.lookFor ?? [],
+    shared,
+    today,
+    town,
+    exact: !!me,
+    friends,
+    hearts: hearts.data ?? NONE,
+    pending: places.isPending || listings.isPending || !result,
+    error: places.error ?? listings.error,
+    retry: () => {
+      void places.refetch();
+      void listings.refetch();
+    },
+  };
+}

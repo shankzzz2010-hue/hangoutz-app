@@ -1,0 +1,777 @@
+import { aiPlanner, needLabel } from '@kaki/shared';
+import { useQuery } from '@tanstack/react-query';
+import { Redirect, router } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChipGroup,
+  Heart,
+  LayoutGrid,
+  MapPin,
+  PageContainer,
+  Pencil,
+  PillButton,
+  Plus,
+  PressableScale,
+  RotateCcw,
+  Screen,
+  ScreenHeader,
+  Text,
+  useToast,
+  X,
+} from '@/components';
+import { glassStyle } from '@/components/glass';
+import { errorMessage } from '@/components/QueryState';
+import { FLOATING_SPACE } from '@/features/nav/FloatingTabs';
+import { WithTabs } from '@/features/nav/WithTabs';
+import { isTown, useDraft } from '@/features/planpage/draftStore';
+import { useFriendTastes } from '@/features/planpage/friendTastes';
+import { FinalRow, openPhotos, OptionTile } from '@/features/planpage/OptionTile';
+import { SwipeCard } from '@/features/planpage/SwipeCard';
+import { backend, type AiDraft } from '@/lib/backend';
+import { palette, radius, space, useTheme } from '@/theme';
+
+type Candidate = aiPlanner.Candidate;
+type Swipe = aiPlanner.Swipe;
+
+/**
+ * Picking the places (ADR-078): every place for an activity at a glance, like as many as you want by
+ * tapping or swiping (left for yes, right for no, ADR-073), then choose the best of the ones you
+ * liked at the end, side by side. Nothing liked is lost until then.
+ */
+export default function PickScreen() {
+  const draft = useDraft((s) => s.versions[s.at]);
+  if (!draft) return <Redirect href="/plan/ai" />;
+  if (!draft.plan.stops.length) return <Redirect href="/plan/draft" />;
+  return (
+    <WithTabs>
+      <Pick draft={draft} />
+    </WithTabs>
+  );
+}
+
+/** Where each person sets off from. Looked up for this plan, kept in memory only. */
+function useFrom(draft: AiDraft) {
+  const others = useDraft((s) => s.others);
+  const known = others
+    .map((o, i) => ({ name: o.name.trim() || `Friend ${i + 1}`, area: o.area.trim() }))
+    .filter((o) => isTown(o.area));
+  const q = useQuery({
+    queryKey: ['pick-from', known],
+    queryFn: () =>
+      Promise.all(
+        known.map(async (o) => {
+          const at = await aiPlanner.resolveStart(
+            o.area,
+            async (t) =>
+              (await backend.locations.search(t).catch(() => [])).map((h) => ({
+                ...h,
+                postalCode: null,
+              })),
+            new Date().toISOString(),
+          );
+          return at ? { name: o.name, lat: at.lat, lng: at.lng } : null;
+        }),
+      ),
+    enabled: known.length > 0,
+    staleTime: Infinity,
+    gcTime: 0,
+  });
+  const start = draft.plan.start;
+  return [
+    ...(start ? [{ name: 'You', lat: start.lat, lng: start.lng }] : []),
+    ...(q.data ?? []).filter((x): x is NonNullable<typeof x> => !!x),
+  ];
+}
+
+const minutesTo = (a: aiPlanner.Pt, b: aiPlanner.Pt) =>
+  aiPlanner.straightLine(a, b, 'public', '').minutes;
+const nearLine = (from: Candidate, c: Candidate) => {
+  const leg = aiPlanner.straightLine(from, c, 'public', '');
+  return `About ${leg.minutes} min ${leg.mode === 'walk' ? 'walk' : 'by bus or MRT'} from ${from.name}`;
+};
+
+function Pick({ draft }: { draft: AiDraft }) {
+  const toast = useToast();
+  const theme = useTheme();
+  const wide = useWindowDimensions().width >= 760;
+  const insets = useSafeAreaInsets();
+  const st = useDraft();
+  const { swipes, films, others, best, settled } = st;
+  const { stops } = draft.plan;
+  const from = useFrom(draft);
+  const [busy, setBusy] = useState<null | 'more' | 'plan'>(null);
+  const [flying, setFlying] = useState<'yes' | 'no' | null>(null);
+  const [view, setView] = useState<'all' | 'swipe'>('all');
+
+  const byId = useMemo(
+    () => new Map(stops.flatMap((s) => aiPlanner.cardsOf(s)).map((c) => [c.id, c])),
+    [stops],
+  );
+  /** The activities there is something to pick for. */
+  const open = stops.filter((s) => !settled.includes(s.id));
+  const step = Math.min(st.step, open.length);
+  const stop = open[step] ?? null;
+  const tastes = useFriendTastes();
+  const people = others.map((o, i) => ({
+    name: o.name.trim() || `Friend ${i + 1}`,
+    likes: (o.id && tastes.get(o.id)) || [],
+  }));
+  const slotOf = (s: aiPlanner.Stop) =>
+    draft.requirements.slots.find((x) => x.id === s.slotId) ?? null;
+  const said = (s: aiPlanner.Stop) => aiPlanner.typeLabel(s.candidate, slotOf(s));
+  const liked = (id: string, all: readonly Swipe[] = swipes) =>
+    all.filter((x) => x.stopId === id && x.yes).flatMap((x) => byId.get(x.candidateId) ?? []);
+
+  /** What the stops before this one point to: the one chosen, else the first one liked. */
+  const placeBefore = (i: number, all: readonly Swipe[] = swipes): Candidate | null => {
+    for (let n = i - 1; n >= 0; n--) {
+      const s = stops[n]!;
+      if (settled.includes(s.id)) return s.candidate;
+      const one = byId.get(best[s.id] ?? '') ?? liked(s.id, all)[0];
+      if (one) return one;
+    }
+    return null;
+  };
+  /** Every card of a stop, best first. `own` lets its own swipes reorder it, as a deck does. */
+  const deckFor = (s: aiPlanner.Stop, own: boolean, all: readonly Swipe[] = swipes) => {
+    const count = own ? all : all.filter((x) => x.stopId !== s.id);
+    const of = (yes: boolean) =>
+      count.filter((x) => x.yes === yes).flatMap((x) => byId.get(x.candidateId) ?? []);
+    const ctx: aiPlanner.DeckContext = {
+      after: placeBefore(stops.indexOf(s), all),
+      from,
+      people,
+      yes: of(true),
+      no: of(false),
+      placeAsked: !!slotOf(s)?.container,
+    };
+    return { cards: aiPlanner.orderDeck(aiPlanner.cardsOf(s), ctx), ctx };
+  };
+
+  /** Looks again round the last place liked, when what is here is far away, or for more to see. */
+  async function lookAgain(s: aiPlanner.Stop) {
+    const { ctx } = deckFor(s, false);
+    const near = ctx.after ?? from[0] ?? s.candidate;
+    setBusy('more');
+    try {
+      const next = await backend.aiPlanner.edit(draft, {
+        op: 'more',
+        stopId: s.id,
+        near: { lat: near.lat, lng: near.lng },
+      });
+      const now = next.plan.stops.find((x) => x.id === s.id);
+      st.refresh(next);
+      return !!now && aiPlanner.cardsOf(now).length > aiPlanner.cardsOf(s).length;
+    } catch (e) {
+      toast(errorMessage(e));
+      return true;
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const go = (to: number) => {
+    setFlying(null);
+    st.goTo(to);
+    const next = open[to];
+    if (!next || to < step) return;
+    const { cards, ctx } = deckFor(next, false);
+    const key = `${next.id}:${ctx.after ? `${ctx.after.lat},${ctx.after.lng}` : ''}`;
+    if (aiPlanner.needsMore(cards, ctx) && !st.looked.includes(key)) {
+      st.look(key);
+      void lookAgain(next);
+    }
+  };
+
+  const toggle = (s: aiPlanner.Stop, c: Candidate) => {
+    const on = swipes.some((x) => x.stopId === s.id && x.candidateId === c.id && x.yes);
+    const rest = swipes.filter((x) => !(x.stopId === s.id && x.candidateId === c.id));
+    st.swipe(on ? rest : [...rest, { stopId: s.id, candidateId: c.id, yes: true }]);
+  };
+
+  // The deck: what has not been swiped yet.
+  const gone = new Set(swipes.filter((x) => x.stopId === stop?.id).map((x) => x.candidateId));
+  const deck = stop ? deckFor(stop, view === 'swipe') : null;
+  const left = deck?.cards.filter((c) => !gone.has(c.id)) ?? [];
+  const top = view === 'swipe' ? (left[0] ?? null) : null;
+  const swiped = (yes: boolean) => {
+    setFlying(null);
+    if (!stop || !top || busy) return;
+    st.swipe([...swipes, { stopId: stop.id, candidateId: top.id, yes }]);
+  };
+  const undo = () => {
+    setFlying(null);
+    const i = swipes.findLastIndex((x) => x.stopId === stop?.id);
+    if (i >= 0) st.swipe(swipes.filter((_, n) => n !== i));
+  };
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const key = (e: KeyboardEvent) => {
+      if (/^(input|textarea|select)$/i.test((e.target as HTMLElement | null)?.tagName ?? ''))
+        return;
+      if (!top || busy) return;
+      if (e.key === 'ArrowLeft') setFlying('yes');
+      else if (e.key === 'ArrowRight') setFlying('no');
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [top, busy]);
+
+  // The last round. For each stop: what they liked (or, liking nothing, the planner's own pick),
+  // the one that suits the rest of the day first, and which one is chosen now.
+  const last = useMemo(() => {
+    const out: { stop: aiPlanner.Stop; cards: Candidate[]; chosen: Candidate; near: Candidate | null }[] = []; // prettier-ignore
+    let before: Candidate | null = null;
+    for (const s of stops) {
+      const mine = settled.includes(s.id)
+        ? []
+        : swipes.filter((x) => x.stopId === s.id && x.yes).flatMap((x) => byId.get(x.candidateId) ?? []); // prettier-ignore
+      const asked = draft.requirements.slots.find((x) => x.id === s.slotId);
+      const cards = mine.length
+        ? aiPlanner.orderDeck(mine, { after: before, from, placeAsked: !!asked?.container })
+        : [s.candidate];
+      const chosen: Candidate = cards.find((c) => c.id === best[s.id]) ?? cards[0]!;
+      out.push({ stop: s, cards, chosen, near: before });
+      before = chosen;
+    }
+    return out;
+  }, [stops, settled, swipes, best, byId, from, draft.requirements.slots]);
+  const between = last.reduce((n, x) => n + (x.near ? minutesTo(x.near, x.chosen) : 0), 0);
+
+  async function finish() {
+    setBusy('plan');
+    try {
+      const next = await backend.aiPlanner.edit(draft, {
+        op: 'choose',
+        picks: last.map(({ stop: s, chosen }) => ({
+          stopId: s.id,
+          candidateId: chosen.id,
+          ...(films[s.id] ? { film: films[s.id]! } : {}),
+        })),
+      });
+      // What was liked and not, as kinds only: it shapes this person's next cards.
+      if (!st.taught) {
+        for (const w of swipes.slice(-40)) {
+          const c = byId.get(w.candidateId);
+          const tags = c ? aiPlanner.tasteTags(c).slice(0, 6) : [];
+          if (tags.length)
+            void backend.aiPlanner
+              .feedback(w.yes ? 'kept' : 'swapped', tags)
+              .catch(() => undefined);
+        }
+        st.teach();
+      }
+      st.refresh(next);
+      router.push('/plan/draft');
+    } catch (e) {
+      toast(errorMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const count = stop ? liked(stop.id).length : 0;
+  const slot = stop ? slotOf(stop) : null;
+  const nextStop = open[step + 1];
+  return (
+    <View style={styles.fill}>
+      <Screen>
+        <PageContainer
+          padded={false}
+          style={[styles.page, stop && view === 'swipe' ? styles.narrow : styles.wide]}
+        >
+          <ScreenHeader fallback="/plan/ai" />
+          <View
+            style={styles.dots}
+            accessible
+            accessibilityLabel={
+              stop ? `Activity ${step + 1} of ${open.length}` : 'Last step: choosing the best'
+            }
+          >
+            {[...open.map((s) => s.id), 'best'].map((id, i) => (
+              <View
+                key={id}
+                style={[
+                  styles.dot,
+                  {
+                    backgroundColor:
+                      i < step
+                        ? palette.signal
+                        : i === step
+                          ? theme.colors.onBackground
+                          : theme.colors.line,
+                  },
+                ]}
+              />
+            ))}
+          </View>
+
+          {stop && deck ? (
+            <>
+              <View style={styles.tight}>
+                <Text variant="overline" tone="secondary">
+                  {`Activity ${stops.indexOf(stop) + 1} of ${stops.length}`}
+                </Text>
+                <Text variant="h1" accessibilityRole="header">
+                  {said(stop)}
+                </Text>
+                <Text tone="secondary">
+                  {view === 'all'
+                    ? `${deck.cards.length === 1 ? 'One place fits' : `All ${deck.cards.length} places that fit`}. Tap every one you like. You choose the best one at the end.`
+                    : 'Swipe left if you like it, right if you don’t.'}
+                </Text>
+                <NoteLine slot={slot} />
+              </View>
+              <ChipGroup
+                options={[
+                  { value: 'all', label: 'See them all', icon: LayoutGrid },
+                  { value: 'swipe', label: 'Swipe', icon: Heart },
+                ]}
+                selected={[view]}
+                multiple={false}
+                accessibilityLabel="How to look through them"
+                onChange={(v) => v[0] && setView(v[0] as 'all' | 'swipe')}
+              />
+              {slot?.kind === 'movie' && (!slot.title || films[stop.id]) ? (
+                <Films
+                  date={draft.plan.date}
+                  value={films[stop.id] ?? null}
+                  onChange={(f) => st.film(stop.id, f)}
+                />
+              ) : null}
+              {view === 'all' ? (
+                <>
+                  <View style={styles.grid}>
+                    {deck.cards.map((c) => (
+                      <OptionTile
+                        key={c.id}
+                        c={c}
+                        type={said({ ...stop, candidate: c })}
+                        near={deck.ctx.after ? nearLine(deck.ctx.after as Candidate, c) : null}
+                        on={swipes.some(
+                          (x) => x.stopId === stop.id && x.candidateId === c.id && x.yes,
+                        )}
+                        basis={wide ? '33.33%' : '50%'}
+                        onPress={() => toggle(stop, c)}
+                      />
+                    ))}
+                  </View>
+                  <PillButton
+                    size="sm"
+                    variant="ghost"
+                    iconLeft={Plus}
+                    label={busy === 'more' ? 'Looking…' : 'Find more places'}
+                    disabled={!!busy}
+                    onPress={() =>
+                      void lookAgain(stop).then(
+                        (ok) => ok || toast('That’s every place we could find for this one.'),
+                      )
+                    }
+                    style={styles.centre}
+                  />
+                </>
+              ) : busy === 'more' ? (
+                <View style={[styles.wait, { borderColor: theme.colors.line }]}>
+                  <ActivityIndicator color={theme.colors.onBackground} />
+                  <Text tone="secondary">Looking for more close by…</Text>
+                </View>
+              ) : top ? (
+                <>
+                  <View>
+                    {left.length > 1 ? (
+                      <View
+                        style={[
+                          styles.behind,
+                          { backgroundColor: theme.colors.raised, borderColor: theme.colors.line },
+                        ]}
+                      />
+                    ) : null}
+                    <SwipeCard
+                      key={`${stop.id}:${top.id}`}
+                      c={top}
+                      facts={{
+                        type: said({ ...stop, candidate: top }),
+                        near: deck.ctx.after ? nearLine(deck.ctx.after as Candidate, top) : null,
+                        everyone: from.length
+                          ? `${from.map((f) => `${f.name} ${minutesTo(f, top)} min`).join(', ')} (estimates)`
+                          : null,
+                        forWhom: ((who) =>
+                          who.length
+                            ? `Suits ${who.map((i) => people[i]!.name).join(' and ')}`
+                            : null)(aiPlanner.suits(top, people)),
+                      }}
+                      flying={flying}
+                      onSwipe={swiped}
+                    />
+                  </View>
+                  <View style={styles.buttons}>
+                    <Round
+                      label="Yes, I like it"
+                      icon={Heart}
+                      color={palette.successText}
+                      disabled={!!busy || !!flying}
+                      onPress={() => setFlying('yes')}
+                    />
+                    <Round
+                      label="Undo the last swipe"
+                      icon={RotateCcw}
+                      small
+                      disabled={!!busy || !!flying || !gone.size}
+                      onPress={undo}
+                    />
+                    <Round
+                      label="Not this one"
+                      icon={X}
+                      color={palette.signalDeep}
+                      disabled={!!busy || !!flying}
+                      onPress={() => setFlying('no')}
+                    />
+                  </View>
+                  <PillButton
+                    size="sm"
+                    variant="ghost"
+                    iconLeft={MapPin}
+                    label="Photos on Google Maps"
+                    accessibilityLabel={`Photos of ${top.name} on Google Maps`}
+                    onPress={() => openPhotos(top)}
+                    style={styles.centre}
+                  />
+                </>
+              ) : (
+                <Empty
+                  what={said(stop)}
+                  liked={count}
+                  onAll={() => setView('all')}
+                  onAgain={() => st.swipe(swipes.filter((w) => w.stopId !== stop.id || w.yes))}
+                  onMore={() =>
+                    void lookAgain(stop).then(
+                      (ok) => ok || toast('That’s every place we could find for this one.'),
+                    )
+                  }
+                />
+              )}
+            </>
+          ) : (
+            <View style={styles.gap}>
+              <View style={styles.tight}>
+                <Text variant="h1" accessibilityRole="header">
+                  Choose the best
+                </Text>
+                <Text tone="secondary">
+                  {last.length > 1
+                    ? `One for each activity. As chosen now, getting between them takes about ${between} min in all.`
+                    : 'One of the places you liked.'}
+                </Text>
+              </View>
+              {last.map(({ stop: s, cards, chosen, near }) => (
+                <View key={s.id} style={styles.tight}>
+                  <View style={styles.head}>
+                    <Text variant="h3" accessibilityRole="header" style={styles.flex}>
+                      {`${stops.indexOf(s) + 1}. ${said(s)}`}
+                    </Text>
+                    {settled.includes(s.id) ? null : (
+                      <PillButton
+                        size="sm"
+                        variant="ghost"
+                        iconLeft={Pencil}
+                        label="See all again"
+                        accessibilityLabel={`See every place for ${said(s)} again`}
+                        onPress={() => go(open.indexOf(s))}
+                        disabled={!!busy}
+                      />
+                    )}
+                  </View>
+                  {films[s.id] ? <Text variant="caption">{films[s.id]}</Text> : null}
+                  <View accessibilityRole="radiogroup" style={styles.tight}>
+                    {cards.map((c, i) => (
+                      <FinalRow
+                        key={c.id}
+                        c={c}
+                        type={said({ ...s, candidate: c })}
+                        near={near ? nearLine(near, c) : null}
+                        on={c.id === chosen.id}
+                        best={
+                          !settled.includes(s.id) && !liked(s.id).length
+                            ? 'You liked none, so this is our pick'
+                            : cards.length > 1 && i === 0
+                              ? near
+                                ? 'Fits the rest of the day best'
+                                : 'Our pick of these'
+                              : null
+                        }
+                        onPress={() => st.choose(s.id, c.id)}
+                      />
+                    ))}
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
+          <View style={styles.foot} />
+        </PageContainer>
+      </Screen>
+      <View
+        pointerEvents="box-none"
+        style={[styles.sticky, { bottom: FLOATING_SPACE + Math.max(insets.bottom, 0) - space.sm }]}
+      >
+        <View
+          style={[
+            styles.bar,
+            glassStyle(theme.dark),
+            { borderColor: theme.colors.line, backgroundColor: theme.colors.raised },
+          ]}
+          accessibilityLiveRegion="polite"
+        >
+          {step > 0 ? (
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel="Back to the activity before"
+              onPress={() => go(step - 1)}
+              disabled={!!busy}
+              style={styles.prev}
+            >
+              <ArrowLeft size={22} color={theme.colors.onBackground} />
+            </PressableScale>
+          ) : null}
+          <Text
+            variant="bodyStrong"
+            style={[styles.flex, styles.count, { color: theme.colors.onBackground }]}
+            numberOfLines={1}
+          >
+            {stop ? (count ? `${count} liked` : 'None yet') : ''}
+          </Text>
+          {stop ? (
+            <PillButton
+              variant={count ? 'signal' : 'ink'}
+              iconRight={ArrowRight}
+              label={count ? (nextStop ? 'Next activity' : 'Choose the best') : 'Skip'}
+              accessibilityLabel={
+                count
+                  ? nextStop
+                    ? `Next activity: ${said(nextStop)}`
+                    : 'Choose the best of each'
+                  : 'Skip. Hangoutz picks this one'
+              }
+              onPress={() => go(step + 1)}
+              disabled={!!busy}
+            />
+          ) : (
+            <PillButton
+              variant="signal"
+              iconLeft={Check}
+              label={busy === 'plan' ? 'Working out times…' : 'See my plan'}
+              onPress={() => void finish()}
+              disabled={!!busy}
+            />
+          )}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/** What their note asked for, and the part of it nobody can check. */
+function NoteLine({ slot }: { slot: aiPlanner.Slot | null }) {
+  const needs = (slot?.needs ?? []).map((k) => needLabel(k).toLowerCase());
+  const extra = slot?.extra ?? [];
+  if (!needs.length && !extra.length) return null;
+  return (
+    <Text variant="caption" tone="secondary">
+      {[
+        needs.length ? `Your note: ${needs.join(', ')}. Places with more of it come first.` : '',
+        extra.length
+          ? `We searched with ${extra.map((e) => `“${e}”`).join(' and ')}, but can’t check ${extra.length > 1 ? 'those' : 'that'}.`
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    </Text>
+  );
+}
+
+/** What is on that day, so the plan can carry a real session time. */
+function Films(props: {
+  date: string;
+  value: string | null;
+  onChange: (f: string | null) => void;
+}) {
+  const q = useQuery({
+    queryKey: ['films', props.date],
+    queryFn: () => backend.aiPlanner.films(props.date),
+    staleTime: 3_600_000,
+  });
+  const films = q.data?.films ?? [];
+  if (!films.length) return null;
+  return (
+    <View style={styles.tight}>
+      <Text variant="overline" tone="secondary">
+        Which film?
+      </Text>
+      <ChipGroup
+        options={[
+          { value: '', label: 'Decide later' },
+          ...films.map((f) => ({ value: f.title, label: f.title })),
+        ]}
+        selected={[props.value ?? '']}
+        multiple={false}
+        accessibilityLabel="Which film"
+        onChange={(v) => props.onChange(v[0] || null)}
+      />
+      <Text variant="caption" tone="secondary">
+        Listed on Showfind. Check the time on the cinema’s site.
+      </Text>
+    </View>
+  );
+}
+
+function Empty(props: {
+  what: string;
+  liked: number;
+  onAll: () => void;
+  onAgain: () => void;
+  onMore: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.wait, { borderColor: theme.colors.line }]}>
+      <Text variant="h3">That’s all of them</Text>
+      <Text tone="secondary" style={styles.middle}>
+        {`You’ve seen every place we found for ${props.what.toLowerCase()}${props.liked ? `, and liked ${props.liked}` : ''}.`}
+      </Text>
+      <View style={styles.wrap}>
+        <PillButton size="sm" variant="ink" label="See them all" onPress={props.onAll} />
+        <PillButton size="sm" variant="ghost" label="Find more" onPress={props.onMore} />
+        <PillButton
+          size="sm"
+          variant="ghost"
+          label="Swipe the rest again"
+          onPress={props.onAgain}
+        />
+      </View>
+    </View>
+  );
+}
+
+function Round(props: {
+  label: string;
+  icon: typeof X;
+  color?: string;
+  small?: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  const Icon = props.icon;
+  if (props.small)
+    return (
+      <PillButton
+        size="sm"
+        variant="ghost"
+        iconLeft={Icon}
+        label="Undo"
+        accessibilityLabel={props.label}
+        onPress={props.onPress}
+        disabled={props.disabled}
+        style={styles.centre}
+      />
+    );
+  return (
+    <PressableScale
+      onPress={props.onPress}
+      disabled={props.disabled}
+      accessibilityRole="button"
+      accessibilityLabel={props.label}
+      style={[styles.big, { backgroundColor: props.color ?? theme.colors.raised }]}
+    >
+      <Icon size={22} color={palette.white} />
+      <Text variant="bodyStrong" tone="white">
+        {props.label.startsWith('Yes') ? 'Yes' : 'Nope'}
+      </Text>
+    </PressableScale>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  page: { gap: space.md, width: '100%', alignSelf: 'center' },
+  narrow: { maxWidth: 520 },
+  wide: { maxWidth: 880 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -space.xs / 2 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  // Room for the bar that stays at the bottom.
+  foot: { height: 64 },
+  sticky: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    paddingHorizontal: space.md,
+  },
+  prev: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  count: { paddingLeft: space.xs },
+  bar: {
+    width: '100%',
+    maxWidth: 520,
+    minHeight: 60,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingLeft: space.xs,
+    paddingRight: space.xs,
+    borderRadius: 30,
+    borderWidth: 1,
+  },
+  tight: { gap: space.xs },
+  gap: { gap: space.md },
+  flex: { flex: 1, minWidth: 0 },
+  centre: { alignSelf: 'center' },
+  middle: { textAlign: 'center' },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, justifyContent: 'center' },
+  dots: { flexDirection: 'row', gap: space.xxs },
+  dot: { flex: 1, height: 4, borderRadius: 2 },
+  behind: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    right: 10,
+    bottom: -8,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    opacity: 0.6,
+  },
+  wait: {
+    minHeight: 400,
+    borderWidth: 1,
+    borderRadius: radius.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.sm,
+    padding: space.lg,
+  },
+  buttons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+    marginTop: space.xs,
+  },
+  big: {
+    flexGrow: 1,
+    flexBasis: 110,
+    minHeight: 56,
+    borderRadius: radius.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.xs,
+  },
+});

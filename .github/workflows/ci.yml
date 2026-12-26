@@ -1,0 +1,47 @@
+# Free-minutes rules (CLAUDE.md, Appendix A): pull requests only, one job, no docs-only runs.
+# The full suite, with the builds, runs locally first: `pnpm check:all`.
+name: CI
+
+on:
+  pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'eval/**', 'data/**', 'LICENSE']
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4 # version comes from package.json "packageManager"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Types, lint, formatting and unit tests
+        run: pnpm check
+
+      # Generated files must match their sources (edit the source, then re-run the script).
+      - name: Generated files are up to date
+        run: |
+          pnpm map:build
+          pnpm functions:sync
+          git diff --exit-code src/features/map/leafletSource.ts supabase/functions/_shared/kaki
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Edge functions
+        run: bash scripts/check-functions.sh
