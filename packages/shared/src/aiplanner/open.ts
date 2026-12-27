@@ -239,6 +239,8 @@ export type OpenPlacesFile = {
 };
 /** A whole building that has shut, which the open data has not caught up with. */
 const SHUT = /\bjcube\b/i;
+/** How many venues `open_places` holds (import of 2026-12-23): said in words, rounded down. */
+export const OPEN_PLACES_COUNT = 37_747;
 export const stillThere = (r: { name: string; address: string | null }) =>
   !SHUT.test(`${r.name} ${r.address ?? ''}`);
 

@@ -18,6 +18,7 @@ import { formatDistance } from '@/features/places/nearMe';
 import { radius, space, useTheme } from '@/theme';
 
 import { worthLine } from './discoverCards';
+import { REST, useOpenOnMap } from './openOnMap';
 import { topicLook } from './topicStyle';
 import type { useExplore } from './useExplore';
 
@@ -49,7 +50,15 @@ export function ExploreMap(props: {
   const theme = useTheme();
   const [picked, setPicked] = useState<string | null>(null);
   const [first, setFirst] = useState(true);
-  const items = x.items;
+  const ours = x.items;
+  const open = useOpenOnMap(x.browsing);
+  const { alsoHere } = x;
+  const also = useMemo(() => (open.found ? alsoHere(open.found) : []), [open.found, alsoHere]);
+  // Ours stay first, so a place we know keeps its pin when its neighbours turn up.
+  const items = useMemo(() => {
+    const had = new Set(ours.map((j) => j.card.key));
+    return [...ours, ...also.filter((j) => !had.has(j.card.key))];
+  }, [ours, also]);
   const spots = useMemo<LiveSpot[]>(
     () =>
       items.flatMap(({ card: c }) =>
@@ -72,6 +81,8 @@ export function ExploreMap(props: {
   const what = `${filters.topics.join()}/${doing ?? ''}/${filters.query}/${filters.type}/${filters.budget ?? ''}/${filters.weather ?? ''}`;
   const j = items.find((i) => i.card.key === picked) ?? null;
   const nowhere = items.length - spots.length;
+  // The first view holds everything of ours; what turns up later never moves the map.
+  const fitTo = useMemo(() => spots.slice(0, ours.length), [spots, ours.length]);
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.background }]}>
       <View style={styles.top}>
@@ -122,7 +133,19 @@ export function ExploreMap(props: {
           }}
           // Fits again for another choice, not while you look round.
           fitKey={spots.length ? what : undefined}
-          fitTo={spots}
+          fitTo={fitTo}
+          onView={open.onView}
+          waiting={
+            !x.browsing
+              ? null
+              : !open.near
+                ? filters.topics.length || filters.budget || filters.weather
+                  ? 'Zoom in for many more'
+                  : `Zoom in for ${REST} more`
+                : open.loading
+                  ? 'Finding more…'
+                  : null
+          }
           pad={PAD}
           me={props.me}
           foot={props.under}

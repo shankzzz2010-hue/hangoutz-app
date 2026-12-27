@@ -1,4 +1,4 @@
-import { pixelAt, spread, thin } from './thin';
+import { inBox, pixelAt, spread, squares, thin } from './thin';
 
 const spots = Array.from({ length: 400 }, (_, i) => ({
   id: i,
@@ -39,4 +39,18 @@ test('places in one building come apart when you look closely', () => {
   expect(thin(apart, 19, { w: 30, h: 30 })).toHaveLength(5);
   // Still the same building: nobody is sent down the road.
   apart.forEach((p) => expect(Math.abs(p.lat - 1.3331)).toBeLessThan(0.0003));
+});
+
+test('the squares cover the screen once, a handful at a time', () => {
+  for (const zoom of [14, 15, 16, 17, 19]) {
+    const w = (1366 * 360) / (256 * 2 ** zoom);
+    const box = { south: 1.29, west: 103.82, north: 1.29 + w / 2, east: 103.82 + w };
+    const all = squares(box, zoom);
+    expect(all.length).toBeLessThanOrEqual(12);
+    for (const p of [
+      { lat: box.south, lng: box.west },
+      { lat: box.north - 1e-6, lng: box.east - 1e-6 },
+    ])
+      expect(all.filter((s) => inBox(p, s))).toHaveLength(1);
+  }
 });

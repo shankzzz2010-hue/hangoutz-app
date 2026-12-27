@@ -77,7 +77,11 @@ export const MAP_JS = `
     });
   }
   map.on('zoomend moveend resize', tidyTags);
-  map.on('zoomend', function(){ send({type:'view', zoom: map.getZoom()}); });
+  function view(){
+    var b = map.getBounds();
+    send({type:'view', zoom: map.getZoom(), box: {south:b.getSouth(), west:b.getWest(), north:b.getNorth(), east:b.getEast()}});
+  }
+  map.on('moveend resize', view);
 
   // Meeting in the middle: everyone's reach grows at one speed until all of it touches, then the
   // ways there are drawn. A path that comes early waits its turn.
@@ -151,7 +155,7 @@ export const MAP_JS = `
         var q = m.pad || {top:24, right:24, bottom:24, left:24};
         if (m.points.length) map.fitBounds(L.latLngBounds(m.points.map(function(p){ return [p.lat, p.lng]; })),
           {paddingTopLeft:[q.left, q.top], paddingBottomRight:[q.right, q.bottom], maxZoom:15, animate:false});
-        send({type:'view', zoom: map.getZoom()});
+        view();
         tidyTags();
         return;
       }

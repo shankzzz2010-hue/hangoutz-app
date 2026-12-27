@@ -41,6 +41,23 @@ export function thin<T extends Spot>(
   return spots.filter((t) => kept.has(t));
 }
 
+export type Box = { south: number; west: number; north: number; east: number };
+
+/** The size of a square at a zoom, in degrees: a few of them cover a screen. */
+const squareAt = (zoom: number) => 0.08 / 2 ** Math.max(0, Math.min(4, Math.floor(zoom) - 14));
+
+/** The squares of the map that a screen touches. They only change when an edge is crossed. */
+export function squares(box: Box, zoom: number): Box[] {
+  const s = squareAt(zoom);
+  const out: Box[] = [];
+  for (let y = Math.floor(box.south / s - 1e-9); y * s < box.north; y++)
+    for (let x = Math.floor(box.west / s - 1e-9); x * s < box.east; x++)
+      out.push({ south: y * s, west: x * s, north: (y + 1) * s, east: (x + 1) * s });
+  return out;
+}
+export const inBox = (p: Spot, b: Box) =>
+  p.lat >= b.south && p.lat < b.north && p.lng >= b.west && p.lng < b.east;
+
 /** Places in one building share a pin's place: the others go in a small ring round the first. */
 export function spread<T extends Spot>(spots: readonly T[]): T[] {
   const at = new Map<string, number>();

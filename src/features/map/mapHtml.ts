@@ -62,6 +62,9 @@ export type MapHtmlOptions = {
 /** Tiles are on unless the build turns them off. */
 export const MAP_TILES = process.env.EXPO_PUBLIC_MAP_TILES !== 'off';
 
+/** What part of Singapore is on screen. */
+export type MapBox = { south: number; west: number; north: number; east: number };
+
 /** Room to leave clear for what is drawn over the map, in pixels. */
 export type MapPad = { top: number; right: number; bottom: number; left: number };
 
@@ -79,7 +82,7 @@ export type ToMap =
 export type FromMap =
   | { type: 'pin'; id: string }
   | { type: 'drop'; lat: number; lng: number }
-  | { type: 'view'; zoom: number }
+  | { type: 'view'; zoom: number; box: MapBox }
   | { type: 'ready' };
 
 /** People, suggestions, liked places and small dots. The Google map wears the same clothes. */

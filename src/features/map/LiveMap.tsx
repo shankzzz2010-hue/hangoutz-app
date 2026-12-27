@@ -8,7 +8,7 @@ import { GoogleLiveMap } from './GoogleLiveMap';
 import { LeafletMap } from './LeafletMap';
 import type { LeafletMapProps } from './LeafletMap.types';
 import type { MapPin } from './mapHtml';
-import { spread, thin } from './thin';
+import { inBox, spread, thin, type Box } from './thin';
 
 export type LiveSpot = Omit<MapPin, 'count'>;
 
@@ -27,6 +27,8 @@ export function LiveMap({
   google = false,
   what = 'places',
   captionTop = space.sm,
+  onView,
+  waiting = null,
   ...map
 }: Omit<LeafletMapProps, 'pins' | 'me' | 'focus' | 'onZoom' | 'still'> & {
   /** Best first. */
@@ -39,31 +41,61 @@ export function LiveMap({
   /** What is on it, for the line that says how many are drawn. */
   what?: string;
   captionTop?: number;
+  /** What is on screen now, so more can be fetched for it. */
+  onView?: (zoom: number, box: Box) => void;
+  /** Said while there is more to come: how much, or that it is loading. */
+  waiting?: string | null;
   me?: LeafletMapProps['me'];
 }) {
   const [zoom, setZoom] = useState(11);
+  const [box, setBox] = useState<Box | null>(null);
   const still = useReducedMotion();
   const { selected } = map;
   const apart = useMemo(() => spread(spots), [spots]);
   const pins = useMemo<MapPin[]>(() => {
     const must = (s: LiveSpot) => !!(s.person || s.tip || s.liked || s.id === selected);
     const near = zoom >= CLOSE ? { w: 26, h: 26 } : room;
-    const kept = new Set(thin(apart, zoom, near, must));
-    return apart
+    // A page of pins either side is ready for a small move; the rest of the island can wait.
+    const y = box ? box.north - box.south : 0;
+    const x = box ? box.east - box.west : 0;
+    const wide = box && zoom >= 14 && { south: box.south - y, north: box.north + y, west: box.west - x, east: box.east + x }; // prettier-ignore
+    const about = wide ? apart.filter((s) => must(s) || inBox(s, wide)) : apart;
+    const kept = new Set(thin(about, zoom, near, must));
+    return about
       .filter((s) => rest === 'dots' || kept.has(s))
       .map((s) => ({ ...s, count: 0, ...(kept.has(s) ? {} : { small: true, tag: undefined }) }))
       .sort((a, b) => rank(b, selected) - rank(a, selected));
-  }, [apart, zoom, room, rest, selected]);
-  const all = apart.filter((s) => !s.person).length;
-  const shown = pins.filter((p) => !p.small && !p.person).length;
-  const props = { ...map, pins, me: map.me ?? null, focus: null, still, onZoom: setZoom };
+  }, [apart, zoom, box, room, rest, selected]);
+  const here = (p: { lat: number; lng: number; person?: boolean }) =>
+    !p.person && (!box || inBox(p, box));
+  const all = apart.filter(here).length;
+  const shown = pins.filter((p) => !p.small && here(p)).length;
+  const props = {
+    ...map,
+    pins,
+    me: map.me ?? null,
+    focus: null,
+    still,
+    onZoom: (z: number, b?: Box) => {
+      setZoom(z);
+      if (!b) return;
+      setBox(b);
+      onView?.(z, b);
+    },
+  };
   return (
     <View style={styles.fill}>
       {google ? <GoogleLiveMap {...props} /> : <LeafletMap {...props} />}
-      {all ? (
+      {apart.length ? (
         <View pointerEvents="none" style={[styles.caption, { top: captionTop }]}>
           <Text variant="caption" tone="white" style={styles.bold}>
-            {shown < all ? `${shown} of ${all} ${what}. Zoom in for more` : `All ${all} ${what}`}
+            {waiting
+              ? `${shown} shown. ${waiting}`
+              : shown < all
+                ? `${shown} of ${all} ${what}. Zoom in for more`
+                : all
+                  ? `All ${all} ${what} here`
+                  : `No ${what} here`}
           </Text>
         </View>
       ) : null}

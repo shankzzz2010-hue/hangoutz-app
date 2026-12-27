@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { MapLine, MapMeet, MapPad, MapPath, MapPin } from './mapHtml';
+import type { MapBox, MapLine, MapMeet, MapPad, MapPath, MapPin } from './mapHtml';
 
 export type LeafletMapProps = {
   pins: MapPin[];
@@ -20,7 +20,7 @@ export type LeafletMapProps = {
   fitTo?: readonly { lat: number; lng: number }[];
   pad?: MapPad;
   /** Called with the zoom when it changes, so the pins can be chosen for it. */
-  onZoom?: (zoom: number) => void;
+  onZoom?: (zoom: number, box?: MapBox) => void;
   /** One way there for each person, drawn as a glowing line of their colour. */
   paths?: MapPath[];
   /** Plays once each time it changes (a new object), then marks the middle. */

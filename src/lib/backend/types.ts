@@ -929,6 +929,8 @@ export interface Backend {
     get(id: string): Promise<Place | null>;
     /** The rest of the open data (37,000 venues), by name or type: only what someone searched for. */
     searchOpen(query: string): Promise<Place[]>;
+    /** The open data inside one square of the map, surest first (at most 1,000). */
+    openIn(box: { south: number; west: number; north: number; east: number }): Promise<Place[]>;
     /** Every photo of a place, primary first (place_images; falls back to the place photo). */
     photos(placeId: string): Promise<PlacePhoto[]>;
     /** Which of a place's photos are mine. */

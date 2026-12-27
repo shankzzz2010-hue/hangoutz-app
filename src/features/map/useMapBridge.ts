@@ -110,7 +110,7 @@ export function useMapBridge(post: (m: ToMap) => void, props: LeafletMapProps) {
     } else if (m.type === 'pin') {
       onPinPress(m.id);
     } else if (m.type === 'view') {
-      onZoom?.(m.zoom);
+      onZoom?.(m.zoom, m.box);
     } else if (m.type === 'drop') {
       onDrop?.({ lat: m.lat, lng: m.lng });
     }

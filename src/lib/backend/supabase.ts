@@ -829,6 +829,19 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
         const open = await openRows((q) => q.eq('id', id).limit(1));
         return open[0] ? openToPlace(open[0]) : null;
       },
+      async openIn(b) {
+        const rows = await openRows((q) =>
+          q
+            .gte('lat', b.south)
+            .lt('lat', b.north)
+            .gte('lng', b.west)
+            .lt('lng', b.east)
+            .order('confidence', { ascending: false })
+            .order('id')
+            .limit(1000),
+        );
+        return rows.filter(aiPlanner.stillThere).map(openToPlace);
+      },
       async searchOpen(query) {
         const asked = activityOf(query);
         if (asked) {

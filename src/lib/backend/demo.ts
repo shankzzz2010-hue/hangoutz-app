@@ -2262,6 +2262,11 @@ export function createDemoBackend(stationName: (code: string) => string | null):
         const row = (await loadOpenPlaces())?.find((r) => r.id === id);
         return row ? openToPlace(row) : null;
       },
+      openIn: async (b) =>
+        ((await loadOpenPlaces()) ?? [])
+          .filter((r) => r.lat >= b.south && r.lat < b.north && r.lng >= b.west && r.lng < b.east)
+          .slice(0, 1000)
+          .map(openToPlace),
       searchOpen: async (q) => searchOpenRows((await loadOpenPlaces()) ?? [], q),
       // On this device only, like everything in the demo.
       photos: (id) =>

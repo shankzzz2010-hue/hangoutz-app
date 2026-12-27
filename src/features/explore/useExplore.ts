@@ -14,11 +14,12 @@ import {
   type FriendSummary,
 } from '@kaki/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useNearMe } from '@/features/places/nearMe';
-import { backend } from '@/lib/backend';
+import { backend, type Place } from '@/lib/backend';
+import { mayShow } from './openOnMap';
 import { sgDate } from '@/lib/backend/exploreEntries';
 import {
   useExploreFacts,
@@ -158,6 +159,27 @@ export function useExplore(
     return discoverTab(tab, only, judged.ctx, judged);
   }, [judged, filters, activity, tab, today]);
 
+  /**
+   * Places of the open data for the map, in the same words and under the same filters as the cards.
+   * Only for browsing: a search or an activity has already asked the whole of it.
+   */
+  const browsing = !activity && !filters.query.trim() && filters.type !== 'event' && (tab === 'you' || tab === 'near'); // prettier-ignore
+  const alsoHere = useCallback(
+    (found: readonly Place[]): ExploreJudged[] => {
+      if (!judged || !browsing) return [];
+      const fresh = mayShow(found, places.data ?? []);
+      return exploreCards(fresh, [], new Map(), today)
+        .map((c) => judge(c, judged.ctx))
+        .filter(
+          (j) =>
+            !isHiddenCard(j.card, hidden.set) &&
+            matchesExplore(entryOf(j), { ...EMPTY_EXPLORE_FILTERS, ...filters, query: '' }),
+        )
+        .sort((a, b) => a.tier - b.tier || b.score - a.score);
+    },
+    [judged, browsing, places.data, today, hidden.set, filters],
+  );
+
   /** What a typed search has to say for itself. */
   const found = result && 'mended' in result ? (result as Found) : null;
   const layers = useMemo(
@@ -202,6 +224,8 @@ export function useExplore(
   );
   return {
     items,
+    browsing,
+    alsoHere,
     surprises: wheel,
     layers: layers.map((l) => ({
       ...l,
