@@ -1,9 +1,19 @@
 import { aiPlanner } from '@kaki/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { BottomSheet, Heart, MapPin, PillButton, Sparkles, Text, Users } from '@/components';
+import {
+  BottomSheet,
+  Heart,
+  MapPin,
+  PillButton,
+  PressableScale,
+  Sparkles,
+  Text,
+  Users,
+  X,
+} from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { GOOGLE_MAP_READY } from '@/features/map/GoogleRouteMap';
 import { LiveMap, type LiveSpot } from '@/features/map/LiveMap';
@@ -12,6 +22,7 @@ import { backend, isDemo } from '@/lib/backend';
 import { palette, radius, space, useTheme } from '@/theme';
 
 import { openPhotos, PlaceArt } from './OptionTile';
+import { stars } from './StopSheet';
 import { Who } from './Who';
 
 type Candidate = aiPlanner.Candidate;
@@ -30,7 +41,7 @@ export const PEOPLE = [
   '#C7B8FF',
 ] as const;
 const ROOM = { w: 34, h: 34 };
-const PAD = { top: 64, right: 44, bottom: 56, left: 44 };
+const PAD = { top: 64, right: 48, bottom: 72, left: 48 };
 
 /** The same list until what is in it changes, so the map never redraws for nothing. */
 function useSame<T>(value: T, key: string): T {
@@ -48,6 +59,13 @@ function useSettled<T>(value: T, ms: number): T {
   return now;
 }
 
+/** "Mei starts near Tampines MRT": said in words as well as drawn. */
+const near = (p: aiPlanner.Point) => {
+  const s = aiPlanner.nearStationName(p);
+  return s ? `, near ${s}` : '';
+};
+const whose = (n: string) => (/^you$/i.test(n) ? 'Your start' : `${n}’s start`);
+
 /**
  * Picking on a map (ADR-080): everyone's start, every place that fits, and one line each to the
  * place being looked at, by that person's quickest way. Opening it shows how the middle is found:
@@ -58,7 +76,10 @@ export function MeetMap(props: {
   /** Best first. */
   cards: readonly Candidate[];
   from: readonly Starter[];
+  /** The place before this one. From the second activity on, near means near this (ADR-082). */
   after: (aiPlanner.Point & { name: string }) | null;
+  /** Every place chosen so far, in the day's order, numbered on the map. */
+  before: readonly (aiPlanner.Point & { name: string })[];
   liked: readonly string[];
   onToggle: (c: Candidate) => void;
   typeOf: (c: Candidate) => string;
@@ -76,7 +97,8 @@ export function MeetMap(props: {
   const cards = useSame(props.cards, props.cards.map((c) => c.id).join());
   const starts = JSON.stringify(props.from);
   const from = useSame(props.from, starts);
-  const { after } = props;
+  const before = useSame(props.before, JSON.stringify(props.before.map((b) => [b.name, b.lat])));
+  const after = useSame(props.after, props.after ? `${props.after.name}/${props.after.lat}` : '');
   const [asking, setAsking] = useState(false);
   const [looking, setLooking] = useState<{ stop: string; id: string } | null>(null);
   const ask = (open: boolean) => {
@@ -86,12 +108,21 @@ export function MeetMap(props: {
 
   const tags = useMemo(() => aiPlanner.meetTags(cards, from, after), [cards, from, after]);
   const tapped = looking?.stop === stopId ? cards.find((c) => c.id === looking.id) : undefined;
-  const first = [...tags].find(([, t]) => t.key === 'all')?.[0];
-  const at = tapped ?? cards.find((c) => c.id === first) ?? cards[0] ?? null;
-  const look = (id: string) => setLooking({ stop: stopId, id });
+  // Nothing is chosen until they choose it, so every pin starts out the same.
+  const at = tapped ?? null;
+  const look = (id: string | null) => setLooking(id ? { stop: stopId, id } : null);
+  /** Who travels: everybody from home to the first place, then all together from the last one. */
+  const legsFrom = useMemo<readonly (Starter & { color: string })[]>(
+    () =>
+      after
+        ? [{ name: after.name, lat: after.lat, lng: after.lng, color: palette.gold }]
+        : from.map((p, i) => ({ ...p, color: PEOPLE[i % PEOPLE.length]! })),
+    [after, from],
+  );
+  const travellers = JSON.stringify(legsFrom);
 
   const meet = useMemo<(MapMeet & { near: string | null }) | null>(() => {
-    const m = aiPlanner.middleOf(from);
+    const m = after ? null : aiPlanner.middleOf(from);
     if (!m || m.km < 0.3) return null;
     const near = aiPlanner.nearStationName(m);
     return {
@@ -101,20 +132,20 @@ export function MeetMap(props: {
       label: near ? `The middle, near ${near}` : 'The middle',
       points: from.map((p, i) => ({ lat: p.lat, lng: p.lng, color: PEOPLE[i % PEOPLE.length]! })),
     };
-  }, [from]);
+  }, [from, after]);
 
   const to = useSettled(at, 350);
   const leaveAt = /^([01]\d|2[0-3]):[0-5]\d$/.test(props.leaveAt ?? '') ? props.leaveAt! : '12:00';
   const routes = useQuery({
     // Where people start stays in this page's memory and goes when it does.
-    queryKey: ['pick-ways', date, leaveAt, to?.id, starts],
+    queryKey: ['pick-ways', date, leaveAt, to?.id, travellers],
     queryFn: () =>
       backend.aiPlanner.fan(
         date,
         { id: 'to', lat: to!.lat, lng: to!.lng, leaveAt },
-        from.map((p, i) => ({ id: `from-${i}`, lat: p.lat, lng: p.lng, leaveAt })),
+        legsFrom.map((p, i) => ({ id: `from-${i}`, lat: p.lat, lng: p.lng, leaveAt })),
       ),
-    enabled: !!to && from.length > 0 && !isDemo && !!session,
+    enabled: !!to && legsFrom.length > 0 && !isDemo && !!session,
     staleTime: Infinity,
     gcTime: 60_000,
     retry: false,
@@ -122,7 +153,7 @@ export function MeetMap(props: {
   const legs = to?.id === at?.id ? routes.data : undefined;
   const waiting = to?.id !== at?.id || routes.isFetching;
   /** Each person's trip to it: the real way when we have it, else about how long. */
-  const trips = from.map((p, i) => {
+  const trips = legsFrom.map((p, i) => {
     const leg = legs?.[i];
     const points = (leg?.segments ?? []).flatMap((s) =>
       s.path ? aiPlanner.decodePath(s.path) : [],
@@ -130,14 +161,13 @@ export function MeetMap(props: {
     const real = points.length > 1;
     return {
       ...p,
-      color: PEOPLE[i % PEOPLE.length]!,
       points,
       real,
       minutes: real ? leg!.minutes : at ? aiPlanner.tripMinutes(p, at) : 0,
       how: real ? leg!.note.replace(' (OneMap route)', '') : null,
     };
   });
-  const drawn = `${at?.id}/${starts}/${waiting ? 'wait' : trips.map((t) => t.points.length).join()}`;
+  const drawn = `${at?.id}/${travellers}/${waiting ? 'wait' : trips.map((t) => t.points.length).join()}`;
   const paths = useSame<MapPath[]>(
     at && !waiting
       ? trips.map((t) => ({
@@ -160,11 +190,21 @@ export function MeetMap(props: {
         id: `from-${i}`,
         lat: p.lat,
         lng: p.lng,
-        label: `${p.name} sets off from here`,
+        label: `${whose(p.name)}${near(p)}`,
         person: true,
         glyph: p.name.slice(0, 1).toUpperCase(),
-        tag: p.name,
+        tag: whose(p.name),
         color: PEOPLE[i % PEOPLE.length]!,
+      })),
+      ...before.map((b, i) => ({
+        id: `done-${i}`,
+        lat: b.lat,
+        lng: b.lng,
+        label: `Activity ${i + 1}, ${b.name}`,
+        person: true,
+        glyph: String(i + 1),
+        tag: b.name,
+        color: palette.gold,
       })),
       ...cards.map((c) => {
         const tip = tags.get(c.id)?.text;
@@ -179,33 +219,60 @@ export function MeetMap(props: {
         };
       }),
     ],
-    [from, cards, tags, liked],
+    [from, before, cards, tags, liked],
   );
-  const fitTo = useMemo(() => [...from, ...cards], [from, cards]);
+  const fitTo = useMemo(
+    // Later on the day is in one part of town: homes stay marked, but need not all be in view.
+    () => (after ? [after, ...cards] : [...from, ...cards]),
+    [from, cards, after],
+  );
   const google = cards.some((c) => c.provider === 'google_places');
-  const longest = trips.reduce((a, b) => (b.minutes > a.minutes ? b : a), trips[0]!);
   const on = !!at && liked.includes(at.id);
   const real = trips.some((t) => t.real);
+
+  const tag = at ? tags.get(at.id) : undefined;
+  const rated = at ? stars(at) : null;
 
   return (
     <View style={styles.gap}>
       <View style={styles.row}>
         <Text tone="secondary" style={styles.flex}>
-          {from.length > 1
-            ? meet
-              ? `The white ring is the exact middle of everyone${meet.near ? `, near ${meet.near}` : ''}. Tap a place to see each person’s way there.`
-              : 'Everyone starts close together. Tap a place to see the way there.'
-            : 'Say where your friends set off from and the map finds the middle.'}
+          {after
+            ? `Near ${after.name} this time, so the day flows.`
+            : from.length > 1
+              ? meet
+                ? `White ring: your exact middle${meet.near ? `, near ${meet.near}` : ''}.`
+                : 'Everyone starts close together.'
+              : 'Say where your friends set off from and the map finds the middle.'}
         </Text>
         <PillButton
           size="sm"
-          variant={from.length > 1 ? 'ghost' : 'signal'}
+          variant={from.length > 1 || after ? 'ghost' : 'signal'}
           iconLeft={Users}
           label={from.length > 1 ? 'Who’s coming' : 'Add friends'}
           onPress={() => ask(true)}
         />
       </View>
-      <View style={[styles.map, { height: Math.min(640, Math.max(380, height * 0.58)) }]}>
+      {tags.size ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.tags}
+        >
+          {[...tags].map(([id, t]) => (
+            <PillButton
+              key={id}
+              size="sm"
+              variant={at?.id === id ? 'ink' : 'ghost'}
+              iconLeft={t.key === 'best' ? Sparkles : MapPin}
+              label={t.text}
+              accessibilityLabel={`${t.text}: ${cards.find((c) => c.id === id)?.name}`}
+              onPress={() => look(at?.id === id ? null : id)}
+            />
+          ))}
+        </ScrollView>
+      ) : null}
+      <View style={[styles.map, { height: Math.min(700, Math.max(480, height * 0.66)) }]}>
         {google && !GOOGLE_MAP_READY ? (
           <Text tone="white" style={styles.none}>
             These places came from Google, and Google’s map is not set up here. The list has them
@@ -215,116 +282,135 @@ export function MeetMap(props: {
           <LiveMap
             spots={spots}
             room={ROOM}
-            rest="dots"
+            rest="same"
             what={cards.length === 1 ? 'place' : 'places'}
             google={google}
             night
             selected={at?.id ?? null}
-            onPinPress={(id) => (id.startsWith('from-') ? ask(true) : look(id))}
-            fitKey={`${stopId}/${starts}/${cards.length}`}
+            onPinPress={(id) =>
+              id.startsWith('from-')
+                ? ask(true)
+                : id.startsWith('done-')
+                  ? undefined
+                  : look(id === at?.id ? null : id)
+            }
+            onBlank={() => look(null)}
+            fitKey={`${stopId}/${starts}/${cards.length}/${after?.name ?? ''}`}
             fitTo={fitTo}
             pad={PAD}
             paths={paths}
             meet={meet}
           />
         )}
-      </View>
-      {tags.size ? (
-        <View style={styles.wrap}>
-          {[...tags].map(([id, t]) => (
-            <PillButton
-              key={id}
-              size="sm"
-              variant={at?.id === id ? 'ink' : 'ghost'}
-              iconLeft={Sparkles}
-              label={t.text}
-              accessibilityLabel={`${t.text}: ${cards.find((c) => c.id === id)?.name}`}
-              onPress={() => look(id)}
-            />
-          ))}
-        </View>
-      ) : null}
-      {at ? (
-        <View
-          style={[
-            styles.card,
-            {
-              backgroundColor: theme.colors.raised,
-              borderColor: on ? palette.signal : theme.colors.line,
-            },
-          ]}
-          accessibilityLiveRegion="polite"
-        >
-          <View style={styles.row}>
-            <View style={styles.thumb}>
-              <PlaceArt c={at} height={64} />
-            </View>
-            <View style={styles.flex}>
-              {tags.has(at.id) ? (
-                <Text
-                  variant="caption"
-                  style={[
-                    styles.bold,
-                    { color: theme.dark ? palette.goldOnDark : palette.goldText },
-                  ]}
+        {at ? (
+          <View style={styles.over} pointerEvents="box-none">
+            <View
+              style={[
+                styles.card,
+                {
+                  backgroundColor: theme.colors.raised,
+                  borderColor: on
+                    ? palette.signal
+                    : tag?.key === 'best'
+                      ? palette.gold
+                      : theme.colors.line,
+                },
+              ]}
+              accessibilityLiveRegion="polite"
+            >
+              <View style={styles.row}>
+                <View style={styles.thumb}>
+                  <PlaceArt c={at} height={60} />
+                </View>
+                <View style={styles.flex}>
+                  {tag ? (
+                    <Text
+                      variant="caption"
+                      style={[
+                        styles.bold,
+                        { color: theme.dark ? palette.goldOnDark : palette.goldText },
+                      ]}
+                    >
+                      {tag.key === 'best'
+                        ? `We recommend: ${rated ? 'well rated and close' : 'the closest'} to ${after ? after.name : from.length > 1 ? 'all of you' : 'you'}`
+                        : tag.text}
+                    </Text>
+                  ) : null}
+                  <Text variant="bodyStrong" numberOfLines={2}>
+                    {at.name}
+                  </Text>
+                  <Text variant="caption" tone="secondary" numberOfLines={2}>
+                    {[props.typeOf(at), rated].filter(Boolean).join(' · ')}
+                  </Text>
+                </View>
+                <PressableScale
+                  onPress={() => look(null)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close, and show every place again"
+                  style={styles.close}
                 >
-                  {tags.get(at.id)!.text}
-                </Text>
-              ) : null}
-              <Text variant="h3">{at.name}</Text>
-              <Text variant="caption" tone="secondary">
-                {[
-                  props.typeOf(at),
-                  trips.length > 1
-                    ? `longest trip ${real ? '' : 'about '}${longest.minutes} min, ${longest.name}`
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Text>
+                  <X size={20} color={theme.colors.onBackground} />
+                </PressableScale>
+              </View>
+              <ScrollView style={styles.trips} contentContainerStyle={styles.tripsIn}>
+                {trips.map((t, i) => (
+                  <View key={i} style={styles.trip}>
+                    <View style={[styles.dot, { backgroundColor: t.color }]} />
+                    <Text variant="caption" style={styles.flex}>
+                      {`${after ? `From ${t.name}` : t.name}: ${t.real ? `${t.minutes} min. ${t.how}` : `about ${t.minutes} min`}`}
+                    </Text>
+                  </View>
+                ))}
+                {trips.length ? (
+                  <Text variant="caption" tone="secondary">
+                    {waiting && !isDemo && session
+                      ? 'Finding the quickest way…'
+                      : real
+                        ? 'Quickest way by bus, MRT or on foot, from OneMap.'
+                        : isDemo
+                          ? 'Dotted lines are straight, not routes. The live app draws the real way.'
+                          : session
+                            ? 'No route came back, so the dotted line is straight.'
+                            : 'Dotted lines are straight. Sign in to see the real way.'}
+                  </Text>
+                ) : null}
+              </ScrollView>
+              <View style={styles.wrap}>
+                <PillButton
+                  size="sm"
+                  variant={on ? 'ink' : 'signal'}
+                  iconLeft={Heart}
+                  label={on ? 'Liked' : 'Like it'}
+                  accessibilityLabel={on ? `Stop liking ${at.name}` : `Like ${at.name}`}
+                  onPress={() => props.onToggle(at)}
+                />
+                <PillButton
+                  size="sm"
+                  variant="ghost"
+                  iconLeft={MapPin}
+                  label="Google Maps"
+                  accessibilityLabel={`${at.name} on Google Maps`}
+                  onPress={() => openPhotos(at)}
+                />
+              </View>
             </View>
           </View>
-          {trips.map((t, i) => (
-            <View key={i} style={styles.trip}>
-              <View style={[styles.dot, { backgroundColor: t.color }]} />
-              <Text variant="bodyStrong" style={styles.name} numberOfLines={1}>
-                {t.name}
-              </Text>
-              <Text style={styles.flex} tone="secondary" numberOfLines={2}>
-                {t.real ? `${t.minutes} min. ${t.how}` : `About ${t.minutes} min`}
-              </Text>
+        ) : null}
+      </View>
+      {from.length ? (
+        <View style={styles.wrap} accessibilityLabel="Where everyone starts">
+          {from.map((p, i) => (
+            <View
+              key={i}
+              style={[
+                styles.start,
+                { borderColor: theme.colors.line, backgroundColor: theme.colors.raised },
+              ]}
+            >
+              <View style={[styles.dot, { backgroundColor: PEOPLE[i % PEOPLE.length]! }]} />
+              <Text variant="caption">{`${whose(p.name)}${near(p)}`}</Text>
             </View>
           ))}
-          <View style={styles.wrap}>
-            <PillButton
-              size="sm"
-              variant={on ? 'ink' : 'signal'}
-              iconLeft={Heart}
-              label={on ? 'Liked' : 'Like it'}
-              accessibilityLabel={on ? `Stop liking ${at.name}` : `Like ${at.name}`}
-              onPress={() => props.onToggle(at)}
-            />
-            <PillButton
-              size="sm"
-              variant="ghost"
-              iconLeft={MapPin}
-              label="See it on Google Maps"
-              onPress={() => openPhotos(at)}
-            />
-          </View>
-          {trips.length ? (
-            <Text variant="caption" tone="secondary">
-              {waiting && !isDemo && session
-                ? 'Finding each person’s quickest way…'
-                : real
-                  ? 'One line each: the quickest way by bus, MRT or on foot, from OneMap.'
-                  : isDemo
-                    ? 'Dotted lines are straight, not routes. The live app draws each person’s real quickest way.'
-                    : session
-                      ? 'No route came back, so the dotted lines are straight.'
-                      : 'Dotted lines are straight. Sign in and each person’s real quickest way is drawn.'}
-            </Text>
-          ) : null}
         </View>
       ) : null}
       <BottomSheet visible={asking} onClose={() => ask(false)} title="Who’s coming">
@@ -342,13 +428,40 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   flex: { flex: 1, minWidth: 0 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  tags: { gap: space.xs },
   map: { borderRadius: radius.card, overflow: 'hidden', backgroundColor: palette.ink },
   none: { padding: space.lg },
-  card: { borderWidth: 1.5, borderRadius: radius.card, padding: space.sm, gap: space.xs },
-  thumb: { width: 84, borderRadius: radius.sm, overflow: 'hidden' },
+  over: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 50,
+    alignItems: 'center',
+    zIndex: 3,
+  },
+  card: {
+    width: '94%',
+    maxWidth: 480,
+    borderWidth: 1.5,
+    borderRadius: radius.card,
+    padding: space.sm,
+    gap: space.xs,
+  },
+  close: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  trips: { maxHeight: 118, flexGrow: 0 },
+  tripsIn: { gap: space.xxs },
+  start: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.sm,
+    paddingVertical: 6,
+  },
+  thumb: { width: 72, borderRadius: radius.sm, overflow: 'hidden' },
   bold: { fontWeight: '700' },
   trip: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xs },
-  dot: { width: 14, height: 14, borderRadius: 7, marginTop: 4 },
-  name: { width: 76 },
+  dot: { width: 12, height: 12, borderRadius: 6, marginTop: 2 },
   sheet: { gap: space.md, paddingBottom: space.md },
 });

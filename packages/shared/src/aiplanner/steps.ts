@@ -9,7 +9,7 @@ import { readNotes } from '../facilities.ts';
 import { matchMall } from './resolve.ts';
 import { parseRules } from './parse.ts';
 import { proofFor } from './what.ts';
-import { toHHMM } from './time.ts';
+import { endMinutes, toHHMM } from './time.ts';
 import type { MallRecord, MealType, Requirements, Slot } from './types.ts';
 
 export type Step = {
@@ -230,7 +230,7 @@ export function requirementsFromSteps(
 
   // Meals nobody named a time for take the mealtimes left where they stand in the day.
   let from = frame.startTime ? mins(frame.startTime) : 10 * 60;
-  const to = frame.endTime ? mins(frame.endTime) : 22 * 60;
+  const to = frame.endTime ? endMinutes(frame.startTime, frame.endTime) : 22 * 60;
   const light = (m?: MealType) => m === 'dessert' || m === 'snack';
   const isOpen = (r: Row) =>
     r.slot.kind === 'meal' && !light(r.slot.mealType) && !SAID_MEAL.test(r.said) && !at(r.slot);

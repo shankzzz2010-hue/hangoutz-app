@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eventsFor, type EventRow } from './events.ts';
+import { eventMatches, eventsFor, type EventRow } from './events.ts';
 import { generate } from './pipeline.ts';
 import { matchWhat } from './what.ts';
 import type { Slot } from './types.ts';
@@ -64,4 +64,13 @@ describe('events listed in Hangoutz', () => {
     expect(none.plan.stops).toEqual([]);
     expect(none.plan.unfilled).toHaveLength(1);
   });
+});
+
+it('takes "run" as a run, never as an event with Run in its name (ADR-082)', () => {
+  const race = { title: 'Woodlands New Year Run 2027', category: 'sports_fitness' };
+  const slot = (query: string, activity?: string) =>
+    ({ id: 's1', order: 0, kind: 'activity', title: query, query, containerHardness: 'soft', userRequested: true, ...(activity ? { activity } : {}) }) as Slot; // prettier-ignore
+  expect(eventMatches(race, slot('run', 'running'))).toBe(false);
+  expect(eventMatches(race, slot('Woodlands run', 'running'))).toBe(true);
+  expect(eventMatches({ title: 'Yoga in the Park', category: 'sports_fitness' }, slot('yoga', 'yoga'))).toBe(false); // prettier-ignore
 });

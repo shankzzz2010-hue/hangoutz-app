@@ -48,6 +48,9 @@ export const palette = {
   goldSoft: '#FAF0D7',
   goldOnDark: '#F0C766',
   goldDeep: '#2E2611',
+  /** A hint of violet: the planner's own mark, a corner of light, the profile ring (ADR-082). */
+  violet: '#8B5CF6',
+  violetDeep: '#4C2A93',
   success: '#58B26E',
   successOnLight: '#3D8250',
   successText: '#2C6338',

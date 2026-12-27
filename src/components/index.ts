@@ -18,6 +18,8 @@ export { StepChart } from './StepChart';
 export { WheelPicker } from './WheelPicker';
 export { CalendarGrid, calendarLimits } from './CalendarGrid';
 export { Logo, LogoMark } from './Logo';
+export { Ambient } from './Ambient';
+export { AiPill, PulseRing, RatingPill } from './Pills';
 export { Overline } from './Overline';
 export { PillButton, type PillSize, type PillVariant } from './PillButton';
 export { Quote } from './Quote';

@@ -63,15 +63,44 @@ export function nearStationName(p: Point): string | null {
   return s && s.metres <= 3000 ? `${s.station.name} MRT` : null;
 }
 
-export type MeetTag = { text: string; key: 'all' | 'total' | 'person' | 'after' };
-/** The tiny suggestions on the map. At most one a place, and only ones that say something. */
-export function meetTags(
-  cards: readonly (Point & { id: string })[],
-  from: readonly (Point & { name: string })[],
+export type MeetTag = { text: string; key: 'best' | 'all' | 'total' | 'person' | 'after' };
+type Rated = { rating?: number | null; reviews?: number | null };
+/** A few stars from three people prove little, so a rating counts in full only with many behind it. */
+const TYPICAL = 4.1;
+const ENOUGH = 80;
+const stars = (c: Rated) =>
+  c.rating
+    ? (c.rating * (c.reviews ?? 0) + TYPICAL * ENOUGH) / ((c.reviews ?? 0) + ENOUGH)
+    : TYPICAL;
+/**
+ * The one we would go to: well rated and close, never only one of the two (founder, 2026-12-28).
+ * Half a star is worth about five kilometres more for everybody. Worked out on the screen from the
+ * live answer; Google's rating is not kept, and is always shown beside this as Google's.
+ */
+export function recommend<T extends Point & Rated & { id: string }>(
+  cards: readonly T[],
+  from: readonly Point[],
   after: Point | null = null,
+): T | null {
+  if (cards.length < 2) return null;
+  const score = (c: T) => {
+    const far = after ? distanceKm(after, c) * 2 : farFor(c, from);
+    return stars(c) * 20 - far;
+  };
+  return cards.reduce((a, b) => (score(b) > score(a) ? b : a));
+}
+
+/**
+ * The tiny suggestions on the map: what we recommend, and what is close. The first activity is close
+ * to people's starts; every one after it is close to the place before it (ADR-082). One tag a place.
+ */
+export function meetTags(
+  cards: readonly (Point & Rated & { id: string })[],
+  from: readonly (Point & { name: string })[],
+  after: (Point & { name: string }) | null = null,
 ): Map<string, MeetTag> {
   const out = new Map<string, MeetTag>();
-  if (cards.length < 2) return out;
+  if (cards.length < 2 || (!from.length && !after)) return out;
   const least = (of: (c: Point) => number) => {
     let best = cards[0]!;
     let n = Infinity;
@@ -82,6 +111,12 @@ export function meetTags(
     return best;
   };
   const give = (id: string, tag: MeetTag) => void (out.has(id) || out.set(id, tag));
+  const best = recommend(cards, from, after);
+  if (best) give(best.id, { key: 'best', text: 'We recommend' });
+  if (after) {
+    give(least((c) => distanceKm(after, c)).id, { key: 'after', text: `Closest to ${after.name}` });
+    return out;
+  }
   const total = (c: Point) => from.reduce((n, p) => n + distanceKm(p, c), 0);
   if (from.length === 1) give(least(total).id, { key: 'all', text: 'Nearest to you' });
   if (from.length > 1) {
@@ -95,6 +130,5 @@ export function meetTags(
         give(c.id, { key: 'person', text: `Closest to ${/^you$/i.test(p.name) ? 'you' : p.name}` });
       }
   }
-  if (after) give(least((c) => distanceKm(after, c)).id, { key: 'after', text: 'Nearest to your last pick' }); // prettier-ignore
   return out;
 }

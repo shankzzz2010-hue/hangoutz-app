@@ -2267,6 +2267,11 @@ export function createDemoBackend(stationName: (code: string) => string | null):
           .filter((r) => r.lat >= b.south && r.lat < b.north && r.lng >= b.west && r.lng < b.east)
           .slice(0, 1000)
           .map(openToPlace),
+      openOfKinds: async (kinds) =>
+        ((await loadOpenPlaces()) ?? [])
+          .filter((r) => r.kinds.some((k) => kinds.includes(k)))
+          .slice(0, 1000)
+          .map(openToPlace),
       searchOpen: async (q) => searchOpenRows((await loadOpenPlaces()) ?? [], q),
       // On this device only, like everything in the demo.
       photos: (id) =>

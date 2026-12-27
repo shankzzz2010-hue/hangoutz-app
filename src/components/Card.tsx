@@ -11,6 +11,7 @@ import {
 
 import { glow as glowStyle, palette, radius, space, useTheme } from '@/theme';
 
+import { lift, redGlow, surfaceStyle } from './glass';
 import { EasedGradient } from './EasedGradient';
 import { PressableScale } from './primitives/PressableScale';
 import { SurfaceContext, type Surface } from './primitives/Surface';
@@ -129,8 +130,12 @@ export function Card({
 
   const cardStyle: StyleProp<ViewStyle> = [
     styles.card,
-    { backgroundColor: darkPaper ? palette.ink2 : backgroundFor[variant], minHeight },
-    darkPaper && styles.darkEdge,
+    { backgroundColor: backgroundFor[variant], minHeight },
+    // The off-white card became the page's own surface: light from above and a fine edge.
+    variant === 'paper' && surfaceStyle(theme.dark),
+    variant === 'ink' && surfaceStyle(true),
+    variant === 'signal' && redGlow,
+    isPhoto && styles.photoEdge,
     glow && glowStyle,
     style,
   ];
@@ -139,6 +144,7 @@ export function Card({
     <SurfaceContext.Provider value={darkPaper ? 'dark' : surfaceFor[variant]}>
       {onPress ? (
         <PressableScale
+          {...lift}
           onPress={onPress}
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel}
@@ -163,7 +169,7 @@ export function Card({
 }
 
 const styles = StyleSheet.create({
-  darkEdge: { borderWidth: StyleSheet.hairlineWidth * 2, borderColor: palette.lineDark },
+  photoEdge: { borderWidth: 1, borderColor: palette.lineDark },
   card: { borderRadius: radius.card, overflow: 'hidden' },
   photoContent: { justifyContent: 'flex-end' },
 });

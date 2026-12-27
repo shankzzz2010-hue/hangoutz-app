@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
 import { ConfirmHost, ToastProvider } from '@/components';
+import { Crash, useFreshVersion } from '@/components/Crash';
 import { FocusOnNavigate } from '@/components/FocusOnNavigate';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { MapSheet } from '@/features/map/MapSheet';
@@ -21,7 +22,11 @@ initSentry();
 loadThemePreference();
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
+/** Any page that fails shows this instead of going blank. */
+export { Crash as ErrorBoundary };
+
 export default function RootLayout() {
+  useFreshVersion();
   const [loaded, error] = useFonts(fontAssets);
 
   useEffect(() => {

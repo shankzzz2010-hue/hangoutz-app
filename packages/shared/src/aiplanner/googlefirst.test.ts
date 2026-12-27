@@ -408,3 +408,22 @@ it('asks for later stops and every route together, not one after the other (ADR-
   expect(together).toBeGreaterThanOrEqual(1);
   expect(most).toBeGreaterThanOrEqual(2);
 });
+
+it('never loses the first activity because Google answered with something else (ADR-082)', async () => {
+  const g = google();
+  const beside = {
+    ...g.client,
+    blocked: null,
+    // Google answers every search, with a place nobody runs in.
+    textSearch: () =>
+      Promise.resolve([
+        p('sh', 'TEST Shoe Shop', '1 Jurong West St 1, Singapore 640001', 1.34, 103.71, ['shoe_store'], 4.6, 700),
+      ]),
+  }; // prettier-ignore
+  const park = { ...wrong('Jurong Lake Gardens', 'park'), lat: 1.3387, lng: 103.7256 };
+  const d: PlannerDeps = { ...deps(g), google: beside, catalogue: () => Promise.resolve([park]) };
+  const { req } = await parseRequest('run', d);
+  const r = await buildPlan(req, d);
+  expect(r.plan.unfilled).toEqual([]);
+  expect(r.plan.stops[0]!.candidate.name).toBe('Jurong Lake Gardens');
+});

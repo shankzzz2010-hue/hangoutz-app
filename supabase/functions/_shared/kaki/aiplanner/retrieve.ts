@@ -584,7 +584,9 @@ async function broaden(
   src: RetrieveSources,
   dietary: readonly string[],
 ): Promise<Retrieved> {
-  if (!got.inside.length || slot.venue || slot.kind === 'rest' || slot.kind === 'fixed') return got;
+  // Google may answer with nothing that fits ("run" near a stadium): then ours are all there is.
+  if (!got.inside.length && !got.fromGoogle) return got;
+  if (slot.venue || got.notes.length || slot.kind === 'rest' || slot.kind === 'fixed') return got;
   if (rc?.maybeBrands.length || needsEvent(slot) || got.inside.length >= BROAD) return got;
   const malls = rc?.malls ?? [];
   const at = rc?.malls[0] ?? rc?.points[0] ?? near;

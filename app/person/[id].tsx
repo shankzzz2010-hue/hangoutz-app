@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
-  Avatar,
   Ban,
   Card,
   ChipGroup,
@@ -24,6 +23,7 @@ import {
 } from '@/components';
 import { errorMessage } from '@/components/QueryState';
 import { FEATURES } from '@/lib/features';
+import { ProfileHero } from '@/features/profile/ProfileHero';
 import { usePlaceCards } from '@/features/places/usePlaceCards';
 import { PlanTogether } from '@/features/plans/PlanTogether';
 import type { Person, Place, UserReportReason } from '@/lib/backend';
@@ -38,7 +38,7 @@ import {
   useMyHearts,
   usePlaces,
 } from '@/lib/queries';
-import { palette, space } from '@/theme';
+import { space } from '@/theme';
 
 /** A friend's profile: their hearts (if they share them), your mutual hearts, and actions. */
 export default function PersonScreen() {
@@ -151,27 +151,16 @@ function Profile({ person }: { person: Person }) {
     <Screen>
       <ScreenHeader fallback="/community" overline={['Friend']} />
       <View style={styles.stack}>
-        <Card variant="ink" contentStyle={styles.gap}>
-          <View style={styles.headRow}>
-            <Avatar
-              name={person.displayName}
-              url={person.avatarUrl}
-              seed={person.id}
-              size={64}
-              ringColor={palette.ink2}
-            />
-            <View style={styles.flex}>
-              <Text variant="h2" numberOfLines={1} role="heading" aria-level={1}>
-                {person.displayName}
-              </Text>
-              <Text tone="secondary">@{person.username}</Text>
-            </View>
-          </View>
-          <Text tone="secondary">
-            {mutual.length
-              ? `${mutual.length} mutual heart${mutual.length === 1 ? '' : 's'}`
-              : 'No mutual hearts yet'}
-          </Text>
+        <ProfileHero
+          id={person.id}
+          name={person.displayName}
+          username={person.username}
+          url={person.avatarUrl ?? null}
+          stats={[
+            { value: mutual.length, label: 'In common' },
+            { value: theirs.length, label: theirs.length === 1 ? 'Heart' : 'Hearts' },
+          ]}
+        >
           {FEATURES.directMessages ? (
             <PillButton
               label="Message"
@@ -179,10 +168,10 @@ function Profile({ person }: { person: Person }) {
               iconLeft={MessageCircle}
               loading={opening}
               onPress={() => void message()}
-              style={styles.start}
+              style={styles.centre}
             />
           ) : null}
-        </Card>
+        </ProfileHero>
 
         <Card variant="paper" contentStyle={styles.gapSm}>
           <Text variant="h3" accessibilityRole="header">
@@ -344,5 +333,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   start: { alignSelf: 'flex-start' },
+  centre: { alignSelf: 'center' },
   heartRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 36 },
 });

@@ -58,8 +58,14 @@ function pinEl(pin: MapPin, sel: boolean): HTMLElement {
   el.className = 'hz';
   el.setAttribute('aria-label', pin.label);
   const dot = document.createElement('div');
-  dot.className = ['pin', sel && 'sel', pin.person ? 'person' : pin.liked ? 'liked' : 'dot', pin.color && !pin.person && 'own', pin.small && 'small'].filter(Boolean).join(' '); // prettier-ignore
-  dot.textContent = pin.liked ? '\u2665' : pin.person ? (pin.glyph ?? '') : '';
+  dot.className = ['pin', sel && 'sel', pin.person ? 'person' : pin.liked ? 'liked' : pin.number != null ? '' : 'dot', pin.color && !pin.person && 'own', pin.small && 'small'].filter(Boolean).join(' '); // prettier-ignore
+  dot.textContent = pin.liked
+    ? '\u2665'
+    : pin.person
+      ? (pin.glyph ?? '')
+      : pin.number != null
+        ? String(pin.number)
+        : '';
   if (pin.color && pin.person) dot.style.color = dot.style.borderColor = pin.color;
   else if (pin.color && !sel && !pin.liked) dot.style.background = pin.color;
   el.append(dot);
@@ -273,9 +279,9 @@ export function GoogleLiveMap(props: LeafletMapProps) {
   const box = useRef<HTMLDivElement | null>(null);
   const [scene, setScene] = useState<Scene | null>(null);
   const [failed, setFailed] = useState(false);
-  const calls = useRef({ press: props.onPinPress, zoom: props.onZoom });
+  const calls = useRef({ press: props.onPinPress, zoom: props.onZoom, blank: props.onBlank });
   useEffect(() => {
-    calls.current = { press: props.onPinPress, zoom: props.onZoom };
+    calls.current = { press: props.onPinPress, zoom: props.onZoom, blank: props.onBlank };
   });
   useEffect(() => {
     let live = true;
@@ -289,6 +295,7 @@ export function GoogleLiveMap(props: LeafletMapProps) {
         made = new Scene(g as unknown as G, box.current, night);
         const { map } = made;
         map.addListener('zoom_changed', () => calls.current.zoom?.(Math.round(map.getZoom())));
+        map.addListener('click', () => calls.current.blank?.());
         setScene(made);
       },
       () => live && setFailed(true),

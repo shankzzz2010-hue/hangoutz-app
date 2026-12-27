@@ -16,13 +16,13 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { palette, radius as radii, useReducedMotion } from '@/theme';
+import { palette, radius as radii, useReducedMotion, useTheme } from '@/theme';
 
 type Props = {
   width?: DimensionValue;
   height?: DimensionValue;
   radius?: number;
-  /** `dark` for placeholders on ink cards. */
+  /** `dark` for placeholders on ink cards. By itself it follows the page. */
   tone?: 'paper' | 'dark';
   style?: StyleProp<ViewStyle>;
 };
@@ -32,10 +32,12 @@ export function Skeleton({
   width = '100%',
   height = 16,
   radius = radii.sm,
-  tone = 'paper',
+  tone: asked,
   style,
 }: Props) {
   const reduced = useReducedMotion();
+  const theme = useTheme();
+  const tone = asked ?? (theme.dark ? 'dark' : 'paper');
   const [w, setW] = useState(0);
   const x = useSharedValue(0);
 

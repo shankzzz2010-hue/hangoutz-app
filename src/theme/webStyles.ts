@@ -17,6 +17,8 @@ body, input, textarea, button { -webkit-font-smoothing: antialiased; -moz-osx-fo
 input:focus-visible, textarea:focus-visible, [role="main"]:focus-visible { outline: none !important; box-shadow: none !important; }
 @media (hover: hover) and (pointer: fine) {
   [role="button"], [role="link"], [role="tab"], a[href], [role="radio"], [role="checkbox"] { transition-property: opacity, background-color, border-color, filter; transition-duration: 150ms; }
+  [data-lift="1"] { transition: translate 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms, border-color 220ms; }
+  @media (prefers-reduced-motion: no-preference) { [data-lift="1"]:hover { translate: 0 -4px; } }
   [role="button"]:hover, a[href]:hover, [role="link"]:hover, [role="tab"]:hover { filter: brightness(1.06); }
 }
 `;

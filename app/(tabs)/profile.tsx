@@ -1,3 +1,4 @@
+import { interestLabel } from '@kaki/shared';
 import Constants from 'expo-constants';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -38,6 +39,7 @@ import {
 import { errorMessage } from '@/components/QueryState';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { DemoBanner } from '@/features/auth/DemoBanner';
+import { ProfileHero } from '@/features/profile/ProfileHero';
 import { PictureSheet } from '@/features/profile/PictureSheet';
 import { usePlaceCards } from '@/features/places/usePlaceCards';
 import { backend, type HeartsVisibility, type Place } from '@/lib/backend';
@@ -51,6 +53,7 @@ import {
   useMyHearts,
   useMyVisits,
   usePlaces,
+  usePlans,
   useUpdateProfile,
   useRadarAllowed,
 } from '@/lib/queries';
@@ -79,6 +82,7 @@ export default function ProfileTab() {
   const hearts = useMyHearts();
   const visits = useMyVisits();
   const friends = useFriends();
+  const plans = usePlans();
   const activity = useMyActivity();
   const tracked = activity.data?.size ?? 0;
   const themePref = useThemePreference((st) => st.preference);
@@ -91,6 +95,8 @@ export default function ProfileTab() {
   const [now] = useState(() => Date.now());
 
   if (!profile) return null;
+  const joined = (plans.data ?? []).filter((p) => p.isCreator || p.myResponse === 'yes').length;
+  const friendCount = friends.data?.friends.length ?? 0;
   const likes = profile.interests.length + profile.customInterests.length;
   const byId = new Map((places.data ?? []).map((p) => [p.id, p]));
   const hearted = [...(hearts.data ?? [])].map((id) => byId.get(id)).filter((p): p is Place => !!p);
@@ -156,42 +162,29 @@ export default function ProfileTab() {
         />
       ) : null}
       <View style={styles.stack}>
-        <Card variant="ink" contentStyle={styles.gap}>
-          <View style={styles.headRow}>
-            <PressableScale
-              onPress={() => setPicturing(true)}
-              accessibilityRole="button"
-              accessibilityLabel="Change your picture"
-            >
-              <Avatar
-                name={profile.displayName}
-                url={profile.avatarUrl}
-                seed={profile.id}
-                size={72}
-                ringColor={palette.ink2}
-              />
-              <View style={styles.pencil}>
-                <Pencil size={13} color={palette.white} />
-              </View>
-            </PressableScale>
-            <View style={styles.flex}>
-              <Text variant="h2" numberOfLines={1} role="heading" aria-level={1}>
-                {profile.displayName}
-              </Text>
-              <Text tone="secondary">@{profile.username}</Text>
-            </View>
-            {!editing ? (
-              <PillButton
-                label="Edit"
-                size="sm"
-                variant="ghost"
-                iconLeft={Pencil}
-                onPress={() => setEditing(true)}
-              />
-            ) : null}
-          </View>
+        <ProfileHero
+          id={profile.id}
+          name={profile.displayName}
+          username={profile.username}
+          url={profile.avatarUrl}
+          onPicture={() => setPicturing(true)}
+          stats={[
+            {
+              value: joined,
+              label: joined === 1 ? 'Plan' : 'Plans',
+              onPress: () => router.push('/plans'),
+            },
+            { value: hearted.length, label: hearted.length === 1 ? 'Heart' : 'Hearts' },
+            {
+              value: friendCount,
+              label: friendCount === 1 ? 'Friend' : 'Friends',
+              onPress: () => router.push('/friends'),
+            },
+          ]}
+          likes={[...profile.interests.map(interestLabel), ...profile.customInterests]}
+        >
           {editing ? (
-            <View style={styles.gap}>
+            <View style={[styles.gap, styles.editName]}>
               <TextField
                 label="Display name"
                 value={name}
@@ -215,13 +208,17 @@ export default function ProfileTab() {
                 />
               </View>
             </View>
-          ) : null}
-          <View style={styles.stats}>
-            <Stat value={hearted.length} label="Hearts" />
-            <Stat value={visited.length} label="Visited" />
-            <Stat value={friends.data?.friends.length ?? 0} label="Friends" />
-          </View>
-        </Card>
+          ) : (
+            <PillButton
+              label="Edit name"
+              size="sm"
+              variant="ghost"
+              iconLeft={Pencil}
+              onPress={() => setEditing(true)}
+              style={styles.centre}
+            />
+          )}
+        </ProfileHero>
 
         <Card variant="paper" contentStyle={styles.gap}>
           <Text variant="h3" accessibilityRole="header">
@@ -438,17 +435,6 @@ export default function ProfileTab() {
   );
 }
 
-function Stat({ value, label }: { value: number; label: string }) {
-  return (
-    <View style={styles.stat}>
-      <Text variant="data">{value}</Text>
-      <Text variant="caption" tone="secondary">
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 /** The way into the weekly review. Only the Hangoutz team ever sees it. */
 function TeamRow() {
   const allowed = useRadarAllowed(backend.mode !== 'demo');
@@ -516,12 +502,11 @@ const styles = StyleSheet.create({
   stack: { gap: space.sm, marginTop: space.xs },
   gap: { gap: space.sm },
   gapSm: { gap: space.xxs },
-  headRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },
   row: { flexDirection: 'row', gap: space.xs },
-  stats: { flexDirection: 'row', gap: space.lg, marginTop: space.xs },
-  stat: { gap: 2 },
   heartRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 36 },
   link: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48 },
   start: { alignSelf: 'flex-start' },
+  editName: { alignSelf: 'stretch' },
+  centre: { alignSelf: 'center' },
 });

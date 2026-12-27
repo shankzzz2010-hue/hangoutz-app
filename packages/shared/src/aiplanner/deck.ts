@@ -220,6 +220,8 @@ export function cardReasons(c: Candidate, ctx: WhyContext): Why[] {
   }
   if (ctx.after) {
     const t = trip(ctx.after);
+    const how = `${t.minutes} min ${t.walk ? 'walk' : 'by bus or MRT'}`;
+    if (ctx.nearest && !ctx.from.length) add('after', `Closest to ${ctx.after.name}: ${how}`);
     add('after', `${t.minutes} min ${t.walk ? 'walk' : 'by bus or MRT'} from ${ctx.after.name}`);
   }
   if (!out.length) {

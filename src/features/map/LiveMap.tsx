@@ -35,8 +35,8 @@ export function LiveMap({
   spots: readonly LiveSpot[];
   /** The pixels each pin keeps to itself. */
   room: { w: number; h: number };
-  /** What becomes of a place with no room yet: left out, or a small dot. */
-  rest?: 'hide' | 'dots';
+  /** What becomes of a place with no room yet: left out, a small dot, or a pin like any other. */
+  rest?: 'hide' | 'dots' | 'same';
   google?: boolean;
   /** What is on it, for the line that says how many are drawn. */
   what?: string;
@@ -46,6 +46,8 @@ export function LiveMap({
   /** Said while there is more to come: how much, or that it is loading. */
   waiting?: string | null;
   me?: LeafletMapProps['me'];
+  /** Goes there, once for each new object. */
+  focus?: LeafletMapProps['focus'];
 }) {
   const [zoom, setZoom] = useState(11);
   const [box, setBox] = useState<Box | null>(null);
@@ -62,8 +64,12 @@ export function LiveMap({
     const about = wide ? apart.filter((s) => must(s) || inBox(s, wide)) : apart;
     const kept = new Set(thin(about, zoom, near, must));
     return about
-      .filter((s) => rest === 'dots' || kept.has(s))
-      .map((s) => ({ ...s, count: 0, ...(kept.has(s) ? {} : { small: true, tag: undefined }) }))
+      .filter((s) => rest !== 'hide' || kept.has(s))
+      .map((s) => ({
+        ...s,
+        count: 0,
+        ...(kept.has(s) || rest === 'same' ? {} : { small: true, tag: undefined }),
+      }))
       .sort((a, b) => rank(b, selected) - rank(a, selected));
   }, [apart, zoom, box, room, rest, selected]);
   const here = (p: { lat: number; lng: number; person?: boolean }) =>
@@ -74,7 +80,7 @@ export function LiveMap({
     ...map,
     pins,
     me: map.me ?? null,
-    focus: null,
+    focus: map.focus ?? null,
     still,
     onZoom: (z: number, b?: Box) => {
       setZoom(z);

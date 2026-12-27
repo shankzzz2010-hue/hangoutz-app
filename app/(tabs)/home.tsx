@@ -1,19 +1,28 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import {
+  AiPill,
   ArrowRight,
+  Avatar,
+  CalendarPlus,
   Card,
+  Compass,
+  LiveBadge,
+  MapIcon,
   PageContainer,
   Pencil,
   PillButton,
+  PressableScale,
   Screen,
   Sparkles,
   Text,
   UserPlus,
+  Users,
   WandSparkles,
 } from '@/components';
+import { heroSurface, lift, redGlow, surfaceStyle } from '@/components/glass';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { onboardingFlag } from '@/features/auth/onboardingFlag';
 import { WeatherCard } from '@/features/home/WeatherCard';
@@ -21,7 +30,8 @@ import { TellUsCard } from '@/features/interests/TellUsCard';
 import { planDashboard } from '@/features/plans/lifecycle';
 import { InviteCard } from '@/features/social/InviteCard';
 import { pendingInvite } from '@/features/social/pendingInvite';
-import { useFriends, usePlans } from '@/lib/queries';
+import type { Person } from '@/lib/backend';
+import { useFriendNotes, useFriends, usePlaces, usePlans } from '@/lib/queries';
 import { useNow } from '@/lib/useNow';
 import { layout, palette, radius, space, useTheme } from '@/theme';
 
@@ -52,11 +62,21 @@ export default function Home() {
   const first = profile?.displayName.split(' ')[0] ?? '';
 
   return (
-    <Screen bleed barTitle="Home">
+    <Screen bleed barTitle="Home" alive>
       <PageContainer style={styles.page}>
-        <Text variant="h1" accessibilityRole="header">
-          {first ? `Hi ${first}` : 'Hangoutz'}
-        </Text>
+        <View>
+          <Text variant="h2" tone="secondary">
+            {`${partOfDay(now)}${first ? ',' : ''}`}
+          </Text>
+          <Text variant="display" accessibilityRole="header" numberOfLines={2}>
+            {first || 'Hangoutz'}
+          </Text>
+          <Text tone="secondary" style={styles.motto}>
+            Discover. Plan. Hang out.
+          </Text>
+        </View>
+
+        <LiveFriends friends={friendList} now={now} />
 
         <View style={styles.gap}>
           <View style={styles.head}>
@@ -64,13 +84,17 @@ export default function Home() {
             <Text variant="h2" accessibilityRole="header">
               Let’s plan your day
             </Text>
+            <AiPill />
           </View>
           <View style={styles.doors}>
             <Describe />
             <WeatherCard />
           </View>
+          <Quick />
           <SurpriseMe />
         </View>
+
+        <TodaysFind now={now} />
 
         {profile && !profile.interests.length && !profile.customInterests.length ? (
           <TellUsCard />
@@ -105,10 +129,11 @@ export default function Home() {
 /** Home is for planning: one way in (ADR-071). */
 function Describe() {
   return (
-    <Pressable
+    <PressableScale
+      {...lift}
       onPress={() => router.push('/plan/ai')}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.door, pressed && styles.pressed]}
+      style={[heroSurface, styles.door]}
     >
       <View style={styles.doorIcon}>
         <Pencil size={24} color={palette.white} />
@@ -120,22 +145,149 @@ function Describe() {
         A run, lunch, a movie: add what you want, or just a feeling. We find real places close
         together and the way there for everyone.
       </Text>
-      <ArrowRight size={24} color={palette.white} />
-    </Pressable>
+      <View style={styles.go}>
+        <Text variant="bodyStrong" tone="white">
+          Start
+        </Text>
+        <ArrowRight size={18} color={palette.white} />
+      </View>
+    </PressableScale>
   );
 }
+
+const QUICK = [
+  { label: 'New plan', icon: CalendarPlus, to: '/plan/ai' },
+  { label: 'Explore', icon: Compass, to: '/ideas' },
+  { label: 'Friends', icon: Users, to: '/community' },
+  { label: 'Map', icon: MapIcon, to: '/ideas?go=map' },
+] as const;
+function Quick() {
+  const theme = useTheme();
+  return (
+    <View style={styles.stats}>
+      {QUICK.map(({ label, icon: Icon, to }) => (
+        <PressableScale
+          key={label}
+          {...lift}
+          onPress={() => router.push(to)}
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          style={[surfaceStyle(theme.dark), styles.quick]}
+        >
+          <View
+            style={[
+              styles.quickIcon,
+              { backgroundColor: theme.dark ? 'rgba(255,90,97,0.14)' : 'rgba(227,20,31,0.08)' },
+            ]}
+          >
+            <Icon size={20} color={theme.dark ? palette.signalOnDark : palette.signalText} />
+          </View>
+          <Text variant="caption" numberOfLines={1}>
+            {label}
+          </Text>
+        </PressableScale>
+      ))}
+    </View>
+  );
+}
+
+/** Friends who said "Going now" in the last three hours. They wrote it; nothing here watches anyone. */
+function LiveFriends({ friends, now }: { friends: readonly Person[]; now: number }) {
+  const theme = useTheme();
+  const notes = useFriendNotes();
+  const live = (notes.data ?? [])
+    .filter((n) => n.kind === 'going' && Date.parse(n.expiresAt) > now)
+    .flatMap((n) => {
+      const who = friends.find((f) => f.id === n.userId);
+      return who ? [{ n, who }] : [];
+    });
+  if (!live.length) return null;
+  return (
+    <View style={styles.gapSm}>
+      {live.slice(0, 3).map(({ n, who }) => (
+        <PressableScale
+          key={n.userId}
+          {...lift}
+          onPress={() => router.push({ pathname: '/person/[id]', params: { id: who.id } })}
+          accessibilityRole="button"
+          style={[surfaceStyle(theme.dark), styles.live]}
+        >
+          <Avatar name={who.displayName} url={who.avatarUrl} seed={who.id} size={40} />
+          <Text style={styles.flex} numberOfLines={2}>
+            <Text variant="bodyStrong">{who.displayName.split(' ')[0]}</Text>
+            {`  ${n.body || 'is out now'}`}
+          </Text>
+          <View style={styles.badge}>
+            <LiveBadge />
+          </View>
+        </PressableScale>
+      ))}
+    </View>
+  );
+}
+
+/** One of our places with a real photo of itself, a new one each day, the same for everyone. */
+function TodaysFind({ now }: { now: number }) {
+  const places = usePlaces();
+  // Parks and museums only: nothing here is for adults only, and none of it shuts for good.
+  const mine = (places.data ?? []).filter(
+    (p) =>
+      p.photoUrl && !p.photoRepresentative && (p.category === 'outdoor' || p.category === 'museum'),
+  );
+  if (!mine.length) return null;
+  const day = Math.floor((now + 8 * 3_600_000) / 86_400_000);
+  const p = [...mine].sort((a, b) => a.id.localeCompare(b.id))[(day * 37) % mine.length]!;
+  return (
+    <View style={styles.gap}>
+      <View style={styles.between}>
+        <Text variant="h2" accessibilityRole="header">
+          Today’s find
+        </Text>
+        <PillButton
+          label="See more"
+          accessibilityLabel="See more places in Explore"
+          size="sm"
+          variant="ghost"
+          onPress={() => router.push('/ideas')}
+        />
+      </View>
+      <Card
+        variant="photo"
+        source={p.photoUrl}
+        minHeight={260}
+        onPress={() => router.push({ pathname: '/place/[id]', params: { id: p.id } })}
+        accessibilityLabel={`${p.name}, ${p.area}`}
+        accessibilityHint="Opens the place"
+      >
+        <Text variant="h1" tone="white" numberOfLines={2}>
+          {p.name}
+        </Text>
+        <View style={styles.between}>
+          <Text tone="white" style={styles.flex} numberOfLines={1}>
+            {p.area}
+          </Text>
+          <View style={styles.round}>
+            <ArrowRight size={20} color={palette.white} />
+          </View>
+        </View>
+      </Card>
+    </View>
+  );
+}
+
+const partOfDay = (now: number) => {
+  const h = new Date(now + 8 * 3_600_000).getUTCHours();
+  return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+};
 
 function SurpriseMe() {
   const theme = useTheme();
   return (
-    <Pressable
+    <PressableScale
+      {...lift}
       onPress={() => router.push('/surprise')}
       accessibilityRole="button"
-      style={({ pressed }) => [
-        styles.surprise,
-        { backgroundColor: theme.colors.raised, borderColor: palette.gold },
-        pressed && styles.pressed,
-      ]}
+      style={[surfaceStyle(theme.dark), styles.surprise]}
     >
       <Sparkles size={24} color={theme.dark ? palette.goldOnDark : palette.goldText} />
       <View style={styles.flex}>
@@ -145,7 +297,7 @@ function SurpriseMe() {
         </Text>
       </View>
       <ArrowRight size={20} color={theme.colors.onBackground} />
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -164,15 +316,14 @@ function Stat({
 }) {
   const theme = useTheme();
   return (
-    <Pressable
+    <PressableScale
+      {...lift}
       onPress={onPress}
       accessibilityRole="button"
       style={[
+        surfaceStyle(theme.dark),
         styles.stat,
-        {
-          backgroundColor: theme.colors.raised,
-          borderColor: highlight ? palette.signal : theme.colors.line,
-        },
+        highlight ? { borderColor: palette.signal } : null,
       ]}
     >
       <Text variant="h2">{String(value)}</Text>
@@ -184,7 +335,7 @@ function Stat({
           {extra}
         </Text>
       ) : null}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -228,7 +379,6 @@ const styles = StyleSheet.create({
     gap: space.sm,
     padding: space.lg,
     borderRadius: radius.card,
-    backgroundColor: palette.ink2,
   },
   doorIcon: {
     width: 44,
@@ -244,9 +394,57 @@ const styles = StyleSheet.create({
     gap: space.sm,
     padding: space.md,
     borderRadius: radius.card,
-    borderWidth: 1.5,
+    borderColor: 'rgba(240,199,102,0.45)',
   },
-  pressed: { opacity: 0.9 },
+  motto: { marginTop: space.xxs },
+  between: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+  },
+  go: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: space.xs,
+    height: 44,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+    backgroundColor: palette.signal,
+    ...redGlow,
+  },
+  round: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: palette.signal,
+    ...redGlow,
+  },
+  live: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    padding: space.sm,
+    borderRadius: radius.card,
+  },
+  badge: { alignSelf: 'center' },
+  quick: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: space.sm,
+    borderRadius: radius.card,
+  },
+  quickIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   gap: { gap: space.sm },
   gapSm: { gap: space.xs },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
@@ -256,7 +454,6 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: layout.minTouch * 2,
     borderRadius: radius.card,
-    borderWidth: 1,
     padding: space.sm,
     gap: 2,
   },

@@ -10,8 +10,9 @@ import {
 
 import { layout, palette, radius } from '@/theme';
 
+import { redGlow } from './glass';
 import { PressableScale } from './primitives/PressableScale';
-import { surfaceColors, useSurface } from './primitives/Surface';
+import { isDarkSurface, surfaceColors, useSurface } from './primitives/Surface';
 import { Text } from './primitives/Text';
 
 export type PillVariant = 'ink' | 'signal' | 'paper' | 'ghost';
@@ -111,7 +112,11 @@ export function PillButton({
           opacity: disabled ? 0.4 : 1,
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
         },
-        kind === 'ghost' && { borderWidth: StyleSheet.hairlineWidth * 2, borderColor: fg },
+        kind === 'signal' && !disabled && redGlow,
+        kind === 'ghost' && {
+          borderWidth: 1,
+          borderColor: isDarkSurface(onSurface) ? 'rgba(255,255,255,0.34)' : 'rgba(19,18,17,0.42)',
+        },
         style,
       ]}
     >

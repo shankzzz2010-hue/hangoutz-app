@@ -165,15 +165,17 @@ export function useExplore(
    */
   const browsing = !activity && !filters.query.trim() && filters.type !== 'event' && (tab === 'you' || tab === 'near'); // prettier-ignore
   const alsoHere = useCallback(
-    (found: readonly Place[]): ExploreJudged[] => {
-      if (!judged || !browsing) return [];
+    (found: readonly Place[], chosen = false): ExploreJudged[] => {
+      // One they searched for by name is shown whatever is being browsed.
+      if (!judged || (!browsing && !chosen)) return [];
       const fresh = mayShow(found, places.data ?? []);
       return exploreCards(fresh, [], new Map(), today)
         .map((c) => judge(c, judged.ctx))
         .filter(
           (j) =>
             !isHiddenCard(j.card, hidden.set) &&
-            matchesExplore(entryOf(j), { ...EMPTY_EXPLORE_FILTERS, ...filters, query: '' }),
+            (chosen ||
+              matchesExplore(entryOf(j), { ...EMPTY_EXPLORE_FILTERS, ...filters, query: '' })),
         )
         .sort((a, b) => a.tier - b.tier || b.score - a.score);
     },
@@ -247,6 +249,8 @@ export function useExplore(
     today,
     town,
     exact: !!me,
+    near,
+    ratings: judged?.ctx.ratings ?? null,
     friends,
     hearts: hearts.data ?? NONE,
     pending: places.isPending || listings.isPending || !result,

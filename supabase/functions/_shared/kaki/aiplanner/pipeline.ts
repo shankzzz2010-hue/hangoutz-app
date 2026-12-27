@@ -38,7 +38,7 @@ import {
   type GooglePlace,
 } from './google.ts';
 import { eventsFor, type EventRow } from './events.ts';
-import { distanceKm, weekday, toMin } from './time.ts';
+import { distanceKm, endMinutes, runningStarts, weekday, toMin } from './time.ts';
 import type { Scored } from './rank.ts';
 import { placeText, unfilledCard, whyFor } from './narrate.ts';
 import { validatePlan } from './validate.ts';
@@ -212,10 +212,15 @@ export function planScore(plan: Plan, verdict: Verdict, matchScore: number): num
   const failed = verdict.checks.filter((c) => !c.ok && !c.id.startsWith('filled:')).length;
   const travel = plan.legs.reduce((n, l) => n + l.minutes, 0);
   let idle = 0;
+  const starts = runningStarts(plan.stops);
   plan.stops.forEach((s, i) => {
     const prev = plan.stops[i - 1];
     const leg = plan.legs.find((l) => l.toId === s.id);
-    if (prev) idle += Math.max(0, toMin(s.start) - toMin(prev.end) - (leg?.minutes ?? 0) - 15);
+    if (prev)
+      idle += Math.max(
+        0,
+        starts[i]! - (starts[i - 1]! + prev.durationMinutes) - (leg?.minutes ?? 0) - 15,
+      );
   });
   return (
     (verdict.status === 'fail' ? -1000 : 0) - failed * 15 + matchScore - travel * 0.4 - idle * 0.08
@@ -849,7 +854,12 @@ export async function buildPlan(
       );
   }
   const last = plan.stops.at(-1);
-  if (req.endTime && last && last.end > req.endTime && last.end > last.start)
+  if (
+    req.endTime &&
+    last &&
+    runningStarts(plan.stops).at(-1)! + last.durationMinutes >
+      endMinutes(req.startTime ?? plan.stops[0]!.start, req.endTime)
+  )
     notes.push(
       `This runs to ${clock12(last.end)}, past the ${clock12(req.endTime)} you wanted. Start earlier or take a stop out.`,
     );

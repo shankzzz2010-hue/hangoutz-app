@@ -47,6 +47,9 @@ const TEXT_PAIRS: [string, string, string][] = [
   ['goldText on white', p.goldText, p.white],
   ['goldOnDark on ink-2', p.goldOnDark, p.ink2],
   ['goldOnDark on ink', p.goldOnDark, p.ink],
+  ['white on violet pill', p.white, p.violetDeep],
+  ['muted on the lightest part of a dark card', p.muted, '#262120'],
+  ['white on the top of a red button', p.white, '#E3141F'],
 ];
 
 const NON_TEXT_PAIRS: [string, string, string][] = [

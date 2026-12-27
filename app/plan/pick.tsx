@@ -31,8 +31,9 @@ import { glassStyle } from '@/components/glass';
 import { errorMessage } from '@/components/QueryState';
 import { FLOATING_SPACE } from '@/features/nav/FloatingTabs';
 import { WithTabs } from '@/features/nav/WithTabs';
-import { isTown, useDraft } from '@/features/planpage/draftStore';
+import { isTown, lookUp, useDraft } from '@/features/planpage/draftStore';
 import { useFriendTastes } from '@/features/planpage/friendTastes';
+import { useKeptStore } from '@/features/planpage/kept';
 import { MeetMap } from '@/features/planpage/MeetMap';
 import { FinalRow, openPhotos, OptionTile } from '@/features/planpage/OptionTile';
 import { moved, Mover, OrderSheet } from '@/features/planpage/Reorder';
@@ -81,11 +82,11 @@ function useFrom(draft: AiDraft, typing: boolean) {
       Promise.all(
         known.map(async (o) => {
           const at = await aiPlanner.resolveStart(
-            o.area,
+            lookUp(o.area),
             async (t) =>
               (await backend.locations.search(t).catch(() => [])).map((h) => ({
                 ...h,
-                postalCode: null,
+                postalCode: h.postalCode ?? null,
               })),
             new Date().toISOString(),
           );
@@ -159,8 +160,8 @@ function Pick({ draft }: { draft: AiDraft }) {
     for (let n = i - 1; n >= 0; n--) {
       const s = stops[n]!;
       if (settled.includes(s.id)) return s.candidate;
-      const one = byId.get(best[s.id] ?? '') ?? liked(s.id, all)[0];
-      if (one) return one;
+      // Liking nothing leaves it to us, and this is the one we would take.
+      return byId.get(best[s.id] ?? '') ?? liked(s.id, all)[0] ?? s.candidate;
     }
     return null;
   };
@@ -187,12 +188,13 @@ function Pick({ draft }: { draft: AiDraft }) {
     after: Candidate | null,
     all: readonly Candidate[],
   ) => {
-    const points = from.length ? from : after ? [after] : [];
+    // The first place is close to where people start; every later one to the place before it.
+    const points = after ? [after] : from;
     const far = aiPlanner.farFor(c, points);
     return aiPlanner.cardReasons(c, {
-      from,
+      from: after ? [] : from,
       after,
-      nearest: from.length > 0 && all.every((x) => aiPlanner.farFor(x, points) >= far),
+      nearest: points.length > 0 && all.every((x) => aiPlanner.farFor(x, points) >= far),
       sport: aiPlanner.isSport(slotOf(s)),
     });
   };
@@ -328,6 +330,17 @@ function Pick({ draft }: { draft: AiDraft }) {
     }
   }
 
+  // Liked places are saved with the unfinished plan on every tap, so nothing is lost (ADR-082).
+  useEffect(() => {
+    const kept = useKeptStore.getState();
+    const mine = kept.list.find((k) => k.id === st.keptId);
+    if (!mine || mine.stops.length || !swipes.length) return;
+    const likes = draft.plan.stops.map((s) =>
+      swipes.filter((x) => x.stopId === s.id && x.yes).map((x) => x.candidateId),
+    );
+    if (JSON.stringify(likes) !== JSON.stringify(mine.likes)) kept.put({ ...mine, likes });
+  }, [swipes, st.keptId, draft.plan.stops]);
+
   const count = stop ? liked(stop.id).length : 0;
   const slot = stop ? slotOf(stop) : null;
   const many = stop ? (shown[stop.id] ?? PAGE) : PAGE;
@@ -364,6 +377,7 @@ function Pick({ draft }: { draft: AiDraft }) {
           style={[styles.page, stop && view === 'swipe' ? styles.narrow : styles.wide]}
         >
           <ScreenHeader fallback="/plan/ai" />
+          <Missing draft={draft} />
           <View
             style={styles.dots}
             accessible
@@ -398,13 +412,13 @@ function Pick({ draft }: { draft: AiDraft }) {
                 <Text variant="h1" accessibilityRole="header">
                   {said(stop)}
                 </Text>
-                <Text tone="secondary">
-                  {view === 'all'
-                    ? `${deck.cards.length === 1 ? 'One place fits' : `${deck.cards.length} places that fit, best first`}. Tap every one you like. You choose the best one at the end.`
-                    : view === 'map'
-                      ? 'Tap a place, like the ones you’d go to, and choose the best at the end.'
+                {view === 'map' ? null : (
+                  <Text tone="secondary">
+                    {view === 'all'
+                      ? `${deck.cards.length === 1 ? 'One place fits' : `${deck.cards.length} places that fit, best first`}. Tap every one you like. You choose the best one at the end.`
                       : 'Swipe left if you like it, right if you don’t.'}
-                </Text>
+                  </Text>
+                )}
                 <NoteLine slot={slot} />
                 {from.length || slot?.container || view === 'map' ? null : (
                   <PillButton
@@ -479,6 +493,7 @@ function Pick({ draft }: { draft: AiDraft }) {
                     cards={deck.cards.slice(0, many)}
                     from={from}
                     after={deck.ctx.after as Candidate | null}
+                    before={stops.slice(0, stops.indexOf(stop)).map((_, i) => placeBefore(i + 1)!)}
                     liked={liked(stop.id).map((c) => c.id)}
                     onToggle={(c) => toggle(stop, c)}
                     typeOf={(c) => said({ ...stop, candidate: c })}
@@ -717,6 +732,29 @@ function Pick({ draft }: { draft: AiDraft }) {
   );
 }
 
+/** An activity nothing was found for is said, never quietly left out (ADR-082). */
+function Missing({ draft }: { draft: AiDraft }) {
+  const theme = useTheme();
+  const names = draft.plan.unfilled.map((u) => u.title.replace(/^Couldn't fill: /, ''));
+  if (!names.length) return null;
+  return (
+    <View
+      accessibilityRole="alert"
+      style={[styles.missing, { backgroundColor: theme.colors.raised, borderColor: palette.gold }]}
+    >
+      <Text style={styles.flex}>
+        {`We found nowhere for ${names.map((n) => `“${n}”`).join(' or ')}, so ${names.length > 1 ? 'they are' : 'it is'} not in this day yet. Try other words, or name a place.`}
+      </Text>
+      <PillButton
+        size="sm"
+        variant="ink"
+        label="Change it"
+        onPress={() => router.push('/plan/ai')}
+      />
+    </View>
+  );
+}
+
 /** What their note asked for, and the part of it nobody can check. */
 function NoteLine({ slot }: { slot: aiPlanner.Slot | null }) {
   const needs = (slot?.needs ?? []).map((k) => needLabel(k).toLowerCase());
@@ -869,6 +907,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   tight: { gap: space.xs },
+  missing: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    borderWidth: 1,
+    borderRadius: radius.card,
+    padding: space.sm,
+  },
   gap: { gap: space.md },
   flex: { flex: 1, minWidth: 0 },
   start: { alignSelf: 'flex-start' },

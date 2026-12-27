@@ -24,12 +24,13 @@ import {
 import { errorMessage } from '@/components/QueryState';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { WithTabs } from '@/features/nav/WithTabs';
-import { askedSteps, useDraft, type Row } from '@/features/planpage/draftStore';
+import { useAutosave } from '@/features/planpage/autosave';
+import { askedSteps, lookUp, useDraft, type Row } from '@/features/planpage/draftStore';
 import { moved, Mover } from '@/features/planpage/Reorder';
 import { useStartNearMe } from '@/features/planpage/startNearMe';
 import { Unfinished } from '@/features/planpage/Unfinished';
 import { useMakePlan } from '@/features/planpage/useMakePlan';
-import { FillField } from '@/features/planpage/WhereField';
+import { PlaceField } from '@/features/planpage/WhereField';
 import { Remove, Who } from '@/features/planpage/Who';
 import { ideaSteps } from '@/features/plans/inspo';
 import { parseTime } from '@/features/plans/timeline';
@@ -83,6 +84,7 @@ export default function AskScreen() {
   const st = useDraft();
   const { ask } = st;
   const plan = useMakePlan();
+  const back = useAutosave();
   const now = useNow();
   const [busy, setBusy] = useState(false);
   const [found, setFound] = useState<aiPlanner.OptionsResult | null>(null);
@@ -128,7 +130,7 @@ export default function AskScreen() {
           date,
           near: false,
           matters: st.budget != null && st.budget <= 20 ? 'cost' : 'any',
-          ...(st.from.trim() ? { start: st.from.trim() } : {}),
+          ...(st.from.trim() ? { start: lookUp(st.from) } : {}),
           ...(st.groupId ? { groupId: st.groupId } : {}),
         }),
       );
@@ -153,7 +155,7 @@ export default function AskScreen() {
               onChoose={(c) => void plan.make({ around: [c], date: found.date ?? date })}
             />
           ) : (
-            <View style={styles.form}>
+            <View key={back} style={styles.form}>
               <Unfinished limit={1} />
               <Rows />
               <When date={date} today={today} />
@@ -173,7 +175,7 @@ export default function AskScreen() {
                 variant="signal"
                 iconLeft={choices ? Compass : WandSparkles}
                 onPress={() => void (choices ? look() : plan.make({ date }))}
-                disabled={working || !steps.length || tooEarly(st.startTime, st.endTime)}
+                disabled={working || !steps.length}
               />
               {plan.problem ? (
                 <Card variant="paper" contentStyle={styles.form}>
@@ -249,7 +251,7 @@ function Rows() {
   const wide = useWindowDimensions().width >= 760;
   const where = (r: Row, i: number) => (
     <View style={styles.where}>
-      <FillField
+      <PlaceField
         bare
         label="Where"
         accessibilityLabel={`Where for activity ${i + 1}, optional`}
@@ -258,10 +260,8 @@ function Rows() {
           set(i, { where: v });
           if (aiPlanner.isNearMe(v) && !aiPlanner.isNearMe(r.where)) void nearMe();
         }}
-        maxLength={80}
         placeholder={i ? aiPlanner.NEAR_THE_REST : aiPlanner.NEAR_ME}
         fill={i ? aiPlanner.NEAR_THE_REST : aiPlanner.NEAR_ME}
-        places
       />
     </View>
   );
@@ -443,14 +443,13 @@ function When({ date, today }: { date: string; today: string }) {
           label="Finish by (optional)"
           value={endTime}
           onChange={(v) => ask({ endTime: v })}
-          problem={tooEarly(startTime, endTime) ? 'That is before you start' : null}
+          hint={endTime && startTime && endTime <= startTime ? 'next morning' : null}
         />
       </View>
     </>
   );
 }
 
-const tooEarly = (from: string | null, to: string | null) => !!from && !!to && to <= from;
 const said = (t: string) => {
   const h = Number(t.slice(0, 2));
   return `${h % 12 || 12}:${t.slice(3)} ${h < 12 ? 'am' : 'pm'}`;
@@ -463,7 +462,7 @@ function TimeBox(props: {
   label: string;
   value: string | null;
   onChange: (v: string | null) => void;
-  problem?: string | null;
+  hint?: string | null;
 }) {
   const [typed, setTyped] = useState(props.value ? said(props.value) : '');
   const bad = typed.trim().length > 3 && parseTime(typed) === null;
@@ -481,8 +480,10 @@ function TimeBox(props: {
         maxLength={10}
         autoCapitalize="none"
         autoCorrect={false}
-        error={bad ? 'Try 7pm, 7.30pm or 19:30' : (props.problem ?? null)}
-        {...(props.value && said(props.value) !== typed.trim() ? { hint: said(props.value) } : {})}
+        error={bad ? 'Try 7pm, 7.30pm or 19:30' : null}
+        {...(props.value && (props.hint || said(props.value) !== typed.trim())
+          ? { hint: [said(props.value), props.hint].filter(Boolean).join(', ') }
+          : {})}
       />
     </View>
   );

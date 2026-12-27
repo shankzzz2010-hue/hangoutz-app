@@ -204,5 +204,10 @@ export const askedSteps = (rows: readonly Row[]): aiPlanner.Step[] =>
       ...(r.note?.trim() ? { note: r.note.trim() } : {}),
     }))
     .filter((r) => r.what.length > 1);
-/** A town or a station is enough to be fair to someone. Anything like a postal code is left out. */
-export const isTown = (s: string) => s.trim().length > 1 && !/\d{3,}/.test(s);
+/**
+ * Enough to work out a trip from: a town, a station, an address or a whole postal code. A code that is
+ * still being typed is not. Whatever it is stays in memory for this plan (ADR-082).
+ */
+export const isTown = (s: string) => s.trim().length > 1 && !/^\s*\d{1,5}\s*$/.test(s);
+/** What to look up: the code when there is one, since it names one building. */
+export const lookUp = (s: string) => /(?<!\d)\d{6}(?!\d)/.exec(s)?.[0] ?? s.trim();

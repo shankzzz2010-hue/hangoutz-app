@@ -12,11 +12,20 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { FriendStack, HeartButton, PressableScale, RepresentativeLabel, Text } from '@/components';
+import {
+  FriendStack,
+  HeartButton,
+  PressableScale,
+  LiveBadge,
+  RatingPill,
+  RepresentativeLabel,
+  Text,
+} from '@/components';
+import { lift, surfaceStyle } from '@/components/glass';
 import { CalendarPlus, EyeOff } from '@/components/icons';
 import { formatDistance } from '@/features/places/nearMe';
 import { listingEntry } from '@/lib/backend/exploreEntries';
-import { radius, space, useTheme } from '@/theme';
+import { palette, radius, space, useTheme } from '@/theme';
 
 import { worthLine } from './discoverCards';
 import { Doodle } from './Doodle';
@@ -36,6 +45,8 @@ type Props = {
   friends: readonly FriendSummary[];
   /** Say how far away it is (the Near you tab). */
   distance?: boolean;
+  /** What people here gave it, when anyone has. */
+  rating?: number | null;
   hearted: boolean;
   onHeart: (on: boolean) => Promise<unknown> | void;
   /** "Not for me": private to them. */
@@ -62,7 +73,7 @@ export function ExploreCard(props: Props) {
   const { judged, width, today, now, forecast, shared, friends, hearted } = props;
   const { card, labels, reason, metres } = judged;
   const { item } = card;
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
   const look = topicLook(card.topic);
   const photo =
     item.kind === 'place'
@@ -108,11 +119,14 @@ export function ExploreCard(props: Props) {
   const named = friends.some((f) => reason?.includes(f.displayName.split(' ')[0] ?? f.displayName));
   const Icon = look.icon;
 
+  const onToday = item.kind === 'event' && !!card.startsOn && card.startsOn <= today && (card.endsOn ?? card.startsOn) >= today; // prettier-ignore
+  const marked = labels.length > 0 || onToday;
   const bandLabel = judged.lane ?? card.niche?.label ?? what ?? 'Place';
   const chips = (
     <View style={src ? styles.labels : styles.inline}>
+      {onToday ? <LiveBadge label="On today" /> : null}
       {labels.map((l) => (
-        <View key={l.key} style={styles.label}>
+        <View key={l.key} style={[styles.label, l.key === 'new' && styles.fresh]}>
           <Text variant="caption" tone="white" style={styles.bold}>
             {l.label}
           </Text>
@@ -122,10 +136,7 @@ export function ExploreCard(props: Props) {
   );
 
   return (
-    <View
-      testID="explore-card"
-      style={[styles.card, { width, backgroundColor: colors.raised, borderColor: colors.line }]}
-    >
+    <View testID="explore-card" {...lift} style={[styles.card, surfaceStyle(dark), { width }]}>
       <PressableScale
         onPress={props.onPress}
         accessibilityRole="button"
@@ -166,7 +177,10 @@ export function ExploreCard(props: Props) {
             </>
           )}
           {src && similar ? <RepresentativeLabel style={styles.similar} /> : null}
-          {src && labels.length ? chips : null}
+          {src && marked ? chips : null}
+          {props.rating ? (
+            <RatingPill value={props.rating} from="by people on Hangoutz" style={styles.rated} />
+          ) : null}
         </LinearGradient>
         <View style={styles.body}>
           {reason && reason !== bandLabel ? (
@@ -186,7 +200,7 @@ export function ExploreCard(props: Props) {
               {what}
             </Text>
           ) : null}
-          {!src && labels.length ? chips : null}
+          {!src && marked ? chips : null}
           {facts.length ? (
             <Text variant="caption" tone="secondary" numberOfLines={2}>
               {facts.join(' · ')}
@@ -226,7 +240,7 @@ export function ExploreCard(props: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
+  card: { borderRadius: radius.card, overflow: 'hidden' },
   open: { flexGrow: 1 },
   /** Faint and off to one side: there is no photo, and the drawing does not pretend to be one. */
   doodle: { ...StyleSheet.absoluteFill, opacity: 0.32 },
@@ -259,6 +273,8 @@ const styles = StyleSheet.create({
   },
   body: { padding: space.sm, gap: 3 },
   title: { lineHeight: 21 },
+  fresh: { backgroundColor: palette.violetDeep },
+  rated: { position: 'absolute', right: space.xs, bottom: space.xs },
   bold: { fontWeight: '700' },
   actions: {
     flexDirection: 'row',

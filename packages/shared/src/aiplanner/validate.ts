@@ -6,7 +6,7 @@ import { clock12 } from '../context.ts';
 import { inArea, outlinesOf } from './areas.ts';
 import { matchDiet, matchWhat } from './what.ts';
 import { mealWindow } from './schedule.ts';
-import { toHHMM, toMin } from './time.ts';
+import { runningStarts, toHHMM, toMin } from './time.ts';
 import type { Check, OpenPeriod, Plan, Requirements, Slot, Verdict } from './types.ts';
 import { MALLS } from './mallData.ts';
 import { matchMall } from './resolve.ts';
@@ -28,6 +28,8 @@ export function validatePlan(plan: Plan, req: Requirements): Verdict {
   for (const s of plan.stops) if (s.slotId) bySlot.set(s.slotId, s);
   const unfilledSlots: string[] = [];
   let hardFail = false;
+  const starts = runningStarts(plan.stops);
+  const at = (s: Plan['stops'][number]) => starts[plan.stops.indexOf(s)] ?? toMin(s.start);
 
   for (const slot of req.slots) {
     const stop = bySlot.get(slot.id);
@@ -43,6 +45,7 @@ export function validatePlan(plan: Plan, req: Requirements): Verdict {
       add(`filled:${slot.id}`, false, `${label}: no venue found that meets every rule`, 'verified');
       continue;
     }
+    const late = at(stop) >= 1440;
     // Hard container: the venue is a proven tenant of one of the named malls.
     if (slot.container?.kind === 'venue_set' && slot.containerHardness === 'hard') {
       const mallIds = slot.container.names
@@ -119,7 +122,9 @@ export function validatePlan(plan: Plan, req: Requirements): Verdict {
     if (slot.kind === 'meal' && slot.mealType) {
       const w = slot.mealModifier ? mealWindow(slot.mealType, slot.mealModifier) : null;
       const [lo, hi] = w ? [w.earliest, w.latest] : MEAL_HOURS[slot.mealType]!;
-      const ok = stop.start >= lo && stop.start <= hi;
+      // Supper after midnight is still supper.
+      const supper = late && ['snack', 'dessert', 'dinner'].includes(slot.mealType);
+      const ok = supper || (stop.start >= lo && stop.start <= hi);
       add(
         `mealtime:${slot.id}`,
         ok,
@@ -131,7 +136,7 @@ export function validatePlan(plan: Plan, req: Requirements): Verdict {
       if (!ok) hardFail = true;
     }
     if (slot.time?.notBefore) {
-      const ok = stop.start >= slot.time.notBefore;
+      const ok = late || stop.start >= slot.time.notBefore;
       add(
         `notBefore:${slot.id}`,
         ok,
@@ -140,7 +145,7 @@ export function validatePlan(plan: Plan, req: Requirements): Verdict {
       if (!ok) hardFail = true;
     }
     if (slot.time?.target) {
-      const gap = Math.abs(toMin(stop.start) - toMin(slot.time.target));
+      const gap = Math.abs(toMin(stop.start) - toMin(slot.time.target)) % 1380;
       const ok = gap <= 60;
       add(
         `target:${slot.id}`,
@@ -180,8 +185,9 @@ export function validatePlan(plan: Plan, req: Requirements): Verdict {
       // Closing at or after midnight ("11:00 to 02:00") covers the whole evening.
       const closed = h.open === h.close;
       const during = (x: OpenPeriod) =>
-        stop.start >= x.open &&
-        (x.close <= x.open || (stop.end <= x.close && stop.end > stop.start));
+        x.close <= x.open
+          ? stop.start >= x.open || stop.end <= x.close
+          : stop.start >= x.open && stop.end <= x.close && stop.end > stop.start;
       const periods = [h, ...(h.more ?? [])];
       const ok = !closed && periods.some(during);
       const open = periods.map((x) => `${clock12(x.open)} to ${clock12(x.close)}`).join(' and ');
@@ -206,7 +212,7 @@ export function validatePlan(plan: Plan, req: Requirements): Verdict {
       !['snack', 'dessert'].includes(req.slots.find((x) => x.id === s.slotId)?.mealType ?? ''),
   );
   for (let i = 1; i < meals.length; i++) {
-    const gap = toMin(meals[i]!.start) - toMin(meals[i - 1]!.start);
+    const gap = at(meals[i]!) - at(meals[i - 1]!);
     add(`mealgap:${meals[i]!.id}`, gap >= 180, `${gap} minutes between meals`);
   }
   // Budget.
@@ -227,8 +233,10 @@ export function validatePlan(plan: Plan, req: Requirements): Verdict {
   if (plan.stops.length) {
     const first =
       toMin(plan.stops[0]!.start) - (plan.legs[0]?.fromId === 'start' ? plan.legs[0]!.minutes : 0);
-    const last = toMin(plan.stops[plan.stops.length - 1]!.end);
-    const ok = last - first <= 14 * 60 && last <= 24 * 60;
+    const end = plan.stops[plan.stops.length - 1]!;
+    const last = at(end) + end.durationMinutes;
+    // Night owls: a finish they named themselves may be well past midnight.
+    const ok = req.endTime ? last - first <= 20 * 60 : last - first <= 14 * 60 && last <= 24 * 60;
     add(
       'day_length',
       ok,
@@ -239,7 +247,7 @@ export function validatePlan(plan: Plan, req: Requirements): Verdict {
   const homeLeg = plan.legs.find((l) => l.toId === 'home');
   const lastStop = plan.stops.at(-1);
   if (homeLeg && lastStop) {
-    const back = toMin(lastStop.end) + homeLeg.minutes;
+    const back = at(lastStop) + lastStop.durationMinutes + homeLeg.minutes;
     const ok = homeLeg.mode !== 'public' || back <= 23 * 60 + 45;
     add(
       'home',

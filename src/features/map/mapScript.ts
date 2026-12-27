@@ -183,6 +183,7 @@ export const MAP_JS = `
   var dropping = false;
   map.on('click', function(e){
     if (dropping) send({type:'drop', lat:e.latlng.lat, lng:e.latlng.lng});
+    else send({type:'blank'});
   });
   window.__kaki = handle;
   window.addEventListener('message', function(e){

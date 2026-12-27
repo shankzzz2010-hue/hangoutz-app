@@ -21,6 +21,8 @@ export type LeafletMapProps = {
   pad?: MapPad;
   /** Called with the zoom when it changes, so the pins can be chosen for it. */
   onZoom?: (zoom: number, box?: MapBox) => void;
+  /** A tap on the map itself, not on a pin. */
+  onBlank?: () => void;
   /** One way there for each person, drawn as a glowing line of their colour. */
   paths?: MapPath[];
   /** Plays once each time it changes (a new object), then marks the middle. */

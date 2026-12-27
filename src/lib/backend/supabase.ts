@@ -842,6 +842,16 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
         );
         return rows.filter(aiPlanner.stillThere).map(openToPlace);
       },
+      async openOfKinds(kinds) {
+        const rows = await openRows((q) =>
+          q
+            .overlaps('kinds', [...kinds])
+            .order('confidence', { ascending: false })
+            .order('id')
+            .limit(1000),
+        );
+        return rows.filter(aiPlanner.stillThere).map(openToPlace);
+      },
       async searchOpen(query) {
         const asked = activityOf(query);
         if (asked) {

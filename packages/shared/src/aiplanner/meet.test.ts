@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { meetTags, middleOf, tripMinutes } from './meet.ts';
+import { meetTags, middleOf, recommend, tripMinutes } from './meet.ts';
 import { distanceKm } from './time.ts';
 import { quickestWay } from './travel.ts';
 
@@ -35,15 +35,28 @@ describe('meetTags', () => {
     { id: 'middle', lat: 1.3376, lng: 103.8393 },
     { id: 'east', lat: 1.3526, lng: 103.9447 },
   ];
-  it('names one place for everyone and one for each person', () => {
-    const t = meetTags(cards, [JURONG, TAMPINES, WOODLANDS]);
-    expect(t.get('middle')?.text).toBe('Closest to all of you');
-    // Two of the three live out west, so that one is the least travelling altogether.
-    expect(t.get('west')?.text).toBe('Shortest trips in all');
+  it('recommends what is well rated and close, and tags the rest', () => {
+    const rated = [
+      { ...cards[0]!, rating: 4.9, reviews: 900 },
+      { ...cards[1]!, rating: 4.6, reviews: 800 },
+      { ...cards[2]!, rating: 5, reviews: 2 },
+      { id: 'also', lat: 1.34, lng: 103.84, rating: 3.9, reviews: 500 },
+    ];
+    const t = meetTags(rated, [JURONG, TAMPINES, WOODLANDS]);
+    expect(t.get('middle')?.text).toBe('We recommend');
+    expect(t.get('also')?.text).toMatch(/^Closest to all of you$/);
     expect(t.get('east')?.text).toBe('Closest to Aisha');
+    // Five stars from two people is not better than 4.6 from eight hundred.
+    expect(recommend(rated, [TAMPINES, JURONG])?.id).not.toBe('east');
   });
-  it('says less when there is less to say', () => {
-    expect(meetTags(cards, [JURONG]).get('west')?.text).toBe('Nearest to you');
+  it('follows the place before it from the second activity on', () => {
+    const t = meetTags(cards, [JURONG, TAMPINES], { name: 'Kallang Track', lat: 1.303, lng: 103.875 }); // prettier-ignore
+    expect([...t.values()].map((x) => x.key).sort()).toEqual(['best']);
+    const two = meetTags([{ ...cards[0]!, rating: 5, reviews: 9000 }, cards[1]!], [], { name: 'Kallang Track', lat: 1.34, lng: 103.8 }); // prettier-ignore
+    expect(two.get('west')?.text).toBe('We recommend');
+    expect(two.get('middle')?.text).toBe('Closest to Kallang Track');
+  });
+  it('says nothing when there is nothing to say', () => {
     expect(meetTags(cards, []).size).toBe(0);
     expect(meetTags(cards.slice(0, 1), [JURONG, TAMPINES]).size).toBe(0);
   });

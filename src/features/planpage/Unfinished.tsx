@@ -1,3 +1,4 @@
+import { aiPlanner } from '@kaki/shared';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -50,7 +51,18 @@ export function Unfinished({ limit }: { limit?: number }) {
       void make({ shared: asSharedDay(k), date: k.date, keptId: k.id, begins: k.begins });
     else {
       // Nothing was picked yet, so it is asked again: the rows are as they were typed.
-      void make({ date: k.date, keptId: k.id });
+      void make({ date: k.date, keptId: k.id }).then((ok) => {
+        const day = ok ? useDraft.getState().versions[0] : null;
+        if (!day || !k.likes) return;
+        useDraft.getState().swipe(
+          day.plan.stops.flatMap((s, i) => {
+            const here = new Set(aiPlanner.cardsOf(s).map((c) => c.id));
+            return (k.likes![i] ?? [])
+              .filter((id) => here.has(id))
+              .map((candidateId) => ({ stopId: s.id, candidateId, yes: true }));
+          }),
+        );
+      });
       toast('Finding your places again…');
     }
   };

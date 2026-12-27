@@ -4,7 +4,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Check, Heart, MapPin, PillButton, PressableScale, Text } from '@/components';
+import { Check, Heart, MapPin, PillButton, PressableScale, RatingPill, Text } from '@/components';
+import { lift, surfaceStyle } from '@/components/glass';
 import { openMap } from '@/features/map/openMap';
 import { palette, radius, space, useTheme } from '@/theme';
 
@@ -69,12 +70,11 @@ export function OptionTile({
   return (
     <View style={{ width: basis, padding: space.xs / 2 }}>
       <View
+        {...lift}
         style={[
+          surfaceStyle(theme.dark),
           styles.card,
-          {
-            backgroundColor: theme.colors.raised,
-            borderColor: on ? palette.signal : theme.colors.line,
-          },
+          { borderColor: on ? palette.signal : theme.colors.line },
         ]}
       >
         <PressableScale
@@ -86,7 +86,10 @@ export function OptionTile({
           style={styles.grow}
         >
           <View>
-            <PlaceArt c={c} height={92} />
+            <PlaceArt c={c} height={104} />
+            {c.rating ? (
+              <RatingPill value={c.rating} from="on Google Maps" style={styles.rated} />
+            ) : null}
             <View style={[styles.heart, on && styles.heartOn]}>
               <Heart size={18} color={palette.white} fill={on ? palette.white : 'transparent'} />
             </View>
@@ -209,6 +212,7 @@ const styles = StyleSheet.create({
   card: { flexGrow: 1, borderRadius: radius.card, borderWidth: 2, overflow: 'hidden' },
   body: { padding: space.sm, paddingBottom: 0, gap: 2 },
   photos: { alignSelf: 'flex-start', margin: space.xs },
+  rated: { position: 'absolute', left: space.xs, bottom: space.xs },
   heart: {
     position: 'absolute',
     top: space.xs,

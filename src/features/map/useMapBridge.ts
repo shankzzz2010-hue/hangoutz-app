@@ -109,6 +109,8 @@ export function useMapBridge(post: (m: ToMap) => void, props: LeafletMapProps) {
       flush();
     } else if (m.type === 'pin') {
       onPinPress(m.id);
+    } else if (m.type === 'blank') {
+      props.onBlank?.();
     } else if (m.type === 'view') {
       onZoom?.(m.zoom, m.box);
     } else if (m.type === 'drop') {

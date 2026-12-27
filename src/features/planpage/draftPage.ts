@@ -123,14 +123,17 @@ export function toSavedPlan(
   groupId: string | null,
 ): { plan: NewPlan; sources: AiStopSource[] } {
   const { plan, requirements: req } = d;
-  const stops: StopDraft[] = plan.stops.map((s) => {
+  const starts = aiPlanner.runningStarts(plan.stops);
+  const stops: StopDraft[] = plan.stops.map((s, i) => {
     const c = s.candidate;
     // Our own copy of a Google place, when we hold one, may be stored; Google's may not.
     const ours = c.provider === 'google_places' ? c.ours : undefined;
     const google = (c.provider === 'google_places' && !ours) || c.provider === 'fixture';
     const keep = ours ?? c;
     return {
-      startsAt: new Date(`${plan.date}T${s.start}:00+08:00`).toISOString(),
+      startsAt: new Date(
+        `${aiPlanner.addDays(plan.date, starts[i]! >= 1440 ? 1 : 0)}T${s.start}:00+08:00`,
+      ).toISOString(),
       location: google
         ? { placeId: null, name: labelFor(s, req), address: null, lat: null, lng: null }
         : {

@@ -811,6 +811,7 @@ export type LocationHit = {
   address: string;
   lat: number;
   lng: number;
+  postalCode?: string | null;
 };
 
 /** What a guest or signed-in person does on a plan's link. */
@@ -931,6 +932,8 @@ export interface Backend {
     searchOpen(query: string): Promise<Place[]>;
     /** The open data inside one square of the map, surest first (at most 1,000). */
     openIn(box: { south: number; west: number; north: number; east: number }): Promise<Place[]>;
+    /** All of some kinds of venue across Singapore, surest first (at most 1,000). */
+    openOfKinds(kinds: readonly string[]): Promise<Place[]>;
     /** Every photo of a place, primary first (place_images; falls back to the place photo). */
     photos(placeId: string): Promise<PlacePhoto[]>;
     /** Which of a place's photos are mine. */

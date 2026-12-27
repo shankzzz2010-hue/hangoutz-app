@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 're
 
 import { layout, palette, radius } from '@/theme';
 
+import { redGlow } from './glass';
 import { PressableScale } from './primitives/PressableScale';
 import { isDarkSurface, useSurface } from './primitives/Surface';
 import { Text } from './primitives/Text';
@@ -50,9 +51,9 @@ export function ChipGroup<V extends string>({
 
   const chips = options.map(({ value, label, icon: Icon }) => {
     const on = selected.includes(value);
-    // On dark cards an ink chip would vanish, so the selected state inverts to white.
-    const bg = on ? (onDark ? palette.white : palette.ink) : onDark ? palette.ink3 : palette.paper2;
-    const fg = on ? (onDark ? palette.ink : palette.white) : onDark ? palette.white : palette.ink;
+    // What is on is red, everywhere; the state is also said to screen readers.
+    const bg = on ? palette.signal : onDark ? palette.ink3 : palette.paper2;
+    const fg = on || onDark ? palette.white : palette.ink;
     return (
       <PressableScale
         key={value}
@@ -62,7 +63,14 @@ export function ChipGroup<V extends string>({
         accessibilityState={multiple ? { checked: on } : { selected: on }}
         aria-checked={on}
         accessibilityLabel={label}
-        style={[styles.chip, { backgroundColor: bg }]}
+        style={[
+          styles.chip,
+          {
+            backgroundColor: bg,
+            borderColor: on ? 'rgba(255,255,255,0.18)' : onDark ? palette.lineDark : 'transparent',
+          },
+          on && redGlow,
+        ]}
       >
         {Icon ? <Icon size={15} color={fg} strokeWidth={1.75} /> : null}
         <Text variant="bodyStrong" style={[styles.label, { color: fg }]}>
@@ -103,6 +111,7 @@ const styles = StyleSheet.create({
   chip: {
     height: CHIP_HEIGHT,
     paddingHorizontal: 14,
+    borderWidth: 1,
     borderRadius: radius.pill,
     flexDirection: 'row',
     alignItems: 'center',

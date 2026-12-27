@@ -12,7 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Text } from '@/components';
+import { PulseRing, Text } from '@/components';
 import {
   CalendarDays,
   CircleUser,
@@ -22,7 +22,7 @@ import {
   Users,
   type LucideIcon,
 } from '@/components/icons';
-import { glassStyle } from '@/components/glass';
+import { glassStyle, redGlow } from '@/components/glass';
 import { useNav } from '@/components/navScroll';
 import { fonts, palette, space, useReducedMotion, useTheme } from '@/theme';
 
@@ -140,7 +140,9 @@ export function FloatingTabs({
                     styles.glow,
                     {
                       width: slot,
-                      backgroundColor: dark ? 'rgba(255,90,97,0.16)' : 'rgba(227,20,31,0.09)',
+                      backgroundColor: dark ? 'rgba(255,90,97,0.17)' : 'rgba(227,20,31,0.09)',
+                      borderWidth: 1,
+                      borderColor: dark ? 'rgba(255,120,110,0.22)' : 'rgba(227,20,31,0.10)',
                     },
                     glow,
                   ]}
@@ -233,6 +235,7 @@ function Tab(props: {
         />
         {badge ? (
           <View aria-hidden style={badge.dot ? styles.dot : styles.badge}>
+            <PulseRing size={18} />
             {badge.dot ? null : (
               <Text variant="caption" tone="white" maxFontSizeMultiplier={1} style={styles.count}>
                 {badge.count > 9 ? '9+' : badge.count}
@@ -429,6 +432,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: palette.signalText,
     overflow: 'hidden',
+    ...redGlow,
   },
   center: { alignItems: 'center', justifyContent: 'center' },
   list: { paddingTop: space.sm, paddingHorizontal: space.xs },

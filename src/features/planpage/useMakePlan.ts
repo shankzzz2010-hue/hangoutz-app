@@ -6,7 +6,7 @@ import { useToast } from '@/components';
 import { errorMessage } from '@/components/QueryState';
 import { backend } from '@/lib/backend';
 
-import { askedSteps, isTown, useDraft } from './draftStore';
+import { askedSteps, isTown, lookUp, useDraft } from './draftStore';
 import { keep, useKeptStore } from './kept';
 
 /** Makes the plan and opens it on its own page. Returns the one question, if there is one. */
@@ -31,7 +31,10 @@ export function useMakePlan() {
     const rows = askedSteps(s.steps);
     // One row on its own may be a whole sentence ("VR, then a spa, then dinner"), so it is read as one.
     const sentence = rows.length === 1 && !rows[0]!.where && !rows[0]!.note ? rows[0]!.what : '';
-    const others = s.others.map((o) => o.area.trim()).filter(isTown);
+    const others = s.others
+      .map((o) => o.area)
+      .filter(isTown)
+      .map(lookUp);
     const known = !input.around && !input.shared;
     setBusy(true);
     setProblem(null);
@@ -53,7 +56,7 @@ export function useMakePlan() {
               },
             }),
         ...(others.length ? { others } : {}),
-        ...(s.from.trim() ? { start: s.from.trim() } : {}),
+        ...(s.from.trim() ? { start: lookUp(s.from) } : {}),
         ...(input.date ? { date: input.date } : {}),
         ...(s.groupId ? { groupId: s.groupId } : {}),
         ...(input.around ? { around: input.around } : {}),

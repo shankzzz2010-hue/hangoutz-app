@@ -13,7 +13,6 @@ import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Fragment, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   type TextInput,
@@ -27,6 +26,7 @@ import {
   ChipGroup,
   EmptyState,
   ErrorState,
+  FadeUp,
   LocateFixed,
   MapIcon,
   PageContainer,
@@ -35,6 +35,7 @@ import {
   PressableScale,
   Screen,
   SearchBar,
+  Skeleton,
   SlidersHorizontal,
   Sparkles,
   Text,
@@ -49,7 +50,7 @@ import { DemoBanner } from '@/features/auth/DemoBanner';
 import { SignInNeeded, useRequireSignIn } from '@/features/auth/useRequireSignIn';
 import { useAddToPlan } from '@/features/drafts/AddToPlanSheet';
 import { CommunityStrip } from '@/features/explore/CommunityStrip';
-import { ExploreCard } from '@/features/explore/ExploreCard';
+import { CARD_IMAGE_RATIO, ExploreCard } from '@/features/explore/ExploreCard';
 import { ExploreMap } from '@/features/explore/ExploreMap';
 import { FoundSomething } from '@/features/finds/FoundSomething';
 import { FriendWheel } from '@/features/explore/FriendWheel';
@@ -88,10 +89,12 @@ export default function Explore() {
   // From the tab itself: tapped again, or a shortcut held open.
   const { go } = useLocalSearchParams<{ go?: string }>();
   const searchBox = useRef<ComponentRef<typeof TextInput>>(null);
+  const [onMap, setOnMap] = useState(false);
   const [went, setWent] = useState<string | undefined>(undefined);
   if (go !== went) {
     setWent(go);
     if (go === 'friends' || go === 'near') setView(go);
+    if (go === 'map') setOnMap(true);
   }
   const { ref: scroller, y: scrolled, onScroll: noteScroll } = useNavScroll();
   const under = useTabBarSpace();
@@ -106,7 +109,6 @@ export default function Explore() {
   const [doing, setDoing] = useState<string | null>(null);
   const [filters, setFilters] = useState<ExploreFilters>(EMPTY_EXPLORE_FILTERS);
   const [sheet, setSheet] = useState(false);
-  const [onMap, setOnMap] = useState(false);
   const [count, setCount] = useState(PAGE);
   const [width, setWidth] = useState(0);
   const x = useExplore(tab, filters, doing);
@@ -227,6 +229,7 @@ export default function Explore() {
         forecast={forecast}
         shared={x.shared}
         friends={x.friends.get(key) ?? []}
+        rating={x.ratings?.get(key)?.average ?? null}
         distance={tab === 'near' && !searching}
         hearted={h.on}
         onHeart={async (on) => {
@@ -414,10 +417,21 @@ export default function Explore() {
             {x.error && !items.length ? (
               <ErrorState error={x.error} onRetry={x.retry} />
             ) : x.pending ? (
-              <ActivityIndicator style={styles.loading} />
+              <View style={styles.row}>
+                {Array.from({ length: columns }, (_, i) => (
+                  <View key={i} style={styles.ghost}>
+                    <Skeleton
+                      height={Math.max(110, cardWidth * CARD_IMAGE_RATIO)}
+                      radius={radius.card}
+                    />
+                    <Skeleton width="80%" />
+                    <Skeleton width="55%" height={12} />
+                  </View>
+                ))}
+              </View>
             ) : layered ? (
-              x.layers.map((l) => (
-                <Fragment key={l.tab}>
+              x.layers.map((l, i) => (
+                <FadeUp key={l.tab} index={i}>
                   <LayerRow
                     title={
                       l.tab === 'you' && !hasLikes
@@ -456,7 +470,7 @@ export default function Explore() {
                       {wheel}
                     </LayerRow>
                   ) : null}
-                </Fragment>
+                </FadeUp>
               ))
             ) : wheeled ? (
               wheel
@@ -481,7 +495,12 @@ export default function Explore() {
                 <Text tone="secondary">Nothing new that we have checked. Look again soon.</Text>
               ) : null
             ) : width > 0 ? (
-              blocks.map((b) => <Fragment key={b.key}>{b.node}</Fragment>)
+              // A new tab or category slides in; more of the same does not move what is there.
+              <FadeUp key={`${view}/${filters.topics.join()}/${doing ?? ''}`} style={styles.grid}>
+                {blocks.map((b) => (
+                  <Fragment key={b.key}>{b.node}</Fragment>
+                ))}
+              </FadeUp>
             ) : null}
             {layered && !x.pending ? <FilmsRow /> : null}
             {!x.pending && !x.error && width > 0 && (layered || items.length < FIND_AFTER)
@@ -532,6 +551,7 @@ export default function Explore() {
             label="Map"
             accessibilityLabel={`See ${x.items.length === 1 ? 'it' : `all ${x.items.length}`} on the map`}
             onPress={() => setOnMap(true)}
+            style={styles.centred}
           />
         </View>
       ) : null}
@@ -777,6 +797,7 @@ const styles = StyleSheet.create({
   rail: { gap: GAP, paddingBottom: space.sm, alignItems: 'stretch' },
   start: { alignSelf: 'flex-start' },
   row: { flexDirection: 'row', gap: GAP, alignItems: 'stretch' },
+  centred: { alignSelf: 'center' },
   mapPill: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  loading: { marginVertical: space.lg },
+  ghost: { flex: 1, gap: space.xs },
 });

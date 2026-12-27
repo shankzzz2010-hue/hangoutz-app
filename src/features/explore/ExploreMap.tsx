@@ -1,5 +1,6 @@
 import { EXPLORE_TOPICS, type ExploreFilters } from '@kaki/shared';
 import { Image } from 'expo-image';
+import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -15,9 +16,13 @@ import {
 } from '@/components';
 import { LiveMap, type LiveSpot } from '@/features/map/LiveMap';
 import { formatDistance } from '@/features/places/nearMe';
-import { radius, space, useTheme } from '@/theme';
+import { backend, type LocationHit, type Place } from '@/lib/backend';
+import { palette, radius, space, useTheme } from '@/theme';
 
 import { worthLine } from './discoverCards';
+import { countOf, NO_FILTERS, openNames, passes, type MapFilters } from './mapFilters';
+import { MapFilterSheet } from './MapFilterSheet';
+import { MapSearch, type Goal } from './MapSearch';
 import { REST, useOpenOnMap } from './openOnMap';
 import { topicLook } from './topicStyle';
 import type { useExplore } from './useExplore';
@@ -50,15 +55,68 @@ export function ExploreMap(props: {
   const theme = useTheme();
   const [picked, setPicked] = useState<string | null>(null);
   const [first, setFirst] = useState(true);
+  const [sheet, setSheet] = useState(false);
+  const [f, setF] = useState<MapFilters>(NO_FILTERS);
+  const [focus, setFocus] = useState<{ lat: number; lng: number; zoom: number } | null>(null);
+  const [spot, setSpot] = useState<LocationHit | null>(null);
+  const [sought, setSought] = useState<Place[]>([]);
   const ours = x.items;
   const open = useOpenOnMap(x.browsing);
   const { alsoHere } = x;
-  const also = useMemo(() => (open.found ? alsoHere(open.found) : []), [open.found, alsoHere]);
+  // Asked for by kind, they come from all over Singapore, however far out the map is.
+  const names = useMemo(() => openNames(f.kinds), [f.kinds]);
+  const ofKind = useQuery({
+    queryKey: ['open-kinds', names.join()],
+    queryFn: () => backend.places.openOfKinds(names),
+    enabled: names.length > 0,
+    staleTime: 30 * 60_000,
+  });
+  const byKind = names.length ? ofKind.data : undefined;
+  const also = useMemo(() => {
+    const seen = new Set<string>();
+    return [
+      ...(open.found ? alsoHere(open.found) : []),
+      ...(byKind ? alsoHere(byKind, true) : []),
+    ].filter((j) => !seen.has(j.card.key) && !!seen.add(j.card.key));
+  }, [open.found, byKind, alsoHere]);
   // Ours stay first, so a place we know keeps its pin when its neighbours turn up.
-  const items = useMemo(() => {
+  const all = useMemo(() => {
     const had = new Set(ours.map((j) => j.card.key));
     return [...ours, ...also.filter((j) => !had.has(j.card.key))];
   }, [ours, also]);
+  const narrowed = countOf(f);
+  const { today, near, friends, hearts } = x;
+  const items = useMemo(() => {
+    const kept = narrowed ? all.filter((j) => passes(j, f, { today, near, friends, hearts })) : all;
+    // A place they searched for stays, whatever the filters say.
+    const had = new Set(kept.map((j) => j.card.key));
+    return [...alsoHere(sought, true).filter((j) => !had.has(j.card.key)), ...kept];
+  }, [all, f, narrowed, today, near, friends, hearts, sought, alsoHere]);
+  const go = (g: Goal) => {
+    setFirst(false);
+    if (g.kind === 'kind') {
+      setSpot(null);
+      setPicked(null);
+      setF({ ...f, kinds: [g.key] });
+      return;
+    }
+    if (g.kind === 'spot') {
+      setPicked(null);
+      setSpot(g.at);
+      setFocus({ lat: g.at.lat, lng: g.at.lng, zoom: 17 });
+      return;
+    }
+    setSpot(null);
+    if (g.kind === 'place') {
+      setSought([g.place]);
+      setPicked(`place:${g.place.id}`);
+      setFocus({ lat: g.place.lat, lng: g.place.lng, zoom: 17 });
+      return;
+    }
+    const c = all.find((j) => j.card.key === g.key)?.card;
+    setPicked(g.key);
+    if (c?.lat != null && c.lng != null) setFocus({ lat: c.lat, lng: c.lng, zoom: 17 });
+  };
   const spots = useMemo<LiveSpot[]>(
     () =>
       items.flatMap(({ card: c }) =>
@@ -78,11 +136,33 @@ export function ExploreMap(props: {
       ),
     [items],
   );
-  const what = `${filters.topics.join()}/${doing ?? ''}/${filters.query}/${filters.type}/${filters.budget ?? ''}/${filters.weather ?? ''}`;
+  const pins = useMemo<LiveSpot[]>(
+    () =>
+      spot
+        ? [
+            {
+              id: 'spot',
+              lat: spot.lat,
+              lng: spot.lng,
+              label: spot.name,
+              tag: spot.name,
+              person: true,
+              glyph: '\u2316',
+              color: palette.gold,
+            },
+            ...spots,
+          ]
+        : spots,
+    [spot, spots],
+  );
+  const what = `${filters.topics.join()}/${doing ?? ''}/${filters.query}/${filters.type}/${filters.budget ?? ''}/${filters.weather ?? ''}/${JSON.stringify(f)}`;
   const j = items.find((i) => i.card.key === picked) ?? null;
   const nowhere = items.length - spots.length;
   // The first view holds everything of ours; what turns up later never moves the map.
-  const fitTo = useMemo(() => spots.slice(0, ours.length), [spots, ours.length]);
+  const fitTo = useMemo(
+    () => (narrowed ? spots : spots.slice(0, ours.length)),
+    [spots, ours.length, narrowed],
+  );
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.background }]}>
       <View style={styles.top}>
@@ -94,8 +174,10 @@ export function ExploreMap(props: {
             size="sm"
             variant="ghost"
             iconLeft={SlidersHorizontal}
-            label={props.filtersOn ? `Filters · ${props.filtersOn}` : 'Filters'}
-            onPress={props.onFilters}
+            label={
+              props.filtersOn + narrowed ? `Filters · ${props.filtersOn + narrowed}` : 'Filters'
+            }
+            onPress={() => setSheet(true)}
           />
           <PillButton
             size="sm"
@@ -106,6 +188,7 @@ export function ExploreMap(props: {
             onPress={props.onClose}
           />
         </View>
+        <MapSearch items={all} onGo={go} />
         <ChipGroup
           options={EXPLORE_TOPICS.map((t) => ({ value: t.key, label: t.label }))}
           selected={filters.topics}
@@ -124,10 +207,13 @@ export function ExploreMap(props: {
       </View>
       <View style={styles.flex}>
         <LiveMap
-          spots={spots}
+          spots={pins}
+          focus={focus}
+          onBlank={() => setPicked(null)}
           room={ROOM}
           selected={picked}
           onPinPress={(id) => {
+            if (id === 'spot') return;
             setPicked(id);
             setFirst(false);
           }}
@@ -139,10 +225,10 @@ export function ExploreMap(props: {
             !x.browsing
               ? null
               : !open.near
-                ? filters.topics.length || filters.budget || filters.weather
+                ? narrowed || filters.topics.length || filters.budget || filters.weather
                   ? 'Zoom in for many more'
                   : `Zoom in for ${REST} more`
-                : open.loading
+                : open.loading || ofKind.isFetching
                   ? 'Finding more…'
                   : null
           }
@@ -213,12 +299,26 @@ export function ExploreMap(props: {
               <Text variant="caption">
                 {spots.length
                   ? `Tap a pin to see it.${nowhere ? ` ${nowhere} more ${nowhere === 1 ? 'has' : 'have'} no fixed place, so ${nowhere === 1 ? 'it is' : 'they are'} only in the list.` : ''}`
-                  : 'Nothing here has a place on the map. Try another category.'}
+                  : narrowed
+                    ? 'Nothing fits all of those yet. Zoom in, or take a filter off.'
+                    : 'Nothing here has a place on the map. Try another category.'}
               </Text>
             </View>
           ) : null}
         </View>
       </View>
+      <MapFilterSheet
+        visible={sheet}
+        value={f}
+        onChange={setF}
+        onClose={() => setSheet(false)}
+        onMore={() => {
+          setSheet(false);
+          props.onFilters();
+        }}
+        total={spots.length}
+        nearWhat={x.exact ? 'you' : near ? x.town : null}
+      />
     </View>
   );
 }
@@ -248,7 +348,7 @@ function Thumb({ judged: { card } }: { judged: ReturnType<typeof useExplore>['it
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  top: { gap: space.xs, padding: space.md, paddingBottom: space.sm },
+  top: { zIndex: 5, gap: space.xs, padding: space.md, paddingBottom: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   bottom: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 3 },
   card: {

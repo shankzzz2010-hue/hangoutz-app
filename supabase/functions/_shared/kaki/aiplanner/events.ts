@@ -7,6 +7,7 @@
  * Checked 2026-12-23: the open data on data.gov.sg has past arts events and statistics, no list of
  * coming events, so nothing from there is used.
  */
+import { ACTIVITY_BY_KEY } from '../activities.ts';
 import { areaSearch } from './areas.ts';
 import { resolvePoint, type Geocoder } from './resolve.ts';
 import type { Candidate, Provenance, Slot } from './types.ts';
@@ -53,6 +54,10 @@ export function eventMatches(row: { title: string; category: string }, slot: Slo
   const asked = wordsOf(slot.venue ?? slot.query ?? slot.title ?? '').filter((w) => !ANY.test(w));
   const own = [...wordsOf(row.title), ...wordsOf(row.category)];
   if (!asked.length) return needsEvent(slot);
+  // "Run" is something to do, not the Woodlands New Year Run: only a name says which event (ADR-082).
+  const a = slot.activity ? ACTIVITY_BY_KEY.get(slot.activity) : null;
+  if (a && !asksForEvent(slot) && new RegExp(`^(?:${a.words})$`).test(asked.join(' ')))
+    return false;
   return asked.every((w) => own.some((o) => o === w || o === `${w}s` || `${o}s` === w));
 }
 

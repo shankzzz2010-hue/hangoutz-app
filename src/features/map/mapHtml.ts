@@ -82,6 +82,7 @@ export type ToMap =
 export type FromMap =
   | { type: 'pin'; id: string }
   | { type: 'drop'; lat: number; lng: number }
+  | { type: 'blank' }
   | { type: 'view'; zoom: number; box: MapBox }
   | { type: 'ready' };
 
@@ -89,7 +90,8 @@ export type FromMap =
 export const PIN_EXTRAS = `
 .pin.small{width:12px;height:12px;margin:8px;border-width:1.5px;box-shadow:none;font-size:0}
 .pin.small::after{display:none}
-.pin{box-sizing:border-box}
+.pin{box-sizing:border-box;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 14px rgba(227,20,31,.6)}
+.pin.sel{transform:none!important;box-shadow:0 0 0 4px rgba(227,20,31,.45),0 0 18px rgba(227,20,31,.9)!important}
 .pin.own{box-shadow:0 1px 6px rgba(0,0,0,.4)}
 .pin.person{width:34px;height:34px;margin:-3px;border-radius:17px;background:${palette.ink}!important;
  border:3px solid;font-size:14px;box-shadow:0 0 14px currentColor}
@@ -101,6 +103,7 @@ export const PIN_EXTRAS = `
 .tag.person{background:${palette.ink};border:1.5px solid}
 .tag b{display:block;font-weight:700;font-size:10.5px}
 .tag.tip{background:${palette.goldSoft};color:${palette.goldText};max-width:150px;z-index:2}
+.tag.best{background:linear-gradient(100deg,${palette.goldSoft},#fff);box-shadow:0 0 0 1.5px ${palette.gold},0 2px 10px rgba(0,0,0,.35)}
 .tag.sel{background:${palette.white};color:${palette.ink};max-width:170px;z-index:3}
 .tag.sel b{color:${palette.goldText}}
 .tag.midname.up{bottom:44px}

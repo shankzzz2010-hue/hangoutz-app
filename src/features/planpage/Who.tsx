@@ -4,7 +4,8 @@ import { Avatar, ChipGroup, PillButton, Text, TextField, UserPlus, X } from '@/c
 import { useFriends, useGroups } from '@/lib/queries';
 import { space, useTheme } from '@/theme';
 
-import { isTown, useDraft } from './draftStore';
+import { useDraft } from './draftStore';
+import { PlaceField } from './WhereField';
 
 export function Remove({
   label,
@@ -61,12 +62,12 @@ export function Who({
         />
       ) : null}
       {own ? (
-        <TextField
+        <PlaceField
           label="You’re coming from (optional)"
           value={from}
-          onChangeText={(v) => ask({ from: v, fromTouched: true })}
-          maxLength={60}
-          placeholder="Town, MRT station or postal code"
+          onChange={(v) => ask({ from: v, fromTouched: true })}
+          placeholder="Address, postal code or station"
+          exact
         />
       ) : null}
       {others.map((o, i) => {
@@ -97,16 +98,13 @@ export function Who({
               </View>
             )}
             <View style={styles.what}>
-              <TextField
+              <PlaceField
+                exact
                 label="Coming from (optional)"
-                accessibilityLabel={`${o.name.trim() || `Friend ${i + 1}`}, town or MRT station`}
+                accessibilityLabel={`${o.name.trim() || `Friend ${i + 1}`}, coming from`}
                 value={o.area}
-                onChangeText={(area) => set(i, { area })}
-                maxLength={40}
-                placeholder="Town or MRT station"
-                {...(o.area.trim() && !isTown(o.area) && o.area.trim().length > 2
-                  ? { error: 'A town or station is enough' }
-                  : {})}
+                onChange={(area) => set(i, { area })}
+                placeholder="Address, postal code or station"
               />
             </View>
             <Remove
@@ -140,8 +138,8 @@ export function Who({
         />
       ) : null}
       <Text variant="caption" tone="secondary">
-        Friends on Hangoutz need nothing more: we go by the hearts they share with you. Towns are
-        used for this plan only, then forgotten, and the AI never sees them.
+        Friends on Hangoutz need nothing more: we go by the hearts they share with you. Where people
+        set off from is used for this plan only, then forgotten, and the AI never sees it.
       </Text>
     </View>
   );

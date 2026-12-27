@@ -31,6 +31,8 @@ export type KeptPlan = {
   begins: string | null;
   /** Empty until places were picked. */
   stops: KeptStop[];
+  /** Until then: the ids liked for each activity, in its order. An id says nothing by itself. */
+  likes?: string[][];
 };
 export const MAX_KEPT = 10;
 /** A plan for a day long gone is no use to anyone. */

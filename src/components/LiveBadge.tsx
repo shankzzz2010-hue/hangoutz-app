@@ -43,7 +43,7 @@ export function LiveBadge({ label = 'Live', glowing = false }: Props) {
     <View
       accessible
       accessibilityRole="text"
-      accessibilityLabel={`${label}: updating in real time`}
+      accessibilityLabel={label}
       style={[styles.badge, glowing && glow]}
     >
       <View style={styles.dotWrap}>
