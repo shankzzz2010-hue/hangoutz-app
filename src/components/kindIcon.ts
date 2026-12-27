@@ -1,0 +1,150 @@
+import {
+  Beef,
+  Bike,
+  Bird,
+  BookOpen,
+  Bowling,
+  Brush,
+  CakeSlice,
+  Camera,
+  Castle,
+  Church,
+  Clapperboard,
+  Coffee,
+  Croissant,
+  CupSoda,
+  Dices,
+  Disc3,
+  Donut,
+  Drama,
+  Dumbbell,
+  FerrisWheel,
+  Fish,
+  Flower2,
+  Footprints,
+  Frame,
+  Gem,
+  Goal,
+  Guitar,
+  Hammer,
+  IceCreamCone,
+  Joystick,
+  KeyRound,
+  LandPlot,
+  Landmark,
+  Leaf,
+  Library,
+  MicVocal,
+  Mountain,
+  Music,
+  PawPrint,
+  Pizza,
+  RectangleGoggles,
+  Sailboat,
+  Salad,
+  Sandwich,
+  Shirt,
+  ShoppingBag,
+  Soup,
+  Store,
+  Swords,
+  Target,
+  Telescope,
+  ToyBrick,
+  TreePalm,
+  Trees,
+  Trophy,
+  Utensils,
+  UtensilsCrossed,
+  Volleyball,
+  WavesLadder,
+  type LucideIcon,
+} from './icons';
+
+/** Food, moving, making and playing, being outside: four calm colours, not ten loud ones. */
+const EAT = '#D9822B';
+const MOVE = '#E3141F';
+const MAKE = '#A78BFA';
+const GREEN = '#58B26E';
+const BLUE = '#4C9BE8';
+const GOLD = '#E0B354';
+
+/** First that fits wins, so the exact thing comes before the shelf it sits on. */
+const RULES: readonly (readonly [RegExp, LucideIcon, string])[] = [
+  [/karaoke|\bktv\b/, MicVocal, MAKE],
+  [/bubble_tea|smoothie|juice|\btea_room|teahouse/, CupSoda, EAT],
+  [/pizza|italian/, Pizza, EAT],
+  [/sushi|seafood|fish_and/, Fish, EAT],
+  [/ramen|noodle|soup|hotpot|hot_pot|vietnamese|dim_sum/, Soup, EAT],
+  [/donut|bagel/, Donut, EAT],
+  [/bakery|patisserie/, Croissant, EAT],
+  [/ice_cream|gelato|frozen_yogurt/, IceCreamCone, EAT],
+  [/dessert|cake|candy|chocolat|macaron|sweets/, CakeSlice, EAT],
+  [/burger|sandwich|fast_food/, Sandwich, EAT],
+  [/steak|korean|barbecue|bar_and_grill|chicken|meat/, Beef, EAT],
+  [/vegetarian|vegan|salad|health_food/, Salad, EAT],
+  [/animalcafe|cat_cafe/, PawPrint, EAT],
+  [/roaster|coffee|\bcafe\b/, Coffee, EAT],
+  [/hawker|food_court/, UtensilsCrossed, EAT],
+  [/restaurant|rarefood|eatery|bistro|cookclass|cooking/, Utensils, EAT],
+  [/climb|bounce|thrill/, Mountain, MOVE],
+  [/fight|grappling|boxing|martial|muay|fencing|taekwondo/, Swords, MOVE],
+  [/targets|archery|shooting|paintball|lasertag|laser_tag/, Target, MOVE],
+  [/bowling|minigolf|billiard/, Bowling, MOVE],
+  [/golf|driving_range/, LandPlot, MOVE],
+  [/yoga|pilates|reformer|bathhouse|\bspa\b|day_spa|wellness/, Flower2, MAKE],
+  [/skate|cycl|bike|racing|kart/, Bike, MOVE],
+  [/swimming|\bpool\b/, WavesLadder, BLUE],
+  [/\bwater\b|water_sport|kayak|diving|surf|sail|marina/, Sailboat, BLUE],
+  [/stadium|soccer|football|track|sport_field/, Goal, MOVE],
+  [/court|badminton|tennis|basketball|volleyball/, Volleyball, MOVE],
+  [/horse|dog_park|\bpet/, PawPrint, GREEN],
+  [/gym|crossfit|strength|circuit|fitness|boot_camp/, Dumbbell, MOVE],
+  [/escape/, KeyRound, MAKE],
+  [/\bvr\b/, RectangleGoggles, MAKE],
+  [/arcade|gaming|video_game/, Joystick, MAKE],
+  [/tabletop|board_game/, Dices, MAKE],
+  [/collect|toy|hobby|comic/, ToyBrick, MAKE],
+  [/vinyl|record/, Disc3, MAKE],
+  [/instrument/, Guitar, MAKE],
+  [/dance|music|jazz/, Music, MAKE],
+  [/cinema|movie|film/, Clapperboard, GOLD],
+  [/comedy|stage|theat|performing/, Drama, GOLD],
+  [/filmcam|photo/, Camera, MAKE],
+  [/gallery|art_museum/, Frame, GOLD],
+  [/pottery|artjam|paint|art_school/, Brush, MAKE],
+  [/maker|craft|workshop/, Hammer, MAKE],
+  [/indiebooks|bookstore|study/, BookOpen, GOLD],
+  [/library/, Library, GOLD],
+  [/vintage|cloth|fashion|second_hand|shoe/, Shirt, MAKE],
+  [/jewel|gift|florist|souvenir/, Gem, MAKE],
+  [/market/, Store, EAT],
+  [/worship|temple|church|mosque/, Church, GOLD],
+  [/stars|observatory/, Telescope, BLUE],
+  [/kids_play|playground|playcenter|amusement|attraction|zoo|aquarium/, FerrisWheel, GOLD],
+  [/landmark/, Castle, GOLD],
+  [/museum|historic|monument|heritage/, Landmark, GOLD],
+  [/coast|beach|island/, TreePalm, BLUE],
+  [/reserve|wildlife/, Bird, GREEN],
+  [/trail|walk/, Footprints, GREEN],
+  [/garden|allotment|therapeutic|farm/, Leaf, GREEN],
+  [/park|outdoor|nature/, Trees, GREEN],
+  [/mall|shop|store/, ShoppingBag, MAKE],
+  [/sport/, Trophy, MOVE],
+];
+
+/**
+ * The picture for a place with no photo (ADR-084): an icon of exactly what it is, from its niche,
+ * its own kind, then the open data's kinds, in that order. Null when none of them says.
+ */
+export function kindIcon(
+  ...of: readonly (string | null | undefined | readonly string[])[]
+): { icon: LucideIcon; hue: string } | null {
+  for (const x of of) {
+    const words = typeof x === 'string' ? x : x?.join(' ');
+    if (!words) continue;
+    const hit = RULES.find(([re]) => re.test(words));
+    if (hit) return { icon: hit[1], hue: hit[2] };
+  }
+  return null;
+}

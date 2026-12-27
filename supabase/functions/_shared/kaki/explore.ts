@@ -36,7 +36,10 @@ const BUDGET_INCLUDES: Record<BudgetFilter, readonly CostBand[]> = {
 };
 
 /** The "What are you into?" tiles, in order, with their short labels. */
-export const EXPLORE_TOPICS: readonly { key: CategoryKey; label: string }[] = [
+export type TopicKey = Exclude<CategoryKey, 'environment'>;
+/** The planet and giving back are one topic (founder, 2026-12-28): a clean-up is both. */
+export const topicOf = (t: CategoryKey): TopicKey => (t === 'environment' ? 'social_impact' : t);
+export const EXPLORE_TOPICS: readonly { key: TopicKey; label: string }[] = [
   { key: 'music_performance', label: 'Music' },
   { key: 'food', label: 'Food & Drink' },
   { key: 'sports_fitness', label: 'Sports' },
@@ -44,9 +47,8 @@ export const EXPLORE_TOPICS: readonly { key: CategoryKey; label: string }[] = [
   { key: 'arts_culture', label: 'Arts' },
   { key: 'community', label: 'Community' },
   { key: 'outdoors', label: 'Outdoors' },
-  { key: 'environment', label: 'The Planet' },
   { key: 'education', label: 'Learning' },
-  { key: 'social_impact', label: 'Giving Back' },
+  { key: 'social_impact', label: 'Giving Back & Planet' },
 ];
 
 /** Which topic a place belongs to, from its kind. Malls and shopping have none. */
@@ -190,7 +192,7 @@ export function matchesExplore(
   ignoreTopics = false,
 ): boolean {
   if (f.type !== 'all' && e.kind !== f.type) return false;
-  if (!ignoreTopics && f.topics.length > 0 && (!e.topic || !f.topics.includes(e.topic)))
+  if (!ignoreTopics && f.topics.length > 0 && (!e.topic || !f.topics.includes(topicOf(e.topic))))
     return false;
   if (f.weather && e.weather !== f.weather) return false;
   if (f.budget && (!e.costBand || !BUDGET_INCLUDES[f.budget].includes(e.costBand))) return false;

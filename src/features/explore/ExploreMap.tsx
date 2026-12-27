@@ -1,19 +1,21 @@
 import { EXPLORE_TOPICS, type ExploreFilters } from '@kaki/shared';
 import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import {
   ChevronRight,
   ChipGroup,
-  LayoutGrid,
+  KindArt,
+  kindIcon,
   PillButton,
   PressableScale,
   SlidersHorizontal,
   Text,
   X,
 } from '@/components';
+import { useNav } from '@/components/navScroll';
 import { LiveMap, type LiveSpot } from '@/features/map/LiveMap';
 import { formatDistance } from '@/features/places/nearMe';
 import { backend, type LocationHit, type Place } from '@/lib/backend';
@@ -37,10 +39,13 @@ const PAD = { top: 56, right: 48, bottom: 180, left: 32 };
  */
 export function ExploreMap(props: {
   x: ReturnType<typeof useExplore>;
-  title: string;
   filters: ExploreFilters;
   filtersOn: number;
   doing: string | null;
+  /** Discover, For you, New and the rest: the same tabs as the list. */
+  views: readonly { key: string; label: string }[];
+  view: string;
+  onView: (v: string) => void;
   onTopics: (t: ExploreFilters['topics']) => void;
   onDoing: (key: string | null) => void;
   onFilters: () => void;
@@ -85,6 +90,7 @@ export function ExploreMap(props: {
     return [...ours, ...also.filter((j) => !had.has(j.card.key))];
   }, [ours, also]);
   const narrowed = countOf(f);
+  const on = props.filtersOn + narrowed;
   const { today, near, friends, hearts } = x;
   const items = useMemo(() => {
     const kept = narrowed ? all.filter((j) => passes(j, f, { today, near, friends, hearts })) : all;
@@ -163,32 +169,65 @@ export function ExploreMap(props: {
     () => (narrowed ? spots : spots.slice(0, ours.length)),
     [spots, ours.length, narrowed],
   );
+  // Escape, or tapping Explore again, closes the map too.
+  const close = useEffectEvent(props.onClose);
+  useEffect(() => {
+    const had = useNav.getState().toTop;
+    useNav.setState({ toTop: () => (close(), true) });
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    if (Platform.OS === 'web') window.addEventListener('keydown', key);
+    return () => {
+      useNav.setState({ toTop: had });
+      if (Platform.OS === 'web') window.removeEventListener('keydown', key);
+    };
+  }, []);
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.background }]}>
       <View style={styles.top}>
         <View style={styles.row}>
-          <Text variant="h2" accessibilityRole="header" style={styles.flex} numberOfLines={1}>
-            {props.title}
-          </Text>
-          <PillButton
-            size="sm"
-            variant="ghost"
-            iconLeft={SlidersHorizontal}
-            label={
-              props.filtersOn + narrowed ? `Filters · ${props.filtersOn + narrowed}` : 'Filters'
-            }
-            onPress={() => setSheet(true)}
-          />
-          <PillButton
-            size="sm"
-            variant="ink"
-            iconLeft={LayoutGrid}
-            label="List"
-            accessibilityLabel="Back to the list"
+          <PressableScale
             onPress={props.onClose}
-          />
+            accessibilityRole="button"
+            accessibilityLabel="Close the map"
+            style={[
+              styles.round,
+              { backgroundColor: theme.colors.raised, borderColor: theme.colors.line },
+            ]}
+          >
+            <X size={22} color={theme.colors.onBackground} />
+          </PressableScale>
+          <View style={styles.search}>
+            <MapSearch items={all} onGo={go} />
+          </View>
+          <PressableScale
+            onPress={() => setSheet(true)}
+            accessibilityRole="button"
+            accessibilityLabel={on ? `Filters, ${on} on` : 'Filters'}
+            style={[
+              styles.round,
+              {
+                backgroundColor: theme.colors.raised,
+                borderColor: on ? palette.signal : theme.colors.line,
+              },
+            ]}
+          >
+            <SlidersHorizontal size={20} color={theme.colors.onBackground} />
+            {on ? (
+              <View style={styles.count}>
+                <Text variant="caption" tone="white">
+                  {String(on)}
+                </Text>
+              </View>
+            ) : null}
+          </PressableScale>
         </View>
-        <MapSearch items={all} onGo={go} />
+        <ChipGroup
+          options={props.views.map((v) => ({ value: v.key, label: v.label }))}
+          selected={[props.view]}
+          multiple={false}
+          onChange={(v) => props.onView(v[0] ?? 'home')}
+          accessibilityLabel="Which places"
+        />
         <ChipGroup
           options={EXPLORE_TOPICS.map((t) => ({ value: t.key, label: t.label }))}
           selected={filters.topics}
@@ -317,6 +356,11 @@ export function ExploreMap(props: {
           props.onFilters();
         }}
         total={spots.length}
+        views={props.views}
+        view={props.view}
+        onView={props.onView}
+        topics={filters.topics}
+        onTopics={props.onTopics}
         nearWhat={x.exact ? 'you' : near ? x.town : null}
       />
     </View>
@@ -326,13 +370,13 @@ export function ExploreMap(props: {
 function Thumb({ judged: { card } }: { judged: ReturnType<typeof useExplore>['items'][number] }) {
   const { item } = card;
   const look = topicLook(card.topic);
+  const art = kindIcon(card.niche?.key, card.placeKind, card.kinds) ?? { icon: look.icon, hue: look.tint[0] }; // prettier-ignore
   const photo =
     item.kind === 'place'
       ? (item.place.photoThumbUrl ?? item.place.photoUrl)
       : (item.listing.imageThumbUrl ?? item.listing.imageUrl);
   return (
-    <View style={[styles.thumb, { backgroundColor: look.tint[0] }]}>
-      <look.icon size={24} color="rgba(255,255,255,0.9)" />
+    <KindArt {...art} size={24} style={styles.thumb}>
       {photo ? (
         <Image
           source={photo}
@@ -342,13 +386,34 @@ function Thumb({ judged: { card } }: { judged: ReturnType<typeof useExplore>['it
           accessibilityLabel=""
         />
       ) : null}
-    </View>
+    </KindArt>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   top: { zIndex: 5, gap: space.xs, padding: space.md, paddingBottom: space.sm },
+  search: { flex: 1, minWidth: 0, zIndex: 20 },
+  round: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  count: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: palette.signalText,
+  },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   bottom: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 3 },
   card: {

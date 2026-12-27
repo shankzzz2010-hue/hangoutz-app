@@ -1,10 +1,19 @@
 import type { aiPlanner } from '@kaki/shared';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Check, Heart, MapPin, PillButton, PressableScale, RatingPill, Text } from '@/components';
+import {
+  Check,
+  Heart,
+  KindArt,
+  kindIcon,
+  MapPin,
+  PillButton,
+  PressableScale,
+  RatingPill,
+  Text,
+} from '@/components';
 import { lift, surfaceStyle } from '@/components/glass';
 import { openMap } from '@/features/map/openMap';
 import { palette, radius, space, useTheme } from '@/theme';
@@ -25,9 +34,9 @@ export const openPhotos = (c: aiPlanner.Candidate) =>
 /** The place's own photo, or its colour and icon. */
 export function PlaceArt({ c, height }: { c: aiPlanner.Candidate; height: number }) {
   const [broken, setBroken] = useState(false);
-  const Icon = STOP_ICON[c.category];
+  const art = kindIcon(c.tags) ?? { icon: STOP_ICON[c.category], hue: stopWash(c.category)[0] };
   return (
-    <LinearGradient colors={stopWash(c.category)} style={[styles.art, { height }]}>
+    <KindArt {...art} size={Math.min(32, height / 2.6)} style={{ height }}>
       {c.photoUrl && !broken ? (
         <Image
           source={c.photoUrl}
@@ -38,10 +47,8 @@ export function PlaceArt({ c, height }: { c: aiPlanner.Candidate; height: number
           accessible={false}
           accessibilityLabel=""
         />
-      ) : (
-        <Icon size={Math.min(40, height / 2)} color="rgba(255,255,255,0.9)" strokeWidth={1.5} />
-      )}
-    </LinearGradient>
+      ) : null}
+    </KindArt>
   );
 }
 
@@ -208,7 +215,6 @@ export function FinalRow({
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0, gap: 2 },
   grow: { flexGrow: 1 },
-  art: { alignItems: 'center', justifyContent: 'center' },
   card: { flexGrow: 1, borderRadius: radius.card, borderWidth: 2, overflow: 'hidden' },
   body: { padding: space.sm, paddingBottom: 0, gap: 2 },
   photos: { alignSelf: 'flex-start', margin: space.xs },

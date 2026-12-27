@@ -2,87 +2,61 @@ import {
   customInterestSchema,
   interestByKey,
   interestLabel,
-  linkedInterests,
+  interestsInTopic,
   MAX_CUSTOM_INTERESTS,
   MAX_INTERESTS,
   namedInterest,
   searchInterests,
+  topicLabel,
   type AgeBand,
+  type TopicKey,
 } from '@kaki/shared';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { PageContainer, PillButton, SearchBar, Text } from '@/components';
 import { Check, Plus } from '@/components/icons';
-import { palette, radius, space, useReducedMotion, useTheme } from '@/theme';
+import { palette, radius, space, useTheme } from '@/theme';
 
 import { interestImage, interestLook, OWN_LOOK } from './interestLook';
-import {
-  firstTiles,
-  isOwn,
-  moreTiles,
-  OWN,
-  ownText,
-  putFirst,
-  slideIn,
-  tileColumns,
-} from './tileGrid';
 
 const GAP = space.sm;
 const LABEL = 40;
 
 type Props = {
+  /** The Explore topic being asked about. */
+  topic: TopicKey;
   selected: string[];
   /** Interests typed in the person's own words. */
   custom: string[];
   onChange: (selected: string[], custom: string[]) => void;
   band: AgeBand | null;
-  /** Said under the tiles, next to the Continue button. */
+  /** Said under the tiles, next to the button. */
   onNote: (note: string) => void;
 };
 
 /**
- * "What do you like doing?" Photo tiles to pick from. Picking one slides in a few related ones in
- * the row below it; the search bar finds any interest, and adds what is not in the list.
+ * Everything there is to like in one topic, to tap on or off. Nothing moves under a finger. The
+ * search bar looks through every topic, and adds what is not in the list.
  */
-export function InterestTiles({ selected, custom, onChange, band, onNote }: Props) {
+export function InterestTiles({ topic, selected, custom, onChange, band, onNote }: Props) {
   const { colors } = useTheme();
-  const reduced = useReducedMotion();
-  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
-  const view = useRef({ y: 0, height: 0 });
   const [width, setWidth] = useState(0);
-  const [order, setOrder] = useState<string[] | null>(null);
-  const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set());
   const [query, setQuery] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const cols = tileColumns(width);
+  const cols = width < 480 ? 3 : width < 680 ? 4 : width < 860 ? 5 : 6;
   const size = width ? Math.floor((width - GAP * (cols - 1)) / cols) : 0;
   const picked = new Set([...selected, ...custom.map((c) => OWN + c)]);
-  const count = picked.size;
   const q = query.trim();
-  const found = q ? searchInterests(q, band).slice(0, cols * 6) : [];
+  const found = q ? searchInterests(q, band).slice(0, cols * 6) : interestsInTopic(topic, band);
   const known = q ? namedInterest(q, band) : null;
   const already = custom.some((c) => c.toLowerCase() === q.toLowerCase());
-  const tiles = q ? found.map((i) => i.key) : (order ?? []);
+  const tiles = [...(q ? [] : custom.map((c) => OWN + c)), ...found.map((i) => i.key)];
 
-  function onWidth(next: number) {
-    setWidth(next);
-    setOrder((o) => o ?? firstTiles([...picked], tileColumns(next), band));
-  }
-
-  function toggle(id: string, index: number) {
+  function toggle(id: string) {
     if (picked.has(id)) {
       onNote(`${labelOf(id)} removed`);
       return isOwn(id)
@@ -95,55 +69,22 @@ export function InterestTiles({ selected, custom, onChange, band, onNote }: Prop
             custom,
           );
     }
-    if (count >= MAX_INTERESTS)
+    if (picked.size >= MAX_INTERESTS)
       return onNote(`${MAX_INTERESTS} is the most. Tap one to remove it.`);
+    onNote(`${labelOf(id)} added`);
     if (isOwn(id)) onChange(selected, [...custom, ownText(id)]);
     else onChange([...selected, id], custom);
-    if (q) {
-      setOrder((o) => putFirst(o ?? [], id, cols, band));
-      return onNote(`${labelOf(id)} added`);
-    }
-    const next = slideIn(order ?? [], id, cols, band);
-    setOrder(next.order);
-    setFresh(new Set(next.added));
-    onNote(
-      next.added.length ? `More like ${labelOf(id)}: ${next.added.map(labelOf).join(', ')}` : '',
-    );
-    // Bring the first new row into view when it would land below the fold.
-    const row = Math.floor(index / cols) + 1;
-    const bottom = (row + 1) * (size + LABEL + GAP) + space.md;
-    if (next.added.length && bottom > view.current.y + view.current.height)
-      setTimeout(
-        () => scroller.current?.scrollTo({ y: bottom - view.current.height, animated: !reduced }),
-        60,
-      );
   }
 
   function addOwn() {
     const parsed = customInterestSchema.safeParse(q);
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? 'Try other words');
-    if (count >= MAX_INTERESTS || custom.length >= MAX_CUSTOM_INTERESTS)
+    if (picked.size >= MAX_INTERESTS || custom.length >= MAX_CUSTOM_INTERESTS)
       return setError('That is the most you can add. Remove one first.');
     onChange(selected, [...custom, parsed.data]);
-    setOrder((o) => putFirst(o ?? [], OWN + parsed.data, cols, band));
-    const near = linkedInterests(parsed.data, band);
-    onNote(
-      near.length
-        ? `${parsed.data} added, next to ${near.map((i) => i.label).join(', ')}`
-        : `${parsed.data} added. We will look for places with those words.`,
-    );
+    onNote(`${parsed.data} added. We will look for places with those words.`);
     setQuery('');
-    scroller.current?.scrollTo({ y: 0, animated: false });
   }
-
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
-    view.current = { y: contentOffset.y, height: layoutMeasurement.height };
-    if (!q && order && layoutMeasurement.height + contentOffset.y > contentSize.height - 500) {
-      const next = moreTiles(order, cols * 3, cols, band);
-      if (next.length > order.length) setOrder(next);
-    }
-  };
 
   return (
     <View style={styles.fill}>
@@ -154,10 +95,10 @@ export function InterestTiles({ selected, custom, onChange, band, onNote }: Prop
             setQuery(t);
             setError(null);
           }}
-          placeholder="Search, or type anything you like"
+          placeholder="Search all, or type anything you like"
           label="Search interests, or type your own"
           onSubmit={() => {
-            if (known && !picked.has(known.key)) toggle(known.key, 0);
+            if (known && !picked.has(known.key)) toggle(known.key);
             else if (q && !known && !already) addOwn();
           }}
         />
@@ -176,31 +117,23 @@ export function InterestTiles({ selected, custom, onChange, band, onNote }: Prop
           </Text>
         ) : null}
       </PageContainer>
-      <ScrollView
-        ref={scroller}
-        onScroll={onScroll}
-        onLayout={(e) => {
-          view.current.height = e.nativeEvent.layout.height;
-        }}
-        scrollEventThrottle={100}
-        keyboardShouldPersistTaps="handled"
-      >
+      {/* A new topic starts at its top. */}
+      <ScrollView key={topic} keyboardShouldPersistTaps="handled">
         <PageContainer style={styles.page}>
           <View
-            onLayout={(e) => onWidth(Math.floor(e.nativeEvent.layout.width))}
+            onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}
             style={styles.grid}
             role="group"
-            aria-label={q ? `Interests matching ${q}` : 'Interests'}
+            aria-label={q ? `Interests matching ${q}` : topicLabel(topic)}
           >
             {size
-              ? tiles.map((id, i) => (
+              ? tiles.map((id) => (
                   <Tile
                     key={id}
                     id={id}
                     size={size}
                     on={picked.has(id)}
-                    slide={!q && !reduced && fresh.has(id)}
-                    onPress={() => toggle(id, i)}
+                    onPress={() => toggle(id)}
                   />
                 ))
               : null}
@@ -218,40 +151,34 @@ export function InterestTiles({ selected, custom, onChange, band, onNote }: Prop
   );
 }
 
+/** An interest someone typed, in the same list as the keys. */
+const OWN = 'own:';
+const isOwn = (id: string) => id.startsWith(OWN);
+const ownText = (id: string) => id.slice(OWN.length);
 const labelOf = (id: string) => (isOwn(id) ? ownText(id) : interestLabel(id));
 
 function Tile({
   id,
   size,
   on,
-  slide,
   onPress,
 }: {
   id: string;
   size: number;
   on: boolean;
-  slide: boolean;
   onPress: () => void;
 }) {
   const interest = isOwn(id) ? undefined : interestByKey(id);
   const look = interest ? interestLook(interest) : OWN_LOOK;
   const url = interest ? interestImage(interest) : null;
   const [broken, setBroken] = useState(false);
-  const p = useSharedValue(slide ? 0 : 1);
-  useEffect(() => {
-    if (slide) p.set(withTiming(1, { duration: 260 }));
-  }, [p, slide]);
-  const moving = useAnimatedStyle(() => ({
-    opacity: p.get(),
-    transform: [{ translateY: (1 - p.get()) * -24 }],
-  }));
   const label = labelOf(id);
   const a11y =
     Platform.OS === 'web'
       ? { role: 'checkbox' as const, 'aria-checked': on }
       : { accessibilityRole: 'checkbox' as const, accessibilityState: { checked: on } };
   return (
-    <Animated.View style={[{ width: size }, moving]}>
+    <View style={{ width: size }}>
       <Pressable
         {...a11y}
         accessibilityLabel={label}
@@ -293,7 +220,7 @@ function Tile({
           {label}
         </Text>
       </Pressable>
-    </Animated.View>
+    </View>
   );
 }
 

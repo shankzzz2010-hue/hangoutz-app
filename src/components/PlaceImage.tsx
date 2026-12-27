@@ -1,16 +1,17 @@
 import type { PlaceCategory } from '@kaki/shared';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { palette } from '@/theme';
 
 import { CATEGORY_ICON, CATEGORY_TINT } from './categoryIcon';
+import { KindArt } from './KindArt';
+import { kindIcon } from './kindIcon';
 import { Text } from './primitives/Text';
 
 /**
- * A place's photo, or (until one is uploaded) a tile in its topic's colour with its icon.
+ * A place's photo, or (until one is uploaded) a drawing of what it is.
  * A representative photo (the kind of place, not this exact one) is always labelled as such,
  * so nothing looks like a photo of a venue that it is not (ADR-046).
  */
@@ -25,6 +26,7 @@ export function PlaceImage({
     photoThumbUrl?: string | null;
     photoRepresentative?: boolean;
     category: PlaceCategory;
+    kind?: string | null;
   };
   style?: StyleProp<ViewStyle>;
   iconSize?: number;
@@ -62,16 +64,11 @@ export function PlaceImage({
       </View>
     );
   }
-  const Icon = CATEGORY_ICON[place.category];
-  return (
-    <LinearGradient
-      colors={CATEGORY_TINT[place.category] ?? CATEGORY_TINT.other}
-      style={[styles.tile, style]}
-      accessible={false}
-    >
-      <Icon size={iconSize} color={palette.white} strokeWidth={1.5} />
-    </LinearGradient>
-  );
+  const art = kindIcon(place.kind) ?? {
+    icon: CATEGORY_ICON[place.category],
+    hue: (CATEGORY_TINT[place.category] ?? CATEGORY_TINT.other)[0],
+  };
+  return <KindArt {...art} size={iconSize} style={style} />;
 }
 
 /**
@@ -89,7 +86,6 @@ export function RepresentativeLabel({ style }: { style?: StyleProp<ViewStyle> })
 }
 
 const styles = StyleSheet.create({
-  tile: { alignItems: 'center', justifyContent: 'center' },
   frame: { overflow: 'hidden', backgroundColor: palette.paper2 },
   corner: { position: 'absolute', left: 8, bottom: 8 },
   label: {

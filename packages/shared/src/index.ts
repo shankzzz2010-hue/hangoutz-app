@@ -19,6 +19,7 @@ export * from './csv.ts';
 export * from './onemap.ts';
 export * from './interests.ts';
 export * from './interestPicks.ts';
+export * from './interestTopics.ts';
 export * from './opportunities.ts';
 export * from './sampleListings.ts';
 export * from './admin.ts';

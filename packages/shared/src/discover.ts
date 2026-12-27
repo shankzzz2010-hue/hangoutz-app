@@ -110,7 +110,7 @@ export type RatingSignal = { average: number; people: number };
 export type DiscoverContext = {
   today: string;
   /** Card key to the interest it matches, in words, and how surely (1 to 3). */
-  because: ReadonlyMap<string, { words: string; strength: number }>;
+  because: ReadonlyMap<string, { words: string; strength: number; direct: boolean }>;
   /** Kinds of place they hearted, with one of the names; and kinds they turned down. */
   likedKinds: ReadonlyMap<string, { count: number; name: string }>;
   dislikedKinds: ReadonlyMap<string, number>;
@@ -350,7 +350,9 @@ export function judge<T extends DiscoverCard>(c: T, ctx: DiscoverContext): Judge
     .flatMap((k) => (parts[k] ? [parts[k]!] : []))
     .sort((a, b) => b.score - a.score);
   const reason = match
-    ? `Because you like ${match.words}`
+    ? match.direct
+      ? `Because you like ${match.words}`
+      : `Related to ${match.words}, which you like`
     : friends.length
       ? names(friends)
       : like

@@ -90,11 +90,19 @@ export default function Explore() {
   const { go } = useLocalSearchParams<{ go?: string }>();
   const searchBox = useRef<ComponentRef<typeof TextInput>>(null);
   const [onMap, setOnMap] = useState(false);
+  const [filters, setFilters] = useState<ExploreFilters>(EMPTY_EXPLORE_FILTERS);
   const [went, setWent] = useState<string | undefined>(undefined);
   if (go !== went) {
     setWent(go);
     if (go === 'friends' || go === 'near') setView(go);
     if (go === 'map') setOnMap(true);
+    // Explore tapped again while on the map.
+    if (go === 'search') setOnMap(false);
+    if (go === 'indoor' || go === 'outdoor') {
+      setOnMap(false);
+      setView('you');
+      setFilters({ ...EMPTY_EXPLORE_FILTERS, weather: go });
+    }
   }
   const { ref: scroller, y: scrolled, onScroll: noteScroll } = useNavScroll();
   const under = useTabBarSpace();
@@ -107,7 +115,6 @@ export default function Explore() {
     router.setParams({ go: undefined });
   }, [go, scroller]);
   const [doing, setDoing] = useState<string | null>(null);
-  const [filters, setFilters] = useState<ExploreFilters>(EMPTY_EXPLORE_FILTERS);
   const [sheet, setSheet] = useState(false);
   const [count, setCount] = useState(PAGE);
   const [width, setWidth] = useState(0);
@@ -149,6 +156,16 @@ export default function Explore() {
     setCount(PAGE);
     if (patch.topics) setDoing(null);
     setFilters((f) => ({ ...f, ...patch }));
+  };
+  // Choosing a topic leaves the front page for good: taking it off again shows everything, here.
+  const setTopics = (topics: ExploreFilters['topics']) => {
+    if (view === 'home') setView('you');
+    set({ topics });
+  };
+  const show = (v: View_) => {
+    if (v === 'home') set({ topics: [] });
+    setCount(PAGE);
+    setView(v);
   };
   const sheetCount = sheetFilterCount(filters) + Number(filters.type !== 'all');
   const narrowed = sheetCount > 0 || filters.topics.length > 0;
@@ -340,22 +357,14 @@ export default function Explore() {
               </Text>
             </PressableScale>
           </View>
-          {searching ? null : (
-            <Tabs
-              value={view}
-              onChange={(t) => {
-                setCount(PAGE);
-                setView(t);
-              }}
-            />
-          )}
+          {searching ? null : <Tabs value={view} onChange={show} />}
           {layered ? (
-            <TopicPosters onPick={(key) => set({ topics: [key] })} />
+            <TopicPosters onPick={(key) => setTopics([key])} />
           ) : (
             <ChipGroup
               options={EXPLORE_TOPICS.map((t) => ({ value: t.key, label: t.label }))}
               selected={filters.topics}
-              onChange={(topics) => set({ topics })}
+              onChange={setTopics}
               accessibilityLabel="Categories"
             />
           )}
@@ -502,8 +511,11 @@ export default function Explore() {
                 ))}
               </FadeUp>
             ) : null}
-            {layered && !x.pending ? <FilmsRow /> : null}
-            {!x.pending && !x.error && width > 0 && (layered || items.length < FIND_AFTER)
+            {/* Once a page: between the cards when there are enough of them, otherwise here. */}
+            {!x.pending &&
+            !x.error &&
+            width > 0 &&
+            (layered || !blocks.some((b) => b.key === 'find'))
               ? found
               : null}
             {!layered && !wheeled && count < x.items.length ? (
@@ -521,17 +533,13 @@ export default function Explore() {
       {onMap ? (
         <ExploreMap
           x={x}
-          title={
-            searching
-              ? `“${filters.query.trim()}”`
-              : view === 'home'
-                ? 'On the map'
-                : (VIEWS.find((v) => v.key === view)?.label ?? 'On the map')
-          }
           filters={filters}
           filtersOn={sheetCount}
           doing={doing}
-          onTopics={(topics) => set({ topics })}
+          onTopics={setTopics}
+          views={VIEWS}
+          view={view}
+          onView={(v) => show(v as View_)}
           onDoing={setDoing}
           onFilters={() => setSheet(true)}
           onOpen={open}

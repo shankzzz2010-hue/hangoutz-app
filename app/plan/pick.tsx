@@ -2,7 +2,14 @@ import { aiPlanner, needLabel } from '@kaki/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -29,6 +36,7 @@ import {
 } from '@/components';
 import { glassStyle } from '@/components/glass';
 import { errorMessage } from '@/components/QueryState';
+import { FilmPoster } from '@/features/explore/FilmPoster';
 import { FLOATING_SPACE } from '@/features/nav/FloatingTabs';
 import { WithTabs } from '@/features/nav/WithTabs';
 import { isTown, lookUp, useDraft } from '@/features/planpage/draftStore';
@@ -792,18 +800,39 @@ function Films(props: {
       <Text variant="overline" tone="secondary">
         Which film?
       </Text>
-      <ChipGroup
-        options={[
-          { value: '', label: 'Decide later' },
-          ...films.map((f) => ({ value: f.title, label: f.title })),
-        ]}
-        selected={[props.value ?? '']}
-        multiple={false}
-        accessibilityLabel="Which film"
-        onChange={(v) => props.onChange(v[0] || null)}
-      />
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator
+        contentContainerStyle={styles.films}
+        role="radiogroup"
+        aria-label="Which film"
+      >
+        {films.map((f) => {
+          const on = props.value === f.title;
+          return (
+            <PressableScale
+              key={f.title}
+              // Tapped again, it is not decided yet.
+              onPress={() => props.onChange(on ? null : f.title)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              aria-checked={on}
+              accessibilityLabel={f.title}
+              style={styles.film}
+            >
+              <View style={[styles.poster, on && { borderColor: palette.signal }]}>
+                <FilmPoster title={f.title} poster={f.poster ?? null} width={104} />
+              </View>
+              <Text variant="caption" numberOfLines={2}>
+                {f.title}
+              </Text>
+            </PressableScale>
+          );
+        })}
+      </ScrollView>
       <Text variant="caption" tone="secondary">
-        Listed on Showfind. Check the time on the cinema’s site.
+        {props.value ? '' : 'Not sure yet? Leave it. '}Listings and posters from Showfind. Check the
+        time on the cinema’s site.
       </Text>
     </View>
   );
@@ -877,6 +906,9 @@ function Round(props: {
 }
 
 const styles = StyleSheet.create({
+  films: { gap: space.sm, paddingBottom: space.xs },
+  film: { width: 110, gap: 4 },
+  poster: { borderWidth: 3, borderColor: 'transparent', borderRadius: 14, overflow: 'hidden' },
   fill: { flex: 1 },
   page: { gap: space.md, width: '100%', alignSelf: 'center' },
   narrow: { maxWidth: 520 },

@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
-  AiPill,
   ArrowRight,
   Avatar,
   CalendarPlus,
@@ -17,6 +16,7 @@ import {
   PressableScale,
   Screen,
   Sparkles,
+  Sweep,
   Text,
   UserPlus,
   Users,
@@ -62,7 +62,7 @@ export default function Home() {
   const first = profile?.displayName.split(' ')[0] ?? '';
 
   return (
-    <Screen bleed barTitle="Home" alive>
+    <Screen bleed barTitle="Home">
       <PageContainer style={styles.page}>
         <View>
           <Text variant="h2" tone="secondary">
@@ -84,7 +84,6 @@ export default function Home() {
             <Text variant="h2" accessibilityRole="header">
               Let’s plan your day
             </Text>
-            <AiPill />
           </View>
           <View style={styles.doors}>
             <Describe />
@@ -135,6 +134,7 @@ function Describe() {
       accessibilityRole="button"
       style={[heroSurface, styles.door]}
     >
+      <Sweep />
       <View style={styles.doorIcon}>
         <Pencil size={24} color={palette.white} />
       </View>

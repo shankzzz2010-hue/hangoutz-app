@@ -8,13 +8,14 @@ import {
   type FriendSummary,
 } from '@kaki/shared';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
   FriendStack,
   HeartButton,
+  KindArt,
+  kindIcon,
   PressableScale,
   LiveBadge,
   RatingPill,
@@ -28,7 +29,6 @@ import { listingEntry } from '@/lib/backend/exploreEntries';
 import { palette, radius, space, useTheme } from '@/theme';
 
 import { worthLine } from './discoverCards';
-import { Doodle } from './Doodle';
 import { topicLook } from './topicStyle';
 import type { ExploreJudged } from './useExplore';
 
@@ -117,7 +117,7 @@ export function ExploreCard(props: Props) {
   const worth = worthLine(card, shared);
   // The reason may already name them: then their faces are enough.
   const named = friends.some((f) => reason?.includes(f.displayName.split(' ')[0] ?? f.displayName));
-  const Icon = look.icon;
+  const art = kindIcon(card.niche?.key, card.placeKind, card.kinds) ?? { icon: look.icon, hue: look.tint[0] }; // prettier-ignore
 
   const onToday = item.kind === 'event' && !!card.startsOn && card.startsOn <= today && (card.endsOn ?? card.startsOn) >= today; // prettier-ignore
   const marked = labels.length > 0 || onToday;
@@ -126,7 +126,10 @@ export function ExploreCard(props: Props) {
     <View style={src ? styles.labels : styles.inline}>
       {onToday ? <LiveBadge label="On today" /> : null}
       {labels.map((l) => (
-        <View key={l.key} style={[styles.label, l.key === 'new' && styles.fresh]}>
+        <View
+          key={l.key}
+          style={[styles.label, !src && styles.plainLabel, l.key === 'new' && styles.fresh]}
+        >
           <Text variant="caption" tone="white" style={styles.bold}>
             {l.label}
           </Text>
@@ -144,10 +147,7 @@ export function ExploreCard(props: Props) {
         accessibilityHint={item.kind === 'place' ? 'Opens the place' : 'Opens the event'}
         style={styles.open}
       >
-        <LinearGradient
-          colors={look.tint}
-          style={{ height: src ? imageHeight : Math.round(imageHeight * 0.72) }}
-        >
+        <View style={{ height: src ? imageHeight : Math.round(imageHeight * 0.86) }}>
           {src ? (
             <Image
               source={src}
@@ -159,29 +159,18 @@ export function ExploreCard(props: Props) {
               onError={() => setFailures({ src: photo ?? null, n: n + 1 })}
             />
           ) : (
-            <>
-              <View style={styles.doodle} pointerEvents="none">
-                <Doodle topic={card.topic ?? 'arts_culture'} wide />
-              </View>
-              <View style={styles.bandRow}>
-                <Icon size={18} color="#FFFFFF" strokeWidth={2} />
-                <Text
-                  variant="caption"
-                  tone="white"
-                  numberOfLines={1}
-                  style={[styles.bold, styles.grow]}
-                >
-                  {bandLabel}
-                </Text>
-              </View>
-            </>
+            <KindArt icon={art.icon} hue={art.hue} size={32} style={styles.art}>
+              <Text variant="caption" tone="white" numberOfLines={1} style={styles.band}>
+                {bandLabel}
+              </Text>
+            </KindArt>
           )}
           {src && similar ? <RepresentativeLabel style={styles.similar} /> : null}
           {src && marked ? chips : null}
           {props.rating ? (
             <RatingPill value={props.rating} from="by people on Hangoutz" style={styles.rated} />
           ) : null}
-        </LinearGradient>
+        </View>
         <View style={styles.body}>
           {reason && reason !== bandLabel ? (
             <Text variant="caption" tone="accent" numberOfLines={2} style={styles.bold}>
@@ -242,18 +231,9 @@ export function ExploreCard(props: Props) {
 const styles = StyleSheet.create({
   card: { borderRadius: radius.card, overflow: 'hidden' },
   open: { flexGrow: 1 },
-  /** Faint and off to one side: there is no photo, and the drawing does not pretend to be one. */
-  doodle: { ...StyleSheet.absoluteFill, opacity: 0.32 },
-  bandRow: {
-    position: 'absolute',
-    left: space.sm,
-    right: space.sm,
-    bottom: space.xs,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.xs,
-  },
-  grow: { flex: 1 },
+  /** Room for the name of what it is, under the drawing. */
+  art: { ...StyleSheet.absoluteFill, paddingBottom: 20 },
+  band: { position: 'absolute', left: space.sm, right: space.sm, bottom: space.xs },
   inline: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginVertical: 2 },
   similar: { position: 'absolute', left: space.xs, bottom: space.xs },
   labels: {
@@ -273,7 +253,8 @@ const styles = StyleSheet.create({
   },
   body: { padding: space.sm, gap: 3 },
   title: { lineHeight: 21 },
-  fresh: { backgroundColor: palette.violetDeep },
+  plainLabel: { backgroundColor: palette.ink3 },
+  fresh: { backgroundColor: palette.signalDeep },
   rated: { position: 'absolute', right: space.xs, bottom: space.xs },
   bold: { fontWeight: '700' },
   actions: {

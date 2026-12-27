@@ -22,7 +22,7 @@ export const palette = {
   canvas: '#6F6C68',
   /** Light-mode screen background (behind cards). */
   canvasLight: '#FAF9F6',
-  canvasDark: '#0D0C0B',
+  canvasDark: '#000000',
   signal: '#E3141F',
   signalDeep: '#A50D16',
   signalGlow: 'rgba(227,20,31,0.55)',

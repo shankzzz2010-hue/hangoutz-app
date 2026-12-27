@@ -1,15 +1,16 @@
 import { aiPlanner } from '@kaki/shared';
 import { useQuery } from '@tanstack/react-query';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Film, PressableScale, Text } from '@/components';
+import { PressableScale, Text } from '@/components';
 import { useDraft } from '@/features/planpage/draftStore';
 import { backend } from '@/lib/backend';
 import { useNow } from '@/lib/useNow';
 import { openExternalUrl } from '@/lib/share';
-import { radius, space } from '@/theme';
+import { space } from '@/theme';
+
+import { FilmPoster } from './FilmPoster';
 
 /** "In cinemas now" (ADR-073): tap a film to plan a day with it. Nothing shows when we cannot say. */
 export function FilmsRow({ query = '' }: { query?: string }) {
@@ -42,17 +43,13 @@ export function FilmsRow({ query = '' }: { query?: string }) {
             }}
             style={styles.card}
           >
-            <LinearGradient colors={['#C9141E', '#3A0508']} style={styles.fill}>
-              <Film size={20} color="rgba(255,255,255,0.85)" />
-              <View>
-                <Text variant="bodyStrong" tone="white" numberOfLines={3}>
-                  {f.title}
-                </Text>
-                <Text variant="caption" tone="white">
-                  {f.minutes ? `${f.minutes} min` : 'Plan with it'}
-                </Text>
-              </View>
-            </LinearGradient>
+            <FilmPoster title={f.title} poster={f.poster ?? null} width={132} />
+            <Text variant="bodyStrong" numberOfLines={2}>
+              {f.title}
+            </Text>
+            <Text variant="caption" tone="secondary">
+              {f.minutes ? `${f.minutes} min` : 'Plan with it'}
+            </Text>
           </PressableScale>
         ))}
       </ScrollView>
@@ -62,7 +59,7 @@ export function FilmsRow({ query = '' }: { query?: string }) {
         accessibilityRole="link"
         onPress={() => openExternalUrl(q.data!.sourceUrl)}
       >
-        Listed on Showfind. Tap a film to plan a day with it.
+        Listings and posters from Showfind. Tap a film to plan a day with it.
       </Text>
     </View>
   );
@@ -71,6 +68,5 @@ export function FilmsRow({ query = '' }: { query?: string }) {
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
   row: { gap: space.sm, paddingBottom: space.xs },
-  card: { width: 150, height: 170, borderRadius: radius.card, overflow: 'hidden' },
-  fill: { flex: 1, padding: space.sm, justifyContent: 'space-between' },
+  card: { width: 132, gap: 4 },
 });

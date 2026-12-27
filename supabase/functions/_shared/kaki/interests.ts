@@ -51,8 +51,9 @@ let byKey = new Map(current.map((i) => [i.key, i]));
 export function setInterestCatalogue(rows: readonly Interest[]): void {
   if (!rows.length) return;
   const got = new Set(rows.map((r) => r.key));
-  current = rows;
-  byKey = new Map([...INTERESTS.filter((i) => !got.has(i.key)), ...rows].map((i) => [i.key, i]));
+  // One the app knows and the database does not have yet is still offered.
+  current = [...rows, ...INTERESTS.filter((i) => !got.has(i.key))];
+  byKey = new Map(current.map((i) => [i.key, i]));
 }
 export const interestCatalogue = (): readonly Interest[] => current;
 

@@ -52,6 +52,8 @@ async function contentSecurityPolicy(indexHtml, supabaseUrl, pictures = '') {
       'https://*.gstatic.com',
       'https://*.ggpht.com',
       'https://*.googleusercontent.com',
+      // Film posters, shown from the listing they are on.
+      'https://www.showfind.app',
     ],
     // blob: and data: are the photo a person just picked, read before it is uploaded.
     'connect-src': [

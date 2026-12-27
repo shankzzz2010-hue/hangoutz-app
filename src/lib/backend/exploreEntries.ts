@@ -19,7 +19,7 @@ import {
 
 import type { Backend, ExploreItem, ExplorePage, Listing, Place } from './types';
 
-const TOPIC_KEYS = new Set<string>(EXPLORE_TOPICS.map((t) => t.key));
+const TOPIC_KEYS = new Set<string>([...EXPLORE_TOPICS.map((t) => t.key), 'environment']);
 
 /** A timestamp's date in Singapore, YYYY-MM-DD. */
 export function sgDate(iso: string | Date): string {

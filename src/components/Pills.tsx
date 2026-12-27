@@ -11,7 +11,7 @@ import Animated, {
 
 import { palette, radius, useReducedMotion, useTheme } from '@/theme';
 
-import { Sparkles, Star } from './icons';
+import { Star } from './icons';
 import { Text } from './primitives/Text';
 
 /**
@@ -37,18 +37,6 @@ export function RatingPill({
       <Star size={11} color={palette.goldOnDark} fill={palette.goldOnDark} />
       <Text variant="caption" tone="white" style={styles.bold}>
         {value.toFixed(1)}
-      </Text>
-    </View>
-  );
-}
-
-/** What the planner made. Nothing else wears it. */
-export function AiPill({ label = 'AI', style }: { label?: string; style?: StyleProp<ViewStyle> }) {
-  return (
-    <View style={[styles.pill, styles.ai, style]}>
-      <Sparkles size={11} color={palette.goldOnDark} />
-      <Text variant="caption" tone="white" style={styles.bold}>
-        {label}
       </Text>
     </View>
   );
@@ -93,6 +81,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   dark: { backgroundColor: 'rgba(15,13,12,0.80)', borderColor: 'rgba(240,199,102,0.34)' },
-  ai: { backgroundColor: palette.violetDeep, borderColor: 'rgba(196,167,255,0.42)' },
   bold: { fontWeight: '700' },
 });

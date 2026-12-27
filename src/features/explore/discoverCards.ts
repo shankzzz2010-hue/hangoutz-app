@@ -3,7 +3,10 @@ import {
   aiPlanner,
   interestLabel,
   interestPicks,
+  interestMatch,
   interestStrength,
+  interestTopics,
+  topicOf,
   interestWords,
   isCommon,
   isOuting,
@@ -26,7 +29,7 @@ import type { ExploreItem, Listing, Place, PlaceSignal, Profile } from '@/lib/ba
 
 export type ExploreCardData = DiscoverCard & { item: ExploreItem };
 
-const TOPICS = new Set<string>(EXPLORE_TOPICS.map((t) => t.key));
+const TOPICS = new Set<string>([...EXPLORE_TOPICS.map((t) => t.key), 'environment']);
 export const keyOf = (i: ExploreItem) =>
   i.kind === 'place' ? `place:${i.place.id}` : `event:${i.listing.id}`;
 
@@ -128,6 +131,8 @@ export function exploreCards(
   return out.filter((c) => !isOver(c, today));
 }
 
+type Because = { words: string; strength: number; direct: boolean; rank: number };
+
 export type Chosen = {
   profile: Pick<Profile, 'interests' | 'customInterests'> | null;
   hearts: ReadonlySet<string>;
@@ -165,19 +170,25 @@ export function exploreContext(
   const keys = you.profile?.interests ?? [];
   const typed = you.profile?.customInterests ?? [];
   const items = cards.map(asPick);
-  const because = new Map<string, { words: string; strength: number }>();
-  const note = (id: string, words: string, strength: number) => {
-    if (strength > (because.get(id)?.strength ?? 0)) because.set(id, { words, strength });
+  // One card can answer several interests: the thing itself first, then one chosen in its own topic.
+  const because = new Map<string, Because>();
+  const note = (id: string, b: Because) => {
+    if (b.rank > (because.get(id)?.rank ?? -1)) because.set(id, b);
   };
+  const topicNow = new Map(cards.map((c) => [c.key, c.topic ? topicOf(c.topic) : null]));
   for (const k of keys) {
     const about = items.flatMap((i) => {
-      const strength = interestStrength(k, i);
-      return strength ? [{ i, strength }] : [];
+      const m = interestMatch(k, i);
+      return m.strength ? [{ i, m }] : [];
     });
     // An everyday place is a reason only for an interest that has little better.
-    const worth = about.filter((x) => !x.i.everyday).length >= 3;
-    for (const { i, strength } of about)
-      if (!worth || !i.everyday) note(i.id, interestWords(k), strength);
+    const worth = about.filter((x) => x.m.direct && !x.i.everyday).length >= 3;
+    const topics = interestTopics(k);
+    for (const { i, m } of about) {
+      const t = topicNow.get(i.id);
+      const rank = Number(m.direct) * 8 + Number(!!t && topics.includes(t)) * 4 + m.strength;
+      if (!worth || !i.everyday) note(i.id, { ...m, words: interestWords(k), rank });
+    }
   }
   const likedKinds = new Map<string, { count: number; name: string }>();
   const dislikedKinds = new Map<string, number>();
@@ -207,10 +218,13 @@ export function exploreContext(
     { limit: 12, rotate: Number(today.replaceAll('-', '')) || 0 },
   );
   for (const p of picks)
-    because.set(p.item.id, {
-      words: p.typed ? p.because : interestWords(p.because),
-      strength: Math.max(1, p.strength),
-    });
+    if (p.typed || p.direct || !because.get(p.item.id)?.direct)
+      because.set(p.item.id, {
+        words: p.typed ? p.because : interestWords(p.because),
+        strength: Math.max(1, p.strength),
+        direct: p.direct,
+        rank: 9,
+      });
   return {
     ctx: {
       today,

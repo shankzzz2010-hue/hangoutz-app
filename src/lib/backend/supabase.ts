@@ -842,13 +842,13 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
         );
         return rows.filter(aiPlanner.stillThere).map(openToPlace);
       },
-      async openOfKinds(kinds) {
+      async openOfKinds(kinds, limit = 1000) {
         const rows = await openRows((q) =>
           q
             .overlaps('kinds', [...kinds])
             .order('confidence', { ascending: false })
             .order('id')
-            .limit(1000),
+            .limit(limit),
         );
         return rows.filter(aiPlanner.stillThere).map(openToPlace);
       },

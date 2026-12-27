@@ -21,6 +21,7 @@ const FILES = [
   'hours.ts',
   'interestList.ts',
   'interestPicks.ts',
+  'interestTopics.ts',
   'interests.ts',
   'mrtStations.ts',
   'onemap.ts',

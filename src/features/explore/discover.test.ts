@@ -211,7 +211,7 @@ describe('the front page (ADR-071)', () => {
       (j) => j.reason === 'Because you like the gym' || /gym/i.test(j.reason ?? ''),
     );
     expect(gym.length).toBeGreaterThanOrEqual(6);
-    expect(gym.every((j) => (j.card.niche?.cool ?? 0) >= 2)).toBe(true);
+    expect(gym.filter((j) => (j.card.niche?.cool ?? 0) < 2).map((j) => j.card.name)).toEqual([]);
     expect(you!.items.some((j) => /fitness corner/i.test(j.card.name))).toBe(false);
   });
   it('credits no other guide', async () => {

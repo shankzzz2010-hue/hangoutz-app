@@ -64,7 +64,7 @@ out="$( { echo "begin; select tests.as_owner(); select tests.activate_samples(2)
   insert into hearts (user_id, place_id) select id, tests.place(1) from profiles where username = 'export_probe';";
   sed "s/REPLACE_WITH_USERNAME/export_probe/" "$ROOT/supabase/scripts/export-user-data.sql";
   echo "rollback;"; } | "${PSQL[@]}" -t -A 2>&1)" || { echo "$out"; echo "FAIL export-user-data.sql"; exit 1; }
-echo "$out" | grep -q '"username": "export_probe"' && echo "$out" | grep -q '"hearts": \[' || {
+grep -q '"username": "export_probe"' <<<"$out" && grep -q '"hearts": \[' <<<"$out" || {
   echo "$out"; echo "FAIL export-user-data.sql output"; exit 1; }
 echo "ok   export-user-data.sql"
 echo "All database tests passed: $pass checks"

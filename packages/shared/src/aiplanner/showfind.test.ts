@@ -25,6 +25,11 @@ const AT_1310 = session('2026-12-26T05:10:00.000Z', '1:10 pm');
 const times = (html: string) => programme(html, PAGE, DATE)?.flatMap((f) => f.times) ?? null;
 
 describe('a session counts only when film, cinema and date all match', () => {
+  it('takes a poster only from Showfind’s own posters folder', () => {
+    const with_ = (img: string) => programme(page(film('Dune', '').replace('<h3>', `${img}<h3>`)), PAGE, DATE)?.[0]?.poster; // prettier-ignore
+    expect(with_('<img src="/posters/mov_01ab.jpg">')).toBe('https://www.showfind.app/posters/mov_01ab.jpg'); // prettier-ignore
+    expect(with_('<img src="https://evil.example/x.jpg">')).toBeNull();
+  });
   it('reads every film, its other name, its length and its times', () => {
     const rows =
       film('Avengers: Doomsday', AT_1310, 'Marvel Studios&#x27; Avengers: Doomsday', '150–151 min') + film('Dune', ''); // prettier-ignore
@@ -33,8 +38,9 @@ describe('a session counts only when film, cinema and date all match', () => {
         names: ['Avengers: Doomsday', "Marvel Studios' Avengers: Doomsday"],
         minutes: 151,
         times: ['13:10'],
+        poster: null,
       },
-      { names: ['Dune'], minutes: 150, times: [] },
+      { names: ['Dune'], minutes: 150, times: [], poster: null },
     ]);
   });
   it('refuses a page for another cinema, another day, or no day', () => {
@@ -52,7 +58,7 @@ describe('a session counts only when film, cinema and date all match', () => {
     ['a time with no stamp', '<a aria-label="Any, 26 December 2026, 1:10 pm, Hall 1">1:10 pm</a>'],
   ])('refuses %s', (_, s) => expect(times(page(film('Any', s)))).toEqual([]));
   it('takes a film only when it is certain which one', () => {
-    const f = (...names: string[]) => ({ names, minutes: null, times: [] });
+    const f = (...names: string[]) => ({ names, minutes: null, times: [], poster: null });
     const on = [f('Avengers: Doomsday', "Marvel Studios' Avengers: Doomsday"), f('Zero A. D.')];
     expect(filmIn(on, 'Avengers Doomsday')).toBe(on[0]);
     expect(filmIn(on, 'avengers')).toBe(on[0]);

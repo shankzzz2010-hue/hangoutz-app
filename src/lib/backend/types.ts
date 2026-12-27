@@ -933,7 +933,7 @@ export interface Backend {
     /** The open data inside one square of the map, surest first (at most 1,000). */
     openIn(box: { south: number; west: number; north: number; east: number }): Promise<Place[]>;
     /** All of some kinds of venue across Singapore, surest first (at most 1,000). */
-    openOfKinds(kinds: readonly string[]): Promise<Place[]>;
+    openOfKinds(kinds: readonly string[], limit?: number): Promise<Place[]>;
     /** Every photo of a place, primary first (place_images; falls back to the place photo). */
     photos(placeId: string): Promise<PlacePhoto[]>;
     /** Which of a place's photos are mine. */

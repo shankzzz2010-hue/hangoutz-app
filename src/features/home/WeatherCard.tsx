@@ -1,29 +1,14 @@
 import { aiPlanner } from '@kaki/shared';
-import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import {
-  Cloud,
-  CloudLightning,
-  CloudRain,
-  CloudSun,
-  Skeleton,
-  Sun,
-  SurfaceContext,
-  Text,
-  type LucideIcon,
-} from '@/components';
+import { Skeleton, SurfaceContext, Sweep, Text } from '@/components';
+import { lift, surfaceStyle } from '@/components/glass';
 import { useWeek } from '@/lib/queries';
 import { palette, radius, space, useTheme } from '@/theme';
 
-export const SKY: Record<aiPlanner.Sky, { icon: LucideIcon; label: string }> = {
-  storm: { icon: CloudLightning, label: 'Storms' },
-  rain: { icon: CloudRain, label: 'Rain' },
-  cloud: { icon: Cloud, label: 'Cloudy' },
-  part: { icon: CloudSun, label: 'Some sun' },
-  sun: { icon: Sun, label: 'Fair' },
-};
-const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+import { dayName, SKY } from './sky';
+import { WeatherSheet } from './WeatherSheet';
 
 /** One plain line about today: what to do with it, only from what the forecast says. */
 export function todayLine(d: aiPlanner.DayWeather): string {
@@ -37,27 +22,36 @@ export function todayLine(d: aiPlanner.DayWeather): string {
 }
 
 /**
- * The weather beside "Describe your day" (ADR-077): today by its parts, then the next days. Tap a
- * day and the plan starts on it. From data.gov.sg (NEA), and it says so.
+ * The weather beside "Describe your day" (ADR-077): today by its parts, then the next days. Tap
+ * it anywhere for the whole forecast, or a day for that day. From data.gov.sg (NEA), and it says so.
  */
 export function WeatherCard() {
   const theme = useTheme();
   const week = useWeek();
+  const [open, setOpen] = useState<string | null>(null);
   const days = week.data ?? [];
   const today = days[0];
   if (!week.isPending && !today) return null;
   const sg = aiPlanner.sgDateOf(new Date(week.dataUpdatedAt || 0));
-  const start = (date: string) => router.push({ pathname: '/plan/ai', params: { date } });
 
   return (
     <SurfaceContext value={theme.dark ? 'dark' : 'light'}>
       <View
-        style={[
-          styles.card,
-          { backgroundColor: theme.colors.raised, borderColor: theme.colors.line },
-        ]}
+        {...lift}
+        // Taps land on the button under the words, or on a day.
+        pointerEvents="box-none"
+        style={[surfaceStyle(theme.dark), styles.card]}
       >
-        <View style={styles.head}>
+        {theme.dark ? <Sweep corner /> : null}
+        {today ? (
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setOpen(today.date)}
+            accessibilityRole="button"
+            accessibilityLabel="Weather: see the whole forecast"
+          />
+        ) : null}
+        <View style={styles.head} pointerEvents="none">
           <Text variant="h3" accessibilityRole="header" style={styles.flex}>
             Weather
           </Text>
@@ -67,9 +61,11 @@ export function WeatherCard() {
         </View>
         {today ? (
           <>
-            <Text tone="secondary">{today.date === sg ? todayLine(today) : today.text}</Text>
+            <Text tone="secondary" style={styles.still}>
+              {today.date === sg ? todayLine(today) : today.text}
+            </Text>
             {today.parts.length ? (
-              <View style={styles.parts}>
+              <View style={styles.parts} pointerEvents="none">
                 {today.parts.map((p) => {
                   const Icon = SKY[p.sky].icon;
                   return (
@@ -96,16 +92,16 @@ export function WeatherCard() {
                 })}
               </View>
             ) : null}
-            <View style={styles.days}>
+            <View style={styles.days} pointerEvents="box-none">
               {days.map((d) => {
                 const Icon = SKY[d.sky].icon;
-                const name = d.date === sg ? 'Today' : WEEKDAY[aiPlanner.weekday(d.date)]!;
+                const name = dayName(d.date, sg);
                 return (
                   <Pressable
                     key={d.date}
-                    onPress={() => start(d.date)}
+                    onPress={() => setOpen(d.date)}
                     accessibilityRole="button"
-                    accessibilityLabel={`${name}: ${d.text}${d.high != null ? `, up to ${d.high} degrees` : ''}. Plan this day`}
+                    accessibilityLabel={`${name}: ${d.text}${d.high != null ? `, up to ${d.high} degrees` : ''}`}
                     style={({ pressed }) => [
                       styles.day,
                       { borderColor: theme.colors.line },
@@ -125,8 +121,8 @@ export function WeatherCard() {
                 );
               })}
             </View>
-            <Text variant="caption" tone="secondary">
-              Tap a day to plan it.
+            <Text variant="caption" tone="secondary" style={styles.still}>
+              Tap a day to see it and plan it.
             </Text>
           </>
         ) : (
@@ -137,6 +133,7 @@ export function WeatherCard() {
           </View>
         )}
       </View>
+      <WeatherSheet days={days} today={sg} date={open} onDate={setOpen} />
     </SurfaceContext>
   );
 }
@@ -148,7 +145,6 @@ const styles = StyleSheet.create({
     minHeight: 292,
     gap: space.sm,
     padding: space.lg,
-    borderWidth: 1,
     borderRadius: radius.card,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
@@ -174,6 +170,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.sm,
   },
+  still: { pointerEvents: 'none' },
   num: { fontVariant: ['tabular-nums'] },
   pressed: { opacity: 0.7 },
   wait: { gap: space.sm },

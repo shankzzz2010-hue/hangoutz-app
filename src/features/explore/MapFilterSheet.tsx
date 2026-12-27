@@ -1,4 +1,4 @@
-import { aiPlanner, needLabel } from '@kaki/shared';
+import { aiPlanner, EXPLORE_TOPICS, needLabel, type ExploreFilters } from '@kaki/shared';
 import { StyleSheet, View } from 'react-native';
 
 import { BottomSheet, ChipGroup, PillButton, Text } from '@/components';
@@ -26,6 +26,11 @@ export function MapFilterSheet(props: {
   /** Filters that live with the list too: type, weather, budget. */
   onMore: () => void;
   total: number;
+  views: readonly { key: string; label: string }[];
+  view: string;
+  onView: (v: string) => void;
+  topics: ExploreFilters['topics'];
+  onTopics: (t: ExploreFilters['topics']) => void;
   /** "you" or their town, when we know where to measure from. */
   nearWhat: string | null;
 }) {
@@ -63,6 +68,25 @@ export function MapFilterSheet(props: {
           ) : null}
           <PillButton label="Budget, weather, events" variant="ghost" onPress={props.onMore} />
         </View>
+        <Section title="Show me">
+          <ChipGroup
+            options={props.views.map((v) => ({ value: v.key, label: v.label }))}
+            selected={[props.view]}
+            multiple={false}
+            wrap
+            accessibilityLabel="Show me"
+            onChange={(v) => props.onView(v[0] ?? 'home')}
+          />
+        </Section>
+        <Section title="Topics">
+          <ChipGroup
+            options={EXPLORE_TOPICS.map((t) => ({ value: t.key, label: t.label }))}
+            selected={props.topics as (typeof EXPLORE_TOPICS)[number]['key'][]}
+            wrap
+            accessibilityLabel="Topics"
+            onChange={props.onTopics}
+          />
+        </Section>
         <Section title="Quick picks">
           <ChipGroup
             options={EXTRAS}

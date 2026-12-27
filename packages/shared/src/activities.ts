@@ -713,7 +713,65 @@ const BY_WORDS = ACTIVITIES.map((a) => ({
   re: new RegExp(`^(?:${a.words})$`),
   label: PLAIN(a.label),
 }));
-const BY_INTEREST = new Map(ACTIVITIES.flatMap((a) => a.i.map((k) => [k, a] as const)));
+/** Newer interests, by the activity that comes closest. Only a proof of its own makes one exact. */
+const ALSO_MEANS: Readonly<Record<string, string>> = {
+  live_music: 'rock_indie hip_hop electronic_music big_concerts music_festivals mandopop jpop',
+  theatre: 'choir traditional_performance',
+  play_music: 'guitar piano drums music_production',
+  dance: 'ballet',
+  eating_out:
+    'korean_food japanese_food chinese_food malay_food indian_food thai_food vietnamese_food italian_food western_food seafood hotpot buffets vegetarian halal_food fine_dining',
+  tea: 'matcha',
+  desserts: 'ice_cream chocolate',
+  basketball: 'netball hockey',
+  football: 'rugby',
+  watch_sport: 'cricket',
+  volleyball: 'softball',
+  golf: 'golf',
+  pickleball: 'padel',
+  running: 'athletics triathlon',
+  trampolines: 'gymnastics',
+  strength: 'crossfit calisthenics',
+  dance_fitness: 'pole_aerial',
+  yoga: 'meditation',
+  martial_arts: 'taekwondo',
+  dogs: 'horse_riding',
+  targets: 'airsoft',
+  skating: 'snow_sports',
+  watersports: 'surfing',
+  beach: 'camping tide_pools',
+  gardens: 'flowers',
+  walks: 'long_walks',
+  kids: 'playgrounds family_days',
+  board_games: 'puzzles quiz_nights',
+  models: 'drones_rc',
+  anime: 'manga cosplay',
+  arcades: 'claw_machines',
+  racing: 'cars',
+  aquarium: 'fish_keeping',
+  zines: 'stationery',
+  art: 'digital_art',
+  galleries: 'graphic_design',
+  murals: 'sculpture',
+  crafts: 'flower_arranging printmaking glass_resin woodworking',
+  movies: 'filmmaking',
+  yarn: 'fashion_design',
+  heritage: 'history',
+  katong: 'peranakan',
+  science: 'science_maths ai_robotics',
+  stargazing: 'space_astronomy',
+  talks: 'economics philosophy first_aid',
+  careers: 'investing',
+  festivals: 'cultural_festivals',
+  meet_people: 'club_activities youth_groups',
+  volunteering:
+    'recycling climate_action tree_planting fundraising inclusion migrant_support youth_projects repair',
+};
+const BY_INTEREST = new Map(
+  ACTIVITIES.flatMap((a) =>
+    [...a.i, ...(ALSO_MEANS[a.key]?.split(' ') ?? [])].map((k) => [k, a] as const),
+  ),
+);
 export const activityForInterest = (key: string): Activity | null => BY_INTEREST.get(key) ?? null;
 export const ACTIVITY_BY_KEY: ReadonlyMap<string, Activity> = new Map(
   ACTIVITIES.map((a) => [a.key, a]),

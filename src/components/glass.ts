@@ -24,13 +24,13 @@ export function glassStyle(dark: boolean): ViewStyle {
 /** Cards and rows on the page: a fine border, light from above, a soft shadow below. */
 export function surfaceStyle(dark: boolean): ViewStyle {
   return {
-    backgroundColor: dark ? palette.ink2 : palette.white,
+    backgroundColor: dark ? '#131212' : palette.white,
     borderWidth: 1,
     borderColor: dark ? 'rgba(255,240,232,0.11)' : palette.lineLight,
     ...css(
       dark
         ? {
-            backgroundImage: 'linear-gradient(165deg, #262120 0%, #1B1817 46%, #161413 100%)',
+            backgroundImage: 'linear-gradient(165deg, #1B1A1A 0%, #121111 50%, #0D0C0C 100%)',
             boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.07), 0 10px 28px rgba(0,0,0,0.32)',
           }
         : {
@@ -47,16 +47,10 @@ export const redGlow: ViewStyle = css({
   boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22), 0 6px 20px rgba(227,20,31,0.34)',
 });
 
-/** The one big way in: ink warmed by red from below, with a breath of violet at the far corner. */
+/** The one big way in: near black, with the red sweep (Sweep.tsx) drawn over it. */
 export const heroSurface: ViewStyle = {
-  backgroundColor: palette.ink2,
-  borderWidth: 1,
-  borderColor: 'rgba(255,120,110,0.28)',
-  ...css({
-    backgroundImage:
-      'radial-gradient(120% 90% at 100% 0%, rgba(124,58,237,0.20) 0%, rgba(124,58,237,0) 55%), radial-gradient(130% 110% at 0% 100%, rgba(227,20,31,0.42) 0%, rgba(227,20,31,0) 62%), linear-gradient(160deg, #241E1D 0%, #141211 100%)',
-    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.10), 0 16px 44px rgba(165,13,22,0.22)',
-  }),
+  ...surfaceStyle(true),
+  backgroundColor: '#0F0E0E',
 };
 
 /** Lifts a little under a mouse. The movement is in webStyles, which also honours Reduce Motion. */

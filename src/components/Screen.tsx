@@ -12,7 +12,6 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { layout, useTheme } from '@/theme';
 
-import { Ambient } from './Ambient';
 import { CollapsingBar } from './CollapsingBar';
 import { useNavScroll, useTabBarSpace } from './navScroll';
 import { PAGE_MAX_WIDTH } from './PageContainer';
@@ -28,8 +27,6 @@ type Props = {
   bleed?: boolean;
   /** On a tab's main page: the title that stays, small, once the big one has scrolled away. */
   barTitle?: string;
-  /** The light in the corners moves, very slowly. Home only. */
-  alive?: boolean;
 };
 
 /** SafeArea + canvas background + 20px padding. Every screen starts here. */
@@ -40,7 +37,6 @@ export function Screen({
   contentStyle,
   bleed,
   barTitle,
-  alive = false,
 }: Props) {
   const theme = useTheme();
   const main = useRef<ComponentRef<typeof View>>(null);
@@ -101,7 +97,6 @@ export function Screen({
         edges={edges}
         style={[styles.fill, { backgroundColor: theme.colors.background }]}
       >
-        <Ambient alive={alive} />
         <View ref={main} role="main" tabIndex={-1} style={[styles.fill, styles.noOutline]}>
           {content}
           {barTitle && scroll ? <CollapsingBar title={barTitle} y={scrolled} /> : null}

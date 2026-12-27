@@ -99,7 +99,13 @@ const text = (html: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-type Film = { names: string[]; minutes: number | null; times: string[] };
+type Film = { names: string[]; minutes: number | null; times: string[]; poster: string | null };
+
+/** The poster Showfind shows beside it: a file of its own under /posters/, and nothing else. */
+const posterIn = (row: string): string | null => {
+  const file = /(?:\/|%2F)posters(?:\/|%2F)([\w-]{4,80}\.(?:jpe?g|png|webp|avif))/i.exec(row)?.[1];
+  return file ? `${HOST}/posters/${file}` : null;
+};
 
 /** Every film on a cinema's page for that day, or null when it is not surely that cinema and day. */
 export function programme(html: string, page: string, date: string): Film[] | null {
@@ -129,7 +135,12 @@ export function programme(html: string, page: string, date: string): Film[] | nu
       }
       // "150 min", or "150–151 min" for several versions: allow for the longest.
       const minutes = Number(/<span>(?:\d{2,3}\s*[–-]\s*)?(\d{2,3}) min<\/span>/.exec(row)?.[1]) || null; // prettier-ignore
-      return { names: names.filter(Boolean), minutes, times: [...times].sort() };
+      return {
+        names: names.filter(Boolean),
+        minutes,
+        times: [...times].sort(),
+        poster: posterIn(row),
+      };
     });
 }
 
@@ -166,7 +177,7 @@ function reader(deps: Deps) {
   ): Promise<{ films: Film[] | null; at: string } | null> => {
     if (await deps.cache.get('showfind:stop')) return null;
     const path = `/en/sg/cinemas/${page}/`;
-    const key = `showfind:2:${page}:${date}`;
+    const key = `showfind:3:${page}:${date}`;
     let found = (await deps.cache.get(key)) as { films: Film[] | null; at: string } | null;
     if (!found) {
       let robots = (await deps.cache.get('showfind:robots')) as string | null;
@@ -207,7 +218,13 @@ export function showfindSource(deps: Deps): ShowtimeSource {
   };
 }
 
-export type FilmNow = { title: string; minutes: number | null; cinemas: number };
+export type FilmNow = {
+  /** Its poster on Showfind, shown from there. */
+  poster?: string | null;
+  title: string;
+  minutes: number | null;
+  cinemas: number;
+};
 export type FilmsNow = { date: string; films: FilmNow[]; sourceUrl: string; fetchedAt: string };
 
 /** Big cinemas in each part of the island, one of each chain or more: between them, what is on. */
@@ -218,7 +235,7 @@ const LOOK_AT = ['gv-vivocity', 'shaw-theatres-jewel', 'gv-suntec-city', 'shaw-t
  * hours. A film counts only with a session left to go to. Most widely shown first.
  */
 export async function filmsNow(deps: Deps, date: string): Promise<FilmsNow | null> {
-  const key = `showfind:films:${date}`;
+  const key = `showfind:films:2:${date}`;
   const kept = (await deps.cache.get(key)) as FilmsNow | null;
   if (kept) return kept;
   const read = reader(deps);
@@ -233,8 +250,13 @@ export async function filmsNow(deps: Deps, date: string): Promise<FilmsNow | nul
       const title = f.names[0];
       if (!title || !f.times.length) continue;
       const k = tight(title);
-      const x = by.get(k) ?? { title, minutes: f.minutes, cinemas: 0 };
-      by.set(k, { ...x, minutes: x.minutes ?? f.minutes, cinemas: x.cinemas + 1 });
+      const x = by.get(k) ?? { title, minutes: f.minutes, cinemas: 0, poster: f.poster };
+      by.set(k, {
+        ...x,
+        minutes: x.minutes ?? f.minutes,
+        poster: x.poster ?? f.poster,
+        cinemas: x.cinemas + 1,
+      });
     }
   }
   if (!answered || !by.size) return null;

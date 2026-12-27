@@ -3,12 +3,15 @@ import {
   ACTIVITY_BY_KEY,
   activityCards,
   activityOf,
+  CUISINE,
   discoverLayers,
   EMPTY_EXPLORE_FILTERS,
   discoverTab,
   judge,
   matchesExplore,
+  OPENING,
   surprises,
+  topicOf,
   type DiscoverTab,
   type ExploreFilters,
   type FriendSummary,
@@ -42,13 +45,14 @@ import {
   sharedLines,
   townPoint,
 } from './discoverCards';
+import OPEN_KINDS from './openKinds.json';
 import { entryOf, find, type ExploreJudged, type Found } from './find';
 
 export type { ExploreJudged };
 
 const NONE: ReadonlySet<string> = new Set();
 
-/** Everything Explore shows, worked out on this device: no list of what you like leaves it. */
+/** Everything Explore shows, worked out on this device: only cuisines you chose are asked for by name. */
 export function useExplore(
   tab: DiscoverTab,
   filters: ExploreFilters,
@@ -90,12 +94,32 @@ export function useExplore(
     staleTime: 10 * 60_000,
   });
   const extra = asked.length >= 3 ? more.data : undefined;
+  // Someone who chose Korean food gets Korean restaurants, which only the open data lists.
+  const cuisines = (profile?.interests ?? []).filter((k) => CUISINE[k]);
+  const eats = useQuery({
+    queryKey: ['open-cuisines', cuisines.join()],
+    queryFn: async () =>
+      (
+        await Promise.all(
+          cuisines.map((k) =>
+            backend.places.openOfKinds(
+              OPEN_KINDS.filter((x) => CUISINE[k]!.test(x)),
+              40,
+            ),
+          ),
+        )
+      ).flat(),
+    enabled: cuisines.length > 0,
+    staleTime: 60 * 60_000,
+  });
   const cards = useMemo(() => {
     const ours = places.data ?? [];
     const had = new Set(ours.map((p) => p.id));
-    const all = extra ? [...ours, ...extra.filter((p) => !had.has(p.id))] : ours;
+    const all = [...ours];
+    for (const p of [...(extra ?? []), ...mayShow(eats.data ?? [], ours)])
+      if (!had.has(p.id) && had.add(p.id)) all.push(p);
     return exploreCards(all, listings.data ?? [], facts.data ?? new Map(), today);
-  }, [places.data, extra, listings.data, facts.data, today]);
+  }, [places.data, extra, eats.data, listings.data, facts.data, today]);
   const shared = useMemo(() => sharedLines(cards), [cards]);
 
   const town = basics.data?.homeArea ?? null;
@@ -156,6 +180,21 @@ export function useExplore(
     );
     if (filters.query.trim()) return { need: null, ours: false, ...find(only, filters, today) };
     if (activity) return { items: activityCards(only, activity, today), need: null, ours: false };
+    // Inside a topic it opens with what they chose there: the thing itself, then what is close to it.
+    if (filters.topics.length && tab === 'you') {
+      const mine = only.filter((j) => judged.ctx.because.has(j.card.key));
+      const by = (direct: boolean) => {
+        const queues = new Map<string, typeof mine>();
+        for (const j of mine) {
+          const b = judged.ctx.because.get(j.card.key)!;
+          if (b.direct === direct) queues.set(b.words, [...(queues.get(b.words) ?? []), j]);
+        }
+        const sorted = [...queues.values()].map((q) => q.sort((a, b) => a.tier - b.tier || b.score - a.score)); // prettier-ignore
+        return Array.from({ length: OPENING }, (_, i) => sorted.flatMap((q) => q[i] ?? [])).flat();
+      };
+      const picked = [...by(true), ...by(false)].map((j) => j.card.key);
+      return discoverTab(tab, only, judged.ctx, { ...judged, picked });
+    }
     return discoverTab(tab, only, judged.ctx, judged);
   }, [judged, filters, activity, tab, today]);
 
@@ -204,7 +243,7 @@ export function useExplore(
   );
   /** What people do in the chosen topics, for the second row of chips. */
   const activities = useMemo(
-    () => ACTIVITIES.filter((a) => filters.topics.includes(a.topic)),
+    () => ACTIVITIES.filter((a) => filters.topics.includes(topicOf(a.topic))),
     [filters.topics],
   );
 

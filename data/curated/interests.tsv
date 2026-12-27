@@ -248,3 +248,98 @@ event_volunteering	Event volunteering	People & community	usher|crew|event helper
 blood_donation	Blood donation	People & community	donate blood|blood bank	volunteering|event_volunteering|food_distribution	community_space		blood donation|donate blood|blood bank				
 pets	Pets & animals	People & community	dogs|cats|rabbits|cat cafe	dog_walks|cat_cafes|animal_shelters|wildlife	park|cafe						
 cat_cafes	Cat cafes	People & community	cats|kitty cafe	pets|cafe_hopping|animal_shelters	cafe		cat cafes|kitty cafe				
+rock_indie	Rock & indie music	Music & shows	indie|metal|punk	live_music|jazz|busking|hip_hop|electronic_music			rock music|indie music				
+hip_hop	Hip-hop & rap	Music & shows	rap|rnb|r&b	live_music|jazz|busking|rock_indie|electronic_music			hip hop|rap				
+electronic_music	Electronic & DJ music	Music & shows	edm|techno|dj	live_music|jazz|busking|rock_indie|hip_hop			electronic music|edm|dj				
+big_concerts	Big concerts	Music & shows	stadium concert|world tour|pop concert	live_music|jazz|busking|rock_indie|hip_hop			concert|in concert				
+music_festivals	Music festivals	Music & shows	laneway|festival	live_music|jazz|busking|rock_indie|hip_hop			music festival|laneway				
+mandopop	Mandopop & Cantopop	Music & shows	chinese songs|jay chou	live_music|jazz|busking|rock_indie|hip_hop			mandopop|cantopop				
+jpop	J-pop & Japanese music	Music & shows	japanese music|vocaloid	live_music|jazz|busking|rock_indie|hip_hop			j pop|jpop				
+choir	Choir & a cappella	Music & shows	singing group|acapella	theatre|musicals|classical|traditional_performance			choir|choral|a cappella				
+guitar	Guitar	Music & shows	acoustic|bass|ukulele	playing_music|instrument_lessons|band_jamming|piano|drums			guitar|guitars|ukulele				
+piano	Piano & keyboard	Music & shows	synth	playing_music|instrument_lessons|band_jamming|guitar|drums			piano|pianos				
+drums	Drums & percussion	Music & shows	drumming	playing_music|instrument_lessons|band_jamming|guitar|piano			drum|drums|drumming|percussion				
+music_production	Music production & DJing	Music & shows	producer|dj lessons	playing_music|instrument_lessons|band_jamming|guitar|piano			recording studio|jamming studio				
+traditional_performance	Traditional music & dance	Music & shows	chinese opera|gamelan|bharatanatyam|orchestra	theatre|musicals|classical|choir			chinese opera|gamelan|chinese orchestra|bharatanatyam				
+ballet	Ballet & contemporary dance	Music & shows	dance show	dance|kpop_dance|latin_dance			ballet|contemporary dance				
+korean_food	Korean food	Food & drink	kbbq|korean bbq|tteokbokki	trying_restaurants|group_dinners|japanese_food|chinese_food|malay_food			korean bbq|korean restaurant|korean food				
+japanese_food	Japanese food	Food & drink	sushi|ramen|izakaya|udon	trying_restaurants|group_dinners|korean_food|chinese_food|malay_food			sushi|ramen|udon|yakitori|izakaya|japanese restaurant				
+chinese_food	Chinese food	Food & drink	dim sum|zi char|mala	trying_restaurants|group_dinners|korean_food|japanese_food|malay_food			dim sum|mala xiang guo|zi char|szechuan|chinese restaurant				
+malay_food	Malay & Indonesian food	Food & drink	nasi padang|satay|nasi lemak	trying_restaurants|group_dinners|korean_food|japanese_food|chinese_food			nasi padang|nasi lemak|satay|indonesian restaurant				
+indian_food	Indian food	Food & drink	prata|biryani|dosa|curry	trying_restaurants|group_dinners|korean_food|japanese_food|chinese_food			prata|biryani|briyani|tandoori|indian restaurant				
+thai_food	Thai food	Food & drink	tom yum|mookata	trying_restaurants|group_dinners|korean_food|japanese_food|chinese_food			thai food|thai restaurant|mookata				
+vietnamese_food	Vietnamese food	Food & drink	pho|banh mi	trying_restaurants|group_dinners|korean_food|japanese_food|chinese_food			pho|banh mi|vietnamese food|vietnamese restaurant				
+italian_food	Pizza & pasta	Food & drink	italian|pizzeria	trying_restaurants|group_dinners|korean_food|japanese_food|chinese_food			pizza|pizzeria|pasta|trattoria				
+western_food	Burgers & western food	Food & drink	steak|burger|fries	trying_restaurants|group_dinners|korean_food|japanese_food|chinese_food			burger|burgers|steakhouse				
+seafood	Seafood	Food & drink	crab|chilli crab|oysters	trying_restaurants|group_dinners|korean_food|japanese_food|chinese_food			seafood|crab				
+hotpot	Hotpot & barbecue	Food & drink	steamboat|bbq	trying_restaurants|group_dinners|korean_food|japanese_food|chinese_food			hotpot|hot pot|steamboat|barbecue|bbq				
+buffets	Buffets	Food & drink	all you can eat|high tea	trying_restaurants|group_dinners|korean_food|japanese_food|chinese_food			buffet				
+vegetarian	Vegetarian & vegan food	Food & drink	plant based|meat free	trying_restaurants|group_dinners|korean_food|japanese_food|chinese_food			vegetarian|vegan				
+halal_food	Halal food	Food & drink	muslim friendly	trying_restaurants|group_dinners|korean_food|japanese_food|chinese_food			halal				
+fine_dining	Special-occasion meals	Food & drink	fine dining|michelin|omakase	trying_restaurants|group_dinners|korean_food|japanese_food|chinese_food			fine dining|omakase				
+matcha	Matcha	Food & drink	green tea|hojicha	tea_tasting			matcha|hojicha				
+ice_cream	Ice cream & gelato	Food & drink	gelato|soft serve|froyo	desserts|dessert_hopping|chocolate			ice cream|gelato|creamery|gelateria				
+chocolate	Chocolate	Food & drink	cocoa|truffles	desserts|dessert_hopping|ice_cream			chocolate|chocolatier				
+netball	Netball	Sports		basketball|hockey	court|stadium		netball				
+rugby	Rugby & touch	Sports	touch rugby|tag rugby	football|futsal	stadium|court		rugby				
+cricket	Cricket	Sports	ipl	watching_sport	stadium|court		cricket				
+hockey	Hockey & floorball	Sports	floorball|field hockey	basketball|netball	stadium|court		hockey|floorball				
+softball	Baseball & softball	Sports	baseball|batting	volleyball|beach_volleyball|frisbee	stadium|court		softball|baseball|batting cage				
+golf	Golf	Sports	golf course|driving range	driving_range	golf	golf	golf course|golf club|country club				
+padel	Padel	Sports	racket sport	pickleball	court		padel				
+athletics	Track & field	Sports	sprinting|long jump|shot put	running|running_clubs|triathlon	stadium		athletics|running track				
+triathlon	Races & triathlons	Sports	marathon|ironman|10k	running|running_clubs|athletics			marathon|triathlon|10k run				
+gymnastics	Gymnastics & cheer	Sports	cheerleading|tumbling	trampoline_parks|parkour	gym		gymnastics|cheer|cheerleading				
+crossfit	CrossFit & HYROX	Fitness & wellness	functional training	strength_training|personal_training|calisthenics	gym		crossfit|hyrox				
+calisthenics	Calisthenics	Fitness & wellness	pull ups|street workout|bodyweight	strength_training|personal_training|crossfit	fitness|gym		calisthenics				
+pole_aerial	Pole & aerial	Fitness & wellness	pole dancing|silks|hammock	zumba	gym		pole studio|aerial				
+meditation	Meditation & breathwork	Fitness & wellness	mindfulness|sound bath	yoga			meditation|sound bath|mindfulness				
+taekwondo	Taekwondo & karate	Sports	judo|karate|silat	martial_arts|fencing	gym		taekwondo|karate|judo|silat				
+horse_riding	Horse riding	Sports	equestrian|pony	dog_walks|pets			horse|equestrian|riding centre|riding school				
+airsoft	Airsoft & paintball	Sports	nerf|gel blaster	archery|axe_throwing			airsoft|paintball|nerf				
+snow_sports	Indoor skiing & snow	Sports	snowboarding|ski	roller_skating|ice_skating|skateboarding			ski|skiing|snow city|snowboard				
+surfing	Surfing	Water & adventure	wave|flowrider	kayaking|canoeing|dragon_boating	water_sports		surf|surfing|wave house				
+camping	Camping	Nature & outdoors	campsite|glamping	beach|tide_pools	park|coast		camping|campsite|glamping				
+tide_pools	Tide pools & shore walks	Nature & outdoors	intertidal|marine life	beach|camping	coast		intertidal|tide pool				
+flowers	Flowers & blossoms	Nature & outdoors	cherry blossom|orchids|sakura	botanic_gardens|gardening|plants	garden		orchid|orchids|blossoms|blossom|flower dome|sakura				
+long_walks	Long walks	Nature & outdoors	strolling|walking|night walk	park_connectors|reservoir_walks|mangroves	park|garden|reserve|coast		boardwalk|promenade				
+playgrounds	Playgrounds	Nature & outdoors	water play		playground	playground	playground|playgarden				
+puzzles	Puzzles & jigsaws	Games & tech	rubiks cube|sudoku|jigsaw	board_games|quiz_nights			puzzle|puzzles|jigsaw				
+drones_rc	RC cars & drones	Games & tech	remote control|fpv	model_building|building_bricks			rc cars|remote control|drone|drones				
+manga	Manga & comics	Games & tech	comic books|graphic novels	anime|collectibles|cosplay			manga|comics|comic				
+cosplay	Cosplay	Games & tech	costume|convention	anime|collectibles|manga			cosplay				
+quiz_nights	Quiz nights	Games & tech	trivia|pub quiz	board_games|puzzles			quiz night|trivia				
+claw_machines	Claw machines	Games & tech	crane games|ufo catcher	arcades	arcade		claw machine|claw machines				
+cars	Cars & motorbikes	Games & tech	car meet|supercar	go_karting|sim_racing|motorsport			classic car|motorcycle|car museum				
+fish_keeping	Fish tanks & aquascaping	Games & tech	aquarium fish|terrarium	aquariums			aquascaping|fish farm|koi				
+stationery	Stationery & journaling	Arts & crafts	journal|stickers|pens|washi	zines			stationery|journaling				
+digital_art	Digital art & illustration	Arts & crafts	procreate|illustration	art|art_jamming|life_drawing			illustration|digital art				
+graphic_design	Design	Arts & crafts	graphic design|product design|ux	galleries|exhibitions			design museum|design centre|red dot				
+sculpture	Sculpture & installations	Arts & crafts	art installation	murals			sculpture|sculptures|installation				
+flower_arranging	Flower arranging	Arts & crafts	floristry|ikebana|bouquet	crafts|diy_projects|leathercraft|printmaking|glass_resin			florist|floristry|flower arranging|floral				
+printmaking	Printmaking & batik	Arts & crafts	screen print|tie dye	crafts|diy_projects|leathercraft|flower_arranging|glass_resin			batik|printmaking|screen printing				
+glass_resin	Glass & resin art	Arts & crafts	stained glass|mosaic	crafts|diy_projects|leathercraft|flower_arranging|printmaking			stained glass|resin|mosaic				
+woodworking	Woodworking	Arts & crafts	carpentry|carving	crafts|diy_projects|leathercraft|flower_arranging|printmaking			woodwork|woodworking|carpentry				
+filmmaking	Filmmaking & animation	Arts & crafts	directing|short film	movies|indie_films			film festival|animation				
+fashion_design	Fashion design	Arts & crafts	tailoring|upcycled clothes	crochet_knitting|sewing			fashion design				
+history	Singapore history	Culture & exploring	heritage|colonial	heritage_walks	museum|historic		heritage|history				
+peranakan	Peranakan culture	Culture & exploring	nyonya|baba	katong			peranakan|nyonya				
+science_maths	Science & maths	Studying & learning	physics|chemistry|biology|mathematics|olympiad	stem_workshops|science_centres|coding|ai_robotics			science|maths|mathematics				
+space_astronomy	Space & astronomy	Studying & learning	planets|telescope	stargazing			observatory|astronomy				
+ai_robotics	AI & robotics	Studying & learning	machine learning|robots|electronics	stem_workshops|science_centres|coding|science_maths			robotics|artificial intelligence				
+economics	Economics & politics	Studying & learning	current affairs|government|ppe	public_lectures|academic_talks|debate|philosophy|first_aid			economics|policy|parliament				
+philosophy	Philosophy & psychology	Studying & learning	ethics|big questions	public_lectures|academic_talks|debate|economics|first_aid			philosophy|psychology				
+investing	Money & investing	Studying & learning	personal finance|stocks|fintech	entrepreneurship|startup_networking|entrepreneur_meetups			investing|personal finance|fintech				
+first_aid	First aid & life skills	Studying & learning	cpr|self defence	public_lectures|academic_talks|debate|economics|philosophy			first aid|self defence				
+family_days	Family days out	People & community	kids|parents|children				family fun|kids				
+cultural_festivals	Festivals & celebrations	People & community	chinese new year|deepavali|hari raya|christmas				festival|light up|parade|bazaar				
+club_activities	Community club activities	People & community	onepa|neighbourhood|block party	first_dates|hobby_meetups|speed_friending|youth_groups			community club|neighbourhood				
+youth_groups	Youth & uniformed groups	People & community	scouts|boys brigade|npcc|youth corps	first_dates|hobby_meetups|speed_friending|club_activities			scouts|uniformed group				
+recycling	Recycling & zero waste	People & community	sustainability|reduce waste|swap	volunteering|food_distribution|mentoring|climate_action|tree_planting			recycling|zero waste|recycle				
+climate_action	Climate & conservation	People & community	sustainability|green	volunteering|food_distribution|mentoring|recycling|tree_planting			conservation|sustainability|climate				
+tree_planting	Tree planting	People & community	onemillion trees	volunteering|food_distribution|mentoring|recycling|climate_action			tree planting|plant a tree				
+fundraising	Fundraising & charity runs	People & community	donation drive|flag day	volunteering|food_distribution|mentoring|recycling|climate_action			charity run|fundraising|flag day				
+inclusion	Inclusion & disability	People & community	special needs|sign language	volunteering|food_distribution|mentoring|recycling|climate_action			disabilities|inclusion|enabling village|sign language				
+migrant_support	Supporting migrant workers	People & community	migrant workers|helpers	volunteering|food_distribution|mentoring|recycling|climate_action			migrant workers|migrant				
+youth_projects	Running community projects	People & community	youth led|project	volunteering|food_distribution|mentoring|recycling|climate_action			community project|youth led				
+repair	Repairing things	People & community	repair kopitiam	volunteering|food_distribution|mentoring|recycling|climate_action			repair kopitiam|repair cafe				
