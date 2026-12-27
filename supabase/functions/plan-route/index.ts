@@ -3,7 +3,12 @@
 // saved about the person. Answers are kept a day, so reopening a plan costs nothing.
 import { z } from 'zod';
 
-import { legBetween, onemapRouter, wayOptions } from '../_shared/kaki/aiplanner/travel.ts';
+import {
+  legBetween,
+  onemapRouter,
+  quickestWay,
+  wayOptions,
+} from '../_shared/kaki/aiplanner/travel.ts';
 import { handler, parseBody, requireUser, serviceClient, sha256Hex } from '../_shared/http.ts';
 import { onemapAccess, plannerCache } from '../_shared/planner.ts';
 import { plannerRateLimit } from '../_shared/planner_http.ts';
@@ -21,12 +26,22 @@ const bodySchema = z.object({
   private: z.boolean().optional(),
   /** Every way to make the first journey, to choose from. Never kept. */
   ways: z.boolean().optional(),
+  /** Everyone's quickest way to the first point, one each. Never kept. */
+  fan: z.boolean().optional(),
 });
 
 Deno.serve(
   handler(async (req) => {
     await plannerRateLimit(await requireUser(req));
-    const { date, points, private: own, ways } = await parseBody(req, bodySchema);
+    const { date, points, private: own, ways, fan } = await parseBody(req, bodySchema);
+    if (fan) {
+      const [to, ...from] = points as [(typeof points)[0], ...typeof points];
+      const now = new Date().toISOString();
+      const legs = await Promise.all(
+        from.map((p) => quickestWay(p, to, date, p.leaveAt, onemapAccess, now)),
+      );
+      return { legs: legs.map((l, i) => ({ ...l, fromId: from[i]!.id, toId: to.id })) };
+    }
     if (ways) {
       const [from, to] = points as [(typeof points)[0], (typeof points)[0]];
       const now = new Date().toISOString();

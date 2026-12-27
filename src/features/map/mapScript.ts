@@ -43,11 +43,16 @@ export const MAP_JS = `
   function icon(pin, sel){
     var listing = pin.kind === 'listing';
     var num = pin.number != null;
-    var cls = 'pin' + (sel ? ' sel' : '') + (num ? '' : listing ? ' listing' : pin.count ? '' : ' dot');
-    var text = num ? pin.number : listing ? esc(pin.glyph || '') : (pin.count || '');
+    var cls = 'pin' + (sel ? ' sel' : '') + (num ? '' : listing ? ' listing' : pin.count || pin.person || pin.liked ? '' : ' dot')
+      + (pin.color && !pin.person ? ' own' : '') + (pin.person ? ' person' : '') + (pin.liked ? ' liked' : '') + (pin.small ? ' small' : '');
+    var text = num ? pin.number : pin.liked ? '\u2665' : listing || pin.person ? esc(pin.glyph || '') : (pin.count || '');
+    var paint = !pin.color ? '' : pin.person ? ' style="color:'+pin.color+';border-color:'+pin.color+'"' : sel ? '' : ' style="background:'+pin.color+'"';
+    var kind = pin.person ? ' person' : sel ? ' sel' : pin.tip ? ' tip' : '';
+    var says = pin.tip ? '<b>'+esc(pin.tip)+'</b>' : '';
+    var name = pin.tag && (sel || !pin.tip) ? esc(pin.tag) : '';
     return L.divIcon({className:'', iconSize:[28,28], iconAnchor:[14,14],
-      html:'<div class="'+cls+'" role="button" aria-label="'+esc(pin.label)+'">'+text+'</div>'
-        + (pin.tag ? '<div class="tag" aria-hidden="true">'+esc(pin.tag)+'</div>' : '')});
+      html:'<div class="'+cls+'"'+paint+' role="button" aria-label="'+esc(pin.label)+'">'+text+'</div>'
+        + (says || name ? '<div class="tag'+kind+'" data-c="tag'+kind+'"'+(pin.person ? paint : '')+' aria-hidden="true">'+says+name+'</div>' : '')});
   }
   // Names go under their pin, above it or beside it, or are left out: never over another pin or name.
   function tidyTags(){
@@ -59,19 +64,77 @@ export const MAP_JS = `
         return r.left < t.right && r.right > t.left && r.top < t.bottom && r.bottom > t.top; }); }
     document.querySelectorAll('.pin').forEach(function(p){ taken.push(p.getBoundingClientRect()); });
     if (CFG.corner) taken.push({left:box.right-150, right:box.right, top:box.top, bottom:box.top+56});
-    document.querySelectorAll('.tag').forEach(function(t){
-      var fits = ['tag', 'tag up', 'tag right', 'tag left'].some(function(c){
-        t.className = c; return !hits(t.getBoundingClientRect()); });
-      if (fits) taken.push(t.getBoundingClientRect()); else t.className = 'tag off';
+    // What matters most gets its name first: the place looked at, then the middle.
+    var RANK = {'tag sel':0, 'tag midname':1, 'tag person':2, 'tag tip':3};
+    function rank(t){ var n = RANK[t.getAttribute('data-c')]; return n == null ? 9 : n; }
+    Array.prototype.slice.call(document.querySelectorAll('.tag')).sort(function(a, b){ return rank(a) - rank(b); }).forEach(function(t){
+      var own = t.getAttribute('data-c') || 'tag';
+      var fits = ['', ' up', ' right', ' left'].some(function(c){
+        t.className = own + c; return !hits(t.getBoundingClientRect()); });
+      // The one they are looking at is always named.
+      if (!fits && own === 'tag sel') { t.className = own; fits = true; }
+      if (fits) taken.push(t.getBoundingClientRect()); else t.className = own + ' off';
     });
   }
   map.on('zoomend moveend resize', tidyTags);
+  map.on('zoomend', function(){ send({type:'view', zoom: map.getZoom()}); });
+
+  // Meeting in the middle: everyone's reach grows at one speed until all of it touches, then the
+  // ways there are drawn. A path that comes early waits its turn.
+  map.createPane('reach'); map.getPane('reach').style.zIndex = 350;
+  var reach = L.layerGroup().addTo(map), ways = L.layerGroup().addTo(map), run = 0, growing = false, next = null;
+  function during(ms, step, end){
+    var mine = ++run, t0 = performance.now();
+    (function tick(){
+      if (mine !== run) return;
+      var k = Math.min(1, (performance.now() - t0) / ms);
+      step(k);
+      if (k < 1) requestAnimationFrame(tick); else if (end) end();
+    })();
+  }
+  function middle(m){
+    L.marker([m.at.lat, m.at.lng], {interactive:false, keyboard:false, zIndexOffset:900,
+      icon: L.divIcon({className:'', iconSize:[28,28], iconAnchor:[14,14],
+        html:'<div class="pin mid"></div><div class="tag midname" data-c="tag midname">'+esc(m.label)+'</div>'})}).addTo(reach);
+    tidyTags();
+  }
+  function meet(m, still){
+    run++; growing = false; reach.clearLayers();
+    if (!m) return;
+    if (still) { middle(m); return; }
+    growing = true;
+    var rings = m.points.map(function(p){ return L.circle([p.lat, p.lng], {pane:'reach', radius:1, color:p.color,
+      weight:3, opacity:1, fillColor:p.color, fillOpacity:.22, interactive:false}).addTo(reach); });
+    during(1900, function(k){ rings.forEach(function(c){ c.setRadius(Math.max(1, m.km * 1000 * k)); }); }, function(){
+      middle(m);
+      during(700, function(k){ rings.forEach(function(c){ c.setStyle({opacity:1 - k, fillOpacity:.22 * (1 - k)}); }); }, function(){
+        rings.forEach(function(c){ reach.removeLayer(c); });
+        growing = false;
+        if (next) { var n = next; next = null; paths(n[0], n[1]); }
+      });
+    });
+  }
+  function paths(ps, still){
+    if (growing) { next = [ps, still]; return; }
+    ways.clearLayers();
+    var lines = ps.map(function(p){
+      var o = {interactive:false, lineCap:'round', lineJoin:'round'};
+      function line(x){ var l = L.polyline([], Object.assign({}, o, x)).addTo(ways); return l; }
+      return {p:p, on: p.guess ? [line({color:p.color, weight:4, dashArray:'2 9'})]
+        : [line({color:p.color, weight:13, opacity:.35}), line({color:p.color, weight:6}), line({color:'#fff', weight:2, opacity:.9})]};
+    });
+    function to(k){ lines.forEach(function(l){
+      var n = l.p.points.length, some = k >= 1 ? l.p.points : l.p.points.slice(0, Math.max(2, Math.ceil(n * k)));
+      if (k < 1 && n === 2) { var a = l.p.points[0], b = l.p.points[1]; some = [a, [a[0] + (b[0]-a[0])*k, a[1] + (b[1]-a[1])*k]]; }
+      l.on.forEach(function(x){ x.setLatLngs(some); }); }); }
+    if (still) to(1); else during(900, to);
+  }
   function handle(m){
     if (m.type === 'pins') {
       layer.clearLayers(); markers = {};
       m.pins.forEach(function(pin){
         var mk = L.marker([pin.lat, pin.lng], {icon: icon(pin, pin.id === m.selected),
-          keyboard:true, title: pin.label, zIndexOffset: pin.id === m.selected ? 1000 : 0});
+          keyboard:true, title: pin.label, zIndexOffset: pin.id === m.selected ? 1000 : pin.person ? 800 : pin.tip ? 600 : pin.small ? -200 : 0});
         mk.on('click', function(){ send({type:'pin', id: pin.id}); });
         mk.addTo(layer); markers[pin.id] = mk;
       });
@@ -84,6 +147,14 @@ export const MAP_JS = `
       });
       tidyTags();
     } else if (m.type === 'fit') {
+      if (m.points) {
+        var q = m.pad || {top:24, right:24, bottom:24, left:24};
+        if (m.points.length) map.fitBounds(L.latLngBounds(m.points.map(function(p){ return [p.lat, p.lng]; })),
+          {paddingTopLeft:[q.left, q.top], paddingBottomRight:[q.right, q.bottom], maxZoom:15, animate:false});
+        send({type:'view', zoom: map.getZoom()});
+        tidyTags();
+        return;
+      }
       var pts = Object.keys(markers).map(function(k){ return markers[k].getLatLng(); });
       layer.eachLayer(function(l){ if (l.getLatLngs) pts = pts.concat(l.getLatLngs()); });
       // The full-screen map leaves room for the controls drawn over it; a small embedded one
@@ -92,6 +163,8 @@ export const MAP_JS = `
       if (pts.length) map.fitBounds(L.latLngBounds(pts), {paddingTopLeft: full ? [24,170] : [24,24],
         paddingBottomRight: full ? [24,300] : [24,24], maxZoom:15, animate:false});
       tidyTags();
+    } else if (m.type === 'meet') { meet(m.meet, m.still);
+    } else if (m.type === 'paths') { paths(m.paths, m.still);
     } else if (m.type === 'focus') {
       map.flyTo([m.lat, m.lng], m.zoom || Math.max(map.getZoom(), 15), {duration:.6});
     } else if (m.type === 'drop') {

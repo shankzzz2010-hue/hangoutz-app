@@ -18,10 +18,31 @@ export type MapPin = {
   number?: number;
   /** A short name written under the pin, left out where it would cover another pin or name. */
   tag?: string;
+  /** Its own colour: a category, or a person. */
+  color?: string;
+  /** Where somebody sets off from: their initial in a ring of their colour. */
+  person?: boolean;
+  /** A tiny suggestion ("Closest to all of you"), in gold. */
+  tip?: string;
+  /** One they liked. */
+  liked?: boolean;
+  /** No room for it at this zoom: a small dot. */
+  small?: boolean;
 };
 
 /** A part of a real route, already decoded from the routing service's own path. */
 export type MapLine = { points: [number, number][]; dotted: boolean; color: string; label: string };
+
+/** One person's way to the place they are looking at. `guess` is a straight line, and is dotted. */
+export type MapPath = { points: [number, number][]; color: string; guess: boolean };
+
+/** Everyone's reach growing at the same speed until all of it meets, in the exact middle. */
+export type MapMeet = {
+  points: { lat: number; lng: number; color: string }[];
+  at: { lat: number; lng: number };
+  km: number;
+  label: string;
+};
 
 export type MapHtmlOptions = {
   dark?: boolean;
@@ -32,6 +53,8 @@ export type MapHtmlOptions = {
   tiles?: boolean;
   /** Push the zoom buttons down to clear the screen's own controls drawn over the map. */
   controlsTop?: number;
+  /** Lift the map's credits clear of what is drawn over its foot. */
+  foot?: number;
   /** A button is drawn over the top right corner: keep pin names out from under it. */
   corner?: boolean;
 };
@@ -39,17 +62,47 @@ export type MapHtmlOptions = {
 /** Tiles are on unless the build turns them off. */
 export const MAP_TILES = process.env.EXPO_PUBLIC_MAP_TILES !== 'off';
 
+/** Room to leave clear for what is drawn over the map, in pixels. */
+export type MapPad = { top: number; right: number; bottom: number; left: number };
+
 /** Messages the page understands (sent from React Native / the parent window). */
 export type ToMap =
   | { type: 'pins'; pins: MapPin[]; selected: string | null; lines?: MapLine[] }
   | { type: 'focus'; lat: number; lng: number; zoom?: number }
-  | { type: 'fit' }
+  | { type: 'fit'; points?: { lat: number; lng: number }[]; pad?: MapPad }
+  | { type: 'paths'; paths: MapPath[]; still: boolean }
+  | { type: 'meet'; meet: MapMeet | null; still: boolean }
   | { type: 'me'; lat: number; lng: number }
   | { type: 'drop'; on: boolean };
 
 /** Messages the page sends back. */
 export type FromMap =
-  { type: 'pin'; id: string } | { type: 'drop'; lat: number; lng: number } | { type: 'ready' };
+  | { type: 'pin'; id: string }
+  | { type: 'drop'; lat: number; lng: number }
+  | { type: 'view'; zoom: number }
+  | { type: 'ready' };
+
+/** People, suggestions, liked places and small dots. The Google map wears the same clothes. */
+export const PIN_EXTRAS = `
+.pin.small{width:12px;height:12px;margin:8px;border-width:1.5px;box-shadow:none;font-size:0}
+.pin.small::after{display:none}
+.pin{box-sizing:border-box}
+.pin.own{box-shadow:0 1px 6px rgba(0,0,0,.4)}
+.pin.person{width:34px;height:34px;margin:-3px;border-radius:17px;background:${palette.ink}!important;
+ border:3px solid;font-size:14px;box-shadow:0 0 14px currentColor}
+.pin.liked{background:${palette.signal}!important;border-color:#fff}
+.pin.liked::after{display:none}
+.pin.mid{width:50px;height:50px;margin:-11px;border-radius:25px;background:transparent;pointer-events:none;
+ border:3px solid #fff;box-shadow:0 0 14px #fff,inset 0 0 10px rgba(255,255,255,.5)}
+.pin.mid::after{content:'';width:6px;height:6px;border-radius:3px;background:#fff}
+.tag.person{background:${palette.ink};border:1.5px solid}
+.tag b{display:block;font-weight:700;font-size:10.5px}
+.tag.tip{background:${palette.goldSoft};color:${palette.goldText};max-width:150px;z-index:2}
+.tag.sel{background:${palette.white};color:${palette.ink};max-width:170px;z-index:3}
+.tag.sel b{color:${palette.goldText}}
+.tag.midname.up{bottom:44px}
+.tag.midname{margin-top:12px;background:#fff;color:${palette.ink};max-width:190px}
+`;
 
 /** Singapore, centred on the West (the launch region). */
 const CENTER = { lat: 1.3405, lng: 103.745 };
@@ -65,6 +118,7 @@ export function mapHtml({
   tiles = MAP_TILES,
   controlsTop = 0,
   corner = false,
+  foot = 0,
 }: MapHtmlOptions = {}): string {
   const p = palette;
   const sea = dark ? '#0B1016' : '#CFE0EA';
@@ -97,6 +151,7 @@ html,body,#map{margin:0;height:100%;background:${sea};}
 .leaflet-control-attribution a{color:#fff}
 .leaflet-control-attribution img{vertical-align:middle}
 .leaflet-top.leaflet-right{top:${controlsTop}px}
+.leaflet-bottom{bottom:${foot}px}
 .leaflet-control-zoom a{background:${p.ink2};color:#fff;border-color:${p.ink3}}
 .pin{width:28px;height:28px;border-radius:14px;background:${p.signal};border:2px solid #fff;
  box-shadow:0 0 14px ${p.signalGlow};display:flex;align-items:center;justify-content:center;
@@ -111,6 +166,7 @@ html,body,#map{margin:0;height:100%;background:${sea};}
 .tag.right{top:4px;left:34px;transform:none}
 .tag.left{top:4px;left:auto;right:34px;transform:none}
 .tag.off{visibility:hidden}
+${PIN_EXTRAS}
 .me{width:16px;height:16px;border-radius:8px;background:#fff;border:3px solid ${p.ink};
  box-shadow:0 0 0 2px #fff}
 </style></head><body><div id="map" role="application" aria-label="Map of places"></div>

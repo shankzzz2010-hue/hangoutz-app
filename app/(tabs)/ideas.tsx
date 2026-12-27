@@ -28,6 +28,7 @@ import {
   EmptyState,
   ErrorState,
   LocateFixed,
+  MapIcon,
   PageContainer,
   PillButton,
   Plus,
@@ -49,6 +50,7 @@ import { SignInNeeded, useRequireSignIn } from '@/features/auth/useRequireSignIn
 import { useAddToPlan } from '@/features/drafts/AddToPlanSheet';
 import { CommunityStrip } from '@/features/explore/CommunityStrip';
 import { ExploreCard } from '@/features/explore/ExploreCard';
+import { ExploreMap } from '@/features/explore/ExploreMap';
 import { FoundSomething } from '@/features/finds/FoundSomething';
 import { FriendWheel } from '@/features/explore/FriendWheel';
 import { TopicPosters } from '@/features/explore/TopicPosters';
@@ -104,6 +106,7 @@ export default function Explore() {
   const [doing, setDoing] = useState<string | null>(null);
   const [filters, setFilters] = useState<ExploreFilters>(EMPTY_EXPLORE_FILTERS);
   const [sheet, setSheet] = useState(false);
+  const [onMap, setOnMap] = useState(false);
   const [count, setCount] = useState(PAGE);
   const [width, setWidth] = useState(0);
   const x = useExplore(tab, filters, doing);
@@ -114,6 +117,7 @@ export default function Explore() {
   const activity = useMyActivity();
   const tracker = useTracker();
   const toggleHeart = useToggleHeart();
+  const near = useNearMe();
   const notForMe = useNotForMe();
   const plan = useAddToPlan();
   const forecast = useForecast(x.today).data ?? null;
@@ -201,6 +205,14 @@ export default function Explore() {
     };
   };
 
+  const open = (key: string) => {
+    const [kind, id] = split(key);
+    router.push(
+      kind === 'place'
+        ? { pathname: '/place/[id]', params: { id } }
+        : { pathname: '/listing/[id]', params: { id } },
+    );
+  };
   const card = (j: ExploreJudged, w = cardWidth) => {
     const { item, key, name } = j.card;
     const id = item.kind === 'place' ? item.place.id : item.listing.id;
@@ -227,13 +239,7 @@ export default function Explore() {
         }}
         onHide={guard('hide things', () => notForMe({ type: item.kind, id }, name))}
         onAdd={() => plan.add({ kind: item.kind, id })}
-        onPress={() =>
-          router.push(
-            item.kind === 'place'
-              ? { pathname: '/place/[id]', params: { id } }
-              : { pathname: '/listing/[id]', params: { id } },
-          )
-        }
+        onPress={() => open(key)}
       />
     );
   };
@@ -493,6 +499,42 @@ export default function Explore() {
         </PageContainer>
       </ScrollView>
       <CollapsingBar title="Explore" y={scrolled} />
+      {onMap ? (
+        <ExploreMap
+          x={x}
+          title={
+            searching
+              ? `“${filters.query.trim()}”`
+              : view === 'home'
+                ? 'On the map'
+                : (VIEWS.find((v) => v.key === view)?.label ?? 'On the map')
+          }
+          filters={filters}
+          filtersOn={sheetCount}
+          doing={doing}
+          onTopics={(topics) => set({ topics })}
+          onDoing={setDoing}
+          onFilters={() => setSheet(true)}
+          onOpen={open}
+          onAdd={(key) => {
+            const [kind, id] = split(key);
+            plan.add({ kind, id });
+          }}
+          onClose={() => setOnMap(false)}
+          me={x.exact ? near.me : null}
+          under={under}
+        />
+      ) : x.items.length && !x.pending ? (
+        <View pointerEvents="box-none" style={[styles.mapPill, { bottom: under + space.xs }]}>
+          <PillButton
+            variant="ink"
+            iconLeft={MapIcon}
+            label="Map"
+            accessibilityLabel={`See ${x.items.length === 1 ? 'it' : `all ${x.items.length}`} on the map`}
+            onPress={() => setOnMap(true)}
+          />
+        </View>
+      ) : null}
       <ExploreFilterSheet
         visible={sheet}
         onClose={() => setSheet(false)}
@@ -505,6 +547,11 @@ export default function Explore() {
   );
 }
 
+/** `place:<id>` or `event:<id>`. */
+const split = (key: string) => {
+  const i = key.indexOf(':');
+  return [key.slice(0, i) as 'place' | 'event', key.slice(i + 1)] as const;
+};
 const lookFor = (idea: string) => router.push({ pathname: '/plan/ai', params: { idea } });
 
 type View_ = 'home' | DiscoverTab;
@@ -730,5 +777,6 @@ const styles = StyleSheet.create({
   rail: { gap: GAP, paddingBottom: space.sm, alignItems: 'stretch' },
   start: { alignSelf: 'flex-start' },
   row: { flexDirection: 'row', gap: GAP, alignItems: 'stretch' },
+  mapPill: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   loading: { marginVertical: space.lg },
 });

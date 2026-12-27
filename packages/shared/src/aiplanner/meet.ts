@@ -1,0 +1,99 @@
+/**
+ * meet: where everybody sets off from, against the places that fit (ADR-080). The middle is the
+ * point whose furthest person is as near as can be, and each tag is given to one place only.
+ * Minutes are estimates until the routing service has answered for the place they look at.
+ */
+import { MRT_STATIONS } from '../mrtStations.ts';
+import { nearestStation } from '../geo.ts';
+import { farFor, type Point } from './deck.ts';
+import { distanceKm } from './time.ts';
+import { straightLine } from './travel.ts';
+
+/** How long a trip is likely to take by bus and MRT, or on foot when it is close. */
+export const tripMinutes = (from: Point, to: Point): number => {
+  const km = distanceKm(from, to);
+  return km <= 1.2
+    ? Math.max(1, Math.round((km * 1.3 * 60) / 4.8))
+    : straightLine(from, to, 'public', '').minutes;
+};
+
+// Singapore is small enough to be flat: kilometres east and north of a corner.
+const KM = 111.32;
+const COS = Math.cos((1.35 * Math.PI) / 180);
+type XY = { x: number; y: number };
+const flat = (p: Point): XY => ({ x: p.lng * KM * COS, y: p.lat * KM });
+const round = (c: XY): Point => ({ lat: c.y / KM, lng: c.x / (KM * COS) });
+const gap = (a: XY, b: XY) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** The exact middle: the centre of the smallest circle round everyone, and how far its edge is. */
+export function middleOf(from: readonly Point[]): (Point & { km: number }) | null {
+  if (from.length < 2) return null;
+  const ps = from.map(flat);
+  const tries: XY[] = [];
+  for (let i = 0; i < ps.length; i++)
+    for (let j = i + 1; j < ps.length; j++) {
+      const a = ps[i]!;
+      const b = ps[j]!;
+      tries.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+      for (let k = j + 1; k < ps.length; k++) {
+        const c = ps[k]!;
+        const d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+        if (Math.abs(d) < 1e-9) continue;
+        const [aa, bb, cc] = [a, b, c].map((p) => p.x ** 2 + p.y ** 2) as [number, number, number];
+        tries.push({
+          x: (aa * (b.y - c.y) + bb * (c.y - a.y) + cc * (a.y - b.y)) / d,
+          y: (aa * (c.x - b.x) + bb * (a.x - c.x) + cc * (b.x - a.x)) / d,
+        });
+      }
+    }
+  // The best centre is always the middle of two of them or the circle through three.
+  let best = tries[0]!;
+  let far = Infinity;
+  for (const t of tries) {
+    const r = Math.max(...ps.map((p) => gap(p, t)));
+    if (r < far - 1e-9) [best, far] = [t, r];
+  }
+  return { ...round(best), km: far };
+}
+
+/** The station nearest a point, when one is close enough to name the point by. */
+export function nearStationName(p: Point): string | null {
+  const s = nearestStation(p, MRT_STATIONS);
+  return s && s.metres <= 3000 ? `${s.station.name} MRT` : null;
+}
+
+export type MeetTag = { text: string; key: 'all' | 'total' | 'person' | 'after' };
+/** The tiny suggestions on the map. At most one a place, and only ones that say something. */
+export function meetTags(
+  cards: readonly (Point & { id: string })[],
+  from: readonly (Point & { name: string })[],
+  after: Point | null = null,
+): Map<string, MeetTag> {
+  const out = new Map<string, MeetTag>();
+  if (cards.length < 2) return out;
+  const least = (of: (c: Point) => number) => {
+    let best = cards[0]!;
+    let n = Infinity;
+    for (const c of cards) {
+      const v = of(c);
+      if (v < n) [best, n] = [c, v];
+    }
+    return best;
+  };
+  const give = (id: string, tag: MeetTag) => void (out.has(id) || out.set(id, tag));
+  const total = (c: Point) => from.reduce((n, p) => n + distanceKm(p, c), 0);
+  if (from.length === 1) give(least(total).id, { key: 'all', text: 'Nearest to you' });
+  if (from.length > 1) {
+    const who = from.length === 2 ? 'both of you' : 'all of you';
+    // The same measure as the cards: the longest trip counts as much as the usual one.
+    give(least((c) => farFor(c, from)).id, { key: 'all', text: `Closest to ${who}` });
+    give(least(total).id, { key: 'total', text: 'Shortest trips in all' });
+    if (from.length <= 4)
+      for (const p of from) {
+        const c = least((x) => distanceKm(p, x));
+        give(c.id, { key: 'person', text: `Closest to ${/^you$/i.test(p.name) ? 'you' : p.name}` });
+      }
+  }
+  if (after) give(least((c) => distanceKm(after, c)).id, { key: 'after', text: 'Nearest to your last pick' }); // prettier-ignore
+  return out;
+}

@@ -1,0 +1,60 @@
+/** Which pins fit at this zoom (ADR-080): the best ones first, and more of them the closer you look. */
+type Spot = { lat: number; lng: number };
+
+/** Where a point is drawn, in pixels, on any web map at this zoom. */
+export function pixelAt(p: Spot, zoom: number) {
+  const size = 256 * 2 ** zoom;
+  const s = Math.sin((p.lat * Math.PI) / 180);
+  return {
+    x: ((p.lng + 180) / 360) * size,
+    y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * size,
+  };
+}
+
+/**
+ * Keeps a spot only when no better one is already drawn in the room it needs. `spots` come best
+ * first. It looks at the whole map, not just what is on screen, so moving it never swaps pins.
+ */
+export function thin<T extends Spot>(
+  spots: readonly T[],
+  zoom: number,
+  room: { w: number; h: number },
+  must: (t: T) => boolean = () => false,
+): T[] {
+  const cells = new Map<string, { x: number; y: number }[]>();
+  const kept = new Set<T>();
+  const put = (t: T, always: boolean) => {
+    const p = pixelAt(t, zoom);
+    const cx = Math.floor(p.x / room.w);
+    const cy = Math.floor(p.y / room.h);
+    if (!always)
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++)
+          for (const o of cells.get(`${cx + dx},${cy + dy}`) ?? [])
+            if (Math.abs(o.x - p.x) < room.w && Math.abs(o.y - p.y) < room.h) return;
+    const key = `${cx},${cy}`;
+    cells.set(key, [...(cells.get(key) ?? []), p]);
+    kept.add(t);
+  };
+  for (const t of spots) if (must(t)) put(t, true);
+  for (const t of spots) if (!kept.has(t)) put(t, false);
+  return spots.filter((t) => kept.has(t));
+}
+
+/** Places in one building share a pin's place: the others go in a small ring round the first. */
+export function spread<T extends Spot>(spots: readonly T[]): T[] {
+  const at = new Map<string, number>();
+  return spots.map((t) => {
+    const key = `${t.lat.toFixed(4)},${t.lng.toFixed(4)}`;
+    const n = at.get(key) ?? 0;
+    at.set(key, n + 1);
+    if (!n) return t;
+    const ring = 1 + Math.floor((n - 1) / 6);
+    const turn = ((n - 1) % 6) * (Math.PI / 3) + ring * 0.4;
+    return {
+      ...t,
+      lat: t.lat + Math.sin(turn) * 0.00016 * ring,
+      lng: t.lng + Math.cos(turn) * 0.00016 * ring,
+    };
+  });
+}

@@ -10,11 +10,38 @@ import type { FromMap, ToMap } from './mapHtml';
 export function useMapBridge(post: (m: ToMap) => void, props: LeafletMapProps) {
   const ready = useRef(false);
   const { pins, selected, focus, me, onPinPress, fitKey, lines, onDrop } = props;
+  const { fitTo, pad, onZoom, paths, meet, still = false } = props;
   const canDrop = !!onDrop;
-  const latest = useRef({ pins, selected, focus, me, fitKey, lines, canDrop });
+  const latest = useRef({
+    pins,
+    selected,
+    focus,
+    me,
+    fitKey,
+    lines,
+    canDrop,
+    fitTo,
+    pad,
+    paths,
+    meet,
+    still,
+  });
   const fitted = useRef<string | undefined>(undefined);
   useEffect(() => {
-    latest.current = { pins, selected, focus, me, fitKey, lines, canDrop };
+    latest.current = {
+      pins,
+      selected,
+      focus,
+      me,
+      fitKey,
+      lines,
+      canDrop,
+      fitTo,
+      pad,
+      paths,
+      meet,
+      still,
+    };
   });
 
   /** Zoom to show every pin, once per fitKey (a new mode or filter), after pins arrive. */
@@ -22,7 +49,11 @@ export function useMapBridge(post: (m: ToMap) => void, props: LeafletMapProps) {
     const l = latest.current;
     if (l.fitKey !== undefined && l.fitKey !== fitted.current && l.pins.length > 0) {
       fitted.current = l.fitKey;
-      post({ type: 'fit' });
+      post(
+        l.fitTo
+          ? { type: 'fit', points: [...l.fitTo], ...(l.pad ? { pad: l.pad } : {}) }
+          : { type: 'fit' },
+      );
     }
   };
   const flush = () => {
@@ -33,6 +64,8 @@ export function useMapBridge(post: (m: ToMap) => void, props: LeafletMapProps) {
     if (l.focus) post({ type: 'focus', ...l.focus });
     if (l.me) post({ type: 'me', ...l.me });
     if (l.canDrop) post({ type: 'drop', on: true });
+    if (l.meet) post({ type: 'meet', meet: l.meet, still: l.still });
+    if (l.paths) post({ type: 'paths', paths: l.paths, still: l.still });
   };
 
   useEffect(() => {
@@ -51,6 +84,15 @@ export function useMapBridge(post: (m: ToMap) => void, props: LeafletMapProps) {
   }, [me]);
 
   useEffect(() => {
+    if (ready.current && meet !== undefined) post({ type: 'meet', meet, still });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meet]);
+  useEffect(() => {
+    if (ready.current && paths) post({ type: 'paths', paths, still });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paths]);
+
+  useEffect(() => {
     if (ready.current) post({ type: 'drop', on: canDrop });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canDrop]);
@@ -67,6 +109,8 @@ export function useMapBridge(post: (m: ToMap) => void, props: LeafletMapProps) {
       flush();
     } else if (m.type === 'pin') {
       onPinPress(m.id);
+    } else if (m.type === 'view') {
+      onZoom?.(m.zoom);
     } else if (m.type === 'drop') {
       onDrop?.({ lat: m.lat, lng: m.lng });
     }

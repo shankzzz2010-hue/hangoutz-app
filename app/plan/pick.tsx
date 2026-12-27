@@ -1,5 +1,5 @@
 import { aiPlanner, needLabel } from '@kaki/shared';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -13,6 +13,7 @@ import {
   Heart,
   LayoutGrid,
   ListOrdered,
+  MapIcon,
   MapPin,
   PageContainer,
   Pencil,
@@ -32,6 +33,7 @@ import { FLOATING_SPACE } from '@/features/nav/FloatingTabs';
 import { WithTabs } from '@/features/nav/WithTabs';
 import { isTown, useDraft } from '@/features/planpage/draftStore';
 import { useFriendTastes } from '@/features/planpage/friendTastes';
+import { MeetMap } from '@/features/planpage/MeetMap';
 import { FinalRow, openPhotos, OptionTile } from '@/features/planpage/OptionTile';
 import { moved, Mover, OrderSheet } from '@/features/planpage/Reorder';
 import { useStartNearMe } from '@/features/planpage/startNearMe';
@@ -62,7 +64,7 @@ export default function PickScreen() {
 const PAGE = 20;
 
 /** Where each person sets off from. Looked up for this plan, kept in memory only. */
-function useFrom(draft: AiDraft) {
+function useFrom(draft: AiDraft, typing: boolean) {
   const others = useDraft((s) => s.others);
   const typed = useDraft((s) => s.from).trim();
   const start = draft.plan.start;
@@ -90,13 +92,15 @@ function useFrom(draft: AiDraft) {
           return at ? { name: o.name, lat: at.lat, lng: at.lng } : null;
         }),
       ),
-    enabled: known.length > 0,
+    // Not on every letter: once they are done typing.
+    enabled: known.length > 0 && !typing,
+    placeholderData: keepPreviousData,
     staleTime: Infinity,
     gcTime: 0,
   });
   return [
     ...(start ? [{ name: 'You', lat: start.lat, lng: start.lng }] : []),
-    ...(q.data ?? []).filter((x): x is NonNullable<typeof x> => !!x),
+    ...(known.length ? (q.data ?? []) : []).filter((x): x is NonNullable<typeof x> => !!x),
   ];
 }
 
@@ -122,10 +126,11 @@ function Pick({ draft }: { draft: AiDraft }) {
         : draft.plan.stops,
     [draft.plan.stops, order],
   );
-  const from = useFrom(draft);
+  const [typing, setTyping] = useState(false);
+  const from = useFrom(draft, typing);
   const [busy, setBusy] = useState<null | 'more' | 'plan'>(null);
   const [flying, setFlying] = useState<'yes' | 'no' | null>(null);
-  const [view, setView] = useState<'all' | 'swipe'>('all');
+  const [view, setView] = useState<'all' | 'swipe' | 'map'>('all');
   const [shown, setShown] = useState<Record<string, number>>({});
   const [ordering, setOrdering] = useState(false);
   const nearMe = useStartNearMe();
@@ -328,6 +333,29 @@ function Pick({ draft }: { draft: AiDraft }) {
   const many = stop ? (shown[stop.id] ?? PAGE) : PAGE;
   const rest = Math.max(0, (deck?.cards.length ?? 0) - many);
   const nextStop = open[step + 1];
+  const showMore = stop ? (
+    <PillButton
+      size="sm"
+      variant="ghost"
+      iconLeft={Plus}
+      label={
+        rest
+          ? `Show ${Math.min(PAGE, rest)} more`
+          : busy === 'more'
+            ? 'Looking…'
+            : 'Find more places'
+      }
+      disabled={!!busy}
+      onPress={() => {
+        setShown((x) => ({ ...x, [stop.id]: many + PAGE }));
+        if (!rest)
+          void lookAgain(stop).then(
+            (ok) => ok || toast('That’s every place we could find for this one.'),
+          );
+      }}
+      style={styles.centre}
+    />
+  ) : null;
   return (
     <View style={styles.fill}>
       <Screen>
@@ -373,10 +401,12 @@ function Pick({ draft }: { draft: AiDraft }) {
                 <Text tone="secondary">
                   {view === 'all'
                     ? `${deck.cards.length === 1 ? 'One place fits' : `${deck.cards.length} places that fit, best first`}. Tap every one you like. You choose the best one at the end.`
-                    : 'Swipe left if you like it, right if you don’t.'}
+                    : view === 'map'
+                      ? 'Tap a place, like the ones you’d go to, and choose the best at the end.'
+                      : 'Swipe left if you like it, right if you don’t.'}
                 </Text>
                 <NoteLine slot={slot} />
-                {from.length || slot?.container ? null : (
+                {from.length || slot?.container || view === 'map' ? null : (
                   <PillButton
                     size="sm"
                     variant="ghost"
@@ -391,12 +421,13 @@ function Pick({ draft }: { draft: AiDraft }) {
                 <ChipGroup
                   options={[
                     { value: 'all', label: 'See them all', icon: LayoutGrid },
+                    { value: 'map', label: 'Map', icon: MapIcon },
                     { value: 'swipe', label: 'Swipe', icon: Heart },
                   ]}
                   selected={[view]}
                   multiple={false}
                   accessibilityLabel="How to look through them"
-                  onChange={(v) => v[0] && setView(v[0] as 'all' | 'swipe')}
+                  onChange={(v) => v[0] && setView(v[0] as typeof view)}
                 />
                 {stops.length > 1 ? (
                   <PillButton
@@ -439,27 +470,24 @@ function Pick({ draft }: { draft: AiDraft }) {
                       />
                     ))}
                   </View>
-                  <PillButton
-                    size="sm"
-                    variant="ghost"
-                    iconLeft={Plus}
-                    label={
-                      rest
-                        ? `Show ${Math.min(PAGE, rest)} more`
-                        : busy === 'more'
-                          ? 'Looking…'
-                          : 'Find more places'
-                    }
-                    disabled={!!busy}
-                    onPress={() => {
-                      setShown((x) => ({ ...x, [stop.id]: many + PAGE }));
-                      if (!rest)
-                        void lookAgain(stop).then(
-                          (ok) => ok || toast('That’s every place we could find for this one.'),
-                        );
-                    }}
-                    style={styles.centre}
+                  {showMore}
+                </>
+              ) : view === 'map' ? (
+                <>
+                  <MeetMap
+                    stopId={stop.id}
+                    cards={deck.cards.slice(0, many)}
+                    from={from}
+                    after={deck.ctx.after as Candidate | null}
+                    liked={liked(stop.id).map((c) => c.id)}
+                    onToggle={(c) => toggle(stop, c)}
+                    typeOf={(c) => said({ ...stop, candidate: c })}
+                    date={draft.plan.date}
+                    leaveAt={stop.start}
+                    ownKnown={!!draft.plan.start}
+                    onAsking={setTyping}
                   />
+                  {showMore}
                 </>
               ) : busy === 'more' ? (
                 <View style={[styles.wait, { borderColor: theme.colors.line }]}>

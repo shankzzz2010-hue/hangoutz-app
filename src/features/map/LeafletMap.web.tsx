@@ -16,7 +16,8 @@ type MapHtml = typeof import('./mapHtml').mapHtml;
  */
 export function LeafletMap(props: LeafletMapProps) {
   const frame = useRef<HTMLIFrameElement | null>(null);
-  const { dark } = useTheme();
+  const theme = useTheme();
+  const dark = props.night || theme.dark;
   // Out of the frame when the buttons are not wanted.
   const top = props.controls === false ? 2000 : (props.controlsTop ?? 0);
   const [page, setPage] = useState<{ mapHtml: MapHtml } | 'failed' | null>(null);
@@ -33,9 +34,14 @@ export function LeafletMap(props: LeafletMapProps) {
   const html = useMemo(
     () =>
       page && page !== 'failed'
-        ? page.mapHtml({ dark, controlsTop: top, corner: props.controls === false })
+        ? page.mapHtml({
+            dark,
+            controlsTop: top,
+            corner: props.controls === false,
+            foot: props.foot,
+          })
         : null,
-    [page, dark, top, props.controls],
+    [page, dark, top, props.controls, props.foot],
   );
   const onMessage = useMapBridge((m: ToMap) => {
     frame.current?.contentWindow?.postMessage(

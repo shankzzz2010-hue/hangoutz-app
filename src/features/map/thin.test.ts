@@ -1,0 +1,42 @@
+import { pixelAt, spread, thin } from './thin';
+
+const spots = Array.from({ length: 400 }, (_, i) => ({
+  id: i,
+  lat: 1.25 + ((i * 37) % 101) / 500,
+  lng: 103.7 + ((i * 61) % 103) / 343,
+}));
+const room = { w: 100, h: 50 };
+
+test('zooming in shows more and zooming out shows less', () => {
+  const n = [11, 12, 13, 14, 16].map((z) => thin(spots, z, room).length);
+  expect([...n].sort((a, b) => a - b)).toEqual(n);
+  expect(n[0]).toBeLessThan(60);
+  expect(n[4]).toBeGreaterThan(300);
+});
+
+test('no two pins share the same room, and the best one wins', () => {
+  const kept = thin(spots, 12, room);
+  expect(kept[0]!.id).toBe(0);
+  const at = kept.map((k) => pixelAt(k, 12));
+  at.forEach((a, i) =>
+    at
+      .slice(i + 1)
+      .forEach((b) =>
+        expect(Math.abs(a.x - b.x) >= room.w || Math.abs(a.y - b.y) >= room.h).toBe(true),
+      ),
+  );
+});
+
+test('what must be there always is', () => {
+  const last = spots[399]!;
+  expect(thin(spots, 11, room, (s) => s === last)).toContain(last);
+});
+
+test('places in one building come apart when you look closely', () => {
+  const mall = Array.from({ length: 5 }, (_, id) => ({ id, lat: 1.3331, lng: 103.7431 }));
+  const apart = spread(mall);
+  expect(apart[0]).toBe(mall[0]);
+  expect(thin(apart, 19, { w: 30, h: 30 })).toHaveLength(5);
+  // Still the same building: nobody is sent down the road.
+  apart.forEach((p) => expect(Math.abs(p.lat - 1.3331)).toBeLessThan(0.0003));
+});

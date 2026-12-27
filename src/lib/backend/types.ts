@@ -1332,6 +1332,8 @@ export interface Backend {
     saveSources(planId: string, items: AiStopSource[]): Promise<boolean>;
     /** Real journeys between a saved plan's stops, or [] when the routing service is not available. */
     routes(date: string, points: AiRoutePoint[], own?: boolean): Promise<aiPlanner.Leg[]>;
+    /** Everyone's quickest way to one place, in the order given. Where they start is never kept. */
+    fan(date: string, to: AiRoutePoint, from: AiRoutePoint[]): Promise<aiPlanner.Leg[]>;
     /** Every way to make one journey, to choose from: bus and MRT, on foot, by car. Never kept. */
     ways(date: string, from: AiRoutePoint, to: AiRoutePoint): Promise<aiPlanner.Leg[]>;
     /** The films in cinemas on a day, or null when we cannot say. */

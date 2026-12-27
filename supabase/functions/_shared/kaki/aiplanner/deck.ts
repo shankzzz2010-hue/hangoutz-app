@@ -187,7 +187,7 @@ const SPORT =
 export const isSport = (slot: Slot | null) => SPORT.test(`${slot?.activity ?? ''} ${(slot?.title ?? '').toLowerCase()}`); // prettier-ignore
 
 /** The distance everybody has to it, as one number: the longest trip counts as much as the usual. */
-export const farFor = (c: Candidate, from: readonly Point[]) => {
+export const farFor = (c: Point, from: readonly Point[]) => {
   const km = from.map((p) => distanceKm(p, c));
   return km.length ? km.reduce((a, b) => a + b, 0) / km.length + Math.max(...km) : 0;
 };

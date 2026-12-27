@@ -35,5 +35,6 @@ export * from './events.ts';
 export type { PageFacts } from './page.ts';
 export * from './steps.ts';
 export * from './deck.ts';
+export * from './meet.ts';
 export * from './gaps.ts';
 export type { FilmNow, FilmsNow } from './showfind.ts';

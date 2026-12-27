@@ -247,6 +247,26 @@ export async function wayOptions(
     });
 }
 
+/** The one quickest way for one person: on foot when it is close, else the fastest bus or MRT. */
+export async function quickestWay(
+  from: Pt,
+  to: Pt,
+  date: string,
+  departAt: string,
+  token: () => Promise<string | null>,
+  fetchedAt: string,
+  fetchFn: Fetch = fetch,
+): Promise<Leg> {
+  const near = straightLine(from, to, 'public', fetchedAt);
+  const router = onemapRouter(token, fetchedAt, fetchFn);
+  const walk = near.km <= 1.5 ? router(from, to, 'walk', date, departAt).catch(() => null) : null;
+  const ride = near.km > 0.8 ? transitChoices(from, to, date, departAt, token, fetchedAt, fetchFn) : []; // prettier-ignore
+  const found = [await walk, ...(await ride)].filter((l): l is Leg => !!l);
+  return found.length
+    ? found.reduce((a, b) => (b.minutes < a.minutes ? b : a))
+    : { fromId: '', toId: '', ...near };
+}
+
 async function transitChoices(
   from: Pt,
   to: Pt,

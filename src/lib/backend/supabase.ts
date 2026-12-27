@@ -3080,6 +3080,14 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
         });
         return error ? [] : (data as { legs: aiPlanner.Leg[] }).legs;
       },
+      async fan(date, to, from) {
+        const { data: session } = await sb.auth.getSession();
+        if (!session.session || !from.length) return [];
+        const { data, error } = await sb.functions.invoke('plan-route', {
+          body: { date, points: [to, ...from], private: true, fan: true },
+        });
+        return error ? [] : (data as { legs: aiPlanner.Leg[] }).legs;
+      },
       async ways(date, from, to) {
         const { data: session } = await sb.auth.getSession();
         if (!session.session) return [];

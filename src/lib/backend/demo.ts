@@ -4418,6 +4418,7 @@ export function createDemoBackend(stationName: (code: string) => string | null):
         }),
       // The demo never calls the live server, so it has no routes: pins only.
       routes: () => Promise.resolve([]),
+      fan: () => Promise.resolve([]),
       ways: () => Promise.resolve([]),
       films: () => Promise.resolve(null),
       pageFacts: () => Promise.resolve(null),

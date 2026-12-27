@@ -24,12 +24,13 @@ const WebView = RNWebView as unknown as ComponentType<
 /** iOS / Android: the Leaflet page inside a WebView (works in Expo Go, no API key). */
 export function LeafletMap(props: LeafletMapProps) {
   const ref = useRef<Handle>(null);
-  const { dark } = useTheme();
+  const theme = useTheme();
+  const dark = props.night || theme.dark;
   // Out of the frame when the buttons are not wanted.
   const top = props.controls === false ? 2000 : (props.controlsTop ?? 0);
   const html = useMemo(
-    () => mapHtml({ dark, controlsTop: top, corner: props.controls === false }),
-    [dark, top, props.controls],
+    () => mapHtml({ dark, controlsTop: top, corner: props.controls === false, foot: props.foot }),
+    [dark, top, props.controls, props.foot],
   );
   const onMessage = useMapBridge((m: ToMap) => {
     ref.current?.injectJavaScript(`window.__kaki && window.__kaki(${JSON.stringify(m)}); true;`);
