@@ -11,12 +11,12 @@ cd "$(git rev-parse --show-toplevel)"
 git archive HEAD -- app src admin packages functions public assets data scripts \
   supabase/functions supabase/migrations supabase/tests supabase/seed supabase/config.toml \
   .github/workflows/ci.yml .github/workflows/ci-db.yml .github/workflows/deploy-db.yml \
-  .github/workflows/deploy-functions.yml .github/workflows/deploy-web.yml \
+  .github/workflows/deploy-functions.yml .github/workflows/fill-addresses.yml .github/workflows/deploy-web.yml \
   app.json eas.json eslint.config.js jest.config.js jest.setup.ts package.json pnpm-lock.yaml \
   pnpm-workspace.yaml tsconfig.json .prettierrc.json .prettierignore .npmrc .gitignore .env.example \
   | tar -x -C "$out"
 # Only the lists the app is built from. The raw ones, some gathered from other sites, stay private.
-find "$out/data/curated" -type f ! -name facilities.tsv ! -name interests.tsv ! -name place-lines.tsv \
+find "$out/data/curated" -type f ! -name facilities.tsv ! -name open-addresses.tsv ! -name interests.tsv ! -name place-lines.tsv \
   ! -name place-kinds.tsv ! -name interest-images.tsv ! -name onemap-malls.json -delete
 cat > "$out/README.md" <<'R'
 # Hangoutz

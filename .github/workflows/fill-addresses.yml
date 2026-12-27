@@ -1,0 +1,53 @@
+# Gives open places with no proper address one from OneMap (ADR-086). Two steps, each started by hand:
+#   look   asks OneMap and keeps the answers as a file to review. Changes nothing.
+#   save   writes data/curated/open-addresses.tsv, the reviewed answers, to the live database.
+# The function it uses is put up with a key made for this run and removed at the end. Take a backup
+# before save. Run it again after scripts/import-open-places.py.
+name: Fill missing addresses
+
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        type: choice
+        options: [look, save]
+        default: look
+
+concurrency:
+  group: fill-addresses
+
+permissions:
+  contents: read
+
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      REF: ${{ secrets.SUPABASE_PROJECT_REF || 'zoperlheeybkwkvmbncj' }}
+      STEP: ${{ inputs.step }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Put the function up with a key for this run
+        run: |
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          echo "KEY=$key" >> "$GITHUB_ENV"
+          sum=$(printf %s "$key" | sha256sum | cut -d' ' -f1)
+          sed -i "s/set-by-the-workflow/$sum/" supabase/functions/fill-addresses/index.ts
+          supabase functions deploy fill-addresses --project-ref "$REF" --use-api --yes
+      - name: Look or save
+        run: python3 scripts/fill-addresses.py "$STEP"
+      - name: Take the function down
+        if: always()
+        run: supabase functions delete fill-addresses --project-ref "$REF" --yes
+      - uses: actions/upload-artifact@v4
+        if: inputs.step == 'look'
+        with:
+          name: addresses
+          path: addresses.json
+          retention-days: 7

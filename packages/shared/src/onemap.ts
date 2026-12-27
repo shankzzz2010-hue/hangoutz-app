@@ -193,3 +193,7 @@ export async function locationAt(
     postalCode: postal && /^\d{6}$/.test(postal) ? postal : null,
   };
 }
+
+/** No address at all, only the country and perhaps a postal code, or words with no number in them. */
+export const weakAddress = (address: string | null | undefined): boolean =>
+  !/\d/.test((address ?? '').replace(/singapore|\b\d{6}\b/gi, ''));

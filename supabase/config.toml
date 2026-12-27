@@ -98,3 +98,8 @@ import_map = "./functions/deno.json"
 
 [functions.whats-on]
 import_map = "./functions/deno.json"
+
+# A tool the "Fill missing addresses" workflow puts up and takes down again; it has its own key.
+[functions.fill-addresses]
+verify_jwt = false
+import_map = "./functions/deno.json"
