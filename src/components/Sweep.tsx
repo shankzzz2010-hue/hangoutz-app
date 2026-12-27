@@ -24,7 +24,7 @@ export const Sweep = memo(function Sweep({
       <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
         <Defs>
           <RadialGradient id={`${id}t`} cx="100" cy="0" r="58" gradientUnits="userSpaceOnUse">
-            <Stop offset={0} stopColor={color} stopOpacity={0.62 * strength} />
+            <Stop offset={0} stopColor={color} stopOpacity={(corner ? 0.42 : 0.62) * strength} />
             <Stop offset={0.45} stopColor={color} stopOpacity={0.24 * strength} />
             <Stop offset={1} stopColor={color} stopOpacity={0} />
           </RadialGradient>

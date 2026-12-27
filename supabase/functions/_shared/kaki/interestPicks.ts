@@ -66,7 +66,7 @@ export const CUISINE: Readonly<Record<string, RegExp>> = {
 const EATS = new Set('cafe_study cafe_working first_dates cat_cafes pets anime'.split(' '));
 /** Two names for the same outing: the activity's answer is exactly what they said they like. */
 const SAME = new Set(
-  'library_study hawker_trails dessert_hopping futsal indoor_climbing bouldering climbing boxing muay_thai running_clubs cooking_classes baking wheel_throwing pottery_painting exhibitions indie_films vintage band_jamming instrument_lessons scuba hot_yoga saunas spas skateboarding ice_skating roller_skating gaming_lounges go_karting sim_racing local_cuisine cheap_eats reservoir_walks park_connectors guided_nature_walks birdwatching wildlife skyline_views archery axe_throwing beach_volleyball'.split(
+  'science_centres cat_cafes library_study hawker_trails dessert_hopping futsal indoor_climbing bouldering climbing boxing muay_thai running_clubs cooking_classes baking wheel_throwing pottery_painting exhibitions indie_films vintage band_jamming instrument_lessons scuba hot_yoga saunas spas skateboarding ice_skating roller_skating gaming_lounges go_karting sim_racing local_cuisine cheap_eats reservoir_walks park_connectors guided_nature_walks birdwatching wildlife skyline_views archery axe_throwing beach_volleyball'.split(
     ' ',
   ),
 );
@@ -128,7 +128,8 @@ const CLOSE: Readonly<Record<string, readonly number[]>> = {
 };
 
 const ownTopic = (key: string, c: LaneCard) =>
-  !!c.topic && interestTopics(key).includes(topicOf(c.topic));
+  !!c.topic &&
+  (interestTopics(key).includes(topicOf(c.topic)) || activityForInterest(key)?.topic === c.topic);
 
 export type InterestMatch = {
   strength: number;
@@ -163,7 +164,9 @@ export function interestMatch(key: string, item: PickItem): InterestMatch {
   if (STRICT.has(key)) return NO_MATCH;
   if (a && lane) {
     const exact = !lane.also && (EXACT[a.key]?.includes(lane.lane) ?? true);
-    const same = a.i[0] === key || SAME.has(key);
+    // A pottery studio can be filed as an art school, but it does not prove it is about drawing.
+    const other = !!item.niche && !lane.why && !item.niche.interests.includes(key);
+    const same = !other && (a.i[0] === key || SAME.has(key));
     if (exact && same && (!food || aboutFood)) return { strength: lane.why ? 3 : 2, direct: true };
     if (CLOSE[key] && !CLOSE[key]!.includes(lane.lane)) return NO_MATCH;
     return { strength: 1, direct: false };
