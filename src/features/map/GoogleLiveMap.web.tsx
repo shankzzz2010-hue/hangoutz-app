@@ -118,6 +118,8 @@ class Scene {
   private readonly layer: Overlay;
   private ways: Shape[] = [];
   private rings: Shape[] = [];
+  /** Everyone's line to the middle, while it plays. */
+  private reach: Shape[] = [];
   private run = 0;
   private growing = false;
   private next: (() => void) | null = null;
@@ -199,31 +201,70 @@ class Scene {
     this.middle = { el, at: new this.g.LatLng(m.at.lat, m.at.lng) };
     this.attach();
   }
-  meet(m: MapMeet | null, still: boolean) {
+  private played = '';
+  meet(m: MapMeet | null, still: boolean, done: () => void) {
     this.run++;
     this.growing = false;
     this.middle?.el.remove();
     this.middle = null;
-    for (const r of this.rings.splice(0)) r.setMap(null);
+    for (const r of [...this.rings.splice(0), ...this.reach.splice(0)]) r.setMap(null);
     if (!m) return;
-    if (still) return this.mark(m);
+    const who = JSON.stringify(m.points);
+    if (still || who === this.played) {
+      this.mark(m);
+      return done();
+    }
+    this.played = who;
     this.growing = true;
     this.rings = m.points.map(
       (p) =>
         new this.g.Circle({ map: this.map, center: { lat: p.lat, lng: p.lng }, radius: 1, clickable: false, strokeColor: p.color, strokeWeight: 3, fillColor: p.color, fillOpacity: 0.22 }), // prettier-ignore
     );
     const all = (o: object) => this.rings.forEach((r) => r.setOptions(o));
+    const lines = m.points.flatMap((p) => {
+      const at = p.path.map(([lat, lng]) => ({ lat, lng }));
+      return (
+        [
+          [p.color, 12, 0.35],
+          [p.color, 5, 1],
+          ['#fff', 2, 0.9],
+        ] as const
+      ).map(([strokeColor, strokeWeight, strokeOpacity], i) => {
+        const l = new this.g.Polyline({
+          map: this.map,
+          clickable: false,
+          path: [],
+          strokeColor,
+          strokeWeight,
+          strokeOpacity,
+          zIndex: 4 + i,
+        });
+        this.reach.push(l);
+        return { l, at, strokeOpacity };
+      });
+    });
     this.during(
       1900,
-      (k) => all({ radius: Math.max(1, m.km * 1000 * k) }),
+      (k) => {
+        all({ radius: Math.max(1, m.km * 1000 * k) });
+        const e = 1 - (1 - k) ** 2;
+        for (const { l, at } of lines)
+          l.setOptions({ path: at.slice(0, Math.max(2, Math.ceil(at.length * e))) });
+      },
       () => {
         this.mark(m);
         this.during(
-          700,
-          (k) => all({ strokeOpacity: 1 - k, fillOpacity: 0.22 * (1 - k) }),
+          // A moment to see it, then it all goes and the ordinary map comes back.
+          1200,
+          (t) => {
+            const k = Math.max(0, t * 2 - 1);
+            all({ strokeOpacity: 1 - k, fillOpacity: 0.22 * (1 - k) });
+            for (const x of lines) x.l.setOptions({ strokeOpacity: x.strokeOpacity * (1 - k) });
+          },
           () => {
-            for (const r of this.rings.splice(0)) r.setMap(null);
+            for (const r of [...this.rings.splice(0), ...this.reach.splice(0)]) r.setMap(null);
             this.growing = false;
+            done();
             this.next?.();
             this.next = null;
           },
@@ -268,7 +309,7 @@ class Scene {
   clear() {
     this.run++;
     this.layer.setMap(null);
-    for (const s of [...this.ways, ...this.rings]) s.setMap(null);
+    for (const s of [...this.ways, ...this.rings, ...this.reach]) s.setMap(null);
     for (const p of this.all()) p.el.remove();
   }
 }
@@ -279,9 +320,19 @@ export function GoogleLiveMap(props: LeafletMapProps) {
   const box = useRef<HTMLDivElement | null>(null);
   const [scene, setScene] = useState<Scene | null>(null);
   const [failed, setFailed] = useState(false);
-  const calls = useRef({ press: props.onPinPress, zoom: props.onZoom, blank: props.onBlank });
+  const calls = useRef({
+    press: props.onPinPress,
+    zoom: props.onZoom,
+    blank: props.onBlank,
+    met: props.onMet,
+  });
   useEffect(() => {
-    calls.current = { press: props.onPinPress, zoom: props.onZoom, blank: props.onBlank };
+    calls.current = {
+      press: props.onPinPress,
+      zoom: props.onZoom,
+      blank: props.onBlank,
+      met: props.onMet,
+    };
   });
   useEffect(() => {
     let live = true;
@@ -317,7 +368,7 @@ export function GoogleLiveMap(props: LeafletMapProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, fitKey]);
   useEffect(() => {
-    if (meet !== undefined) scene?.meet(meet, still);
+    if (meet !== undefined) scene?.meet(meet, still, () => calls.current.met?.());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, meet]);
   useEffect(() => {

@@ -25,8 +25,10 @@ export type LeafletMapProps = {
   onBlank?: () => void;
   /** One way there for each person, drawn as a glowing line of their colour. */
   paths?: MapPath[];
-  /** Plays once each time it changes (a new object), then marks the middle. */
+  /** Plays once for the same people, then marks the middle. */
   meet?: MapMeet | null;
+  /** The meeting has played, or was not going to. */
+  onMet?: () => void;
   /** No movement: Reduce Motion is on. */
   still?: boolean;
   /** Pixels to lift the map's credits, clear of what is drawn over its foot. */

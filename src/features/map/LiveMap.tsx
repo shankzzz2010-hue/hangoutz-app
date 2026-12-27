@@ -29,6 +29,7 @@ export function LiveMap({
   captionTop = space.sm,
   onView,
   waiting = null,
+  says = null,
   ...map
 }: Omit<LeafletMapProps, 'pins' | 'me' | 'focus' | 'onZoom' | 'still'> & {
   /** Best first. */
@@ -45,6 +46,8 @@ export function LiveMap({
   onView?: (zoom: number, box: Box) => void;
   /** Said while there is more to come: how much, or that it is loading. */
   waiting?: string | null;
+  /** Said instead of how many places there are. */
+  says?: string | null;
   me?: LeafletMapProps['me'];
   /** Goes there, once for each new object. */
   focus?: LeafletMapProps['focus'];
@@ -95,13 +98,15 @@ export function LiveMap({
       {apart.length ? (
         <View pointerEvents="none" style={[styles.caption, { top: captionTop }]}>
           <Text variant="caption" tone="white" style={styles.bold}>
-            {waiting
-              ? `${shown} shown. ${waiting}`
-              : shown < all
-                ? `${shown} of ${all} ${what}. Zoom in for more`
-                : all
-                  ? `All ${all} ${what} here`
-                  : `No ${what} here`}
+            {says
+              ? says
+              : waiting
+                ? `${shown} shown. ${waiting}`
+                : shown < all
+                  ? `${shown} of ${all} ${what}. Zoom in for more`
+                  : all
+                    ? `All ${all} ${what} here`
+                    : `No ${what} here`}
           </Text>
         </View>
       ) : null}

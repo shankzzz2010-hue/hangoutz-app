@@ -41,6 +41,16 @@ export const PEOPLE = [
   '#C7B8FF',
 ] as const;
 const ROOM = { w: 34, h: 34 };
+/** A gentle curve in to the middle: plainly a picture of coming together, not a road. */
+export function curveTo(a: aiPlanner.Point, b: aiPlanner.Point): [number, number][] {
+  const mid = { lat: (a.lat + b.lat) / 2 - (b.lng - a.lng) * 0.18, lng: (a.lng + b.lng) / 2 + (b.lat - a.lat) * 0.18 }; // prettier-ignore
+  return Array.from({ length: 61 }, (_, i) => {
+    const t = i / 60;
+    const on = (x: number, y: number, z: number) =>
+      (1 - t) ** 2 * x + 2 * t * (1 - t) * y + t * t * z;
+    return [on(a.lat, mid.lat, b.lat), on(a.lng, mid.lng, b.lng)];
+  });
+}
 const PAD = { top: 64, right: 48, bottom: 72, left: 48 };
 
 /** The same list until what is in it changes, so the map never redraws for nothing. */
@@ -130,9 +140,25 @@ export function MeetMap(props: {
       at: { lat: m.lat, lng: m.lng },
       km: m.km,
       label: near ? `The middle, near ${near}` : 'The middle',
-      points: from.map((p, i) => ({ lat: p.lat, lng: p.lng, color: PEOPLE[i % PEOPLE.length]! })),
+      points: from.map((p, i) => ({
+        lat: p.lat,
+        lng: p.lng,
+        color: PEOPLE[i % PEOPLE.length]!,
+        path: curveTo(p, m),
+      })),
     };
   }, [from, after]);
+
+  // Opening the map shows only the people first, their lines coming together in the middle. It plays
+  // once, then every place is back. Tapping one, or a map that never answers, ends it early.
+  const google = cards.some((c) => c.provider === 'google_places');
+  const [met, setMet] = useState<string | null>(null);
+  const meeting = !!meet && met !== starts && !at && (!google || GOOGLE_MAP_READY);
+  useEffect(() => {
+    if (!meeting) return;
+    const t = setTimeout(() => setMet(starts), 9000);
+    return () => clearTimeout(t);
+  }, [meeting, starts]);
 
   const to = useSettled(at, 350);
   const leaveAt = /^([01]\d|2[0-3]):[0-5]\d$/.test(props.leaveAt ?? '') ? props.leaveAt! : '12:00';
@@ -196,7 +222,7 @@ export function MeetMap(props: {
         tag: whose(p.name),
         color: PEOPLE[i % PEOPLE.length]!,
       })),
-      ...before.map((b, i) => ({
+      ...(meeting ? [] : before).map((b, i) => ({
         id: `done-${i}`,
         lat: b.lat,
         lng: b.lng,
@@ -206,7 +232,7 @@ export function MeetMap(props: {
         tag: b.name,
         color: palette.gold,
       })),
-      ...cards.map((c) => {
+      ...(meeting ? [] : cards).map((c) => {
         const tip = tags.get(c.id)?.text;
         return {
           id: c.id,
@@ -219,14 +245,13 @@ export function MeetMap(props: {
         };
       }),
     ],
-    [from, before, cards, tags, liked],
+    [from, before, cards, tags, liked, meeting],
   );
   const fitTo = useMemo(
     // Later on the day is in one part of town: homes stay marked, but need not all be in view.
-    () => (after ? [after, ...cards] : [...from, ...cards]),
-    [from, cards, after],
+    () => (after ? [after, ...cards] : meeting ? from : [...from, ...cards]),
+    [from, cards, after, meeting],
   );
-  const google = cards.some((c) => c.provider === 'google_places');
   const on = !!at && liked.includes(at.id);
   const real = trips.some((t) => t.real);
 
@@ -295,11 +320,13 @@ export function MeetMap(props: {
                   : look(id === at?.id ? null : id)
             }
             onBlank={() => look(null)}
-            fitKey={`${stopId}/${starts}/${cards.length}/${after?.name ?? ''}`}
+            fitKey={`${stopId}/${starts}/${cards.length}/${after?.name ?? ''}/${meeting}`}
             fitTo={fitTo}
             pad={PAD}
             paths={paths}
             meet={meet}
+            onMet={() => setMet(starts)}
+            says={meeting ? 'Finding your middle' : null}
           />
         )}
         {at ? (

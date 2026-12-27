@@ -116,7 +116,9 @@ export default function Explore() {
     }
     router.setParams({ go: undefined });
   }, [go, scroller]);
-  const [doing, setDoing] = useState<string[]>([]);
+  const [picked, setDoing] = useState<string[]>([]);
+  // One whose topic is no longer chosen has no chip to turn it off, so it never counts.
+  const doing = picked.filter((k) => ACTIVITIES.some((a) => a.key === k && filters.topics.includes(topicOf(a.topic)))); // prettier-ignore
   const [sheet, setSheet] = useState(false);
   const [count, setCount] = useState(PAGE);
   const [width, setWidth] = useState(0);

@@ -102,18 +102,33 @@ export const MAP_JS = `
         html:'<div class="pin mid"></div><div class="tag midname" data-c="tag midname">'+esc(m.label)+'</div>'})}).addTo(reach);
     tidyTags();
   }
+  var played = '', glide = false;
   function meet(m, still){
     run++; growing = false; reach.clearLayers();
     if (!m) return;
-    if (still) { middle(m); return; }
+    var who = JSON.stringify(m.points);
+    if (still || who === played) { middle(m); send({type:'met'}); return; }
+    played = who;
     growing = true;
     var rings = m.points.map(function(p){ return L.circle([p.lat, p.lng], {pane:'reach', radius:1, color:p.color,
       weight:3, opacity:1, fillColor:p.color, fillOpacity:.22, interactive:false}).addTo(reach); });
-    during(1900, function(k){ rings.forEach(function(c){ c.setRadius(Math.max(1, m.km * 1000 * k)); }); }, function(){
+    var lines = m.points.map(function(p){ return [[p.color,12,.35],[p.color,5,1],['#fff',2,.9]].map(function(s){
+      return {p:p.path, o:s[2], l:L.polyline([], {color:s[0], weight:s[1], opacity:s[2], lineCap:'round', interactive:false}).addTo(reach)}; }); });
+    lines = [].concat.apply([], lines);
+    during(1900, function(k){
+      rings.forEach(function(c){ c.setRadius(Math.max(1, m.km * 1000 * k)); });
+      var e = 1 - Math.pow(1 - k, 2);
+      lines.forEach(function(x){ x.l.setLatLngs(x.p.slice(0, Math.max(2, Math.ceil(x.p.length * e)))); });
+    }, function(){
       middle(m);
-      during(700, function(k){ rings.forEach(function(c){ c.setStyle({opacity:1 - k, fillOpacity:.22 * (1 - k)}); }); }, function(){
+      // A moment to see it, then it all goes and the ordinary map comes back.
+      during(1200, function(t){ var k = Math.max(0, t * 2 - 1);
+        rings.forEach(function(c){ c.setStyle({opacity:1 - k, fillOpacity:.22 * (1 - k)}); });
+        lines.forEach(function(x){ x.l.setStyle({opacity:x.o * (1 - k)}); });
+      }, function(){
         rings.forEach(function(c){ reach.removeLayer(c); });
-        growing = false;
+        lines.forEach(function(x){ reach.removeLayer(x.l); });
+        growing = false; glide = true; send({type:'met'});
         if (next) { var n = next; next = null; paths(n[0], n[1]); }
       });
     });
@@ -154,7 +169,8 @@ export const MAP_JS = `
       if (m.points) {
         var q = m.pad || {top:24, right:24, bottom:24, left:24};
         if (m.points.length) map.fitBounds(L.latLngBounds(m.points.map(function(p){ return [p.lat, p.lng]; })),
-          {paddingTopLeft:[q.left, q.top], paddingBottomRight:[q.right, q.bottom], maxZoom:15, animate:false});
+          {paddingTopLeft:[q.left, q.top], paddingBottomRight:[q.right, q.bottom], maxZoom:15, animate:glide});
+        glide = false;
         view();
         tidyTags();
         return;

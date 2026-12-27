@@ -36,9 +36,12 @@ export type MapLine = { points: [number, number][]; dotted: boolean; color: stri
 /** One person's way to the place they are looking at. `guess` is a straight line, and is dotted. */
 export type MapPath = { points: [number, number][]; color: string; guess: boolean };
 
-/** Everyone's reach growing at the same speed until all of it meets, in the exact middle. */
+/**
+ * Everyone's reach growing at the same speed until all of it meets, in the exact middle, while a line
+ * from each runs in to it. It plays once for the same people; `path` is a curve, not a way there.
+ */
 export type MapMeet = {
-  points: { lat: number; lng: number; color: string }[];
+  points: { lat: number; lng: number; color: string; path: [number, number][] }[];
   at: { lat: number; lng: number };
   km: number;
   label: string;
@@ -83,6 +86,7 @@ export type FromMap =
   | { type: 'pin'; id: string }
   | { type: 'drop'; lat: number; lng: number }
   | { type: 'blank' }
+  | { type: 'met' }
   | { type: 'view'; zoom: number; box: MapBox }
   | { type: 'ready' };
 
