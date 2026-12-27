@@ -1,7 +1,7 @@
 import {
   ACTIVITIES,
   ACTIVITY_BY_KEY,
-  activityCards,
+  manyActivities,
   activityOf,
   CUISINE,
   discoverLayers,
@@ -23,6 +23,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { useNearMe } from '@/features/places/nearMe';
 import { backend, type Place } from '@/lib/backend';
 import { mayShow } from './openOnMap';
+import { useAround } from './useAround';
 import { sgDate } from '@/lib/backend/exploreEntries';
 import {
   useExploreFacts,
@@ -56,7 +57,8 @@ const NONE: ReadonlySet<string> = new Set();
 export function useExplore(
   tab: DiscoverTab,
   filters: ExploreFilters,
-  activityKey: string | null = null,
+  /** What they want to do inside the topics: any number of them. */
+  doing: readonly string[] = [],
 ) {
   const { session, profile } = useAuth();
   const places = usePlaces();
@@ -85,11 +87,22 @@ export function useExplore(
     setSettled({ tab, hearts: hearts.data ?? NONE, hidden: hidden.data ? hidden.set : NONE });
 
   // The rest of the 37,000 open venues, only for words someone typed into the search box.
-  const activity = activityKey ? (ACTIVITY_BY_KEY.get(activityKey) ?? null) : null;
-  const asked = useDeferredValue(filters.query.trim() || (activity?.label ?? ''));
+  const chosen = doing.join();
+  const wanted = useMemo(
+    () => chosen.split(',').flatMap((k) => ACTIVITY_BY_KEY.get(k) ?? []),
+    [chosen],
+  );
+  const typed = filters.query.trim();
+  const asked = useDeferredValue(typed || wanted.map((a) => a.label).join('|'));
   const more = useQuery({
     queryKey: ['open-search', asked.toLowerCase()],
-    queryFn: () => backend.places.searchOpen(asked),
+    // Several at once: bowling and pool are two questions, not one.
+    queryFn: async () =>
+      (
+        await Promise.all(
+          (typed ? [asked] : asked.split('|')).map((q) => backend.places.searchOpen(q)),
+        )
+      ).flat(),
     enabled: asked.length >= 3,
     staleTime: 10 * 60_000,
   });
@@ -112,18 +125,20 @@ export function useExplore(
     enabled: cuisines.length > 0,
     staleTime: 60 * 60_000,
   });
+  // Near you looks at every place we can: the open data too, not only the few thousand Explore lists.
+  const town = basics.data?.homeArea ?? null;
+  const near = useMemo(() => (me ? { ...me, name: 'you' } : townPoint(town)), [me, town]);
+  const around = useAround(tab === 'near' ? near : null, !!me);
   const cards = useMemo(() => {
     const ours = places.data ?? [];
     const had = new Set(ours.map((p) => p.id));
     const all = [...ours];
-    for (const p of [...(extra ?? []), ...mayShow(eats.data ?? [], ours)])
+    for (const p of [...(extra ?? []), ...mayShow([...(eats.data ?? []), ...(around ?? [])], ours)])
       if (!had.has(p.id) && had.add(p.id)) all.push(p);
     return exploreCards(all, listings.data ?? [], facts.data ?? new Map(), today);
-  }, [places.data, extra, eats.data, listings.data, facts.data, today]);
+  }, [places.data, extra, eats.data, around, listings.data, facts.data, today]);
   const shared = useMemo(() => sharedLines(cards), [cards]);
 
-  const town = basics.data?.homeArea ?? null;
-  const near = useMemo(() => (me ? { ...me, name: 'you' } : townPoint(town)), [me, town]);
   const friends = useMemo(() => {
     const out = new Map<string, FriendSummary[]>();
     const add = (key: string, who: readonly FriendSummary[]) => {
@@ -175,11 +190,16 @@ export function useExplore(
         ...EMPTY_EXPLORE_FILTERS,
         ...filters,
         query: '',
-        ...(activity ? { topics: [] } : {}),
+        ...(wanted.length ? { topics: [] } : {}),
       }),
     );
     if (filters.query.trim()) return { need: null, ours: false, ...find(only, filters, today) };
-    if (activity) return { items: activityCards(only, activity, today), need: null, ours: false };
+    if (wanted.length)
+      return {
+        items: manyActivities(only, wanted, today, tab === 'near'),
+        need: null,
+        ours: false,
+      };
     // Inside a topic it opens with what they chose there: the thing itself, then what is close to it.
     if (filters.topics.length && tab === 'you') {
       const mine = only.filter((j) => judged.ctx.because.has(j.card.key));
@@ -196,13 +216,13 @@ export function useExplore(
       return discoverTab(tab, only, judged.ctx, { ...judged, picked });
     }
     return discoverTab(tab, only, judged.ctx, judged);
-  }, [judged, filters, activity, tab, today]);
+  }, [judged, filters, wanted, tab, today]);
 
   /**
    * Places of the open data for the map, in the same words and under the same filters as the cards.
    * Only for browsing: a search or an activity has already asked the whole of it.
    */
-  const browsing = !activity && !filters.query.trim() && filters.type !== 'event' && (tab === 'you' || tab === 'near'); // prettier-ignore
+  const browsing = !wanted.length && !filters.query.trim() && filters.type !== 'event' && (tab === 'you' || tab === 'near'); // prettier-ignore
   const alsoHere = useCallback(
     (found: readonly Place[], chosen = false): ExploreJudged[] => {
       // One they searched for by name is shown whatever is being browsed.
@@ -275,7 +295,13 @@ export function useExplore(
     activities,
     friendPicks,
     /** Said above the results when the exact thing is missing from our lists. */
-    gap: (filters.query.trim() ? activityOf(filters.query)?.activity : activity)?.gap ?? null,
+    gap:
+      (filters.query.trim()
+        ? activityOf(filters.query)?.activity
+        : wanted.length === 1
+          ? wanted[0]
+          : null
+      )?.gap ?? null,
     /** The closest activity we know, when the exact words found little. `exact` of them came first. */
     closest: found?.closest ? { label: found.closest, exact: found.exact ?? 0 } : null,
     /** A spelling put right, to say so. */

@@ -109,7 +109,12 @@ function Swaps({ stop: s, busy, onEdit }: Inner) {
           <View style={styles.flex}>
             <Text variant="bodyStrong">{a.name}</Text>
             <Text variant="caption" tone="secondary">
-              {[costOf(a.cost), a.address, stars(a), a.rating == null ? a.attribution : null]
+              {[
+                costOf(a.cost),
+                aiPlanner.whereSaid(a),
+                stars(a),
+                a.rating == null ? a.attribution : null,
+              ]
                 .filter(Boolean)
                 .join(' · ')}
             </Text>
@@ -149,12 +154,13 @@ function About({ stop: s, busy, onEdit }: Inner) {
             ? { kind: 'place', id: c.ours.providerId }
             : null;
   const price = costOf(c.cost);
+  const where = aiPlanner.whereSaid(c);
   return (
     <View style={styles.gap}>
       <Text>
         {`${clock12(s.start)} to ${clock12(s.end)}${s.durationProv.status === 'verified' ? '' : '. How long you stay is our estimate'}.`}
       </Text>
-      {c.address ? <Text tone="secondary">{c.address}</Text> : null}
+      {where ? <Text tone="secondary">{where}</Text> : null}
       <Text tone="secondary">
         {price
           ? `${price} a person, ${STATUS[c.cost!.prov.status] ?? 'not checked'}.`

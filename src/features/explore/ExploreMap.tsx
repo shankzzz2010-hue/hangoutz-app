@@ -41,13 +41,13 @@ export function ExploreMap(props: {
   x: ReturnType<typeof useExplore>;
   filters: ExploreFilters;
   filtersOn: number;
-  doing: string | null;
+  doing: readonly string[];
   /** Discover, For you, New and the rest: the same tabs as the list. */
   views: readonly { key: string; label: string }[];
   view: string;
   onView: (v: string) => void;
   onTopics: (t: ExploreFilters['topics']) => void;
-  onDoing: (key: string | null) => void;
+  onDoing: (keys: string[]) => void;
   onFilters: () => void;
   onOpen: (key: string) => void;
   onAdd: (key: string) => void;
@@ -161,7 +161,7 @@ export function ExploreMap(props: {
         : spots,
     [spot, spots],
   );
-  const what = `${filters.topics.join()}/${doing ?? ''}/${filters.query}/${filters.type}/${filters.budget ?? ''}/${filters.weather ?? ''}/${JSON.stringify(f)}`;
+  const what = `${filters.topics.join()}/${doing.join()}/${filters.query}/${filters.type}/${filters.budget ?? ''}/${filters.weather ?? ''}/${JSON.stringify(f)}`;
   const j = items.find((i) => i.card.key === picked) ?? null;
   const nowhere = items.length - spots.length;
   // The first view holds everything of ours; what turns up later never moves the map.
@@ -237,9 +237,8 @@ export function ExploreMap(props: {
         {x.activities.length > 1 ? (
           <ChipGroup
             options={x.activities.map((n) => ({ value: n.key, label: n.label }))}
-            selected={doing ? [doing] : []}
-            multiple={false}
-            onChange={(v) => props.onDoing(v[0] ?? null)}
+            selected={[...doing]}
+            onChange={props.onDoing}
             accessibilityLabel="What do you want to do?"
           />
         ) : null}

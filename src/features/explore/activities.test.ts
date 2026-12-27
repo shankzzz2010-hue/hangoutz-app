@@ -9,6 +9,8 @@ import {
   isSharp,
   judge,
   laneFor,
+  manyActivities,
+  discoverTab,
   nicheOf,
   searchCards,
   sharpOf,
@@ -20,6 +22,8 @@ import { exploreCards, exploreContext, type Chosen } from './discoverCards';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { readFileSync } = require('fs') as { readFileSync(file: string, encoding: 'utf8'): string };
+// It searches 13,000 places over a hundred times: five seconds a test is tight on a busy machine.
+jest.setTimeout(30_000);
 const TODAY = '2026-12-25';
 const file = JSON.parse(readFileSync('public/open-places.json', 'utf8')) as unknown;
 globalThis.fetch = (async () => ({ ok: true, json: async () => file })) as never;
@@ -176,3 +180,36 @@ it('plans the thing asked for, or says it has none', async () => {
     expect([what, !!c && (!sharp || isSharp({ kind: 'place', name: c.name, kinds: c.tags ?? [], openData: true, placeKind: null, niche: null }, null, sharp))]).toEqual([what, true]); // prettier-ignore
   }
 }, 120_000);
+
+it('answers several activities at once, taking turns, with nothing twice', async () => {
+  const wanted = ['Bowling', 'Pool'].map((w) => activityOf(w)!.activity);
+  expect(new Set(wanted.map((a) => a.key)).size).toBe(2);
+  const found = (await Promise.all(wanted.map((a) => b.places.searchOpen(a.label)))).flat();
+  const all = [...(await b.places.list()), ...found];
+  const cards = exploreCards([...new Map(all.map((p) => [p.id, p])).values()], [], new Map(), TODAY); // prettier-ignore
+  const { ctx } = exploreContext(cards, NOBODY, TODAY);
+  const judged = cards.map((c) => judge(c, ctx));
+  const both = manyActivities(judged, wanted, TODAY);
+  for (const a of wanted) {
+    const one = manyActivities(judged, [a], TODAY);
+    expect(one.length).toBeGreaterThan(2);
+    expect(both.slice(0, 6).filter((j) => laneFor(a, j.card)).length).toBeGreaterThan(1);
+    const keys = new Set(both.map((j) => j.card.key));
+    expect(one.every((j) => keys.has(j.card.key))).toBe(true);
+  }
+  expect(new Set(both.map((j) => j.card.key)).size).toBe(both.length);
+  const here = exploreContext(cards, { ...NOBODY, near: { lat: 1.3526, lng: 103.9447, name: 'Tampines' } }, TODAY).ctx; // prettier-ignore
+  const close = manyActivities(cards.map((c) => judge(c, here)), wanted, TODAY, true).slice(0, 8).map((j) => j.metres!); // prettier-ignore
+  expect(close).toEqual([...close].sort((x, y) => x - y));
+});
+
+it('puts what is near first in Near you, everyday places included', async () => {
+  const near = { lat: 1.3526, lng: 103.9447, name: 'Tampines' };
+  const cafes = (await b.places.searchOpen('cafe')).filter((p) => p.area === 'Tampines');
+  expect(cafes.length).toBeGreaterThan(3);
+  const cards = exploreCards([...(await b.places.list()), ...cafes], [], new Map(), TODAY);
+  const { ctx } = exploreContext(cards, { ...NOBODY, near }, TODAY);
+  const far = discoverTab('near', cards.map((c) => judge(c, ctx)), ctx).items.map((j) => j.metres! > 2_500); // prettier-ignore
+  expect(far.indexOf(true)).toBeGreaterThan(20);
+  expect(far.lastIndexOf(false)).toBeLessThan(far.indexOf(true));
+});

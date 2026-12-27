@@ -4,6 +4,7 @@
  * A name that is also an MRT station also covers the short walk around that station, because that is
  * what people mean: the planning area called Paya Lebar is an airbase, not the shops by the station.
  */
+import { nearestStation } from '../geo.ts';
 import { MRT_STATIONS } from '../mrtStations.ts';
 import { PLANNING_AREAS, SUBZONES } from './areaData.ts';
 import { distanceKm } from './time.ts';
@@ -292,3 +293,23 @@ export const HOME_AREAS = [
   'Woodlands',
   'Yishun',
 ] as const;
+
+/**
+ * Where it is, in words. The open data leaves some addresses blank or writes only "Singapore": then
+ * the nearest station and the area, which the pin does tell us, and never an address it does not.
+ * For showing only: what proves a place is on a street or in a mall reads the address itself.
+ */
+export function whereabouts(address: string | null, area: string | null, at: Pt): string {
+  const said = address?.trim() ?? '';
+  const bare = /^(?:singapore)?[\s,]*(\d{6})?$/i.exec(said);
+  if (!bare) return said;
+  const s = nearestStation(at, MRT_STATIONS);
+  const near = s && s.walkMinutes <= 20 ? `Near ${s.station.name} MRT` : null;
+  const place = area ?? (near ? null : (HOME_AREAS.find((n) => inArea(at, n, 0)) ?? null));
+  const words = [near, place, bare[1] ? `Singapore ${bare[1]}` : null].filter(Boolean).join(', ');
+  return words || (s ? `Closest station: ${s.station.name} MRT` : 'Singapore');
+}
+
+/** The same for a planner's place. Google's own address is shown as it is: its pin is not ours to test. */
+export const whereSaid = (c: Pt & { address: string | null; provider: string }): string | null =>
+  c.provider === 'google_places' ? c.address : whereabouts(c.address, null, c);

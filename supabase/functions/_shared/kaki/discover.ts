@@ -491,7 +491,14 @@ export function discoverTab<J extends Judged>(
   const r = tabItems(tab, all, ctx, opts);
   const tiers = ([0, 1, 2] as const).map((t) => r.items.filter((j) => j.tier === t));
   // Order inside a tier only: an everyday place never climbs over a second outlet.
-  return tab === 'friends' ? r : { ...r, items: tiers.flatMap(oneOfEach) };
+  if (tab === 'friends') return r;
+  if (tab !== 'near') return { ...r, items: tiers.flatMap(oneOfEach) };
+  // Near you means near: an everyday cafe round the corner comes before a museum nine kilometres off.
+  const close = (j: J) => j.metres != null && j.metres <= NEAR_YOU_M;
+  const items = [close, (j: J) => !close(j)].flatMap((side) =>
+    tiers.flatMap((t) => oneOfEach(t.filter(side))),
+  );
+  return { ...r, items };
 }
 function tabItems<J extends Judged>(
   tab: DiscoverTab,
@@ -675,6 +682,31 @@ const sameName = (s: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, '')
     .replace(/singapore$/, '');
+/** Several activities at once: they take turns, so the second is not under a hundred of the first. The thing
+ * itself comes before what is only close to it. In Near you, the nearest first. */
+export function manyActivities<J extends Judged>(
+  all: readonly J[],
+  wanted: readonly Activity[],
+  today: string,
+  nearest = false,
+): J[] {
+  const queues = wanted.map((a) => activityCards(all, a, today));
+  const seen = new Set<string>();
+  const out: J[] = [];
+  for (let i = 0; i < Math.max(0, ...queues.map((q) => q.length)); i++)
+    for (const q of queues) {
+      const j = q[i];
+      if (!j || seen.has(j.card.key)) continue;
+      seen.add(j.card.key);
+      out.push(j);
+    }
+  const itself = (j: J) => wanted.some((a) => laneFor(a, j.card)?.also === false);
+  const sides = [out.filter(itself), out.filter((j) => !itself(j))];
+  const far = (j: J) => j.metres ?? Infinity;
+  return sides.flatMap((x) =>
+    nearest ? x.sort((a, b) => (far(a) === far(b) ? 0 : far(a) - far(b))) : x,
+  );
+}
 /**
  * Everything that answers an activity: its lanes take turns, most interesting first, so "cafe
  * hopping" is a roaster, a tea house and a cafe with cats rather than twelve of one chain (ADR-072).

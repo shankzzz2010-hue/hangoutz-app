@@ -1,4 +1,4 @@
-import { clock12, type aiPlanner } from '@kaki/shared';
+import { aiPlanner, clock12 } from '@kaki/shared';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useState } from 'react';
@@ -97,6 +97,7 @@ export function SwipeCard({
 
   const cost = costOf(c.cost);
   const rated = stars(c);
+  const where = aiPlanner.whereSaid(c);
   // Unknown stays unsaid; the same time twice is how a closed day is written.
   const hours =
     c.hours && c.hours.open !== c.hours.close
@@ -159,7 +160,7 @@ export function SwipeCard({
         {facts.forWhom ? <Fact icon={Heart} text={facts.forWhom} /> : null}
         {hours ? <Fact icon={DoorOpen} text={hours} /> : null}
         {facts.near && !facts.why.length ? <Fact icon={Clock} text={facts.near} /> : null}
-        {c.address ? <Fact icon={MapPin} text={c.address} /> : null}
+        {where ? <Fact icon={MapPin} text={where} /> : null}
         <Text variant="caption" tone="secondary">
           {rated ?? c.attribution ?? ''}
         </Text>

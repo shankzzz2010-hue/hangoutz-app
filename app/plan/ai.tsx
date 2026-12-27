@@ -601,9 +601,9 @@ function OptionCard({
         {o.type}
       </Text>
       <Text variant="h3">{c.name}</Text>
-      {c.address ? (
+      {aiPlanner.whereSaid(c) ? (
         <Text variant="caption" tone="secondary">
-          {c.address}
+          {aiPlanner.whereSaid(c)}
         </Text>
       ) : null}
       <View style={styles.tight}>

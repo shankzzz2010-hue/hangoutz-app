@@ -3,6 +3,7 @@
  * backend and the demo's snapshot of real places (demoContent.json).
  */
 import {
+  aiPlanner,
   inferPlaceWeather,
   NICHE_BY_KEY,
   suggestKind,
@@ -79,7 +80,7 @@ export function placeFromRow(
     category: r.category,
     description:
       (r.source === 'overture' && r.niche && NICHE_BY_KEY.get(r.niche)?.line) || r.description,
-    address: r.address,
+    address: aiPlanner.whereabouts(r.address, r.area, r),
     area: r.area,
     lat: r.lat,
     lng: r.lng,

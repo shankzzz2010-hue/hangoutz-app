@@ -7,11 +7,15 @@ import {
   activityOf,
   activityQuery,
   aiPlanner,
+  MRT_STATIONS,
+  nearestStation,
   NICHE_BY_KEY,
   nicheOf,
   nicheText,
   type Activity,
 } from '@kaki/shared';
+
+import { placeArea } from '@/features/map/areas';
 
 import type { Place } from './types';
 
@@ -37,11 +41,26 @@ const KIND: Record<string, string> = {
   cinema: 'cinema',
 };
 
+/** Planning areas whose official name nobody would use to find anything. */
+const SAID: Record<string, string> = {
+  Museum: 'Museum district',
+  'Southern Islands': 'Sentosa and the Southern Islands',
+  'Central Water Catchment': 'Central Catchment',
+  'Western Water Catchment': 'Western Catchment',
+};
+const stationNear = (at: { lat: number; lng: number }) => nearestStation(at, MRT_STATIONS);
+export const whereabouts = aiPlanner.whereabouts;
+
 const areas = new Map<string, string>();
 function areaAt(id: string, at: { lat: number; lng: number }): string {
   const had = areas.get(id);
   if (had) return had;
-  const found = aiPlanner.HOME_AREAS.find((n) => aiPlanner.inArea(at, n, 0)) ?? 'Singapore';
+  // The towns people live in, then every other planning area: Clarke Quay and Sentosa have no town.
+  let found: string | undefined = aiPlanner.HOME_AREAS.find((n) => aiPlanner.inArea(at, n, 0));
+  if (!found) {
+    const outline = placeArea(at.lat, at.lng)?.area;
+    found = outline ? (SAID[outline] ?? outline) : (stationNear(at)?.station.name ?? 'Singapore');
+  }
   areas.set(id, found);
   return found;
 }
@@ -49,19 +68,22 @@ function areaAt(id: string, at: { lat: number; lng: number }): string {
 export function openToPlace(r: OpenRow): Place {
   const niche =
     (r.niche !== undefined ? (r.niche ? NICHE_BY_KEY.get(r.niche) : null) : nicheOf(r)) ?? null;
+  const area = areaAt(r.id, r);
+  const mrt = stationNear(r);
+  const walk = mrt && mrt.walkMinutes <= 20 ? mrt : null;
   return {
     id: r.id,
     name: r.name,
     slug: r.id,
     category: niche?.category ?? CATEGORY[r.category] ?? 'other',
     description: niche?.line ?? 'Found through open map data. Check the details before you go.',
-    address: r.address ?? 'Singapore',
-    area: areaAt(r.id, r),
+    address: whereabouts(r.address, area, r),
+    area,
     lat: r.lat,
     lng: r.lng,
-    nearestMrtCode: null,
-    nearestMrtName: null,
-    walkMinutes: null,
+    nearestMrtCode: walk?.station.code ?? null,
+    nearestMrtName: walk?.station.name ?? null,
+    walkMinutes: walk?.walkMinutes ?? null,
     priceBand: 2,
     priceKnown: false,
     tags: [],

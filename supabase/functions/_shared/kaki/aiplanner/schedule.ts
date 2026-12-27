@@ -5,6 +5,7 @@
  * free time stays free (reported as a gap), never filled with a new stop.
  */
 import { agreed, isWeekend, QUEUE_MINUTES } from '../context.ts';
+import { whereSaid } from './areas.ts';
 import { bookingUrl } from './sources.ts';
 import { legBetween, type Router } from './travel.ts';
 import { ceil5, toHHMM, toMin } from './time.ts';
@@ -159,7 +160,8 @@ function whereText(c: Candidate, mallName: (id: string) => string | null): strin
   const mall = c.mallId ? mallName(c.mallId) : null;
   if (mall) return `Inside ${mall}`;
   const proof = c.whereProof ? c.whereProof[0]!.toUpperCase() + c.whereProof.slice(1) : null;
-  return c.address ?? proof ?? 'Singapore';
+  if (proof && !c.address?.replace(/[\s,]|singapore/gi, '')) return proof;
+  return whereSaid(c) ?? 'Singapore';
 }
 
 export async function schedule(

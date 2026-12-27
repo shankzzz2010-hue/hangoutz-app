@@ -112,8 +112,12 @@ it('keeps everyday places at the bottom of every tab', async () => {
   const near = townPoint('Clementi')!;
   for (const tab of ['you', 'near', 'new', 'popular'] as const) {
     const { items } = await explore({ near }, tab);
-    const tiers = items.map((j) => j.tier);
-    expect(tiers).toEqual([...tiers].sort());
+    // In Near you that holds among what is near, and again among what is further (ADR-085).
+    const sides = tab === 'near' ? [items.filter((j) => j.metres! <= 2_500), items.filter((j) => j.metres! > 2_500)] : [items]; // prettier-ignore
+    for (const side of sides) {
+      const tiers = side.map((j) => j.tier);
+      expect(tiers).toEqual([...tiers].sort());
+    }
     expect(items.every((j) => j.tier === 2 || !isCommon(j.card) || !!j.card.happening)).toBe(true);
   }
 });

@@ -28,7 +28,7 @@ export const openPhotos = (c: aiPlanner.Candidate) =>
   openMap({
     name: c.name,
     address: c.address,
-    ...(c.provider === 'google_places' ? { googleId: c.providerId } : {}),
+    ...(c.provider === 'google_places' ? { googleId: c.providerId } : { lat: c.lat, lng: c.lng }),
   });
 
 /** The place's own photo, or its colour and icon. */

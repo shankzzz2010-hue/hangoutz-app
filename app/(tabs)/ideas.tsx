@@ -1,4 +1,5 @@
 import {
+  ACTIVITIES,
   COST_BAND_LABELS,
   DISCOVER_TABS,
   EMPTY_EXPLORE_FILTERS,
@@ -6,6 +7,7 @@ import {
   WEATHER_LABELS,
   heartTap,
   sheetFilterCount,
+  topicOf,
   type DiscoverTab,
   type ExploreFilters,
 } from '@kaki/shared';
@@ -114,7 +116,7 @@ export default function Explore() {
     }
     router.setParams({ go: undefined });
   }, [go, scroller]);
-  const [doing, setDoing] = useState<string | null>(null);
+  const [doing, setDoing] = useState<string[]>([]);
   const [sheet, setSheet] = useState(false);
   const [count, setCount] = useState(PAGE);
   const [width, setWidth] = useState(0);
@@ -154,7 +156,12 @@ export default function Explore() {
   );
   const set = (patch: Partial<ExploreFilters>) => {
     setCount(PAGE);
-    if (patch.topics) setDoing(null);
+    // Taking a topic off takes its activities with it; the others stay.
+    const kept = patch.topics;
+    if (kept)
+      setDoing((d) =>
+        d.filter((k) => ACTIVITIES.some((a) => a.key === k && kept.includes(topicOf(a.topic)))),
+      );
     setFilters((f) => ({ ...f, ...patch }));
   };
   // Choosing a topic leaves the front page for good: taking it off again shows everything, here.
@@ -172,7 +179,7 @@ export default function Explore() {
   const clearAll = () => {
     setCount(PAGE);
     setFilters(EMPTY_EXPLORE_FILTERS);
-    setDoing(null);
+    setDoing([]);
   };
   const layered = view === 'home' && !searching && !narrowed;
   const pickInterests = () =>
@@ -371,11 +378,10 @@ export default function Explore() {
           {x.activities.length > 1 && !searching ? (
             <ChipGroup
               options={x.activities.map((n) => ({ value: n.key, label: n.label }))}
-              selected={doing ? [doing] : []}
-              multiple={false}
+              selected={doing}
               onChange={(v) => {
                 setCount(PAGE);
-                setDoing(v[0] ?? null);
+                setDoing(v);
               }}
               accessibilityLabel="What do you want to do?"
             />
@@ -403,7 +409,7 @@ export default function Explore() {
               {x.mended ? ` for “${x.mended}”` : ''}
               {x.looking ? ', still looking…' : ''}
             </Text>
-          ) : layered || doing ? null : (
+          ) : layered || doing.length ? null : (
             <TabIntro tab={tab} x={x} narrowed={narrowed} onInterests={pickInterests} />
           )}
           {x.gap ? <Text tone="secondary">{x.gap}</Text> : null}
@@ -505,7 +511,7 @@ export default function Explore() {
               ) : null
             ) : width > 0 ? (
               // A new tab or category slides in; more of the same does not move what is there.
-              <FadeUp key={`${view}/${filters.topics.join()}/${doing ?? ''}`} style={styles.grid}>
+              <FadeUp key={`${view}/${filters.topics.join()}/${doing.join()}`} style={styles.grid}>
                 {blocks.map((b) => (
                   <Fragment key={b.key}>{b.node}</Fragment>
                 ))}

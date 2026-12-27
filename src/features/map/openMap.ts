@@ -14,11 +14,15 @@ export const useMapSheet = create<{ place: MapPlace | null }>(() => ({ place: nu
 export const openMap = (place: MapPlace) => useMapSheet.setState({ place });
 export const closeMap = () => useMapSheet.setState({ place: null });
 
+/** No address, only the country, or our own words for one we do not hold (`whereabouts()`). */
+const VAGUE = /^\s*(singapore)?[\s,]*$|^(near .+ MRT|closest station: )/i;
+
 /** What Google is asked for: the name and where it is, kept to Singapore. */
 export const mapQuery = (p: MapPlace) => {
   const name = p.name.replace(/^SAMPLE · /, '');
-  // With no address a name alone can land anywhere, so the pin itself is asked for.
-  if (!p.address && p.lat != null && p.lng != null) return `${p.lat},${p.lng} (${name})`;
+  // With no real address a name alone can land anywhere, so the pin itself is asked for.
+  if (VAGUE.test(p.address ?? '') && p.lat != null && p.lng != null)
+    return `${p.lat},${p.lng} (${name})`;
   const q = [name, p.address].filter(Boolean).join(', ').trim();
   return /singapore/i.test(q) ? q : `${q}, Singapore`;
 };
