@@ -60,10 +60,16 @@ if [ -z "$MAP_KEY" ]; then
   [ "${1:-live}" = preview ] || exit 1
 else
   f=$(grep -rlF -- "$MAP_KEY" dist-web | head -1)
-  # Read whole first: `grep -q` hangs up early, which made curl fail on a key that was there.
-  got=$(curl -fsS "$SITE_URL/$(sed 's/\[/%5B/g; s/\]/%5D/g' <<<"${f#dist-web/}")")
-  grep -qF -- "$MAP_KEY" <<<"$got" &&
-    echo "LIVE  $SITE_URL has the map key" || { echo "FAIL  the map key is not on $SITE_URL"; exit 1; }
+  # Read whole first: `grep -q` hangs up early, which made curl fail on a key that was there. The new
+  # file can take a few seconds to reach every Cloudflare server, so it is asked for up to five times.
+  found=
+  for _ in 1 2 3 4 5; do
+    got=$(curl -fsS "$SITE_URL/$(sed 's/\[/%5B/g; s/\]/%5D/g' <<<"${f#dist-web/}")" || true)
+    grep -qF -- "$MAP_KEY" <<<"$got" && found=1 && break
+    sleep 6
+  done
+  [ -n "$found" ] && echo "LIVE  $SITE_URL has the map key" ||
+    { echo "FAIL  the map key is not on $SITE_URL"; exit 1; }
 fi
 
 PHOTO_BASE=$(sed -n 's/^EXPO_PUBLIC_SUPABASE_URL=//p' .env | tr -d "\"'")/storage/v1/object/public/interest-images
