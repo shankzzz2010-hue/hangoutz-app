@@ -23,6 +23,8 @@ type Props = {
   children?: ReactNode;
   /** Photo variant: the image. Without one, a dark placeholder renders instead. */
   source?: ImageSource | string | number | null;
+  /** Photo variant: the image could not be loaded. */
+  onImageError?: () => void;
   /** Photo variant: red rim light from one edge at 25% (section 5.4). */
   rimLight?: 'left' | 'right' | 'top' | false;
   /** Photo variant: darken the bottom for legible text. Default true. */
@@ -64,6 +66,7 @@ export function Card({
   variant = 'paper',
   children,
   source,
+  onImageError,
   rimLight = false,
   scrim = true,
   glow = false,
@@ -88,6 +91,7 @@ export function Card({
           {source ? (
             <Image
               source={source}
+              onError={onImageError}
               style={StyleSheet.absoluteFill}
               contentFit="cover"
               transition={200}

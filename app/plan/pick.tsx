@@ -1,15 +1,8 @@
 import { aiPlanner, needLabel } from '@kaki/shared';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -27,26 +20,25 @@ import {
   PillButton,
   Plus,
   PressableScale,
-  RotateCcw,
   Screen,
   ScreenHeader,
   Text,
   useToast,
-  X,
 } from '@/components';
 import { glassStyle } from '@/components/glass';
 import { errorMessage } from '@/components/QueryState';
 import { FilmPoster } from '@/features/explore/FilmPoster';
 import { FLOATING_SPACE } from '@/features/nav/FloatingTabs';
 import { WithTabs } from '@/features/nav/WithTabs';
-import { isTown, lookUp, useDraft } from '@/features/planpage/draftStore';
+import { useDraft } from '@/features/planpage/draftStore';
 import { useFriendTastes } from '@/features/planpage/friendTastes';
 import { useKeptStore } from '@/features/planpage/kept';
 import { MeetMap } from '@/features/planpage/MeetMap';
-import { FinalRow, openPhotos, OptionTile } from '@/features/planpage/OptionTile';
+import { FinalRow, OptionTile } from '@/features/planpage/OptionTile';
 import { moved, Mover, OrderSheet } from '@/features/planpage/Reorder';
 import { useStartNearMe } from '@/features/planpage/startNearMe';
-import { SwipeCard } from '@/features/planpage/SwipeCard';
+import { SwipeDeck } from '@/features/planpage/SwipeDeck';
+import { useFrom } from '@/features/planpage/useFrom';
 import { backend, type AiDraft } from '@/lib/backend';
 import { palette, radius, space, useTheme } from '@/theme';
 
@@ -72,47 +64,6 @@ export default function PickScreen() {
 /** How many places show at first, and how many each tap on the plus adds. */
 const PAGE = 20;
 
-/** Where each person sets off from. Looked up for this plan, kept in memory only. */
-function useFrom(draft: AiDraft, typing: boolean) {
-  const others = useDraft((s) => s.others);
-  const typed = useDraft((s) => s.from).trim();
-  const start = draft.plan.start;
-  const known = [
-    // Said after the plan was made: looked up here, so the nearest places can come first.
-    ...(!start && isTown(typed) ? [{ name: 'You', area: typed }] : []),
-    ...others
-      .map((o, i) => ({ name: o.name.trim() || `Friend ${i + 1}`, area: o.area.trim() }))
-      .filter((o) => isTown(o.area)),
-  ];
-  const q = useQuery({
-    queryKey: ['pick-from', known],
-    queryFn: () =>
-      Promise.all(
-        known.map(async (o) => {
-          const at = await aiPlanner.resolveStart(
-            lookUp(o.area),
-            async (t) =>
-              (await backend.locations.search(t).catch(() => [])).map((h) => ({
-                ...h,
-                postalCode: h.postalCode ?? null,
-              })),
-            new Date().toISOString(),
-          );
-          return at ? { name: o.name, lat: at.lat, lng: at.lng } : null;
-        }),
-      ),
-    // Not on every letter: once they are done typing.
-    enabled: known.length > 0 && !typing,
-    placeholderData: keepPreviousData,
-    staleTime: Infinity,
-    gcTime: 0,
-  });
-  return [
-    ...(start ? [{ name: 'You', lat: start.lat, lng: start.lng }] : []),
-    ...(known.length ? (q.data ?? []) : []).filter((x): x is NonNullable<typeof x> => !!x),
-  ];
-}
-
 const minutesTo = (a: aiPlanner.Pt, b: aiPlanner.Pt) =>
   aiPlanner.straightLine(a, b, 'public', '').minutes;
 const nearLine = (from: Candidate, c: Candidate) => {
@@ -136,9 +87,8 @@ function Pick({ draft }: { draft: AiDraft }) {
     [draft.plan.stops, order],
   );
   const [typing, setTyping] = useState(false);
-  const from = useFrom(draft, typing);
+  const from = useFrom(draft.plan.start ?? null, typing);
   const [busy, setBusy] = useState<null | 'more' | 'plan'>(null);
-  const [flying, setFlying] = useState<'yes' | 'no' | null>(null);
   const [view, setView] = useState<'all' | 'swipe' | 'map'>('all');
   const [shown, setShown] = useState<Record<string, number>>({});
   const [ordering, setOrdering] = useState(false);
@@ -236,7 +186,6 @@ function Pick({ draft }: { draft: AiDraft }) {
   }
 
   const go = (to: number) => {
-    setFlying(null);
     st.goTo(to);
     const next = open[to];
     if (!next || to < step) return;
@@ -258,32 +207,10 @@ function Pick({ draft }: { draft: AiDraft }) {
   const gone = new Set(swipes.filter((x) => x.stopId === stop?.id).map((x) => x.candidateId));
   const deck = stop ? deckFor(stop, view === 'swipe') : null;
   const left = deck?.cards.filter((c) => !gone.has(c.id)) ?? [];
-  const top = view === 'swipe' ? (left[0] ?? null) : null;
-  const swiped = (yes: boolean) => {
-    setFlying(null);
-    if (!stop || !top || busy) return;
-    st.swipe([...swipes, { stopId: stop.id, candidateId: top.id, yes }]);
-  };
   const undo = () => {
-    setFlying(null);
     const i = swipes.findLastIndex((x) => x.stopId === stop?.id);
     if (i >= 0) st.swipe(swipes.filter((_, n) => n !== i));
   };
-
-  useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const key = (e: KeyboardEvent) => {
-      if (/^(input|textarea|select)$/i.test((e.target as HTMLElement | null)?.tagName ?? ''))
-        return;
-      if (!top || busy) return;
-      if (e.key === 'ArrowLeft') setFlying('yes');
-      else if (e.key === 'ArrowRight') setFlying('no');
-      else return;
-      e.preventDefault();
-    };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [top, busy]);
 
   // The last round. For each stop: what they liked (or, liking nothing, the planner's own pick),
   // the one that suits the rest of the day first, and which one is chosen now.
@@ -517,66 +444,24 @@ function Pick({ draft }: { draft: AiDraft }) {
                   <ActivityIndicator color={theme.colors.onBackground} />
                   <Text tone="secondary">Looking for more close by…</Text>
                 </View>
-              ) : top ? (
-                <>
-                  <View>
-                    {left.length > 1 ? (
-                      <View
-                        style={[
-                          styles.behind,
-                          { backgroundColor: theme.colors.raised, borderColor: theme.colors.line },
-                        ]}
-                      />
-                    ) : null}
-                    <SwipeCard
-                      key={`${stop.id}:${top.id}`}
-                      c={top}
-                      facts={{
-                        type: said({ ...stop, candidate: top }),
-                        near: deck.ctx.after ? nearLine(deck.ctx.after as Candidate, top) : null,
-                        why: reasonsFor(stop, top, deck.ctx.after as Candidate | null, deck.cards),
-                        forWhom: ((who) =>
-                          who.length
-                            ? `Suits ${who.map((i) => people[i]!.name).join(' and ')}`
-                            : null)(aiPlanner.suits(top, people)),
-                      }}
-                      flying={flying}
-                      onSwipe={swiped}
-                    />
-                  </View>
-                  <View style={styles.buttons}>
-                    <Round
-                      label="Yes, I like it"
-                      icon={Heart}
-                      color={palette.successText}
-                      disabled={!!busy || !!flying}
-                      onPress={() => setFlying('yes')}
-                    />
-                    <Round
-                      label="Undo the last swipe"
-                      icon={RotateCcw}
-                      small
-                      disabled={!!busy || !!flying || !gone.size}
-                      onPress={undo}
-                    />
-                    <Round
-                      label="Not this one"
-                      icon={X}
-                      color={palette.signalDeep}
-                      disabled={!!busy || !!flying}
-                      onPress={() => setFlying('no')}
-                    />
-                  </View>
-                  <PillButton
-                    size="sm"
-                    variant="ghost"
-                    iconLeft={MapPin}
-                    label="See it on Google Maps"
-                    accessibilityLabel={`${top.name} on Google Maps`}
-                    onPress={() => openPhotos(top)}
-                    style={styles.centre}
-                  />
-                </>
+              ) : left.length ? (
+                <SwipeDeck
+                  cards={left}
+                  factsOf={(c) => ({
+                    type: said({ ...stop, candidate: c }),
+                    near: deck.ctx.after ? nearLine(deck.ctx.after as Candidate, c) : null,
+                    why: reasonsFor(stop, c, deck.ctx.after as Candidate | null, deck.cards),
+                    forWhom: ((who) =>
+                      who.length ? `Suits ${who.map((i) => people[i]!.name).join(' and ')}` : null)(
+                      aiPlanner.suits(c, people),
+                    ),
+                  })}
+                  busy={!!busy}
+                  onSwipe={(c, yes) =>
+                    st.swipe([...swipes, { stopId: stop.id, candidateId: c.id, yes }])
+                  }
+                  onUndo={gone.size ? undo : null}
+                />
               ) : (
                 <Empty
                   what={said(stop)}
@@ -866,45 +751,6 @@ function Empty(props: {
   );
 }
 
-function Round(props: {
-  label: string;
-  icon: typeof X;
-  color?: string;
-  small?: boolean;
-  disabled: boolean;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-  const Icon = props.icon;
-  if (props.small)
-    return (
-      <PillButton
-        size="sm"
-        variant="ghost"
-        iconLeft={Icon}
-        label="Undo"
-        accessibilityLabel={props.label}
-        onPress={props.onPress}
-        disabled={props.disabled}
-        style={styles.centre}
-      />
-    );
-  return (
-    <PressableScale
-      onPress={props.onPress}
-      disabled={props.disabled}
-      accessibilityRole="button"
-      accessibilityLabel={props.label}
-      style={[styles.big, { backgroundColor: props.color ?? theme.colors.raised }]}
-    >
-      <Icon size={22} color={palette.white} />
-      <Text variant="bodyStrong" tone="white">
-        {props.label.startsWith('Yes') ? 'Yes' : 'Nope'}
-      </Text>
-    </PressableScale>
-  );
-}
-
 const styles = StyleSheet.create({
   films: { gap: space.sm, paddingBottom: space.xs },
   film: { width: 110, gap: 4 },
@@ -955,16 +801,6 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, justifyContent: 'center' },
   dots: { flexDirection: 'row', gap: space.xxs },
   dot: { flex: 1, height: 4, borderRadius: 2 },
-  behind: {
-    position: 'absolute',
-    top: 10,
-    left: 10,
-    right: 10,
-    bottom: -8,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    opacity: 0.6,
-  },
   wait: {
     minHeight: 400,
     borderWidth: 1,
@@ -973,22 +809,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.sm,
     padding: space.lg,
-  },
-  buttons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space.sm,
-    marginTop: space.xs,
-  },
-  big: {
-    flexGrow: 1,
-    flexBasis: 110,
-    minHeight: 56,
-    borderRadius: radius.pill,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.xs,
   },
 });

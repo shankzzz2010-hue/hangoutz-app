@@ -1,5 +1,6 @@
+import { dailyFind, sgDay } from '@kaki/shared';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
@@ -17,15 +18,16 @@ import {
   PressableScale,
   Screen,
   Sparkles,
-  Sweep,
   Text,
   UserPlus,
   Users,
   WandSparkles,
+  type LucideIcon,
 } from '@/components';
 import { heroSurface, lift, redGlow, surfaceStyle } from '@/components/glass';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { onboardingFlag } from '@/features/auth/onboardingFlag';
+import { Flow, FlowPiece, useFlowBox } from '@/features/home/Flow';
 import { WeatherCard } from '@/features/home/WeatherCard';
 import { TellUsCard } from '@/features/interests/TellUsCard';
 import { planDashboard } from '@/features/plans/lifecycle';
@@ -86,11 +88,23 @@ export default function Home() {
               Let’s plan your day
             </Text>
           </View>
-          <View style={styles.doors}>
-            <Describe />
-            <Sidequest />
+          <Flow style={styles.doors}>
+            <Door
+              to="/plan/ai"
+              icon={Pencil}
+              title="Describe your day"
+              body="A run, lunch, a movie: add what you want. We find real places close together and the way there for everyone."
+              go="Start"
+            />
+            <Door
+              to="/plan/sidequest"
+              icon={Dices}
+              title="Give me a sidequest"
+              body="Say a vibe, or nothing at all. Pick from 20 places for each, and we plan the rest."
+              go="Go"
+            />
             <WeatherCard />
-          </View>
+          </Flow>
           <Quick />
           <SurpriseMe />
         </View>
@@ -127,57 +141,41 @@ export default function Home() {
   );
 }
 
-/** Home is for planning: one way in (ADR-071). */
-function Describe() {
+/** The two ways to plan (ADR-071, ADR-087), the same card twice, on the curve that ends at the weather. */
+function Door(props: {
+  to: '/plan/ai' | '/plan/sidequest';
+  icon: LucideIcon;
+  title: string;
+  body: string;
+  go: string;
+}) {
+  const { box, onLayout } = useFlowBox();
+  const Icon = props.icon;
   return (
-    <PressableScale
-      {...lift}
-      onPress={() => router.push('/plan/ai')}
-      accessibilityRole="button"
-      style={[heroSurface, styles.door]}
-    >
-      <Sweep />
-      <View style={styles.doorIcon}>
-        <Pencil size={24} color={palette.white} />
-      </View>
-      <Text variant="h2" tone="white">
-        Describe your day
-      </Text>
-      <Text tone="white" style={styles.flex}>
-        A run, lunch, a movie: add what you want, or just a feeling. We find real places close
-        together and the way there for everyone.
-      </Text>
-      <View style={styles.go}>
-        <Text variant="bodyStrong" tone="white">
-          Start
+    <View {...lift} onLayout={onLayout} style={[heroSurface, styles.door]}>
+      <FlowPiece box={box} />
+      <PressableScale
+        onPress={() => router.push(props.to)}
+        accessibilityRole="button"
+        style={styles.doorIn}
+      >
+        <View style={styles.doorIcon}>
+          <Icon size={24} color={palette.white} />
+        </View>
+        <Text variant="h2" tone="white">
+          {props.title}
         </Text>
-        <ArrowRight size={18} color={palette.white} />
-      </View>
-    </PressableScale>
-  );
-}
-
-/** The other half of planning (ADR-087): no idea needed. */
-function Sidequest() {
-  const { dark, colors } = useTheme();
-  return (
-    <PressableScale
-      {...lift}
-      onPress={() => router.push('/plan/sidequest')}
-      accessibilityRole="button"
-      style={[surfaceStyle(dark), styles.side]}
-    >
-      <View style={styles.sideIcon}>
-        <Dices size={22} color={palette.white} />
-      </View>
-      <View style={styles.sideWords}>
-        <Text variant="h3">Give me a sidequest</Text>
-        <Text variant="caption" tone="secondary">
-          Say a vibe, or nothing at all. Pick from 20 places and we plan the rest.
+        <Text tone="white" style={styles.flex}>
+          {props.body}
         </Text>
-      </View>
-      <ArrowRight size={18} color={colors.onBackground} />
-    </PressableScale>
+        <View style={styles.go}>
+          <Text variant="bodyStrong" tone="white">
+            {props.go}
+          </Text>
+          <ArrowRight size={18} color={palette.white} />
+        </View>
+      </PressableScale>
+    </View>
   );
 }
 
@@ -252,17 +250,33 @@ function LiveFriends({ friends, now }: { friends: readonly Person[]; now: number
   );
 }
 
-/** One of our places with a real photo of itself, a new one each day, the same for everyone. */
+/**
+ * A place with a real photo of itself, a new one at midnight, the same for everyone. The date picks
+ * it (dailyFind), and a place joins by itself once it has a photo, so nobody ever updates this.
+ */
+const FINDS = new Set(['outdoor', 'museum', 'hawker', 'sport', 'other']);
 function TodaysFind({ now }: { now: number }) {
   const places = usePlaces();
-  // Parks and museums only: nothing here is for adults only, and none of it shuts for good.
-  const mine = (places.data ?? []).filter(
-    (p) =>
-      p.photoUrl && !p.photoRepresentative && (p.category === 'outdoor' || p.category === 'museum'),
+  const day = sgDay(now);
+  // One whose photo will not load today gives way to another.
+  const [broken, setBroken] = useState<readonly string[]>([]);
+  const p = useMemo(
+    () =>
+      dailyFind(
+        (places.data ?? []).filter(
+          (x) =>
+            x.photoUrl &&
+            !x.photoRepresentative &&
+            FINDS.has(x.category) &&
+            // Anyone may see Home.
+            !/casino/i.test(x.name) &&
+            !broken.includes(x.id),
+        ),
+        day,
+      ),
+    [places.data, day, broken],
   );
-  if (!mine.length) return null;
-  const day = Math.floor((now + 8 * 3_600_000) / 86_400_000);
-  const p = [...mine].sort((a, b) => a.id.localeCompare(b.id))[(day * 37) % mine.length]!;
+  if (!p) return null;
   return (
     <View style={styles.gap}>
       <View style={styles.between}>
@@ -280,6 +294,7 @@ function TodaysFind({ now }: { now: number }) {
       <Card
         variant="photo"
         source={p.photoUrl}
+        onImageError={() => setBroken((b) => [...b, p.id])}
         minHeight={260}
         onPress={() => router.push({ pathname: '/place/[id]', params: { id: p.id } })}
         accessibilityLabel={`${p.name}, ${p.area}`}
@@ -396,36 +411,11 @@ function PendingInvite({ username, onDone }: { username: string; onDone: () => v
 }
 
 const styles = StyleSheet.create({
-  side: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 280,
-    minWidth: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    padding: space.md,
-    borderRadius: radius.card,
-  },
-  sideWords: { flex: 1, minWidth: 0 },
-  sideIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: palette.signal,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   page: { gap: space.xl, paddingTop: space.lg, paddingBottom: space.huge },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   doors: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  door: {
-    flexGrow: 1,
-    flexBasis: 300,
-    gap: space.sm,
-    padding: space.lg,
-    borderRadius: radius.card,
-  },
+  door: { flexGrow: 1, flexBasis: 300, borderRadius: radius.card, overflow: 'hidden' },
+  doorIn: { flexGrow: 1, gap: space.sm, padding: space.lg },
   doorIcon: {
     width: 44,
     height: 44,

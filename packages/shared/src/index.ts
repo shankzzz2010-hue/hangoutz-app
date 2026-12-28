@@ -8,6 +8,7 @@ export * from './types.ts';
 export * from './geo.ts';
 export * from './hours.ts';
 export * from './random.ts';
+export * from './dailyFind.ts';
 export * from './scoring.ts';
 export * from './scores.ts';
 export * from './context.ts';

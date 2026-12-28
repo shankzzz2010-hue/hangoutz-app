@@ -3,6 +3,7 @@ import {
   aiPlanner,
   clock12,
   EMPTY_EXPLORE_FILTERS,
+  kindLabel,
   seededRandom,
   sidequestSpots,
 } from '@kaki/shared';
@@ -18,7 +19,10 @@ import {
   Checkbox,
   ChipGroup,
   Dices,
+  Heart,
+  LayoutGrid,
   LoadingCards,
+  MapIcon,
   PageContainer,
   PillButton,
   Plus,
@@ -37,8 +41,11 @@ import { useExplore, type ExploreJudged } from '@/features/explore/useExplore';
 import { FLOATING_SPACE } from '@/features/nav/FloatingTabs';
 import { WithTabs } from '@/features/nav/WithTabs';
 import { useDraft } from '@/features/planpage/draftStore';
+import { MeetMap } from '@/features/planpage/MeetMap';
 import { PlanModes } from '@/features/planpage/PlanModes';
 import { Unfinished } from '@/features/planpage/Unfinished';
+import { SwipeDeck } from '@/features/planpage/SwipeDeck';
+import { useFrom } from '@/features/planpage/useFrom';
 import { useMakePlan } from '@/features/planpage/useMakePlan';
 import { When } from '@/features/planpage/When';
 import { PlaceField } from '@/features/planpage/WhereField';
@@ -304,29 +311,54 @@ function Picking({ at }: { at: number }) {
     [ready, round, blind],
   );
   const mine = picks.filter((p) => p.quest === at);
+  const [view, setView] = useState<'all' | 'map' | 'swipe'>('all');
+  // The same twenty as stops, for the map and the cards.
+  const [made] = useState(() => new Date().toISOString());
+  const stops = useMemo(
+    () =>
+      spots.flatMap(({ judged: j, why }) => {
+        const c = j.card.item.kind === 'place' ? spotCandidate(j.card.item.place, made) : null;
+        return c ? [{ j, why, c }] : [];
+      }),
+    [spots, made],
+  );
+  const cards = useMemo(() => stops.map((x) => x.c), [stops]);
+  const spotOf = (c: aiPlanner.Candidate) => stops.find((x) => x.c.id === c.id)!;
+  const kindOf = (c: aiPlanner.Candidate) => {
+    const { j } = spotOf(c);
+    return j.lane ?? j.card.niche?.label ?? kindLabel(j.card.placeKind) ?? 'Place';
+  };
+  const [typing, setTyping] = useState(false);
+  const from = useFrom(null, typing);
+  /** Swiped this round, oldest first: which, and whether that swipe is what picked it. */
+  const [swiped, setSwiped] = useState<readonly { key: string; picked: boolean }[]>([]);
+  const left = stops.filter(({ j }) => !swiped.some((w) => w.key === j.card.key) && !mine.some((p) => p.key === j.card.key)).map((x) => x.c); // prettier-ignore
   const next = quests[at + 1];
   const columns = width >= 1000 ? 4 : width >= 640 ? 3 : 2;
   const cardWidth = width ? Math.floor((width - space.sm * (columns - 1)) / columns) : 0;
   const based = blind ? [] : [...new Set(spots.flatMap((s) => /^Because you like (.+)$/.exec(s.why ?? '')?.[1] ?? []))]; // prettier-ignore
 
-  const pick = (j: ExploreJudged) => {
+  /** On or off. False when the day is full. */
+  const pick = (j: ExploreJudged): boolean => {
     const key = j.card.key;
     if (picks.some((p) => p.key === key)) {
       set({ picks: picks.filter((p) => p.key !== key) });
-      return;
+      return true;
     }
     if (picks.length >= aiPlanner.MAX_SHARED) {
       toast(`${aiPlanner.MAX_SHARED} stops is a full day. Take one off first.`);
-      return;
+      return false;
     }
     const candidate = j.card.item.kind === 'place' ? spotCandidate(j.card.item.place, new Date().toISOString()) : null; // prettier-ignore
     if (candidate)
       set({ picks: [...picks, { quest: at, key, candidate }].sort((a, b) => a.quest - b.quest) });
+    return !!candidate;
   };
   const deal = () => {
     const keep = new Set(mine.map((p) => p.key));
     set({ picks: picks.filter((p) => p.quest !== at || keep.has(p.key)) });
     setSeen(new Set([...seen, ...spots.map((s) => s.judged.card.key)]));
+    setSwiped([]);
     setRound(round + 1);
   };
   const go = () => {
@@ -354,25 +386,100 @@ function Picking({ at }: { at: number }) {
               <Text tone="secondary" accessibilityLiveRegion="polite">
                 {said(read, quest.vibe, spots.length, blind, based)}
               </Text>
-              <View style={styles.grid} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-                {cardWidth
-                  ? spots.map(({ judged, why }) => (
-                      <SpotCard
-                        key={judged.card.key}
-                        judged={judged}
-                        why={why}
-                        shared={x.shared}
-                        width={cardWidth}
-                        on={picks.some((p) => p.key === judged.card.key)}
-                        onPick={() => pick(judged)}
-                        onOpen={() => {
-                          if (judged.card.item.kind === 'place')
+              {spots.length ? (
+                <ChipGroup
+                  options={[
+                    { value: 'all', label: 'See them all', icon: LayoutGrid },
+                    { value: 'map', label: 'Map', icon: MapIcon },
+                    { value: 'swipe', label: 'Swipe', icon: Heart },
+                  ]}
+                  selected={[view]}
+                  multiple={false}
+                  accessibilityLabel="How to look through them"
+                  onChange={(v) => v[0] && setView(v[0] as typeof view)}
+                />
+              ) : null}
+              {view === 'map' && cards.length ? (
+                <MeetMap
+                  stopId={`${at}/${round}`}
+                  cards={cards}
+                  from={from}
+                  after={before}
+                  before={picks.filter((p) => p.quest < at).map((p) => p.candidate)}
+                  liked={mine.map((p) => p.candidate.id)}
+                  onToggle={(c) => pick(spotOf(c).j)}
+                  typeOf={kindOf}
+                  date={date}
+                  leaveAt={setOff}
+                  ownKnown
+                  onAsking={setTyping}
+                />
+              ) : view === 'swipe' && spots.length ? (
+                <View style={styles.deck}>
+                  {left.length ? (
+                    <SwipeDeck
+                      cards={left}
+                      factsOf={(c) => ({
+                        type: kindOf(c),
+                        near: null,
+                        why: spotOf(c).why
+                          ? [
+                              {
+                                key: spotOf(c).j.personal && !blind ? 'people' : 'known',
+                                text: spotOf(c).why!,
+                              },
+                            ]
+                          : [],
+                        forWhom: null,
+                      })}
+                      onSwipe={(c, yes) => {
+                        const { j } = spotOf(c);
+                        if (yes && !pick(j)) return;
+                        setSwiped([...swiped, { key: j.card.key, picked: yes }]);
+                      }}
+                      onUndo={
+                        swiped.length
+                          ? () => {
+                              const last = swiped.at(-1)!;
+                              setSwiped(swiped.slice(0, -1));
+                              if (last.picked)
+                                set({ picks: picks.filter((p) => p.key !== last.key) });
+                            }
+                          : null
+                      }
+                    />
+                  ) : (
+                    <Card variant="paper" contentStyle={styles.tight}>
+                      <Text variant="h3">That’s all of them.</Text>
+                      <Text>
+                        {mine.length
+                          ? `You picked ${mine.length}. Carry on, or see 20 others.`
+                          : 'None of them did it? See 20 others.'}
+                      </Text>
+                    </Card>
+                  )}
+                </View>
+              ) : (
+                <View style={styles.grid} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+                  {cardWidth
+                    ? spots.map(({ judged, why }) => (
+                        <SpotCard
+                          key={judged.card.key}
+                          judged={judged}
+                          why={why}
+                          shared={x.shared}
+                          width={cardWidth}
+                          on={picks.some((p) => p.key === judged.card.key)}
+                          onPick={() => pick(judged)}
+                          onOpen={() => {
+                            if (judged.card.item.kind === 'place')
                             router.push({ pathname: '/place/[id]', params: { id: judged.card.item.place.id } }); // prettier-ignore
-                        }}
-                      />
-                    ))
-                  : null}
-              </View>
+                          }}
+                        />
+                      ))
+                    : null}
+                </View>
+              )}
               <PillButton
                 label={spots.length ? 'Give me 20 others' : 'Start again'}
                 variant="ghost"
@@ -466,6 +573,7 @@ const styles = StyleSheet.create({
   wide: { gap: space.sm, maxWidth: 1120 },
   gap: { gap: space.sm },
   tight: { gap: space.xs },
+  deck: { width: '100%', maxWidth: 520, alignSelf: 'center', gap: space.sm },
   flex: { flex: 1, minWidth: 0 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xs },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
