@@ -5,15 +5,15 @@ import { z } from 'zod';
 
 import { filmsNow } from '../_shared/kaki/aiplanner/showfind.ts';
 import { addDays, sgDateOf } from '../_shared/kaki/aiplanner/time.ts';
-import { handler, HttpError, parseBody, requireUser, serviceClient } from '../_shared/http.ts';
+import { handler, HttpError, parseBody, serviceClient } from '../_shared/http.ts';
 import { allowDaily, plannerCache } from '../_shared/planner.ts';
-import { plannerRateLimit } from '../_shared/planner_http.ts';
+import { guestOrUser } from '../_shared/planner_http.ts';
 
 const bodySchema = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
 
 Deno.serve(
   handler(async (req) => {
-    await plannerRateLimit(await requireUser(req));
+    await guestOrUser(req);
     const { date } = await parseBody(req, bodySchema);
     const now = new Date();
     const today = sgDateOf(now);

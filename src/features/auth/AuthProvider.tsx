@@ -7,7 +7,10 @@ import { backend, type Profile, type Session } from '@/lib/backend';
 import { clearGuestToken, getGuestToken } from '@/lib/guest';
 import { keys, setSignedIn } from '@/lib/queries';
 
-export type AuthStatus = 'loading' | 'signedOut' | 'needsProfile' | 'ready';
+import { useGuest } from './guestMode';
+
+/** `guest`: looking round without an account (guestMode.ts). */
+export type AuthStatus = 'loading' | 'signedOut' | 'guest' | 'needsProfile' | 'ready';
 
 type AuthValue = {
   status: AuthStatus;
@@ -27,8 +30,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
 
+  const guest = useGuest((s) => s.on);
   useEffect(() => {
     let alive = true;
+    useGuest.getState().start();
     backend.auth
       .getSession()
       .then((s) => alive && setSession(s))
@@ -53,13 +58,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session === undefined || (session && profileQuery.isPending)
       ? 'loading'
       : !session
-        ? 'signedOut'
+        ? guest
+          ? 'guest'
+          : 'signedOut'
         : profileQuery.data
           ? 'ready'
           : 'needsProfile';
 
   // Personal queries (hearts, saves, friends) run only for a signed-in person.
   useEffect(() => setSignedIn(status === 'ready'), [status]);
+
+  // An account ends the guest visit. Their unfinished plans come along (Unfinished.tsx).
+  useEffect(() => {
+    if (status === 'ready') useGuest.getState().leave();
+  }, [status]);
 
   // Votes and hearts made as a guest on the web vote page follow you into your new account.
   useEffect(() => {

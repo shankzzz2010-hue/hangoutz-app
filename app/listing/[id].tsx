@@ -335,7 +335,7 @@ function ListingBody({ listing: l }: { listing: Listing }) {
               iconLeft={CalendarPlus}
               size="sm"
               variant="ghost"
-              onPress={() => plan.add({ kind: 'event', id: l.id })}
+              onPress={() => plan.add({ kind: 'event', id: l.id }, l.title)}
             />
           )}
           {/* A pending listing is only visible to its submitter: nothing to share yet. */}

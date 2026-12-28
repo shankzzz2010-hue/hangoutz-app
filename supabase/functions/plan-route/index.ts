@@ -9,9 +9,9 @@ import {
   quickestWay,
   wayOptions,
 } from '../_shared/kaki/aiplanner/travel.ts';
-import { handler, parseBody, requireUser, serviceClient, sha256Hex } from '../_shared/http.ts';
+import { handler, parseBody, serviceClient, sha256Hex } from '../_shared/http.ts';
 import { onemapAccess, plannerCache } from '../_shared/planner.ts';
-import { plannerRateLimit } from '../_shared/planner_http.ts';
+import { guestOrUser } from '../_shared/planner_http.ts';
 
 const point = z.object({
   id: z.string().min(1).max(320),
@@ -32,7 +32,7 @@ const bodySchema = z.object({
 
 Deno.serve(
   handler(async (req) => {
-    await plannerRateLimit(await requireUser(req));
+    await guestOrUser(req);
     const { date, points, private: own, ways, fan } = await parseBody(req, bodySchema);
     if (fan) {
       const [to, ...from] = points as [(typeof points)[0], ...typeof points];

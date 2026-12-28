@@ -9,7 +9,7 @@ import { confirm } from '@/lib/confirm';
 import { radius, space, useTheme } from '@/theme';
 
 import { useDraft } from './draftStore';
-import { asSharedDay, useKeptStore, type KeptPlan } from './kept';
+import { asSharedDay, GUEST_KEY, useKeptStore, type KeptPlan } from './kept';
 import { dayMonth } from './PlanPage';
 import { useMakePlan } from './useMakePlan';
 
@@ -27,6 +27,7 @@ const NONE: KeptPlan[] = [];
 export function Unfinished({ limit }: { limit?: number }) {
   const kept = useKept();
   const drop = useKeptStore((s) => s.drop);
+  const key = useKeptStore((s) => s.key);
   const theme = useTheme();
   const toast = useToast();
   const { busy, make } = useMakePlan();
@@ -129,7 +130,9 @@ export function Unfinished({ limit }: { limit?: number }) {
       })}
       {limit ? null : (
         <Text variant="caption" tone="secondary">
-          Only you see these, on this device. Share or confirm one to make it a real plan.
+          {key === GUEST_KEY
+            ? 'These go when you close Hangoutz. Make a free account to keep them.'
+            : 'Only you see these, on this device. Share or confirm one to make it a real plan.'}
         </Text>
       )}
     </View>

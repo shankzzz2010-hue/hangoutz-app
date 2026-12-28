@@ -4,9 +4,9 @@
 import { z } from 'zod';
 
 import { askVibes, MAX_QUESTS, MAX_VIBE } from '../_shared/kaki/aiplanner/vibe.ts';
-import { handler, parseBody, requireUser, userClient } from '../_shared/http.ts';
+import { handler, parseBody } from '../_shared/http.ts';
 import { plannerDeps } from '../_shared/planner.ts';
-import { plannerRateLimit } from '../_shared/planner_http.ts';
+import { guestOrUser } from '../_shared/planner_http.ts';
 
 const bodySchema = z.object({
   lines: z.array(z.string().trim().max(MAX_VIBE)).min(1).max(MAX_QUESTS),
@@ -14,12 +14,12 @@ const bodySchema = z.object({
 
 Deno.serve(
   handler(async (req) => {
-    const userId = await requireUser(req);
-    await plannerRateLimit(userId);
+    const { userId, db, may } = await guestOrUser(req);
     const { lines } = await parseBody(req, bodySchema);
-    const deps = plannerDeps(userClient(req), { userId, groupId: null });
+    if (!(await may('ai'))) return { reads: lines.map(() => null) };
+    const deps = plannerDeps(db, { userId, groupId: null });
     // Without the names to take out there is no asking the model.
-    const friends = await deps.friends?.().catch(() => null);
+    const friends = userId ? await deps.friends?.().catch(() => null) : [];
     return { reads: friends ? await askVibes(lines, deps.llm, friends) : lines.map(() => null) };
   }),
 );

@@ -48,6 +48,7 @@ import {
 import { CollapsingBar } from '@/components/CollapsingBar';
 import { useNavScroll, useTabBarSpace } from '@/components/navScroll';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useTastes } from '@/features/auth/useTastes';
 import { DemoBanner } from '@/features/auth/DemoBanner';
 import { SignInNeeded, useRequireSignIn } from '@/features/auth/useRequireSignIn';
 import { useAddToPlan } from '@/features/drafts/AddToPlanSheet';
@@ -123,7 +124,9 @@ export default function Explore() {
   const [count, setCount] = useState(PAGE);
   const [width, setWidth] = useState(0);
   const x = useExplore(tab, filters, doing);
-  const { profile } = useAuth();
+  const { profile, status } = useAuth();
+  const guest = status === 'guest';
+  const tastes = useTastes();
   const { guard, signedIn } = useRequireSignIn();
   const toast = useToast();
   const { colors } = useTheme();
@@ -145,7 +148,7 @@ export default function Explore() {
   const columns = exploreColumns(width);
   const cardWidth = width > 0 ? Math.floor((width - GAP * (columns - 1)) / columns) : 0;
   const railWidth = Math.min(width - space.xl, columns > 2 ? 250 : 200);
-  const hasLikes = !!profile && profile.interests.length + profile.customInterests.length > 0;
+  const hasLikes = !!tastes && tastes.interests.length + tastes.customInterests.length > 0;
   const searching = filters.query.trim() !== '';
   const found = (
     <FoundSomething onPress={guard('tell us about places', () => router.push('/find'))} />
@@ -267,7 +270,7 @@ export default function Explore() {
           }
         }}
         onHide={guard('hide things', () => notForMe({ type: item.kind, id }, name))}
-        onAdd={() => plan.add({ kind: item.kind, id })}
+        onAdd={() => plan.add({ kind: item.kind, id }, name)}
         onPress={() => open(key)}
       />
     );
@@ -478,7 +481,7 @@ export default function Explore() {
                         size="sm"
                         variant="ghost"
                         style={styles.start}
-                        onPress={guard('pick interests', pickInterests)}
+                        onPress={guest ? pickInterests : guard('pick interests', pickInterests)}
                       />
                     ) : null}
                   </LayerRow>
@@ -553,7 +556,7 @@ export default function Explore() {
           onOpen={open}
           onAdd={(key) => {
             const [kind, id] = split(key);
-            plan.add({ kind, id });
+            plan.add({ kind, id }, x.everything.find((j) => j.card.key === key)?.card.name);
           }}
           onClose={() => setOnMap(false)}
           me={x.exact ? near.me : null}
@@ -667,7 +670,8 @@ function TabIntro({
   onInterests: () => void;
 }) {
   const toast = useToast();
-  const { session, profile } = useAuth();
+  const { session, status } = useAuth();
+  const profile = useTastes();
   const { guard } = useRequireSignIn();
   const { locate, locating, forget } = useNearMe();
   if (x.pending) return null;
@@ -685,7 +689,9 @@ function TabIntro({
           accessibilityLabel={likes && x.need !== 'interest' ? 'Change your interests' : undefined}
           size="sm"
           variant="ghost"
-          onPress={session ? onInterests : guard('pick interests', () => undefined)}
+          onPress={
+            session || status === 'guest' ? onInterests : guard('pick interests', () => undefined)
+          }
         />
       </View>
     );

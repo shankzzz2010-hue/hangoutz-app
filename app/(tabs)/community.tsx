@@ -22,6 +22,8 @@ import {
   type ChipOption,
 } from '@/components';
 import { errorMessage } from '@/components/QueryState';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { JoinCard } from '@/features/auth/JoinCard';
 import { inboxOrder } from '@/features/chats/inbox';
 import { formatChatTime } from '@/features/chats/time';
 import { PersonRow } from '@/features/friends/PersonRow';
@@ -46,6 +48,24 @@ const FILTERS: ChipOption<Filter>[] = [
  * Only accepted friends can be messaged (the database refuses anyone else).
  */
 export default function CommunityTab() {
+  return useAuth().status === 'guest' ? <GuestFriends /> : <Chats />;
+}
+
+function GuestFriends() {
+  return (
+    <Screen barTitle="Friends" contentStyle={styles.guest}>
+      <Text variant="h1" accessibilityRole="header">
+        Friends
+      </Text>
+      <JoinCard
+        title="Better with your people"
+        body="Add friends, chat, ask them out and vote on plans together. That needs an account."
+      />
+    </Screen>
+  );
+}
+
+function Chats() {
   const theme = useTheme();
   const friends = useFriends();
   const chats = useChats();
@@ -325,6 +345,7 @@ function ChatRow({
 }
 
 const styles = StyleSheet.create({
+  guest: { gap: space.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginBottom: space.sm },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginBottom: space.sm },

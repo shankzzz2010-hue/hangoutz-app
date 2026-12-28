@@ -15,10 +15,10 @@ export function useRequireSignIn() {
       <A extends unknown[], R>(what: string, fn: (...a: A) => R) =>
       (...a: A): R | undefined => {
         if (signedIn) return fn(...a);
-        void confirm('Sign in to continue', `Make a free account to ${what}.`, {
-          confirmLabel: 'Sign in',
+        void confirm('Make a free account?', `You need one to ${what}. It takes a minute.`, {
+          confirmLabel: 'Sign up',
         }).then((ok) => {
-          if (ok) router.push('/welcome');
+          if (ok) router.push('/sign-in');
         });
         return undefined;
       },

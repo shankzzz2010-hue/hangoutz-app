@@ -2,6 +2,7 @@ import { aiPlanner } from '@kaki/shared';
 import { create } from 'zustand';
 
 import type { AiDraft } from '@/lib/backend';
+import { tabStore } from '@/features/auth/guestMode';
 import { kv } from '@/lib/storage';
 
 import { labelFor } from './draftPage';
@@ -95,20 +96,44 @@ type State = {
   put: (k: KeptPlan) => void;
   drop: (id: string) => void;
 };
+/** A guest's plans live in the tab and go with it (ADR-089); an account's stay on the device. */
+export const GUEST_KEY = 'hangoutz.unfinished.v1.guest';
 const write = (key: string | null, list: KeptPlan[]) => {
-  if (key) void kv.set(key, JSON.stringify(list)).catch(() => undefined);
+  if (key === GUEST_KEY) {
+    try {
+      tabStore()?.setItem(key, JSON.stringify(list));
+    } catch {
+      // Full or refused: they last until the page is reloaded.
+    }
+  } else if (key) void kv.set(key, JSON.stringify(list)).catch(() => undefined);
 };
+const read = async (key: string) => (key === GUEST_KEY ? tabStore()?.getItem(key) : await kv.get(key)); // prettier-ignore
+
+/** Read from the tab, not from memory: signing in may have reloaded the page. */
+const guestsPlans = (): KeptPlan[] => {
+  try {
+    const raw = JSON.parse(tabStore()?.getItem(GUEST_KEY) ?? '[]') as KeptPlan[];
+    return tidy(Array.isArray(raw) ? raw : [], aiPlanner.sgDateOf(new Date()));
+  } catch {
+    return [];
+  }
+};
+
 export const useKeptStore = create<State>((set, get) => ({
   key: null,
   list: [],
   load: async (key) => {
     if (get().key === key) return;
-    set({ key, list: [] });
+    // They made an account: what they planned as a guest comes with them.
+    const came = key === GUEST_KEY ? [] : guestsPlans();
+    if (came.length) write(GUEST_KEY, []);
+    set({ key, list: came });
     try {
-      const raw = JSON.parse((await kv.get(key)) ?? '[]') as KeptPlan[];
+      const raw = JSON.parse((await read(key)) ?? '[]') as KeptPlan[];
       const list = tidy(Array.isArray(raw) ? raw : [], aiPlanner.sgDateOf(new Date()));
       // Something may have been kept while this was read.
       set((s) => (s.key === key ? { list: [...s.list, ...list.filter((x) => !s.list.some((y) => y.id === x.id))] } : s)); // prettier-ignore
+      if (came.length && get().key === key) write(key, get().list);
     } catch {
       // Private browsing, or something else wrote there: start empty.
     }

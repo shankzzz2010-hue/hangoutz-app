@@ -55,6 +55,22 @@ export async function callerId(req: Request): Promise<string | null> {
   return error || !data.user ? null : data.user.id;
 }
 
+/** A client with no one signed in: it sees what any visitor to the website sees. */
+export function visitorClient(): SupabaseClient {
+  return createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
+}
+
+/** True only for the app's own public key. A login that has run out is not a guest. */
+export function isPublicKey(token: string): boolean {
+  if (!token || token === ANON_KEY || token.startsWith('sb_publishable_')) return true;
+  try {
+    const part = token.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/');
+    return (JSON.parse(atob(part)) as { role?: string }).role === 'anon';
+  } catch {
+    return false;
+  }
+}
+
 export async function requireUser(req: Request): Promise<string> {
   const id = await callerId(req);
   if (!id) throw new HttpError(401, 'Please sign in again');

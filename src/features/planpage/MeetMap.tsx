@@ -102,7 +102,8 @@ export function MeetMap(props: {
   const { stopId, date } = props;
   const liked = useSame(props.liked, props.liked.join());
   const theme = useTheme();
-  const { session } = useAuth();
+  const { status } = useAuth();
+  const session = status === 'ready' || status === 'guest';
   const { height } = useWindowDimensions();
   const cards = useSame(props.cards, props.cards.map((c) => c.id).join());
   const starts = JSON.stringify(props.from);
@@ -171,7 +172,7 @@ export function MeetMap(props: {
         { id: 'to', lat: to!.lat, lng: to!.lng, leaveAt },
         legsFrom.map((p, i) => ({ id: `from-${i}`, lat: p.lat, lng: p.lng, leaveAt })),
       ),
-    enabled: !!to && legsFrom.length > 0 && !isDemo && !!session,
+    enabled: !!to && legsFrom.length > 0 && !isDemo && session,
     staleTime: Infinity,
     gcTime: 60_000,
     retry: false,

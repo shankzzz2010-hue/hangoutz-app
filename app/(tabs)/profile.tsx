@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
-  Avatar,
   Ban,
   Bookmark,
   EyeOff,
@@ -38,6 +37,11 @@ import {
 } from '@/components';
 import { errorMessage } from '@/components/QueryState';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { TryPersonal } from '@/features/auth/GuestCards';
+import { tabStore, useGuest } from '@/features/auth/guestMode';
+import { JoinCard } from '@/features/auth/JoinCard';
+import { useDraft } from '@/features/planpage/draftStore';
+import { GUEST_KEY, useKeptStore } from '@/features/planpage/kept';
 import { DemoBanner } from '@/features/auth/DemoBanner';
 import { ProfileHero } from '@/features/profile/ProfileHero';
 import { PictureSheet } from '@/features/profile/PictureSheet';
@@ -71,6 +75,69 @@ const VISIBILITY = [
 ];
 
 export default function ProfileTab() {
+  return useAuth().status === 'guest' ? <GuestProfile /> : <Mine />;
+}
+
+/** No name, picture or public account: what an account is for, and the few settings that need none. */
+function GuestProfile() {
+  const themePref = useThemePreference((st) => st.preference);
+  const setThemePref = useThemePreference((st) => st.set);
+  return (
+    <Screen barTitle="Profile" contentStyle={styles.guest}>
+      <Text variant="h1" accessibilityRole="header">
+        You’re a guest
+      </Text>
+      <JoinCard
+        title="Make it yours"
+        body="With an account you get a name, a picture, your hearts and your plans in one place."
+      />
+      <TryPersonal />
+      <Overline parts={['Appearance']} />
+      <ChipGroup
+        options={APPEARANCE}
+        selected={[themePref]}
+        multiple={false}
+        accessibilityLabel="Appearance"
+        onChange={(v) => v[0] && setThemePref(v[0] as ThemePreference)}
+      />
+      <View style={styles.guestLinks}>
+        <PillButton
+          label="Privacy"
+          size="sm"
+          variant="ghost"
+          onPress={() => router.push('/legal/privacy')}
+        />
+        <PillButton
+          label="Terms"
+          size="sm"
+          variant="ghost"
+          onPress={() => router.push('/legal/terms')}
+        />
+        <PillButton
+          label="Contact us"
+          size="sm"
+          variant="ghost"
+          onPress={() => router.push('/legal/contact')}
+        />
+      </View>
+      <PillButton
+        label="Leave guest mode"
+        size="sm"
+        variant="ghost"
+        iconLeft={LogOut}
+        onPress={() => {
+          useKeptStore.setState({ list: [] });
+          tabStore()?.removeItem(GUEST_KEY);
+          useDraft.getState().clear();
+          useGuest.getState().leave();
+        }}
+        style={styles.guestOut}
+      />
+    </Screen>
+  );
+}
+
+function Mine() {
   const toast = useToast();
   const { profile, session } = useAuth();
   const update = useUpdateProfile();
@@ -486,6 +553,9 @@ function LinkRow({
 }
 
 const styles = StyleSheet.create({
+  guest: { gap: space.md },
+  guestLinks: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  guestOut: { alignSelf: 'flex-start' },
   pencil: {
     position: 'absolute',
     right: -2,

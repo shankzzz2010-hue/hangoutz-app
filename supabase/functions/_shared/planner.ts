@@ -385,14 +385,20 @@ export function plannerRouter(
 
 export function plannerDeps(
   user: SupabaseClient,
-  opts: { userId?: string | null; groupId?: string | null; now?: Date } = {},
+  opts: {
+    userId?: string | null;
+    groupId?: string | null;
+    now?: Date;
+    /** False for a guest past the day's searches: our own and open places only. */
+    google?: boolean;
+  } = {},
 ): PlannerDeps & { budget: GoogleBudget; calls: Record<string, number> } {
   const now = opts.now ?? new Date();
   const groupId = opts.groupId ?? null;
   const svc = serviceClient();
   const fetchedAt = now.toISOString();
   const budget = new GoogleBudget();
-  const key = Deno.env.get('GOOGLE_PLACES_KEY') ?? null;
+  const key = opts.google === false ? null : (Deno.env.get('GOOGLE_PLACES_KEY') ?? null);
   const cache = plannerCache(svc);
   const calls: Record<string, number> = {};
   const count = (k: string) => {

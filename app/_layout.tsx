@@ -62,7 +62,8 @@ function RootStack() {
   const pathname = usePathname();
   useEffect(() => installWebStyles(theme.dark), [theme.dark]);
   // Where a blocked route sends you, for each auth status.
-  const home = status === 'ready' ? '/' : status === 'needsProfile' ? '/username' : '/welcome';
+  const home = status === 'ready' || status === 'guest' ? '/' : status === 'needsProfile' ? '/username' : '/welcome'; // prettier-ignore
+  const inside = status === 'ready' || status === 'guest';
 
   if (status === 'loading' && !isPublicPath(pathname)) {
     return (
@@ -85,7 +86,7 @@ function RootStack() {
           fullScreenGestureEnabled: true,
         }}
       >
-        <Stack.Protected guard={status === 'signedOut'} redirectTo={home}>
+        <Stack.Protected guard={status === 'signedOut' || status === 'guest'} redirectTo={home}>
           <Stack.Screen name="(auth)/welcome" />
           <Stack.Screen name="(auth)/sign-in" />
           <Stack.Screen name="(auth)/verify" />
@@ -95,36 +96,45 @@ function RootStack() {
           <Stack.Screen name="(auth)/username" />
         </Stack.Protected>
 
-        <Stack.Protected guard={status === 'ready'} redirectTo={home}>
+        {/* With an account or as a guest: exploring and planning (ADR-089). */}
+        <Stack.Protected guard={inside} redirectTo={home}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="onboarding/interests" />
-          <Stack.Screen name="onboarding/friends" />
-          <Stack.Screen name="activity" />
           <Stack.Screen name="discover" />
           <Stack.Screen name="explore" />
           <Stack.Screen name="places" />
-          <Stack.Screen name="listing/new" />
-          <Stack.Screen name="find" />
-          <Stack.Screen name="give/[id]" />
           <Stack.Screen name="inspo/[id]" />
-          <Stack.Screen name="radar" />
-          <Stack.Screen name="project/new" />
-          <Stack.Screen name="project/[id]/manage" />
           <Stack.Screen name="organisation/index" />
-          <Stack.Screen name="organisation/new" />
           <Stack.Screen name="organisation/[id]" />
           <Stack.Screen name="organisations/index" />
           <Stack.Screen name="organisations/clubs/index" />
           <Stack.Screen name="organisations/clubs/[area]" />
-          <Stack.Screen name="plan/new" />
           <Stack.Screen name="plan/generate" />
           <Stack.Screen name="plan/ai" />
           <Stack.Screen name="plan/sidequest" />
           {/* Swiping means yes and no here, so back is only from the edge. */}
           <Stack.Screen name="plan/pick" options={{ fullScreenGestureEnabled: false }} />
           <Stack.Screen name="plan/draft" />
-          <Stack.Screen name="plan/edit" />
           <Stack.Screen name="surprise" />
+          <Stack.Screen name="join" />
+        </Stack.Protected>
+
+        {/* About a person and their friends: a guest is told what an account is for. */}
+        <Stack.Protected
+          guard={status === 'ready'}
+          redirectTo={status === 'guest' ? '/join' : home}
+        >
+          <Stack.Screen name="onboarding/friends" />
+          <Stack.Screen name="activity" />
+          <Stack.Screen name="listing/new" />
+          <Stack.Screen name="find" />
+          <Stack.Screen name="give/[id]" />
+          <Stack.Screen name="radar" />
+          <Stack.Screen name="project/new" />
+          <Stack.Screen name="project/[id]/manage" />
+          <Stack.Screen name="organisation/new" />
+          <Stack.Screen name="plan/new" />
+          <Stack.Screen name="plan/edit" />
           <Stack.Screen name="plan/[id]" />
           <Stack.Screen name="plans/past" />
           <Stack.Screen name="plans/drafts" />

@@ -63,7 +63,9 @@ import_map = "./functions/deno.json"
 verify_jwt = false
 import_map = "./functions/deno.json"
 
-# create-plan, claim-guest, delete-account, generate-plan and the AI planner's plan-* functions keep verify_jwt = true (the default):
+# The planner's functions with verify_jwt = false serve guests too (ADR-089): guestOrUser() checks the
+# login itself, refuses one that has run out, and counts guests against their own limits.
+# create-plan, claim-guest, delete-account, generate-plan and plan-confirm-showtime keep verify_jwt = true (the default):
 # the gateway rejects calls without a valid user or anon JWT before our code runs.
 # Every function names the shared import map, so hosted deploys resolve "zod" and supabase-js.
 [functions.create-plan]
@@ -79,27 +81,34 @@ import_map = "./functions/deno.json"
 import_map = "./functions/deno.json"
 
 [functions.plan-generate]
+verify_jwt = false
 import_map = "./functions/deno.json"
 
 [functions.plan-edit]
+verify_jwt = false
 import_map = "./functions/deno.json"
 
 [functions.plan-confirm-showtime]
 import_map = "./functions/deno.json"
 
 [functions.plan-details]
+verify_jwt = false
 import_map = "./functions/deno.json"
 
 [functions.plan-options]
+verify_jwt = false
 import_map = "./functions/deno.json"
 
 [functions.plan-route]
+verify_jwt = false
 import_map = "./functions/deno.json"
 
 [functions.sidequest]
+verify_jwt = false
 import_map = "./functions/deno.json"
 
 [functions.whats-on]
+verify_jwt = false
 import_map = "./functions/deno.json"
 
 # A tool the "Fill missing addresses" workflow puts up and takes down again; it has its own key.

@@ -19,6 +19,8 @@ import {
   Zap,
 } from '@/components';
 import { activityScore } from '@kaki/shared';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { JoinCard } from '@/features/auth/JoinCard';
 import { SharedInspo } from '@/features/give/SharedInspo';
 import { Unfinished } from '@/features/planpage/Unfinished';
 import { PlanStories } from './ask/PlanStories';
@@ -44,6 +46,7 @@ export function PlansSection({
 }) {
   const plans = usePlans();
   const now = useNow();
+  const guest = useAuth().status === 'guest';
   const [tab, setTab] = useState<'current' | 'inspo'>(first);
 
   if (scope === 'current') {
@@ -86,11 +89,19 @@ export function PlansSection({
           variant="signal"
           size="sm"
           iconLeft={Plus}
-          onPress={() => router.push('/plan/new')}
+          onPress={() => router.push(guest ? '/plan/ai' : '/plan/new')}
         />
       </View>
       <Tabs value={tab} onChange={setTab} />
-      {tab === 'current' ? (
+      {tab === 'current' && guest ? (
+        <>
+          <Unfinished />
+          <JoinCard
+            title="Keep your plans"
+            body="What you plan as a guest goes when you close this. With an account it stays, and friends can join in."
+          />
+        </>
+      ) : tab === 'current' ? (
         <>
           <Unfinished />
           <PlanStories />

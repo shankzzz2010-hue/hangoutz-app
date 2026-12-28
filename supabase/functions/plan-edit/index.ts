@@ -17,17 +17,9 @@ import { z } from 'zod';
 
 import { applyEdit, EditError } from '../_shared/kaki/aiplanner/edit.ts';
 import { addStop, moreChoices } from '../_shared/kaki/aiplanner/pipeline.ts';
-import {
-  handler,
-  HttpError,
-  parseBody,
-  requireUser,
-  serviceClient,
-  sha256Hex,
-  userClient,
-} from '../_shared/http.ts';
+import { handler, HttpError, parseBody, serviceClient, sha256Hex } from '../_shared/http.ts';
 import { ownTaste, plannerDeps, plannerRouter, recordCosts } from '../_shared/planner.ts';
-import { draftSchema, plannerRateLimit, recordRun, type Draft } from '../_shared/planner_http.ts';
+import { draftSchema, guestOrUser, recordRun, type Draft } from '../_shared/planner_http.ts';
 
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const id = z.string().min(1).max(320);
@@ -74,27 +66,35 @@ const bodySchema = draftSchema.extend({ edit: editSchema });
 
 Deno.serve(
   handler(async (req) => {
-    const userId = await requireUser(req);
-    await plannerRateLimit(userId);
+    const { userId, db, may } = await guestOrUser(req);
     const body = await parseBody(req, bodySchema);
     const draft = body as unknown as Draft;
     const now = new Date();
-    const db = userClient(req);
     try {
       if (body.edit.op === 'add' || body.edit.op === 'more') {
+        if (!(await may('plans')))
+          throw new HttpError(
+            429,
+            'That is all the planning a guest gets in a day. Make a free account to carry on.',
+          );
         const since = new Date(now.getTime() - 86_400_000).toISOString();
         // One hash for every add, so the daily count finds them (the log takes only SHA-256 hashes).
         const addHash = await sha256Hex('ai_v1:add');
-        const adds = await db
-          .from('plan_generations')
-          .select('id', { count: 'exact', head: true })
-          .eq('user_id', userId)
-          .eq('kind', 'partial')
-          .eq('request_hash', addHash)
-          .gte('created_at', since);
+        const adds = userId
+          ? await db
+              .from('plan_generations')
+              .select('id', { count: 'exact', head: true })
+              .eq('user_id', userId)
+              .eq('kind', 'partial')
+              .eq('request_hash', addHash)
+              .gte('created_at', since)
+          : { count: 0 };
         if ((adds.count ?? 0) >= 30)
           throw new HttpError(429, 'That is a lot of searching for one day. Try again tomorrow.');
-        const deps = { ...plannerDeps(db, { userId, now }), taste: await ownTaste(db) };
+        const deps = {
+          ...plannerDeps(db, { userId, now, google: await may('google') }),
+          ...(userId ? { taste: await ownTaste(db) } : { friends: async () => [] }),
+        };
         const out =
           body.edit.op === 'add'
             ? await addStop(draft.plan, draft.requirements, body.edit.text, deps)
@@ -106,17 +106,18 @@ Deno.serve(
                 deps,
               );
         await recordCosts({ ...deps.calls, google: deps.budget.used }, 0, now.getTime());
-        await recordRun(db, {
-          kind: 'partial',
-          hash: addHash,
-          usedModel: false,
-          model: null,
-          usage: { tokensIn: 0, tokensOut: 0 },
-          googleCalls: deps.budget.used,
-          costUsd: 0,
-          verdict: out.verdict.status,
-          planId: body.planId ?? null,
-        });
+        if (userId)
+          await recordRun(db, {
+            kind: 'partial',
+            hash: addHash,
+            usedModel: false,
+            model: null,
+            usage: { tokensIn: 0, tokensOut: 0 },
+            googleCalls: deps.budget.used,
+            costUsd: 0,
+            verdict: out.verdict.status,
+            planId: body.planId ?? null,
+          });
         return out;
       }
       const out = await applyEdit(draft.plan, draft.requirements, body.edit, {
@@ -127,17 +128,18 @@ Deno.serve(
           : null,
       });
       // Logged as a free (non-model) edit so a plan's edit history is visible in planner_runs.
-      await recordRun(db, {
-        kind: 'partial',
-        hash: await sha256Hex(`ai_v1:edit:${body.planId ?? draft.requirements.date}`),
-        usedModel: false,
-        model: null,
-        usage: { tokensIn: 0, tokensOut: 0 },
-        googleCalls: 0,
-        costUsd: 0,
-        verdict: out.verdict.status,
-        planId: body.planId ?? null,
-      });
+      if (userId)
+        await recordRun(db, {
+          kind: 'partial',
+          hash: await sha256Hex(`ai_v1:edit:${body.planId ?? draft.requirements.date}`),
+          usedModel: false,
+          model: null,
+          usage: { tokensIn: 0, tokensOut: 0 },
+          googleCalls: 0,
+          costUsd: 0,
+          verdict: out.verdict.status,
+          planId: body.planId ?? null,
+        });
       return out;
     } catch (e) {
       if (e instanceof EditError) throw new HttpError(400, e.message);

@@ -16,6 +16,7 @@ import {
   useToast,
 } from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useGuest } from '@/features/auth/guestMode';
 import { onboardingFlag } from '@/features/auth/onboardingFlag';
 import { InterestTiles } from '@/features/interests/InterestTiles';
 import { useInterestCatalogue, useUpdateProfile } from '@/lib/queries';
@@ -28,7 +29,10 @@ import { palette, radius, space, useTheme } from '@/theme';
  */
 export default function PickInterests() {
   const edit = useLocalSearchParams<{ edit?: string }>().edit === '1';
-  const { profile } = useAuth();
+  const { profile: mine, status } = useAuth();
+  const guest = useGuest();
+  // A guest's picks are for this visit; with no age given, adult ones are left out.
+  const profile = mine ?? (status === 'guest' ? { ...guest, ageBand: null } : null);
   const { colors } = useTheme();
   const toast = useToast();
   const update = useUpdateProfile();
@@ -53,6 +57,11 @@ export default function PickInterests() {
   };
 
   function save() {
+    if (!mine) {
+      guest.setTastes({ interests: keys, customInterests: own });
+      router.replace('/ideas');
+      return;
+    }
     update.mutate(
       { interests: keys, customInterests: own },
       {

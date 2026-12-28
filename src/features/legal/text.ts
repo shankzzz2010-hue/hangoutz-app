@@ -104,6 +104,13 @@ export const PRIVACY: LegalSection[] = [
     ],
   },
   {
+    heading: 'Looking round as a guest',
+    body: [
+      'You can explore and plan without an account. We make no profile for you. Your unfinished plans and any interests you try out stay in that browser tab and go when you close it; if you make an account in the same tab, the plans come with you. What you ask the planner is used to answer you, the same way as for anyone else.',
+      'So that guests cannot use up a free service, we count how many requests come from your network. We keep that count for about a day against a scrambled code made from your network address, never the address itself, and never next to what you asked.',
+    ],
+  },
+  {
     heading: 'Cookies and storage',
     body: [
       'The app stores your sign-in session and your settings on your device so you stay signed in, and plans you have not finished (what you typed, the day and the places, never where you set off from) until you delete them or the day is a week past. We use no advertising or analytics cookies, so there is nothing to opt out of.',

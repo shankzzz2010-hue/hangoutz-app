@@ -26,6 +26,7 @@ import {
 } from '@/components';
 import { heroSurface, lift, redGlow, surfaceStyle } from '@/components/glass';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { GuestNote, TryPersonal } from '@/features/auth/GuestCards';
 import { onboardingFlag } from '@/features/auth/onboardingFlag';
 import { Flow, FlowPiece, useFlowBox } from '@/features/home/Flow';
 import { WeatherCard } from '@/features/home/WeatherCard';
@@ -44,7 +45,8 @@ import { layout, palette, radius, space, useTheme } from '@/theme';
  * Plans and in chats.
  */
 export default function Home() {
-  const { profile } = useAuth();
+  const { profile, status } = useAuth();
+  const guest = status === 'guest';
   const now = useNow();
   const friends = useFriends();
   const plans = usePlans();
@@ -79,7 +81,7 @@ export default function Home() {
           </Text>
         </View>
 
-        <LiveFriends friends={friendList} now={now} />
+        {guest ? <GuestNote /> : <LiveFriends friends={friendList} now={now} />}
 
         <View style={styles.gap}>
           <View style={styles.head}>
@@ -111,27 +113,31 @@ export default function Home() {
 
         <TodaysFind now={now} />
 
+        {guest ? <TryPersonal /> : null}
+
         {profile && !profile.interests.length && !profile.customInterests.length ? (
           <TellUsCard />
         ) : null}
 
         {invite ? <PendingInvite username={invite} onDone={() => setInvite(null)} /> : null}
 
-        {/* Overview, real numbers only. */}
-        <View style={styles.stats}>
-          <Stat
-            label={friendList.length === 1 ? 'friend' : 'friends'}
-            value={friendList.length}
-            extra={incoming ? `${incoming} new request${incoming === 1 ? '' : 's'}` : null}
-            onPress={() => router.push('/friends')}
-          />
-          <Stat
-            label={invitations === 1 ? 'invitation' : 'invitations'}
-            value={invitations}
-            highlight={invitations > 0}
-            onPress={() => router.push('/plans')}
-          />
-        </View>
+        {/* Overview, real numbers only. A guest has none. */}
+        {guest ? null : (
+          <View style={styles.stats}>
+            <Stat
+              label={friendList.length === 1 ? 'friend' : 'friends'}
+              value={friendList.length}
+              extra={incoming ? `${incoming} new request${incoming === 1 ? '' : 's'}` : null}
+              onPress={() => router.push('/friends')}
+            />
+            <Stat
+              label={invitations === 1 ? 'invitation' : 'invitations'}
+              value={invitations}
+              highlight={invitations > 0}
+              onPress={() => router.push('/plans')}
+            />
+          </View>
+        )}
 
         {profile ? (
           <InviteCard username={profile.username} compact={friendList.length > 0} />

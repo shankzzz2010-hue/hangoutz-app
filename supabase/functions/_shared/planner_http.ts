@@ -1,7 +1,17 @@
 /** Shared request handling for the AI planner functions: auth, rate limit, run log. */
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { HttpError, rpcError, serviceClient } from './http.ts';
+import {
+  callerId,
+  clientIp,
+  HttpError,
+  isPublicKey,
+  rpcError,
+  serviceClient,
+  sha256Hex,
+  userClient,
+  visitorClient,
+} from './http.ts';
 import { requirementsSchema } from './kaki/aiplanner/types.ts';
 import type { Plan } from './kaki/aiplanner/types.ts';
 import type { Usage } from './kaki/aiplanner/llm.ts';
@@ -15,6 +25,64 @@ export async function plannerRateLimit(userId: string): Promise<void> {
   });
   if (error) throw rpcError(error);
   if (!ok) throw new HttpError(429, 'Slow down a little and try again.');
+}
+
+const DAY = 86_400;
+/**
+ * What guests may use (ADR-089): per network, and for all guests together where it costs a free
+ * allowance that people with accounts need too. Past Google's, plans use our own and open data.
+ */
+const GUEST = {
+  minute: 40,
+  plans: 40,
+  google: { each: 5, all: 15 },
+  ai: { each: 10, all: 100 },
+} as const;
+
+export type Caller = {
+  /** Null for a guest. */
+  userId: string | null;
+  db: SupabaseClient;
+  /** Counts one use against a guest's day; always true for an account, which has its own limits. */
+  may: (what: 'plans' | 'google' | 'ai') => Promise<boolean>;
+};
+
+/** An account, or a guest within the limits above. A guest is known only by a keyed hash of the
+ * network address, kept in the counter for about a day and never next to what they asked. */
+export async function guestOrUser(req: Request): Promise<Caller> {
+  const userId = await callerId(req);
+  if (userId) {
+    await plannerRateLimit(userId);
+    return { userId, db: userClient(req), may: () => Promise.resolve(true) };
+  }
+  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+  if (!isPublicKey(token)) throw new HttpError(401, 'Please sign in again');
+  const secret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+  const who = (await sha256Hex(`guest:${secret}:${clientIp(req)}`)).slice(0, 32);
+  const svc = serviceClient();
+  const hit = async (key: string, max: number, seconds: number) => {
+    const r = await svc.rpc('hit_rate_limit', {
+      p_key: key,
+      p_max: max,
+      p_window_seconds: seconds,
+    });
+    // Fail closed: a counter that cannot be read allows nothing.
+    return !r.error && r.data === true;
+  };
+  if (!(await hit(`guest:${who}`, GUEST.minute, 60)))
+    throw new HttpError(429, 'Slow down a little and try again.');
+  return {
+    userId: null,
+    db: visitorClient(),
+    may: async (what) => {
+      if (what === 'plans') return hit(`guest:plans:${who}`, GUEST.plans, DAY);
+      const limit = GUEST[what];
+      return (
+        (await hit(`guest:${what}:${who}`, limit.each, DAY)) &&
+        (await hit(`guest:${what}:all`, limit.all, DAY))
+      );
+    },
+  };
 }
 
 export async function recordRun(

@@ -36,7 +36,7 @@ import {
   WandSparkles,
 } from '@/components';
 import { glassStyle } from '@/components/glass';
-import { useAuth } from '@/features/auth/AuthProvider';
+import { useTastes } from '@/features/auth/useTastes';
 import { useExplore, type ExploreJudged } from '@/features/explore/useExplore';
 import { FLOATING_SPACE } from '@/features/nav/FloatingTabs';
 import { WithTabs } from '@/features/nav/WithTabs';
@@ -84,7 +84,7 @@ const useDay = () => {
 function Asking() {
   const { quests, blind, set } = useSidequest();
   const { from, ask } = useDraft();
-  const { profile } = useAuth();
+  const profile = useTastes();
   const { today, date, setOff } = useDay();
   const [busy, setBusy] = useState(false);
   const [noStart, setNoStart] = useState(false);

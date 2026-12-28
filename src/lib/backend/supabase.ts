@@ -1,3 +1,4 @@
+import { useGuest } from '@/features/auth/guestMode';
 import 'react-native-url-polyfill/auto';
 
 import {
@@ -524,6 +525,15 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
       roles,
       stopExtras,
     };
+  }
+
+  /** A guest has used up what guests may ask of the server: only then does the device take over. */
+  async function guestSpent(error: unknown): Promise<boolean> {
+    const status = (error as { context?: { status?: number } }).context?.status;
+    if (status !== 429) return false;
+    const guest = !(await sb.auth.getSession()).data.session;
+    if (guest) useGuest.setState({ spent: true });
+    return guest;
   }
 
   async function uid(): Promise<string> {
@@ -3011,15 +3021,15 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
 
     aiPlanner: {
       async generate(input) {
-        const { data: session } = await sb.auth.getSession();
-        if (session.session) {
-          const { data, error } = await sb.functions.invoke('plan-generate', { body: input });
-          if (!error) {
-            const r = data as AiPlanResponse;
-            return r.kind === 'plan' ? { ...r, source: 'server' } : r;
-          }
-          if (!notDeployed(error)) throw await functionError(error, 'Could not make a plan.');
+        // Guests too, within their own limits (ADR-089). Past those, the plan is made on the device
+        // from open data, which costs nobody anything.
+        const { data, error } = await sb.functions.invoke('plan-generate', { body: input });
+        if (!error) {
+          const r = data as AiPlanResponse;
+          return r.kind === 'plan' ? { ...r, source: 'server' } : r;
         }
+        if (!notDeployed(error) && !(await guestSpent(error)))
+          throw await functionError(error, 'Could not make a plan.');
         const [places, open, hidden] = await Promise.all([
           backend.places.list(),
           loadOpenPlaces(),
@@ -3038,12 +3048,10 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
         );
       },
       async options(input) {
-        const { data: session } = await sb.auth.getSession();
-        if (session.session) {
-          const { data, error } = await sb.functions.invoke('plan-options', { body: input });
-          if (!error) return data as aiPlanner.OptionsResult;
-          if (!notDeployed(error)) throw await functionError(error, 'Could not look that up.');
-        }
+        const { data, error } = await sb.functions.invoke('plan-options', { body: input });
+        if (!error) return data as aiPlanner.OptionsResult;
+        if (!notDeployed(error) && !(await guestSpent(error)))
+          throw await functionError(error, 'Could not look that up.');
         const [places, open, hidden] = await Promise.all([
           backend.places.list(),
           loadOpenPlaces(),
@@ -3062,8 +3070,6 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
       },
       async vibes(lines) {
         const none = lines.map(() => null);
-        const { data: session } = await sb.auth.getSession();
-        if (!session.session) return none;
         const { data, error } = await sb.functions.invoke('sidequest', { body: { lines } });
         return error ? none : (data as { reads: (string[] | null)[] }).reads;
       },
@@ -3073,7 +3079,8 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
             body: { requirements: draft.requirements, plan: draft.plan, edit },
           });
           if (!error) return { ...(data as Omit<AiDraft, 'source'>), source: 'server' };
-          if (!notDeployed(error)) throw await functionError(error, 'Could not change the plan.');
+          if (!notDeployed(error) && !(await guestSpent(error)))
+            throw await functionError(error, 'Could not change the plan.');
         }
         return editOnDevice(draft, edit, async () =>
           deviceDeps({
@@ -3103,32 +3110,26 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
         return true;
       },
       async routes(date, points, own) {
-        const { data: session } = await sb.auth.getSession();
-        if (!session.session || points.length < 2) return [];
+        if (points.length < 2) return [];
         const { data, error } = await sb.functions.invoke('plan-route', {
           body: { date, points, ...(own ? { private: true } : {}) },
         });
         return error ? [] : (data as { legs: aiPlanner.Leg[] }).legs;
       },
       async fan(date, to, from) {
-        const { data: session } = await sb.auth.getSession();
-        if (!session.session || !from.length) return [];
+        if (!from.length) return [];
         const { data, error } = await sb.functions.invoke('plan-route', {
           body: { date, points: [to, ...from], private: true, fan: true },
         });
         return error ? [] : (data as { legs: aiPlanner.Leg[] }).legs;
       },
       async ways(date, from, to) {
-        const { data: session } = await sb.auth.getSession();
-        if (!session.session) return [];
         const { data, error } = await sb.functions.invoke('plan-route', {
           body: { date, points: [from, to], private: true, ways: true },
         });
         return error ? [] : (data as { legs: aiPlanner.Leg[] }).legs;
       },
       async films(date) {
-        const { data: session } = await sb.auth.getSession();
-        if (!session.session) return null;
         const { data, error } = await sb.functions.invoke('whats-on', { body: { date } });
         return error ? null : (data as { films: aiPlanner.FilmsNow | null }).films;
       },

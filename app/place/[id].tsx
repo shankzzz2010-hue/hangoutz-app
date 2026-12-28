@@ -279,7 +279,7 @@ function PlaceBody({ place }: { place: Place }) {
           label="Add to plan"
           variant="signal"
           iconLeft={CalendarPlus}
-          onPress={() => plan.add({ kind: 'place', id: place.id })}
+          onPress={() => plan.add({ kind: 'place', id: place.id }, place.name)}
         />
         <PillButton
           label="Ask friends"

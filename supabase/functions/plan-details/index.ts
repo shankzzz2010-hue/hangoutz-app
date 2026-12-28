@@ -5,9 +5,9 @@ import { z } from 'zod';
 
 import { readOfficialPage, type PageFacts } from '../_shared/kaki/aiplanner/page.ts';
 import { resolve } from '../_shared/dns.ts';
-import { handler, HttpError, parseBody, requireUser, serviceClient, userClient } from '../_shared/http.ts'; // prettier-ignore
+import { handler, HttpError, parseBody, serviceClient } from '../_shared/http.ts'; // prettier-ignore
 import { allowDaily, plannerCache } from '../_shared/planner.ts';
-import { plannerRateLimit } from '../_shared/planner_http.ts';
+import { guestOrUser } from '../_shared/planner_http.ts';
 
 const bodySchema = z.object({
   kind: z.enum(['place', 'event']),
@@ -16,7 +16,7 @@ const bodySchema = z.object({
 
 Deno.serve(
   handler(async (req) => {
-    await plannerRateLimit(await requireUser(req));
+    const { db } = await guestOrUser(req);
     const { kind, id } = await parseBody(req, bodySchema);
     const svc = serviceClient();
     const now = new Date();
@@ -25,7 +25,7 @@ Deno.serve(
       const r = await svc.from('open_places').select('website').eq('id', id).maybeSingle();
       url = r.data?.website ?? null;
     } else {
-      const r = await userClient(req)
+      const r = await db
         .from('opportunities')
         .select('external_information_url, source_url')
         .eq('id', id)

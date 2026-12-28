@@ -13,6 +13,7 @@ import {
   useToast,
 } from '@/components';
 import { errorMessage } from '@/components/QueryState';
+import { useGuest } from '@/features/auth/guestMode';
 import { DemoBanner } from '@/features/auth/DemoBanner';
 import { backend, DEMO_CODE, DEMO_TOUR_EMAIL, isDemo } from '@/lib/backend';
 import { keys } from '@/lib/queries';
@@ -100,6 +101,16 @@ export default function Welcome() {
         fullWidth
         iconRight={ArrowRight}
         onPress={() => router.push('/sign-in')}
+      />
+      <PillButton
+        label="Look round as a guest"
+        variant="ghost"
+        size="lg"
+        fullWidth
+        onPress={() => {
+          useGuest.getState().enter();
+          router.replace('/home');
+        }}
       />
       <Text variant="caption" tone="secondary" align="center" style={styles.legal}>
         By continuing you agree to our{' '}

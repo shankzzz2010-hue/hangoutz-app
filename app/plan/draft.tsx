@@ -25,6 +25,7 @@ import {
 } from '@/components';
 import { errorMessage } from '@/components/QueryState';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useGuest } from '@/features/auth/guestMode';
 import { WithTabs } from '@/features/nav/WithTabs';
 import { draftPage, toSavedPlan } from '@/features/planpage/draftPage';
 import { useDraft } from '@/features/planpage/draftStore';
@@ -67,6 +68,7 @@ function Draft({ draft }: { draft: AiDraft }) {
   const toast = useToast();
   const theme = useTheme();
   const { session, profile } = useAuth();
+  const spent = useGuest((s) => s.spent);
   const actions = usePlanActions();
   const groups = useGroups();
   const now = useNow();
@@ -139,7 +141,12 @@ function Draft({ draft }: { draft: AiDraft }) {
   /** Saves what may be saved, then opens the plan: to share it, or already confirmed. */
   async function save(how: 'share' | 'confirm') {
     if (!session) {
-      toast('Sign in to save this plan.');
+      const yes = await confirm(
+        'Keep this plan?',
+        'Guests’ plans go when this is closed. Make a free account and it comes with you, to save and share.',
+        { confirmLabel: 'Sign up' },
+      );
+      if (yes) router.push('/sign-in');
       return;
     }
     if (how === 'confirm') {
@@ -260,9 +267,13 @@ function Draft({ draft }: { draft: AiDraft }) {
               />
             </View>
             <Text variant="caption" tone="secondary">
-              {group
-                ? `Kept under Plans, for you only, on this device. Share or confirm it and ${group.name} can see it.`
-                : 'Kept under Plans, for you only, on this device. Share or confirm it to have it everywhere.'}
+              {!session
+                ? spent
+                  ? 'That’s all the live searching a guest gets today, so this uses fewer places. A free account gets more, and keeps your plan.'
+                  : 'This plan goes when you close Hangoutz. Make a free account to keep it.'
+                : group
+                  ? `Kept under Plans, for you only, on this device. Share or confirm it and ${group.name} can see it.`
+                  : 'Kept under Plans, for you only, on this device. Share or confirm it to have it everywhere.'}
             </Text>
           </View>
         }

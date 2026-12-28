@@ -769,7 +769,11 @@ export function useNoteActions() {
 // Friends & groups ----------------------------------------------------------------------------
 
 export function useFriends() {
-  return useQuery({ queryKey: keys.friends, queryFn: backend.friends.overview });
+  return useQuery({
+    queryKey: keys.friends,
+    queryFn: backend.friends.overview,
+    enabled: useSignedIn(),
+  });
 }
 
 /** Ids on your close friends list: yours alone. */
@@ -1043,7 +1047,7 @@ export function useGroupActions() {
 // Plans ---------------------------------------------------------------------------------------
 
 export function usePlans() {
-  return useQuery({ queryKey: keys.plans, queryFn: backend.plans.list });
+  return useQuery({ queryKey: keys.plans, queryFn: backend.plans.list, enabled: useSignedIn() });
 }
 
 /** Open plans from friends (and yours) for the row of rings. */
@@ -1186,7 +1190,8 @@ export function usePlanActions() {
 // Chats ---------------------------------------------------------------------------------------
 
 /** Conversation list, refreshed live when any message you can see arrives. */
-export function useChats(enabled = true) {
+export function useChats(wanted = true) {
+  const enabled = useSignedIn() && wanted;
   const qc = useQueryClient();
   useEffect(() => {
     if (!enabled) return;

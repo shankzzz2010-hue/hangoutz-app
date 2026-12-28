@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BottomSheet, Check, PillButton, Plus, Text, errorMessage, useToast } from '@/components';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { useRequireSignIn } from '@/features/auth/useRequireSignIn';
 import { editableStops } from '@/features/plans/editStops';
 import { planDashboard } from '@/features/plans/lifecycle';
@@ -173,9 +174,14 @@ function useEditablePlans(plans: readonly PlanListItem[]) {
 /** The sheet and the way to open it, for any screen with cards on it. */
 export function useAddToPlan() {
   const { guard } = useRequireSignIn();
+  const { status } = useAuth();
   const [item, setItem] = useState<DraftItem | null>(null);
   return {
-    add: (i: DraftItem) => guard('make plans', () => setItem(i))(),
+    // A guest has no saved plans to add to: the planner starts one round this place.
+    add: (i: DraftItem, name?: string) =>
+      status === 'guest' && name
+        ? router.push({ pathname: '/plan/ai', params: { idea: name } })
+        : guard('make plans', () => setItem(i))(),
     sheet: <AddToPlanSheet item={item} onClose={() => setItem(null)} />,
   };
 }

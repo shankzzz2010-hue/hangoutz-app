@@ -20,6 +20,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useTastes } from '@/features/auth/useTastes';
 import { useNearMe } from '@/features/places/nearMe';
 import { backend, type Place } from '@/lib/backend';
 import { mayShow } from './openOnMap';
@@ -61,7 +62,8 @@ export function useExplore(
   /** What they want to do inside the topics: any number of them. */
   doing: readonly string[] = [],
 ) {
-  const { session, profile } = useAuth();
+  const { session } = useAuth();
+  const profile = useTastes();
   const places = usePlaces();
   const listings = useListings();
   const catalogue = useInterestCatalogue();

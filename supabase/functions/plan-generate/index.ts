@@ -1,6 +1,7 @@
 // plan-generate (AI planner v1): a free-text request in, a validated day plan or one question out.
 //
-//   1. signed-in callers only; 20 calls a minute; 200 plans a day (record_ai_plan_run)
+//   1. accounts: 20 calls a minute, 200 plans a day (record_ai_plan_run). Guests: their own, lower
+//      limits, and only some of their plans may search Google (guestOrUser, ADR-089)
 //   2. parse: the fixed rules; words they cannot read go to the model when PLANNER_LLM_PROVIDER is
 //      set (free allowance only, names and contact details removed, never logged). A model's
 //      requirements are cached for 24 hours by a hash of the normalised text, unless the words
@@ -26,17 +27,9 @@ import { requirementsFromSteps, withFrame } from '../_shared/kaki/aiplanner/step
 import { splitStart } from '../_shared/kaki/aiplanner/start.ts';
 import { requirementsSchema, type Candidate } from '../_shared/kaki/aiplanner/types.ts';
 import { estimatedCostUsd } from '../_shared/kaki/aiplanner/llm.ts';
-import {
-  handler,
-  HttpError,
-  parseBody,
-  requireUser,
-  serviceClient,
-  sha256Hex,
-  userClient,
-} from '../_shared/http.ts';
+import { handler, HttpError, parseBody, serviceClient, sha256Hex } from '../_shared/http.ts';
 import { ownTaste, plannerCache, plannerDeps, recordCosts } from '../_shared/planner.ts';
-import { chosenSchema, plannerRateLimit, recordRun } from '../_shared/planner_http.ts';
+import { chosenSchema, guestOrUser, recordRun } from '../_shared/planner_http.ts';
 
 /** Hangoutz's own limit, so a stuck page cannot plan for ever. Google has separate ones. */
 const DAILY_PLANS = 200;
@@ -103,26 +96,35 @@ const bodySchema = z
 
 Deno.serve(
   handler(async (req) => {
-    const userId = await requireUser(req);
-    await plannerRateLimit(userId);
+    const { userId, db, may } = await guestOrUser(req);
     const body = await parseBody(req, bodySchema);
-    const db = userClient(req);
+    if (!(await may('plans')))
+      throw new HttpError(
+        429,
+        'That is all the planning a guest gets in a day. Make a free account to carry on.',
+      );
 
     // Cheap daily-limit check before any outside call; record_ai_plan_run enforces it again.
     const since = new Date(Date.now() - 86_400_000).toISOString();
-    const done = await db
-      .from('plan_generations')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', userId)
-      .eq('kind', 'full')
-      .gte('created_at', since);
+    const done = userId
+      ? await db
+          .from('plan_generations')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', userId)
+          .eq('kind', 'full')
+          .gte('created_at', since)
+      : { count: 0 };
     if ((done.count ?? 0) >= DAILY_PLANS)
       throw new HttpError(429, 'That is 200 plans in a day. Take a break and try again tomorrow.');
 
     const startedAt = Date.now();
     const deps = {
-      ...plannerDeps(db, { userId, groupId: body.groupId ?? null }),
-      taste: await ownTaste(db),
+      ...plannerDeps(db, {
+        userId,
+        groupId: userId ? (body.groupId ?? null) : null,
+        google: await may('google'),
+      }),
+      ...(userId ? { taste: await ownTaste(db) } : { friends: async () => [] }),
     };
     // Only a model's reading is cached: the rule parser is free, and a cache would hide its fixes.
     // Bump the version when the prompt or the schema changes.
@@ -171,7 +173,7 @@ Deno.serve(
     };
     const question = questionFor(requirements, deps.now);
     if (question && !body.unattended) {
-      if (usedModel)
+      if (usedModel && userId)
         await recordRun(db, {
           kind: 'partial',
           hash,
@@ -194,16 +196,17 @@ Deno.serve(
       body.shared as unknown as SharedDay | undefined,
       body.others,
     );
-    await recordRun(db, {
-      kind: 'full',
-      hash,
-      usedModel,
-      model: usedModel ? (deps.llm?.model ?? null) : null,
-      usage: parsed.usage,
-      googleCalls: deps.budget.used,
-      costUsd,
-      verdict: result.verdict.status,
-    });
+    if (userId)
+      await recordRun(db, {
+        kind: 'full',
+        hash,
+        usedModel,
+        model: usedModel ? (deps.llm?.model ?? null) : null,
+        usage: parsed.usage,
+        googleCalls: deps.budget.used,
+        costUsd,
+        verdict: result.verdict.status,
+      });
     await recordCosts({ ...deps.calls, google: deps.budget.used }, costUsd, startedAt);
     // What we could not find goes on Radar's list: the thing itself and a count, never the person or
     // where they were. The database drops anything longer than a plain name.
