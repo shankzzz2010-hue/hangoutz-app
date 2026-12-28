@@ -2561,7 +2561,9 @@ export function createDemoBackend(stationName: (code: string) => string | null):
         });
         const n = state.users.length;
         const listed = [...placeById.values()];
+        const none = { ever: 0, new_7: 0, today: 0, days: days.map((d) => ({ day: d.day, n: 0 })) };
         return {
+          visits: { since: null, open: none, guest: none, guest_plan: none },
           at: new Date().toISOString(),
           accounts: n,
           signed_in_ever: 1,
@@ -4514,6 +4516,7 @@ export function createDemoBackend(stationName: (code: string) => string | null):
 
     metrics: {
       noteActive: () => Promise.resolve(),
+      countVisit: () => Promise.resolve(),
       countListing: () => Promise.resolve(),
     },
 

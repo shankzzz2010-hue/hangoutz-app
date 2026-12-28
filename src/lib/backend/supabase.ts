@@ -3340,6 +3340,12 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
           () => undefined,
         );
       },
+      async countVisit(what, first) {
+        await sb.rpc('count_visit', { p_what: what, p_first: first }).then(
+          () => undefined,
+          () => undefined,
+        );
+      },
       async countListing(listingId, what) {
         await sb.rpc('count_listing', { p_id: listingId, p_what: what }).then(
           () => undefined,

@@ -5,7 +5,7 @@ import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
 import { Card, ErrorState, PillButton, ResponsiveGrid, Screen, Text } from '@/components';
 import { DayBars } from '@/features/stats/DayBars';
-import { backend, type AppStats } from '@/lib/backend';
+import { backend, type AppStats, type VisitCount } from '@/lib/backend';
 import { space } from '@/theme';
 
 /** The part after # never reaches a server or its logs; the browser keeps it to itself. */
@@ -83,25 +83,76 @@ export default function Stats() {
 const share = (part: number, whole: number) =>
   whole ? `${Math.round((part / whole) * 100)}%` : 'none yet';
 
+const on = (c: VisitCount, day: string) => c.days.find((d) => d.day === day)?.n ?? 0;
+const sgDay = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+
 function Numbers({ s }: { s: AppStats }) {
   const [table, setTable] = useState(false);
   const of = (k: 'signups' | 'active' | 'plans') => s.days.map((d) => ({ day: d.day, n: d[k] }));
+  const v = s.visits;
   const week = s.days.slice(-7).reduce((n, d) => n + d.signups, 0);
   const before = s.days.slice(-14, -7).reduce((n, d) => n + d.signups, 0);
   return (
     <>
       <Card variant="ink" contentStyle={styles.hero}>
-        <Text tone="secondary">Accounts</Text>
+        <Text tone="secondary">Browsers that opened Hangoutz</Text>
         <Text variant="data" style={styles.big}>
-          {s.accounts.toLocaleString('en-SG')}
+          {v.open.ever.toLocaleString('en-SG')}
         </Text>
         <Text>
-          {`${week} new this week, ${before} the week before.`}
-          {s.accounts ? ` ${s.signed_in_ever} have opened the app signed in.` : ''}
+          {v.since
+            ? `${v.open.new_7} new this week, ${v.open.today} here today. Counted since ${sgDay(v.since)}.`
+            : 'Counting has just started.'}
         </Text>
       </Card>
 
-      <Group title="Are people using it?">
+      <Group title="From the link to an account">
+        <Tile
+          n={v.open.ever}
+          label="Opened the link"
+          note={`${v.open.new_7} new this week. With or without an account`}
+        />
+        <Tile
+          n={v.guest.ever}
+          label="Looked round as a guest"
+          note={
+            v.guest.ever
+              ? `${share(v.guest.ever, v.open.ever)} of browsers, ${v.guest.today} today`
+              : 'None yet'
+          }
+        />
+        <Tile
+          n={v.guest_plan.ever}
+          label="Made a plan as a guest"
+          note={
+            v.guest_plan.ever ? `${share(v.guest_plan.ever, v.guest.ever)} of guests` : 'None yet'
+          }
+        />
+        <Tile
+          n={s.accounts}
+          label="Accounts"
+          note={`${week} new this week, ${before} the week before. Since the start`}
+        />
+      </Group>
+      <Text variant="caption" tone="secondary">
+        One browser counts once, however often it comes back. Somebody on a phone and a laptop
+        counts as two, and an incognito window counts as new each time.
+      </Text>
+      <View style={styles.charts}>
+        <Card variant="paper" style={styles.chart}>
+          <DayBars title="Opened Hangoutz" days={v.open.days} unit="browser" />
+        </Card>
+        <Card variant="paper" style={styles.chart}>
+          <DayBars title="Guests" days={v.guest.days} unit="guest" />
+        </Card>
+      </View>
+
+      <Group title="Are people with accounts using it?">
         <Tile n={s.active_today} label="Here today" />
         <Tile n={s.active_7} label="Here this week" />
         <Tile n={s.active_30} label="Here this month" />
@@ -117,7 +168,7 @@ function Numbers({ s }: { s: AppStats }) {
           <DayBars title="Sign-ups" days={of('signups')} unit="sign-up" />
         </Card>
         <Card variant="paper" style={styles.chart}>
-          <DayBars title="People here" days={of('active')} unit="visit" />
+          <DayBars title="Signed-in people here" days={of('active')} unit="visit" />
         </Card>
         <Card variant="paper" style={styles.chart}>
           <DayBars title="Plans made" days={of('plans')} unit="plan" />
@@ -133,10 +184,17 @@ function Numbers({ s }: { s: AppStats }) {
       {table ? (
         <Card variant="paper" contentStyle={styles.table}>
           {[
-            ['Day', 'Sign-ups', 'Here', 'Plans'],
+            ['Day', 'Opened', 'Guests', 'Sign-ups', 'Signed in', 'Plans'],
             ...[...s.days]
               .reverse()
-              .map((d) => [d.day, `${d.signups}`, `${d.active}`, `${d.plans}`]),
+              .map((d) => [
+                d.day,
+                `${on(v.open, d.day)}`,
+                `${on(v.guest, d.day)}`,
+                `${d.signups}`,
+                `${d.active}`,
+                `${d.plans}`,
+              ]),
           ].map((r, i) => (
             <View key={r[0]} style={styles.tr}>
               {r.map((c, j) => (

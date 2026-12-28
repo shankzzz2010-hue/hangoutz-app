@@ -141,7 +141,16 @@ export type PlacePhoto = {
   reportable?: boolean;
 };
 /** Totals about the whole app, for its private statistics page. Never anything about one person. */
+/** Browsers, not people: see visits.ts. */
+export type VisitCount = {
+  ever: number;
+  new_7: number;
+  today: number;
+  days: { day: string; n: number }[];
+};
 export type AppStats = {
+  /** Counted from `since` on. */
+  visits: { since: string | null; open: VisitCount; guest: VisitCount; guest_plan: VisitCount };
   at: string;
   accounts: number;
   signed_in_ever: number;
@@ -1367,6 +1376,8 @@ export interface Backend {
   metrics: {
     noteActive(): Promise<void>;
     countListing(listingId: string, what: 'view' | 'link'): Promise<void>;
+    /** One more browser today, with nothing about whose (ADR-090). */
+    countVisit(what: 'open' | 'guest' | 'guest_plan', first: boolean): Promise<void>;
   };
 
   privacy: {

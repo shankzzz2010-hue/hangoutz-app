@@ -26,6 +26,7 @@ import {
 import { errorMessage } from '@/components/QueryState';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useGuest } from '@/features/auth/guestMode';
+import { countVisit } from '@/features/stats/visits';
 import { WithTabs } from '@/features/nav/WithTabs';
 import { draftPage, toSavedPlan } from '@/features/planpage/draftPage';
 import { useDraft } from '@/features/planpage/draftStore';
@@ -67,7 +68,10 @@ function learn(action: 'kept' | 'swapped' | 'removed', stops: aiPlanner.Stop[]) 
 function Draft({ draft }: { draft: AiDraft }) {
   const toast = useToast();
   const theme = useTheme();
-  const { session, profile } = useAuth();
+  const { session, profile, status } = useAuth();
+  useEffect(() => {
+    if (status === 'guest') void countVisit('guest_plan');
+  }, [status]);
   const spent = useGuest((s) => s.spent);
   const actions = usePlanActions();
   const groups = useGroups();

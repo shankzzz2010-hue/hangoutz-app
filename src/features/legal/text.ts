@@ -52,6 +52,7 @@ export const PRIVACY: LegalSection[] = [
     heading: 'Why we use it',
     body: [
       'Only to run the app for you: signing you in, showing listings that match your interests, tracking your deadlines and reminders, showing friends what you chose to share, running group plans and project applications, keeping people safe (blocking, reports, age rules), and answering your requests.',
+      'How many browsers open Hangoutz, look round as a guest, or make a plan as one. Your browser remembers the last day it was counted and tells us only "one more today", and whether it is its first time. We do not get who, which device or which page, so we cannot tell two visits belong together.',
       'We count simple totals (for example, how many listings were saved or how many projects got applications) to see whether the app helps. We do not sell personal data, show ads or use third-party trackers.',
       'By creating an account you agree to this use. Anything extra (your birth year, gender, town, location, photos, what friends see) is off or empty until you choose it, and you turn it off in the same place. You can take back your agreement at any time, for one thing or for everything by deleting your account; we then stop. If you do, the part that needed it stops working, and nothing else changes.',
       'We send no marketing. You get sign-in codes by email, and an answer if you write to us. If that ever changed, we would ask you first, and every message would say how to stop.',
@@ -113,7 +114,7 @@ export const PRIVACY: LegalSection[] = [
   {
     heading: 'Cookies and storage',
     body: [
-      'The app stores your sign-in session and your settings on your device so you stay signed in, and plans you have not finished (what you typed, the day and the places, never where you set off from) until you delete them or the day is a week past. We use no advertising or analytics cookies, so there is nothing to opt out of.',
+      'The app stores your sign-in session and your settings on your device so you stay signed in, and plans you have not finished (what you typed, the day and the places, never where you set off from) until you delete them or the day is a week past. It also remembers the last day it was counted as a visit. We use no advertising cookies and no trackers that follow you.',
     ],
   },
   {

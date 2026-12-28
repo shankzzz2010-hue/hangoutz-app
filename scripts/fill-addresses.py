@@ -36,7 +36,7 @@ else:
         todo = [{'id': r['id'], 'address': r['address'], 'postal': r['postal'] or None}
                 for r in csv.DictReader(f, delimiter='\t')]
     total = {'open': 0, 'kept': 0}
-    for i in range(0, len(todo), 200):
-        for k, v in call({'save': todo[i:i + 200]}).items():
+    for i in range(0, len(todo), 60):
+        for k, v in call({'save': todo[i:i + 60]}).items():
             total[k] += v
     print('reviewed', len(todo), 'saved', total)

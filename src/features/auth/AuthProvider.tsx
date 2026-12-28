@@ -7,6 +7,8 @@ import { backend, type Profile, type Session } from '@/lib/backend';
 import { clearGuestToken, getGuestToken } from '@/lib/guest';
 import { keys, setSignedIn } from '@/lib/queries';
 
+import { countVisit } from '@/features/stats/visits';
+
 import { useGuest } from './guestMode';
 
 /** `guest`: looking round without an account (guestMode.ts). */
@@ -109,6 +111,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (today === last) return;
       last = today;
       void backend.metrics.noteActive();
+    };
+    mark();
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && mark());
+    return () => sub.remove();
+  }, [status]);
+
+  // Browsers that opened Hangoutz, and those looking round as a guest: once a day each (ADR-090).
+  useEffect(() => {
+    const mark = () => {
+      void countVisit('open');
+      if (status === 'guest') void countVisit('guest');
     };
     mark();
     const sub = AppState.addEventListener('change', (s) => s === 'active' && mark());
