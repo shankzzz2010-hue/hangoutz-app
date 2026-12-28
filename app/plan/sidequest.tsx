@@ -38,6 +38,7 @@ import { FLOATING_SPACE } from '@/features/nav/FloatingTabs';
 import { WithTabs } from '@/features/nav/WithTabs';
 import { useDraft } from '@/features/planpage/draftStore';
 import { PlanModes } from '@/features/planpage/PlanModes';
+import { Unfinished } from '@/features/planpage/Unfinished';
 import { useMakePlan } from '@/features/planpage/useMakePlan';
 import { When } from '@/features/planpage/When';
 import { PlaceField } from '@/features/planpage/WhereField';
@@ -114,6 +115,8 @@ function Asking() {
       <PageContainer padded={false} style={styles.page}>
         <ScreenHeader inline title="Plan your day" fallback="/home" />
         <PlanModes at="sidequest" />
+        {/* Also opens the list a finished sidequest is kept in. */}
+        <Unfinished limit={1} />
         <View style={styles.gap}>
           <Text variant="h2" accessibilityRole="header">
             What’s the vibe?
