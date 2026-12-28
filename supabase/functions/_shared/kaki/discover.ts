@@ -779,6 +779,7 @@ export function surprises<J extends Judged>(
   all: readonly J[],
   ctx: Pick<DiscoverContext, 'today'>,
   skip: ReadonlySet<string> = new Set(),
+  most = SURPRISE_POOL,
 ): { judged: J; why: string }[] {
   const of = new Map<string, number>();
   return oneOfEach(all.filter((j) => j.tier === 0 && !skip.has(j.card.key)))
@@ -793,6 +794,89 @@ export function surprises<J extends Judged>(
       of.set(kind, n + 1);
       return n < 3;
     })
-    .slice(0, SURPRISE_POOL)
+    .slice(0, most)
     .map(({ judged, why }) => ({ judged, why }));
+}
+
+/** How many places each sidequest offers, and how far the next one may be from the last pick. */
+export const SPOTS = 20;
+const HOP_M = 9_000;
+
+export type Spot<J> = { judged: J; why: string | null };
+/**
+ * Twenty places at random for one sidequest (ADR-087). `wanted`: what the words meant, or nothing.
+ * With `mine`, what this person likes comes in turns, each saying why; without it nothing about them
+ * is looked at, and the rarest things come first. Never the same place twice, an everyday place only
+ * when there is too little else, and a day stays within reach of the pick before.
+ */
+export function sidequestSpots<J extends Judged>(
+  all: readonly J[],
+  opts: {
+    wanted: readonly Activity[];
+    mine: boolean;
+    /** Only what we know is free or under $10. */
+    cheap?: boolean;
+    today: string;
+    /** Shown or picked already, by card key. */
+    had: ReadonlySet<string>;
+    near: { lat: number; lng: number } | null;
+    random: () => number;
+  },
+): Spot<J>[] {
+  const { wanted, mine, today, random } = opts;
+  const places = all.filter((j) => j.card.kind === 'place' && j.card.lat != null && j.card.lng != null && !opts.had.has(j.card.key) && (!opts.cheap || j.card.costBand === 'free' || j.card.costBand === 'under_10')); // prettier-ignore
+  const rare = new Map(surprises(places, { today }, new Set(), 400).map((s) => [s.judged.card.key, s.why])); // prettier-ignore
+  const about = wanted.length
+    ? manyActivities(places, wanted, today).slice(0, 400)
+    : mine
+      ? places.filter((j) => j.personal || rare.has(j.card.key))
+      : places.filter((j) => rare.has(j.card.key));
+  const near = opts.near;
+  const close = near ? about.filter((j) => haversineMetres(near, { lat: j.card.lat!, lng: j.card.lng! }) <= HOP_M) : about; // prettier-ignore
+  const pool =
+    close.length >= SPOTS ? close : [...close, ...about.filter((j) => !close.includes(j))];
+  const mix = (js: readonly J[]) =>
+    js
+      .map((j) => [random(), j] as const)
+      .sort((a, b) => a[0] - b[0])
+      .map(([, j]) => j);
+  // Turns: one from each kind of answer, then round again, so twenty are not twenty of one thing.
+  const turns = (js: readonly J[], of: (j: J) => string) => {
+    const queues = new Map<string, J[]>();
+    for (const j of mix(js)) queues.set(of(j), [...(queues.get(of(j)) ?? []), j]);
+    const qs = [...queues.values()];
+    const most = Math.max(0, ...qs.map((q) => q.length));
+    return Array.from({ length: most }, (_, i) => qs.flatMap((q) => q[i] ?? [])).flat();
+  };
+  const kind = (j: J) => j.lane ?? j.card.niche?.key ?? j.card.placeKind ?? j.card.topic ?? '';
+  const special = (j: J) => rare.has(j.card.key) || j.tier === 0;
+  const theirs = mine ? turns(pool.filter((j) => j.personal), (j) => (wanted.length ? kind(j) : (j.reason ?? ''))) : []; // prettier-ignore
+  const rest = pool.filter((j) => !theirs.includes(j));
+  // In turns by kind, the rarest of each kind first; everyday places only after all of those.
+  const rarest = (js: readonly J[]) => [...turns(js.filter((j) => rare.has(j.card.key)), kind), ...turns(js.filter((j) => !rare.has(j.card.key)), kind)]; // prettier-ignore
+  const inTurn = (js: readonly J[]) => {
+    const queues = new Map<string, J[]>();
+    for (const j of rarest(js)) queues.set(kind(j), [...(queues.get(kind(j)) ?? []), j]);
+    const qs = [...queues.values()];
+    return Array.from({ length: Math.max(0, ...qs.map((q) => q.length)) }, (_, i) => qs.flatMap((q) => q[i] ?? [])).flat(); // prettier-ignore
+  };
+  // Three of a kind at most until every kind has had its turn, and an ordinary chain only at the end.
+  const outlets = new Map<string, number>();
+  for (const j of places) outlets.set(brandKey(j.card.name), (outlets.get(brandKey(j.card.name)) ?? 0) + 1); // prettier-ignore
+  const chain = (j: J) => !special(j) && (outlets.get(brandKey(j.card.name)) ?? 0) >= 4;
+  const ordered = [...inTurn(rest.filter(special)), ...inTurn(rest.filter((j) => !special(j) && !chain(j))), ...inTurn(rest.filter(chain))]; // prettier-ignore
+  const n = new Map<string, number>();
+  const early = ordered.filter((j) => {
+    const k = kind(j);
+    n.set(k, (n.get(k) ?? 0) + 1);
+    return n.get(k)! <= 3 && !chain(j);
+  });
+  const others = [...early, ...ordered.filter((j) => !early.includes(j))];
+  // Theirs first, but always a few they would not have thought of.
+  const lead = theirs.slice(0, others.length >= 5 ? 15 : SPOTS);
+  const list = oneOfEach([...lead, ...others, ...theirs.slice(lead.length)]);
+  return mix(list.slice(0, SPOTS)).map((judged) => ({
+    judged,
+    why: mine && judged.personal ? judged.reason : (rare.get(judged.card.key) ?? null),
+  }));
 }

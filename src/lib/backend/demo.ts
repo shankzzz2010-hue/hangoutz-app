@@ -4397,6 +4397,7 @@ export function createDemoBackend(stationName: (code: string) => string | null):
           input,
         );
       },
+      vibes: async (lines) => lines.map(() => null),
       edit: (draft, edit) =>
         editOnDevice(draft, edit, async () =>
           deviceDeps({

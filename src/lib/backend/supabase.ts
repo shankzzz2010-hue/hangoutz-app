@@ -3060,6 +3060,13 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
           input,
         );
       },
+      async vibes(lines) {
+        const none = lines.map(() => null);
+        const { data: session } = await sb.auth.getSession();
+        if (!session.session) return none;
+        const { data, error } = await sb.functions.invoke('sidequest', { body: { lines } });
+        return error ? none : (data as { reads: (string[] | null)[] }).reads;
+      },
       async edit(draft, edit) {
         if (draft.source === 'server') {
           const { data, error } = await sb.functions.invoke('plan-edit', {

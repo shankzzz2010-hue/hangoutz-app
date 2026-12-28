@@ -27,7 +27,10 @@ export function missingMeals(plan: Pick<Plan, 'stops' | 'unfilled'>): MissingMea
       first.start <= w.from &&
       end >= w.to &&
       !plan.stops.some(
-        (s) => s.kind === 'meal' && s.start >= w.eatenBy[0] && s.start <= w.eatenBy[1],
+        (s) =>
+          (s.kind === 'meal' || /^(restaurant|food_court)$/.test(s.candidate.category)) &&
+          s.start >= w.eatenBy[0] &&
+          s.start <= w.eatenBy[1],
       ),
   ).map((w) => w.meal);
 }

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import {
   ArrowRight,
+  Dices,
   Avatar,
   CalendarPlus,
   Card,
@@ -87,6 +88,7 @@ export default function Home() {
           </View>
           <View style={styles.doors}>
             <Describe />
+            <Sidequest />
             <WeatherCard />
           </View>
           <Quick />
@@ -151,6 +153,30 @@ function Describe() {
         </Text>
         <ArrowRight size={18} color={palette.white} />
       </View>
+    </PressableScale>
+  );
+}
+
+/** The other half of planning (ADR-087): no idea needed. */
+function Sidequest() {
+  const { dark, colors } = useTheme();
+  return (
+    <PressableScale
+      {...lift}
+      onPress={() => router.push('/plan/sidequest')}
+      accessibilityRole="button"
+      style={[surfaceStyle(dark), styles.side]}
+    >
+      <View style={styles.sideIcon}>
+        <Dices size={22} color={palette.white} />
+      </View>
+      <View style={styles.sideWords}>
+        <Text variant="h3">Give me a sidequest</Text>
+        <Text variant="caption" tone="secondary">
+          Say a vibe, or nothing at all. Pick from 20 places and we plan the rest.
+        </Text>
+      </View>
+      <ArrowRight size={18} color={colors.onBackground} />
     </PressableScale>
   );
 }
@@ -370,6 +396,26 @@ function PendingInvite({ username, onDone }: { username: string; onDone: () => v
 }
 
 const styles = StyleSheet.create({
+  side: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 280,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    padding: space.md,
+    borderRadius: radius.card,
+  },
+  sideWords: { flex: 1, minWidth: 0 },
+  sideIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: palette.signal,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   page: { gap: space.xl, paddingTop: space.lg, paddingBottom: space.huge },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   doors: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },

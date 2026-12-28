@@ -52,6 +52,7 @@ import { entryOf, find, type ExploreJudged, type Found } from './find';
 export type { ExploreJudged };
 
 const NONE: ReadonlySet<string> = new Set();
+const NOTHING: readonly ExploreJudged[] = [];
 
 /** Everything Explore shows, worked out on this device: only cuisines you chose are asked for by name. */
 export function useExplore(
@@ -271,6 +272,10 @@ export function useExplore(
     () => (result?.items ?? []).filter((j) => !isHiddenCard(j.card, hidden.set)),
     [result, hidden.set],
   );
+  const everything = useMemo(
+    () => judged?.all.filter((j) => !isHiddenCard(j.card, hidden.set)) ?? NOTHING,
+    [judged, hidden.set],
+  );
   /** Only the most unusual, for the wheel. */
   const wheel = useMemo(
     () =>
@@ -285,6 +290,8 @@ export function useExplore(
   );
   return {
     items,
+    /** Everything there is to choose from, judged for this person, for a sidequest (ADR-087). */
+    everything,
     browsing,
     alsoHere,
     surprises: wheel,

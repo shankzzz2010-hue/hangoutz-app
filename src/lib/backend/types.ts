@@ -1328,6 +1328,11 @@ export interface Backend {
     generate(input: AiPlanInput): Promise<AiPlanResponse>;
     /** "I want a beach but don't know which": three to five real places, side by side. */
     options(input: AiOptionsInput): Promise<aiPlanner.OptionsResult>;
+    /**
+     * Activities for feelings our own words cannot place, a line each; null where there is no answer.
+     * Signed in only: signed out and in the demo the words on the device are all there is.
+     */
+    vibes(lines: string[]): Promise<(string[] | null)[]>;
     /** One change to the draft, re-scheduled and re-validated. Never substitutes silently. */
     edit(draft: AiDraft, edit: aiPlanner.EditOp): Promise<AiDraft>;
     /**

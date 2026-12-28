@@ -96,6 +96,9 @@ import_map = "./functions/deno.json"
 [functions.plan-route]
 import_map = "./functions/deno.json"
 
+[functions.sidequest]
+import_map = "./functions/deno.json"
+
 [functions.whats-on]
 import_map = "./functions/deno.json"
 

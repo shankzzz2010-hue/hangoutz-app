@@ -119,6 +119,7 @@ function RootStack() {
           <Stack.Screen name="plan/new" />
           <Stack.Screen name="plan/generate" />
           <Stack.Screen name="plan/ai" />
+          <Stack.Screen name="plan/sidequest" />
           {/* Swiping means yes and no here, so back is only from the edge. */}
           <Stack.Screen name="plan/pick" options={{ fullScreenGestureEnabled: false }} />
           <Stack.Screen name="plan/draft" />

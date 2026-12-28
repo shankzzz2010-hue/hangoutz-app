@@ -37,3 +37,4 @@ export * from './deck.ts';
 export * from './meet.ts';
 export * from './gaps.ts';
 export type { FilmNow, FilmsNow } from './showfind.ts';
+export * from './vibe.ts';

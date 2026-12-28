@@ -33,6 +33,10 @@ const BY_KIND: Partial<Record<Candidate['category'], string>> = {
   park: 'Park',
   shopping: 'Shopping',
   library: 'Library',
+  // Only where someone chose it as a thing to do, whatever the hour.
+  cafe: 'Cafe',
+  restaurant: 'Food',
+  food_court: 'Hawker food',
 };
 
 const isMeal = (c: Candidate) => c.category === 'restaurant' || c.category === 'food_court';
