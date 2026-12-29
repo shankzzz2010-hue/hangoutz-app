@@ -65,13 +65,40 @@ function areaAt(id: string, at: { lat: number; lng: number }): string {
   return found;
 }
 
+export type OpenPhoto = {
+  open_place_id: string;
+  photo_url: string;
+  thumb_url: string;
+  photo_source: string;
+  photo_attribution: string;
+};
+const openPhotos = new Map<string, OpenPhoto>();
+export function setOpenPhotos(rows: readonly OpenPhoto[]) {
+  for (const r of rows) openPhotos.set(r.open_place_id, r);
+}
+
+/** A verified photo linked to this open place, for a place that has none of its own. */
+export function withOpenPhoto(p: Place): Place {
+  const f = p.photoUrl ? undefined : openPhotos.get(p.id);
+  return f
+    ? {
+        ...p,
+        photoUrl: f.photo_url,
+        photoThumbUrl: f.thumb_url,
+        photoCredit: f.photo_attribution,
+        photoSourceUrl: f.photo_source,
+        photoRepresentative: false,
+      }
+    : p;
+}
+
 export function openToPlace(r: OpenRow): Place {
   const niche =
     (r.niche !== undefined ? (r.niche ? NICHE_BY_KEY.get(r.niche) : null) : nicheOf(r)) ?? null;
   const area = areaAt(r.id, r);
   const mrt = stationNear(r);
   const walk = mrt && mrt.walkMinutes <= 20 ? mrt : null;
-  return {
+  return withOpenPhoto({
     id: r.id,
     name: r.name,
     slug: r.id,
@@ -102,7 +129,7 @@ export function openToPlace(r: OpenRow): Place {
     niche: niche?.key ?? null,
     openData: true,
     openKinds: r.kinds,
-  };
+  });
 }
 
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
