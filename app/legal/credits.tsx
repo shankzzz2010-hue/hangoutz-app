@@ -15,6 +15,7 @@ const SECTIONS: LegalSection[] = [
     body: [
       'Map tiles, addresses and journeys: OneMap, © Singapore Land Authority. Map viewer: Leaflet.',
       'Planning areas: Urban Redevelopment Authority, Master Plan 2019. Weather: National Environment Agency. Both from data.gov.sg under the Singapore Open Data Licence.',
+      'Some place photos: Wikimedia Commons, each under the licence and author shown with it.',
       'Film times: listed on Showfind (showfind.app). Confirm them on the cinema’s own site.',
     ],
   },

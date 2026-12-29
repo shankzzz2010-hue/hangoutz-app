@@ -54,6 +54,9 @@ async function contentSecurityPolicy(indexHtml, supabaseUrl, pictures = '') {
       'https://*.googleusercontent.com',
       // Film posters, shown from the listing they are on.
       'https://www.showfind.app',
+      // Freely licensed place photos, linked from Wikimedia Commons (ADR-091).
+      'https://thumb.wikimedia.org',
+      'https://upload.wikimedia.org',
     ],
     // blob: and data: are the photo a person just picked, read before it is uploaded.
     'connect-src': [
