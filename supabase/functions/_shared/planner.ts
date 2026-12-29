@@ -318,7 +318,13 @@ async function interestsFor(
 }
 
 /** 80% of each free daily allowance (reset at 00:00 UTC), and our own polite limit for Showfind. */
-const DAILY_LIMIT = { overpass: 1000, workers_ai: 8000, showfind: 200, web_pages: 300 } as const;
+const DAILY_LIMIT = {
+  overpass: 1000,
+  workers_ai: 8000,
+  showfind: 200,
+  web_pages: 300,
+  photo_search: 60,
+} as const;
 export const allowDaily =
   (db: SupabaseClient, provider: keyof typeof DAILY_LIMIT, now: Date) =>
   async (units = 1): Promise<boolean> => {

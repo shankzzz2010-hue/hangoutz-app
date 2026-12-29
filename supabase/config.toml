@@ -115,3 +115,8 @@ import_map = "./functions/deno.json"
 [functions.fill-addresses]
 verify_jwt = false
 import_map = "./functions/deno.json"
+
+# Guests too: place-photo checks the caller itself (guestOrUser).
+[functions.place-photo]
+verify_jwt = false
+import_map = "./functions/deno.json"

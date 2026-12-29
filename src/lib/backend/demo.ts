@@ -2279,6 +2279,7 @@ export function createDemoBackend(stationName: (code: string) => string | null):
           ...fallbackPhotos(placeById.get(id) ?? null),
           ...addedPhotos.filter((p) => p.placeId === id),
         ]),
+      googlePhoto: () => Promise.resolve(null),
       myPhotos: (id) =>
         run(() => new Set(addedPhotos.filter((p) => p.placeId === id).map((p) => p.id))),
       addPhoto: (placeId, photo) =>

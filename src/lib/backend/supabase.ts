@@ -145,6 +145,7 @@ import {
   type PlanAudience,
   PublicPlanCheck,
   PublicWords,
+  type GooglePhoto,
 } from './types';
 
 // Row shapes as PostgREST returns them (snake_case). Kept next to the mapping code on purpose.
@@ -413,7 +414,9 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
       for (let from = 0; from < 10_000; from += 1000) {
         const { data, error } = await sb
           .from('open_place_photos')
-          .select('open_place_id, photo_url, thumb_url, photo_source, photo_attribution')
+          .select(
+            'open_place_id, photo_url, thumb_url, photo_source, photo_attribution, other_branch',
+          )
           .eq('is_primary', true)
           .order('open_place_id')
           .range(from, from + 999);
@@ -961,6 +964,10 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
         const real = out.filter((ph) => !ph.representative);
         if (real.length) return real;
         return out.length ? out.slice(0, 1) : fallbackPhotos(await this.get(placeId));
+      },
+      async googlePhoto(placeId) {
+        const { data, error } = await sb.functions.invoke('place-photo', { body: { id: placeId } });
+        return error ? null : (data as { photo: GooglePhoto | null }).photo;
       },
       async myPhotos(placeId) {
         const { data, error } = await sb.rpc('my_place_photos', { p_place: placeId });

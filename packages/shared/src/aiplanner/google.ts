@@ -21,6 +21,7 @@ export type Sku =
   | 'text_search_atmosphere'
   | 'place_details_pro'
   | 'place_details_enterprise'
+  | 'place_details_photos'
   | 'compute_routes_essentials';
 
 export const SKU_TIER: Record<Sku, 'essentials' | 'pro' | 'enterprise'> = {
@@ -32,6 +33,8 @@ export const SKU_TIER: Record<Sku, 'essentials' | 'pro' | 'enterprise'> = {
   text_search_atmosphere: 'enterprise',
   place_details_pro: 'pro',
   place_details_enterprise: 'enterprise',
+  // Photo media: 1,000 free a month (ADR-092).
+  place_details_photos: 'enterprise',
   compute_routes_essentials: 'essentials',
 };
 

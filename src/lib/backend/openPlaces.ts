@@ -71,6 +71,8 @@ export type OpenPhoto = {
   thumb_url: string;
   photo_source: string;
   photo_attribution: string;
+  /** A chain's photo taken at another branch: always labelled. */
+  other_branch?: boolean;
 };
 const openPhotos = new Map<string, OpenPhoto>();
 export function setOpenPhotos(rows: readonly OpenPhoto[]) {
@@ -85,9 +87,11 @@ export function withOpenPhoto(p: Place): Place {
         ...p,
         photoUrl: f.photo_url,
         photoThumbUrl: f.thumb_url,
-        photoCredit: f.photo_attribution,
+        photoCredit: f.other_branch
+          ? `Taken at another branch. ${f.photo_attribution}`
+          : f.photo_attribution,
         photoSourceUrl: f.photo_source,
-        photoRepresentative: false,
+        photoRepresentative: !!f.other_branch,
       }
     : p;
 }

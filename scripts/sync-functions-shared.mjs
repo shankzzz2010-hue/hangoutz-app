@@ -32,6 +32,7 @@ const FILES = [
   'profanity.ts',
   'radar.ts',
   'random.ts',
+  'samePlace.ts',
   'schemas.ts',
   'scores.ts',
   'scoring.ts',

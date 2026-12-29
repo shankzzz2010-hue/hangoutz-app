@@ -83,6 +83,7 @@ export const PRIVACY: LegalSection[] = [
       'To make a plan, Google Maps and OneMap receive what kind of place is wanted, where, and the points to route between. When you ask for a film, we read the cinema’s page for that day on Showfind (showfind.app). None of them are told who you are. When you open a Google map in the app, it comes straight from Google, which sees your internet address as any website does; Google’s Privacy Policy (policies.google.com/privacy) covers that.',
       'Where you set off from (a town, a station or a postal code) goes to our server apart from your request. We look it up on OneMap, use the point to work out the journeys of that one plan, and drop it. It is not saved, logged, cached or given to an AI model, and a saved plan does not hold it. If you type a town or station for a friend who is coming, it is used the same way, for that plan only, and only you see their journey.',
       'Some place photos load straight from Wikimedia Commons, which then sees your internet address as any website does. It is not told who you are.',
+      'A place with no photo of its own may show one from Google Maps when you open it. We send Google the name and position of the place, never anything about you, and keep none of its photos.',
       'The authorities, if the law requires it. If the app or its operator changes hands, the data may move with it under this same policy, and we will tell you first.',
     ],
   },

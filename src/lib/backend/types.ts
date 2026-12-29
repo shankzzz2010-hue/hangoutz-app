@@ -945,6 +945,8 @@ export interface Backend {
     openOfKinds(kinds: readonly string[], limit?: number): Promise<Place[]>;
     /** Every photo of a place, primary first (place_images; falls back to the place photo). */
     photos(placeId: string): Promise<PlacePhoto[]>;
+    /** Google's photo of an open place with none of ours. Live only: never kept (ADR-092). */
+    googlePhoto(placeId: string): Promise<GooglePhoto | null>;
     /** Which of a place's photos are mine. */
     myPhotos(placeId: string): Promise<Set<string>>;
     /** `doubt`: the check on this device was not sure, so it stays hidden until an admin looks. */
@@ -1538,4 +1540,12 @@ export type CommunityEvent = {
   venue: string | null;
   url: string | null;
   isSample: boolean;
+};
+
+export type GooglePhoto = {
+  url: string;
+  author: string | null;
+  authorUrl: string | null;
+  avatarUrl: string | null;
+  mapsUrl: string | null;
 };

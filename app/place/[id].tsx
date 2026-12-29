@@ -52,9 +52,11 @@ import { PlaceRail } from '@/features/places/PlaceRail';
 import { PlanTogether } from '@/features/plans/PlanTogether';
 import type { HiddenTarget, Place, ReportReason } from '@/lib/backend';
 import { PlacePinMap } from '@/features/map/PlacePinMap';
+import { GooglePhoto } from '@/features/places/GooglePhoto';
 import {
   friendsFor,
   useFriendHearts,
+  useGooglePhoto,
   useMyHearts,
   useCollectionActions,
   useCollections,
@@ -118,6 +120,7 @@ function PlaceBody({ place }: { place: Place }) {
   // One taken down leaves the last place in the row empty.
   const photo = gallery[Math.min(shown, gallery.length - 1)] ?? null;
   const heroUrl = photo?.url ?? place.photoUrl;
+  const google = useGooglePhoto(place.id, !!place.openData && !photos.isPending && !heroUrl).data;
   const kind = place.kind ? PLACE_KIND_BY_KEY.get(place.kind) : undefined;
   const niche = place.niche ? NICHE_BY_KEY.get(place.niche) : undefined;
 
@@ -170,6 +173,8 @@ function PlaceBody({ place }: { place: Place }) {
           </View>
         </View>
       </Card>
+
+      {google ? <GooglePhoto photo={google} name={place.name} /> : null}
 
       {gallery.length > 1 ? (
         <ScrollView
@@ -316,7 +321,7 @@ function PlaceBody({ place }: { place: Place }) {
       {signedIn ? <Reviews placeId={place.id} /> : null}
 
       <Card variant="paper" contentStyle={styles.gap}>
-        <PlacePinMap place={place} />
+        {google ? null : <PlacePinMap place={place} />}
         <Text variant="caption" tone="secondary">
           {stationLabel
             ? `${stationLabel} MRT${place.walkMinutes != null ? ` · about ${place.walkMinutes} min walk` : ''}`
