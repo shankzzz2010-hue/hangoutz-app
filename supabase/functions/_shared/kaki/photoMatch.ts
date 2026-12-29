@@ -55,6 +55,9 @@ export function photoFits(
   const year = Number(/\b(1[89]\d\d|20\d\d)\b/.exec(f.takenOn)?.[1] ?? 0);
   if (year && year < 2005) return false;
 
+  // Words we cannot read are dropped, so "火锅 @ Marina Square" would pass as the mall itself.
+  if (/[^\P{L}\p{Script=Latin}]/u.test(place.name)) return false;
+
   const name = photoWords(place.name);
   // One word ("Padang") or a bare number is too common to prove anything.
   if (name.filter((w) => !PLAIN.has(w) && !/^\d+$/.test(w)).length < 2) return false;

@@ -68,3 +68,21 @@ describe('photoFits', () => {
     );
   });
 });
+
+it('never gives a stall with a name we cannot read the photo of its mall', () => {
+  const file = {
+    title: 'Marina Square.jpg',
+    width: 2000,
+    height: 1200,
+    mime: 'image/jpeg',
+    licence: 'CC0',
+    author: '',
+    text: '',
+    takenOn: '2020',
+    lat: 1.2912,
+    lng: 103.857,
+  };
+  const at = { lat: 1.2912, lng: 103.857 };
+  expect(photoFits({ name: 'Marina Square', ...at }, file)).toBe(true);
+  expect(photoFits({ name: '火锅@Marina Square', ...at }, file)).toBe(false);
+});
