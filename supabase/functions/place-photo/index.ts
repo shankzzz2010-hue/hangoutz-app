@@ -50,12 +50,14 @@ Deno.serve(
       });
       return !r.error && r.data === true;
     };
-    const ask = async <T>(url: string, mask: string, body?: unknown): Promise<T | null> => {
+    const ask = async <T>(url: string, mask: string | null, body?: unknown): Promise<T | null> => {
       const res = await fetch(url, {
         method: body ? 'POST' : 'GET',
-        headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': mask }, // prettier-ignore
+        headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key, ...(mask ? { 'X-Goog-FieldMask': mask } : {}) }, // prettier-ignore
         body: body ? JSON.stringify(body) : undefined,
       }).catch(() => null);
+      // The status only: never the address called, which names the place and the photo.
+      if (!res?.ok) console.warn('place-photo: Google answered', res?.status ?? 'nothing');
       return res?.ok ? ((await res.json()) as T) : null;
     };
 
@@ -89,7 +91,7 @@ Deno.serve(
     );
     const photo = details?.photos?.[0];
     if (!photo || !(await count('place_details_photos'))) return none;
-    const media = await ask<{ photoUri?: string }>(`${API}/${photo.name}/media?maxWidthPx=1000&skipHttpRedirect=true`, 'photoUri'); // prettier-ignore
+    const media = await ask<{ photoUri?: string }>(`${API}/${photo.name}/media?maxWidthPx=1000&skipHttpRedirect=true`, null); // prettier-ignore
     if (!media?.photoUri) return none;
     const by = photo.authorAttributions?.[0];
     const https = (u?: string) => (u?.startsWith('//') ? `https:${u}` : u?.startsWith('https://') ? u : null); // prettier-ignore
