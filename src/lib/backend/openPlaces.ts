@@ -88,7 +88,7 @@ export function withOpenPhoto(p: Place): Place {
         photoUrl: f.photo_url,
         photoThumbUrl: f.thumb_url,
         photoCredit: f.other_branch
-          ? `Taken at another branch. ${f.photo_attribution}`
+          ? `From a branch of this chain. ${f.photo_attribution}`
           : f.photo_attribution,
         photoSourceUrl: f.photo_source,
         photoRepresentative: !!f.other_branch,
