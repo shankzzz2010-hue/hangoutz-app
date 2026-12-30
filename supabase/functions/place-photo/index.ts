@@ -28,7 +28,9 @@ Deno.serve(
     const { id } = await parseBody(req, bodySchema);
     const none = { photo: null };
     const key = Deno.env.get('GOOGLE_PLACES_KEY');
-    if (!key) return none;
+    // Off until Google allows photo requests: on a trial billing account the daily quota is 0,
+    // and every try would still spend a search the planner needs.
+    if (!key || Deno.env.get('GOOGLE_PHOTOS') !== 'on') return none;
     const svc = serviceClient();
     const now = new Date();
 
