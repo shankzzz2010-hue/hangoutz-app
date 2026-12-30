@@ -35,7 +35,7 @@ const PROMISES: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: MapPin,
     title: 'Your exact location never leaves your phone',
-    body: '“Near me” asks for your location once, sorts places on your phone, and forgets it when you close the app. When you plan a day “near me”, it only fills in the name of your nearest MRT station, which you can see and change. The exact spot is never sent to us, never stored, and never tracked in the background. There is no live location sharing and no check-ins.',
+    body: '“Near me” and “Use where I am now” ask for your location once, sort places on your phone, and forget it when you close the app. When you plan a day “near me”, it only fills in the name of your nearest MRT station, which you can see and change. The exact spot is never sent to us, never stored, and never tracked in the background. There is no live location sharing and no check-ins.',
   },
   {
     icon: Eye,
@@ -94,7 +94,7 @@ const WHO_SEES: [string, string][] = [
   ['What you register or apply for, and your tracker notes', 'Only you'],
 ];
 
-const AREAS = aiPlanner.HOME_AREAS.map((a) => ({ value: a, label: a }));
+const AREAS = aiPlanner.TOWNS.map((a) => ({ value: a, label: a }));
 
 const VISIBILITY = [
   { value: 'friends' as const, label: 'Friends' },

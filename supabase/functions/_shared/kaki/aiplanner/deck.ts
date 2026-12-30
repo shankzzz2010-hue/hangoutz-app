@@ -6,7 +6,9 @@
  * ones they said no to.
  */
 import { meets, needScore, underRoof, type NeedKey } from '../facilities.ts';
+import { batchSize, nearFirst } from '../near.ts';
 import { headFirst } from '../trust.ts';
+import { middleOf } from './meet.ts';
 import { MRT_STATIONS } from '../mrtStations.ts';
 import { nearestStation } from '../geo.ts';
 import { distanceKm } from './time.ts';
@@ -126,27 +128,25 @@ function mix(cards: readonly Candidate[], score: ReadonlyMap<string, number>): C
   return out;
 }
 
-/** Best first. The planner's own order leads; the rest moves a card a few places, never off. */
+/** Where near is measured from: the place before, else the middle of everybody, else where they are. */
+export const centreOf = (ctx: Pick<DeckContext, 'after' | 'from' | 'placeAsked'>): Point | null =>
+  ctx.placeAsked
+    ? null
+    : (ctx.after ?? (ctx.from && ctx.from.length > 1 ? middleOf(ctx.from) : null) ?? ctx.from?.[0] ?? null); // prettier-ignore
+
+/** How many cards at a time: fifty, or twenty of something rare (ADR-098). */
+export const pageOf = (cards: readonly Candidate[]) =>
+  // None of the thing itself is as rare as it gets.
+  batchSize(cards.filter((c) => !c.similar).length || Math.min(1, cards.length));
+
+/** Best first (ADR-098): the thing itself, closest first, then a little further, then what is like it. */
 export function orderDeck(cards: readonly Candidate[], ctx: DeckContext): Candidate[] {
+  const at = centreOf(ctx);
   const score = new Map(
     cards.map((c, i) => {
       const tags = telling(c);
-      // The planner's order counts, but with a hundred cards it must not drown out the distance.
-      let s = -i * 0.4;
-      if (!ctx.placeAsked) {
-        if (ctx.after) {
-          const km = distanceKm(ctx.after, c);
-          s -= Math.min(60, Math.max(0, km - 0.8) * 5);
-          if (km <= WALK_KM) s += 8;
-        } else if (ctx.from?.length) {
-          const km = ctx.from.map((p) => distanceKm(p, c));
-          // The longest journey counts as much as the usual one: nobody is left with all the travel.
-          const mean = km.reduce((a, b) => a + b, 0) / km.length;
-          s -= Math.min(60, (mean + Math.max(...km)) * 1.6);
-          // Close enough for everyone to walk comes first.
-          if (Math.max(...km) <= WALK_KM) s += 12;
-        }
-      }
+      // The planner's order decides when there is nowhere to be near.
+      let s = at ? 0 : -i * 0.4;
       // Their note counts for as much as a few kilometres.
       if (c.met) s += needScore(c.met) * 2;
       s += Math.min(8, 4 * share(tags, ctx.yes ?? []));
@@ -155,25 +155,24 @@ export function orderDeck(cards: readonly Candidate[], ctx: DeckContext): Candid
       return [c.id, s] as const;
     }),
   );
-  const out = [...cards].sort(
-    (a, b) => score.get(b.id)! - score.get(a.id)! || a.id.localeCompare(b.id),
-  );
-  const spread = mix(out, score);
-  out.splice(0, out.length, ...spread);
+  const like = cards.filter((c) => c.similar);
+  const real = cards.filter((c) => !c.similar);
+  if (at)
+    return [
+      ...nearFirst(real, {
+        // Three points are worth a kilometre.
+        km: (c) => distanceKm(at, c) - score.get(c.id)! / 3,
+        // A name nobody could find, or a place that is hardly the thing, waits for all the others.
+        grade: (c) => c.trust ?? 1,
+        sort: (c) => String(c.lane ?? c.cuisine[0] ?? c.category),
+        brand: brandOf,
+        size: pageOf(cards),
+      }),
+      ...like.sort((a, b) => distanceKm(at, a) - distanceKm(at, b)),
+    ];
+  const out = real.sort((a, b) => score.get(b.id)! - score.get(a.id)! || a.id.localeCompare(b.id));
   // The first fifth beyond doubt, and what is only similar at the very end (ADR-097).
-  const real = headFirst(
-    out.filter((c) => !c.similar),
-    (c) => c.trust ?? 0,
-  );
-  // Of those, the nearest one to everybody is always among the first few.
-  const { from } = ctx;
-  if (!ctx.placeAsked && !ctx.after && from?.length && !ctx.no?.length && real.length > 3) {
-    const top = real.filter((c) => c.trust === 2);
-    const near = (top.length ? top : real).reduce((x, y) => (farFor(y, from) < farFor(x, from) ? y : x)); // prettier-ignore
-    const i = real.indexOf(near);
-    if (i > 2) real.splice(2, 0, ...real.splice(i, 1));
-  }
-  return [...real, ...out.filter((c) => c.similar)];
+  return [...headFirst(mix(out, score), (c) => c.trust ?? 0), ...like];
 }
 
 export type Why = { key: string; text: string };

@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CloudSun, Skeleton, SurfaceContext, Text } from '@/components';
-import { heroSurface, lift } from '@/components/glass';
+import { disc, heroSurface, lift } from '@/components/glass';
 import { useWeek } from '@/lib/queries';
-import { palette, radius, space } from '@/theme';
+import { palette, radius, space, useTheme } from '@/theme';
 
-import { FlowPiece, useFlowBox } from './Flow';
+import { FlowPiece, useFlowBox, useNarrow } from './Flow';
 import { dayName, SKY } from './sky';
 import { WeatherSheet } from './WeatherSheet';
 
@@ -28,6 +28,11 @@ export function todayLine(d: aiPlanner.DayWeather): string {
  */
 export function WeatherCard() {
   const { box, onLayout } = useFlowBox();
+  const { dark, colors } = useTheme();
+  const small = useNarrow();
+  const look = disc(dark);
+  const ink = colors.onBackground;
+  const tile = dark ? 'rgba(42,39,36,0.86)' : palette.blush;
   const week = useWeek();
   const [open, setOpen] = useState<string | null>(null);
   const days = week.data ?? [];
@@ -38,15 +43,15 @@ export function WeatherCard() {
 
   return (
     <>
-      <SurfaceContext value="dark">
+      <SurfaceContext value={dark ? 'dark' : 'light'}>
         <View
           {...lift}
           onLayout={onLayout}
           // Taps land on the button under the words, or on a day.
           pointerEvents="box-none"
-          style={[heroSurface, styles.card]}
+          style={[heroSurface(dark), styles.card, small && styles.third]}
         >
-          <FlowPiece box={box} />
+          {dark ? <FlowPiece box={box} /> : null}
           {today ? (
             <Pressable
               style={StyleSheet.absoluteFill}
@@ -55,17 +60,35 @@ export function WeatherCard() {
               accessibilityLabel="Weather: see the whole forecast"
             />
           ) : null}
-          <View style={styles.disc} pointerEvents="none">
-            <TodayIcon size={24} color={palette.white} />
+          <View
+            style={[styles.disc, { backgroundColor: look.backgroundColor }]}
+            pointerEvents="none"
+          >
+            <TodayIcon size={small ? 21 : 24} color={look.icon} />
           </View>
-          <Text variant="h2" tone="white" accessibilityRole="header" style={styles.still}>
+          <Text
+            variant={small ? 'h3' : 'h2'}
+            accessibilityRole="header"
+            style={[styles.still, small && styles.titleSmall]}
+          >
             Weather
           </Text>
-          {today ? (
+          {today && small ? (
             <>
-              <Text tone="white" style={styles.still}>
+              <Text variant="caption" style={[styles.still, styles.grow]}>
                 {today.date === sg ? todayLine(today) : today.text}
               </Text>
+              <View style={[styles.now, { backgroundColor: tile }]} pointerEvents="none">
+                <TodayIcon size={26} color={look.icon} strokeWidth={2} />
+                {today.high != null ? <Text variant="h3">{`${today.high}°C`}</Text> : null}
+                <Text variant="caption" numberOfLines={1}>
+                  {SKY[today.sky].label}
+                </Text>
+              </View>
+            </>
+          ) : today ? (
+            <>
+              <Text style={styles.still}>{today.date === sg ? todayLine(today) : today.text}</Text>
               {today.parts.length ? (
                 <View style={styles.parts} pointerEvents="none">
                   {today.parts.map((p) => {
@@ -75,11 +98,15 @@ export function WeatherCard() {
                         key={p.name}
                         accessible
                         accessibilityLabel={`${p.name}: ${p.text}`}
-                        style={[styles.part, { backgroundColor: 'rgba(42,39,36,0.86)' }]}
+                        style={[styles.part, { backgroundColor: tile }]}
                       >
-                        <Icon size={24} color={palette.white} strokeWidth={1.75} />
+                        <Icon
+                          size={24}
+                          color={dark ? palette.white : palette.signalText}
+                          strokeWidth={1.75}
+                        />
                         <View style={styles.flex}>
-                          <Text variant="caption" tone="white" numberOfLines={1}>
+                          <Text variant="caption" numberOfLines={1}>
                             {p.name}
                           </Text>
                           <Text variant="caption" numberOfLines={1}>
@@ -103,14 +130,14 @@ export function WeatherCard() {
                       accessibilityLabel={`${name}: ${d.text}${d.high != null ? `, up to ${d.high} degrees` : ''}`}
                       style={({ pressed }) => [
                         styles.day,
-                        { borderColor: palette.lineDark },
+                        { borderColor: dark ? palette.lineDark : palette.lineLight },
                         pressed && styles.pressed,
                       ]}
                     >
                       <Text variant="caption">{name}</Text>
                       <Icon
                         size={24}
-                        color={d.wet ? palette.muted : palette.white}
+                        color={d.wet ? colors.onBackgroundMuted : ink}
                         strokeWidth={1.75}
                       />
                       <Text variant="caption" style={styles.num}>
@@ -120,7 +147,7 @@ export function WeatherCard() {
                   );
                 })}
               </View>
-              <Text variant="caption" tone="white" style={styles.still}>
+              <Text variant="caption" style={styles.still}>
                 Tap a day to see it and plan it. From NEA, data.gov.sg.
               </Text>
             </>
@@ -140,8 +167,7 @@ export function WeatherCard() {
 
 const styles = StyleSheet.create({
   card: {
-    flexGrow: 1,
-    flexBasis: 300,
+    flex: 1.5,
     minHeight: 292,
     gap: space.sm,
     padding: space.lg,
@@ -152,10 +178,20 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: palette.signal,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  third: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 0,
+    gap: space.xs,
+    paddingHorizontal: space.sm,
+    paddingVertical: space.md,
+  },
+  titleSmall: { fontSize: 17, lineHeight: 20 },
+  grow: { flexGrow: 1 },
+  now: { alignItems: 'center', gap: 2, padding: space.xs, borderRadius: radius.sm + 4 },
   flex: { flex: 1, minWidth: 0 },
   parts: { flexDirection: 'row', gap: space.xs },
   part: { flex: 1, minWidth: 0, gap: space.xxs, padding: space.xs, borderRadius: radius.sm },

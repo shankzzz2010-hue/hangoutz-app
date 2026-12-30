@@ -96,8 +96,8 @@ export type FromMap =
 export const PIN_EXTRAS = `
 .pin.small{width:12px;height:12px;margin:8px;border-width:1.5px;box-shadow:none;font-size:0}
 .pin.small::after{display:none}
-.pin{box-sizing:border-box;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 14px rgba(227,20,31,.6)}
-.pin.sel{transform:none!important;box-shadow:0 0 0 4px rgba(227,20,31,.45),0 0 18px rgba(227,20,31,.9)!important}
+.pin{box-sizing:border-box;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 14px rgba(220,10,43,.6)}
+.pin.sel{transform:none!important;box-shadow:0 0 0 4px rgba(220,10,43,.45),0 0 18px rgba(220,10,43,.9)!important}
 .pin.own{box-shadow:0 1px 6px rgba(0,0,0,.4)}
 .pin.person{width:34px;height:34px;margin:-3px;border-radius:17px;background:${palette.ink}!important;
  border:3px solid;font-size:14px;box-shadow:0 0 14px currentColor}
@@ -133,9 +133,9 @@ export function mapHtml({
   foot = 0,
 }: MapHtmlOptions = {}): string {
   const p = palette;
-  const sea = dark ? '#0B1016' : '#CFE0EA';
+  const sea = dark ? '#0B1016' : '#D3E3EC';
   const land = dark ? p.ink2 : p.paper;
-  const edge = dark ? p.ink3 : '#D3CDC0';
+  const edge = dark ? p.ink3 : '#EBC3C7';
   const labelInk = dark ? p.muted : p.mutedInk;
   const style = dark ? 'Night' : 'Default';
   const cfg = JSON.stringify({
@@ -156,15 +156,15 @@ html,body,#map{margin:0;height:100%;background:${sea};}
 .area{font:600 10px/1.1 -apple-system,Inter,sans-serif;color:${labelInk};text-align:center;
  letter-spacing:.02em;white-space:nowrap;pointer-events:none;display:none;transform:translate(-50%,-50%)}
 .z12 .area{display:block}
-.pin.listing{border-radius:8px;background:${p.ink};border-color:${p.signal};box-shadow:0 2px 8px rgba(0,0,0,.35);
+.pin.listing{border-radius:8px;background:${dark ? p.ink : p.signalDeep};border-color:${dark ? p.signal : '#fff'};box-shadow:0 2px 8px rgba(0,0,0,.35);
  font-size:11px;letter-spacing:.02em}
 .pin.listing.sel{background:${p.signal};color:#fff;border-color:#fff}
-.leaflet-control-attribution{background:rgba(17,18,20,.75)!important;color:${p.muted};font-size:10px}
-.leaflet-control-attribution a{color:#fff}
+.leaflet-control-attribution{background:${dark ? 'rgba(17,18,20,.75)' : 'rgba(255,248,248,.9)'}!important;color:${dark ? p.muted : p.mutedInk};font-size:10px}
+.leaflet-control-attribution a{color:${dark ? '#fff' : p.ink}}
 .leaflet-control-attribution img{vertical-align:middle}
 .leaflet-top.leaflet-right{top:${controlsTop}px}
 .leaflet-bottom{bottom:${foot}px}
-.leaflet-control-zoom a{background:${p.ink2};color:#fff;border-color:${p.ink3}}
+.leaflet-control-zoom a{background:${dark ? p.ink2 : p.petal};color:${dark ? '#fff' : p.signalText};border-color:${dark ? p.ink3 : p.blushDeep}}
 .pin{width:28px;height:28px;border-radius:14px;background:${p.signal};border:2px solid #fff;
  box-shadow:0 0 14px ${p.signalGlow};display:flex;align-items:center;justify-content:center;
  color:#fff;font:600 12px/1 -apple-system,Inter,sans-serif;transition:transform .12s}

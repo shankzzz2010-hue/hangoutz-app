@@ -5,7 +5,7 @@ import { parseFace } from './face';
 
 export const SKIN = ['#FBE0CC', '#F3C9A5', '#E5AE82', '#D0935F', '#B07443', '#8C5630', '#673D22', '#472A19']; // prettier-ignore
 export const HAIR = ['#17130F', '#3A2517', '#6B4226', '#A9713A', '#E0B565', '#B5391F', '#8F8A85', '#EDEAE4', '#2B6CB0', '#C2418F']; // prettier-ignore
-export const TOP = ['#E3141F', '#1F5FE0', '#00875A', '#F2A900', '#7A2BD0', '#131211', '#FFFFFF', '#F07FA3', '#0B7F78', '#8A5A2B']; // prettier-ignore
+export const TOP = ['#DC0A2B', '#1F5FE0', '#00875A', '#F2A900', '#7A2BD0', '#131211', '#FFFFFF', '#F07FA3', '#0B7F78', '#8A5A2B']; // prettier-ignore
 export const BACK = ['#FFD9C2', '#FFE79A', '#CDEBC5', '#BFE3F2', '#D9CFF7', '#F9C9DA', '#E9E6DF', '#2A2724', '#FF8A5C', '#7FD1C2']; // prettier-ignore
 
 /** Hair in front of the face, and what hangs behind it. Everything is drawn on a 100 by 100 card. */
@@ -161,8 +161,8 @@ function Extra({ kind, hair }: { kind: number; hair: string }) {
       return (
         <>
           <Path d="M27 46C25 24 36 14 50 14s25 10 23 32" stroke={INK} strokeWidth={4} fill="none" />
-          <Rect x={23} y={42} width={9} height={15} rx={4.5} fill="#E3141F" />
-          <Rect x={68} y={42} width={9} height={15} rx={4.5} fill="#E3141F" />
+          <Rect x={23} y={42} width={9} height={15} rx={4.5} fill="#DC0A2B" />
+          <Rect x={68} y={42} width={9} height={15} rx={4.5} fill="#DC0A2B" />
         </>
       );
     case 5:

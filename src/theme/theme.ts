@@ -3,9 +3,8 @@ import { palette } from './tokens';
 export type ColorSchemeName = 'light' | 'dark';
 
 /**
- * Light mode: a white canvas with ink text, paper and ink cards on top (the Eventbrite-like
- * look). Dark mode: a near-black canvas with white text. Cards keep their own colours in both,
- * so red, ink and paper stay the only palette.
+ * Light mode (the default, ADR-099): a pink page like an early sky, near-white cards, red for
+ * whatever does something. No black cards on it. Dark mode: a near-black canvas with white text.
  */
 export function makeTheme(scheme: ColorSchemeName) {
   const dark = scheme === 'dark';
@@ -19,7 +18,7 @@ export function makeTheme(scheme: ColorSchemeName) {
       onBackground: dark ? palette.white : palette.ink,
       onBackgroundMuted: dark ? palette.muted : palette.mutedInk,
       /** Raised surfaces sitting directly on the canvas (search bar, list rows). */
-      raised: dark ? palette.ink2 : palette.white,
+      raised: dark ? palette.ink2 : palette.petal,
       line: dark ? palette.lineDark : palette.lineLight,
       statusBar: (dark ? 'light' : 'dark') as 'light' | 'dark',
     },

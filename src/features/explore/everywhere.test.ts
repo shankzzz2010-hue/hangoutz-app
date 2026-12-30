@@ -1,5 +1,5 @@
 /** The same place in Explore's search, a sidequest and on the map, for places picked at random (ADR-095). */
-import { ACTIVITY_BY_KEY, aiPlanner, haversineMetres, judge, seededRandom, sidequestSpots } from '@kaki/shared'; // prettier-ignore
+import { ACTIVITY_BY_KEY, aiPlanner, haversineMetres, judge, seededRandom, sidequestDeal } from '@kaki/shared'; // prettier-ignore
 
 import { huddle, squares } from '@/features/map/thin';
 import { createDemoBackend } from '@/lib/backend/demo';
@@ -35,7 +35,7 @@ it('finds 300 random places by name in all three, in the right spot', async () =
       const cards = exploreCards(mayShow(found, ours).concat(ours), [], new Map(), TODAY);
       const { ctx } = exploreContext(cards, NOBODY, TODAY);
       const wanted = read.activities.flatMap((k) => ACTIVITY_BY_KEY.get(k) ?? []);
-      const dealt = sidequestSpots(cards.map((c) => judge(c, ctx)), { wanted, said, mine: false, today: TODAY, had: new Set(), near: null, random }); // prettier-ignore
+      const dealt = sidequestDeal(cards.map((c) => judge(c, ctx)), { wanted, said, how: read.how, mine: false, today: TODAY, had: new Set(), at: row, random }).spots; // prettier-ignore
       if (!dealt.some((s) => s.judged.card.name.toLowerCase() === row.name.toLowerCase())) lost.sidequest.push(row.name); // prettier-ignore
     }
     const at = 0.0002;

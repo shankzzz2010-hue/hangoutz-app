@@ -151,6 +151,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   tile: { borderWidth: 1, borderRadius: radius.card, overflow: 'hidden', flex: 1 },
   cover: { width: '100%', height: 140 },
-  blank: { backgroundColor: palette.ink3 },
+  blank: { backgroundColor: palette.blushDeep },
   body: { padding: space.sm, gap: 4 },
 });

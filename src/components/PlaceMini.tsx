@@ -83,6 +83,6 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   row: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  thumb: { width: 64, height: 64, borderRadius: 12, backgroundColor: palette.ink3 },
+  thumb: { width: 64, height: 64, borderRadius: 12, backgroundColor: palette.blushDeep },
   text: { flex: 1, gap: 2 },
 });

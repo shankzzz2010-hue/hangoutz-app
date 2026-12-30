@@ -37,7 +37,7 @@ export function FriendStack({
   const count = total ?? friends.length;
   if (count === 0 || friends.length === 0) return null;
 
-  const ringColor = surface === 'light' ? palette.paper : palette.ink2;
+  const ringColor = surface === 'light' ? palette.petal : palette.ink2;
   const firstNames = friends.map((f) => f.displayName.split(' ')[0] ?? f.displayName);
   const label = friendStackLabel(firstNames, count, suffix);
   const extra = count - Math.min(3, friends.length);

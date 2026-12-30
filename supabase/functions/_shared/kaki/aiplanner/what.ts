@@ -563,9 +563,9 @@ export function laneOf(c: Candidate, slot: Slot): LaneMatch | null {
 }
 
 /** The activity's neighbours: "crafts" for pottery. Null for the thing itself. */
-export function similarLane(c: Candidate, slot: Slot): string | null {
+export function similarLane(c: Candidate, slot: Slot, dish = false): string | null {
   const a = slot.activity ? ACTIVITY_BY_KEY.get(slot.activity) : null;
-  if (!a || c.event || laneOf(c, slot)) return null;
+  if (!a || c.event || (!dish && laneOf(c, slot))) return null;
   const kinds = c.tags ?? [];
   const m = laneFor(a, { kind: 'place', name: c.name, kinds, openData: true, placeKind: null, niche: nicheOf({ name: c.name, kinds, category: c.category }) }); // prettier-ignore
   return m ? m.label.toLowerCase() : null;

@@ -86,25 +86,21 @@ function Body(o: {
     <View style={styles.stack}>
       <Card variant="ink" contentStyle={styles.gap}>
         <OrganisationMark name={o.name} logoUrl={o.logoUrl} size={56} />
-        <Text variant="h1" tone="white" accessibilityRole="header">
+        <Text variant="h1" accessibilityRole="header">
           {o.name}
         </Text>
-        <Text tone="white">
+        <Text>
           {[o.kind, o.area, o.isClub && o.region ? `${o.region} region` : null]
             .filter(Boolean)
             .join(' · ')}
         </Text>
         {o.verified ? (
           <View style={styles.row}>
-            <BadgeCheck size={16} color={palette.white} />
-            <Text variant="caption" tone="white">
-              Verified: our team confirmed who runs it
-            </Text>
+            <BadgeCheck size={16} color={palette.signal} />
+            <Text variant="caption">Verified: our team confirmed who runs it</Text>
           </View>
         ) : (
-          <Text variant="caption" tone="white">
-            Not verified by the Hangoutz team
-          </Text>
+          <Text variant="caption">Not verified by the Hangoutz team</Text>
         )}
       </Card>
 

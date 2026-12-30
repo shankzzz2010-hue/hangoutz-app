@@ -23,7 +23,7 @@ export function FilmPoster({
     <View style={[styles.frame, { width, height: Math.round(width * 1.5) }]}>
       <KindArt icon={Film} hue={palette.signal} size={28} style={StyleSheet.absoluteFill}>
         {!poster || broken ? (
-          <Text variant="caption" tone="white" numberOfLines={3} style={styles.title}>
+          <Text variant="caption" numberOfLines={3} style={styles.title}>
             {title}
           </Text>
         ) : null}

@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { EasedGradient, PressableScale, Sweep, Text } from '@/components';
 import { interestImage } from '@/features/interests/interestLook';
-import { layout, palette, radius, space } from '@/theme';
+import { layout, palette, radius, space, useTheme } from '@/theme';
 
 import { topicLook } from './topicStyle';
 
@@ -27,7 +27,7 @@ const H = 176;
 
 /**
  * "What are you into?" (founder request 2026-12-26): one card per topic, a photo of
- * people doing it that fades to black under its name. Tapping one shows only that topic. The photos are our credited interest photos.
+ * people doing it that fades to deep red (black in dark mode) under its name. Tapping one shows only that topic. The photos are our credited interest photos.
  */
 export function TopicPosters({ onPick }: { onPick: (key: CategoryKey) => void }) {
   return (
@@ -53,6 +53,7 @@ export function TopicPosters({ onPick }: { onPick: (key: CategoryKey) => void })
 
 function Poster(props: { topic: CategoryKey; label: string; onPress: () => void }) {
   const [failed, setFailed] = useState(false);
+  const { dark } = useTheme();
   const look = topicLook(props.topic);
   const interest = interestByKey(PHOTO[props.topic] ?? '');
   const photo = interest && !failed ? interestImage(interest) : null;
@@ -61,7 +62,7 @@ function Poster(props: { topic: CategoryKey; label: string; onPress: () => void 
       onPress={props.onPress}
       accessibilityRole="button"
       accessibilityHint="Shows only this"
-      style={styles.tile}
+      style={[styles.tile, !dark && styles.light]}
     >
       {photo ? (
         <Image
@@ -74,10 +75,10 @@ function Poster(props: { topic: CategoryKey; label: string; onPress: () => void 
           onError={() => setFailed(true)}
         />
       ) : null}
-      {photo ? null : <Sweep color={look.tint[0]} />}
+      {photo ? null : <Sweep color={dark ? look.tint[0] : palette.signal} />}
       <EasedGradient
         from="transparent"
-        to="#000000"
+        to={dark ? '#000000' : '#5E0616'}
         startAt={0.3}
         endAt={1}
         style={StyleSheet.absoluteFill}
@@ -105,5 +106,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,240,232,0.14)',
   },
+  light: { backgroundColor: palette.signalDeep, borderColor: 'rgba(255,255,255,0.9)' },
   text: { position: 'absolute', left: space.sm, right: space.sm, bottom: space.sm, gap: 4 },
 });

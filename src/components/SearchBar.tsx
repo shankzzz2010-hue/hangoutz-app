@@ -36,8 +36,14 @@ export function SearchBar({
       style={[
         styles.box,
         {
-          backgroundColor: dark ? palette.ink3 : palette.white,
-          borderColor: focused ? fg : dark ? palette.lineDark : palette.lineLight,
+          backgroundColor: dark ? palette.ink3 : palette.petal,
+          borderColor: focused
+            ? dark
+              ? fg
+              : palette.signalText
+            : dark
+              ? palette.lineDark
+              : palette.lineLight,
         },
       ]}
     >

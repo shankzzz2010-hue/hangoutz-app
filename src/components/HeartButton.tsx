@@ -8,7 +8,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
-import { layout, palette, radius, useReducedMotion } from '@/theme';
+import { layout, palette, radius, useReducedMotion, useTheme } from '@/theme';
 
 import { surfaceColors, useSurface } from './primitives/Surface';
 
@@ -68,7 +68,9 @@ export function HeartButton({
     }
   };
 
-  const outline = appearance === 'overlay' ? palette.white : surface.icon;
+  const { dark } = useTheme();
+  const over = appearance === 'overlay';
+  const outline = over ? (dark ? palette.white : palette.signalText) : surface.icon;
   const box = layout.minTouch;
 
   return (
@@ -77,7 +79,11 @@ export function HeartButton({
       accessibilityLabel={`Heart ${subject}`}
       {...toggleA11y(shown)}
       hitSlop={4}
-      style={[styles.box, { width: box, height: box }, appearance === 'overlay' && styles.overlay]}
+      style={[
+        styles.box,
+        { width: box, height: box },
+        over && (dark ? styles.overlay : styles.overlayLight),
+      ]}
     >
       <Animated.View style={style}>
         <Heart
@@ -104,4 +110,5 @@ export function toggleA11y(on: boolean): Record<string, unknown> {
 const styles = StyleSheet.create({
   box: { alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
   overlay: { backgroundColor: 'rgba(17,18,20,0.55)' },
+  overlayLight: { backgroundColor: 'rgba(255,250,250,0.92)' },
 });

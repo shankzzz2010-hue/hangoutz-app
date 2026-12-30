@@ -13,8 +13,6 @@ type Asked = {
   quests: Quest[];
   /** "Don't consider my interests." */
   blind: boolean;
-  /** "Near me": only what is close by. The spot itself stays in `useNearMe`. */
-  nearMe: boolean;
   /** Which sidequest is being chosen for; null while they are still typing. */
   at: number | null;
   picks: Pick[];
@@ -24,7 +22,6 @@ type State = Asked & { set: (patch: Partial<Asked>) => void; clear: () => void }
 const BLANK: Asked = {
   quests: [{ vibe: '', read: null }],
   blind: false,
-  nearMe: false,
   at: null,
   picks: [],
 };

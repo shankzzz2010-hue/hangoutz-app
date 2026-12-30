@@ -64,7 +64,7 @@ export function ProfileHero(props: {
   return (
     <View style={styles.wrap}>
       <View
-        style={[styles.halo, { boxShadow: `0 0 70px 26px rgba(227,20,31,${dark ? 0.3 : 0.14})` }]}
+        style={[styles.halo, { boxShadow: `0 0 70px 26px rgba(220,10,43,${dark ? 0.3 : 0.14})` }]}
       >
         {props.onPicture ? (
           <PressableScale

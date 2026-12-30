@@ -133,5 +133,5 @@ const styles = StyleSheet.create({
     paddingRight: space.sm,
   },
   photo: { width: 88, height: 88 },
-  tile: { backgroundColor: palette.ink3, alignItems: 'center', justifyContent: 'center' },
+  tile: { backgroundColor: palette.blushDeep, alignItems: 'center', justifyContent: 'center' },
 });

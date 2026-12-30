@@ -46,7 +46,7 @@ const iconSize: Record<PillSize, number> = { sm: 16, md: 18, lg: 20 };
 
 /**
  * Pill buttons, like "Track / Monitor / Verify" in the reference.
- *   ink    - black, white label: the default primary action
+ *   ink    - soft pink, deep red label: the default action (black until ADR-099)
  *   signal - red, white label: the ONE most important action on a screen
  *   paper  - off-white, ink label: primary action on dark cards
  *   ghost  - transparent with hairline border, adapts to the surface
@@ -76,13 +76,20 @@ export function PillButton({
     variant === 'ink' && (onSurface === 'dark' || onSurface === 'canvasDark') ? 'paper' : variant;
   const bg =
     kind === 'ink'
-      ? palette.ink
+      ? palette.blushDeep
       : kind === 'signal'
         ? palette.signal
         : kind === 'paper'
           ? palette.paper
           : 'transparent';
-  const fg = kind === 'paper' ? palette.ink : kind === 'ghost' ? surface.primary : palette.white;
+  const fg =
+    kind === 'ink'
+      ? palette.signalDeep
+      : kind === 'paper'
+        ? palette.ink
+        : kind === 'ghost'
+          ? surface.primary
+          : palette.white;
   const height = heights[size];
   const slop = Math.max(0, (layout.minTouch - height) / 2);
   const inactive = disabled || loading;
@@ -115,7 +122,7 @@ export function PillButton({
         kind === 'signal' && !disabled && redGlow,
         kind === 'ghost' && {
           borderWidth: 1,
-          borderColor: isDarkSurface(onSurface) ? 'rgba(255,255,255,0.34)' : 'rgba(19,18,17,0.42)',
+          borderColor: isDarkSurface(onSurface) ? 'rgba(255,255,255,0.34)' : 'rgba(158,10,30,0.42)',
         },
         style,
       ]}

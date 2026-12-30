@@ -61,9 +61,6 @@ export default function PickScreen() {
   );
 }
 
-/** How many places show at first, and how many each tap on the plus adds. */
-const PAGE = 20;
-
 const minutesTo = (a: aiPlanner.Pt, b: aiPlanner.Pt) =>
   aiPlanner.straightLine(a, b, 'public', '').minutes;
 const nearLine = (from: Candidate, c: Candidate) => {
@@ -166,7 +163,7 @@ function Pick({ draft }: { draft: AiDraft }) {
   /** Looks again round the last place liked, when what is here is far away, or for more to see. */
   async function lookAgain(s: aiPlanner.Stop) {
     const { ctx } = deckFor(s, false);
-    const near = ctx.after ?? from[0] ?? s.candidate;
+    const near = aiPlanner.centreOf({ after: ctx.after, from }) ?? s.candidate;
     setBusy('more');
     try {
       const next = await backend.aiPlanner.edit(draft, {
@@ -278,7 +275,9 @@ function Pick({ draft }: { draft: AiDraft }) {
 
   const count = stop ? liked(stop.id).length : 0;
   const slot = stop ? slotOf(stop) : null;
-  const many = stop ? (shown[stop.id] ?? PAGE) : PAGE;
+  // Fifty at a time, or twenty of something rare; more only ever adds (ADR-098).
+  const page = aiPlanner.pageOf(deck?.cards ?? []);
+  const many = stop ? (shown[stop.id] ?? page) : page;
   const rest = Math.max(0, (deck?.cards.length ?? 0) - many);
   const nextStop = open[step + 1];
   const showMore = stop ? (
@@ -287,15 +286,11 @@ function Pick({ draft }: { draft: AiDraft }) {
       variant="ghost"
       iconLeft={Plus}
       label={
-        rest
-          ? `Show ${Math.min(PAGE, rest)} more`
-          : busy === 'more'
-            ? 'Looking…'
-            : 'Find more places'
+        rest ? `${Math.min(page, rest)} more` : busy === 'more' ? 'Looking…' : 'Find more places'
       }
       disabled={!!busy}
       onPress={() => {
-        setShown((x) => ({ ...x, [stop.id]: many + PAGE }));
+        setShown((x) => ({ ...x, [stop.id]: many + page }));
         if (!rest)
           void lookAgain(stop).then(
             (ok) => ok || toast('That’s every place we could find for this one.'),

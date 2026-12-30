@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { areaCentre, fairMeetingPoint, HOME_AREAS } from './areas.ts';
+import { areaCentre, fairMeetingPoint, HOME_AREAS, inArea, TOWNS } from './areas.ts';
 import { decodePath, linesFor, segmentText } from './maps.ts';
 import { mergeSamePlace } from './retrieve.ts';
 import type { Candidate } from './types.ts';
@@ -102,7 +102,10 @@ describe('route map', () => {
 
 describe('fair meeting point', () => {
   it('is an interchange between the areas shared, and needs two people', () => {
-    expect(HOME_AREAS.filter((a) => !areaCentre(a))).toEqual([]);
+    expect([...HOME_AREAS, ...TOWNS].filter((a) => !areaCentre(a))).toEqual([]);
+    expect(inArea({ lat: 1.3048, lng: 103.8318 }, 'Central Area', 0)).toBe(true); // Orchard
+    expect(inArea({ lat: 1.3245, lng: 103.8571 }, 'Kallang/Whampoa', 0)).toBe(true); // Whampoa Drive
+    expect(inArea({ lat: 1.3521, lng: 103.8198 }, 'Central Area', 0)).toBe(false); // MacRitchie
     expect(fairMeetingPoint([{ area: 'Bedok', people: 1 }])).toBeNull();
     const p = fairMeetingPoint([
       { area: 'Tampines', people: 1 },

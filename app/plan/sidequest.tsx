@@ -2,11 +2,12 @@ import {
   ACTIVITY_BY_KEY,
   aiPlanner,
   clock12,
+  COMMON,
   EMPTY_EXPLORE_FILTERS,
   kindLabel,
   haversineMetres,
   seededRandom,
-  sidequestSpots,
+  sidequestDeal,
 } from '@kaki/shared';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -24,11 +25,11 @@ import {
   LayoutGrid,
   LoadingCards,
   MapIcon,
+  MapPin,
   PageContainer,
   PillButton,
   Plus,
   PressableScale,
-  RotateCcw,
   Screen,
   ScreenHeader,
   Text,
@@ -46,7 +47,8 @@ import { MeetMap } from '@/features/planpage/MeetMap';
 import { PlanModes } from '@/features/planpage/PlanModes';
 import { Unfinished } from '@/features/planpage/Unfinished';
 import { SwipeDeck } from '@/features/planpage/SwipeDeck';
-import { useFrom } from '@/features/planpage/useFrom';
+import { useStartNearMe } from '@/features/planpage/startNearMe';
+import { useStarts } from '@/features/planpage/useFrom';
 import { useMakePlan } from '@/features/planpage/useMakePlan';
 import { When } from '@/features/planpage/When';
 import { PlaceField } from '@/features/planpage/WhereField';
@@ -54,7 +56,6 @@ import { Remove, Who } from '@/features/planpage/Who';
 import { SpotCard } from '@/features/sidequest/SpotCard';
 import { asDay, seedOf, setOffAt, spotCandidate } from '@/features/sidequest/spots';
 import { useSidequest, type Quest } from '@/features/sidequest/store';
-import { useNearTick } from '@/features/sidequest/useNearTick';
 import { useNearMe } from '@/features/places/nearMe';
 import { backend } from '@/lib/backend';
 import { useMyBasics } from '@/lib/queries';
@@ -63,7 +64,7 @@ import { space, useTheme } from '@/theme';
 
 /**
  * "Give me a sidequest" (ADR-087): a feeling, a vibe, something broad, or nothing at all, as many as
- * they like. Each brings twenty real places to pick from, and the picks become a day in that order,
+ * they like. Each brings fifty real places round where they are, or round the middle (ADR-098), to pick from, and the picks become a day in that order,
  * from their door and back. Surprise me stays the wheel; this is the one you plan with.
  */
 export default function SidequestScreen() {
@@ -85,7 +86,7 @@ const useDay = () => {
 };
 
 function Asking() {
-  const { quests, blind, nearMe, set } = useSidequest();
+  const { quests, blind, set } = useSidequest();
   const { from, ask } = useDraft();
   const profile = useTastes();
   const { today, date, setOff } = useDay();
@@ -94,8 +95,8 @@ function Asking() {
   const [added, setAdded] = useState(0);
   const [all, setAll] = useState(false);
   const home = useMyBasics().data?.homeArea ?? null;
-  const me = useNearMe((s) => s.me);
-  const near = useNearTick(home);
+  const locating = useNearMe((s) => s.locating);
+  const findMe = useStartNearMe();
   useEffect(() => {
     if (home && !useDraft.getState().fromTouched && !useDraft.getState().from) ask({ from: home });
   }, [home, ask]);
@@ -106,7 +107,9 @@ function Asking() {
   const likes = profile ? profile.interests.length + profile.customInterests.length : 0;
 
   async function go() {
-    if (!from.trim()) {
+    // No start said: ask where they are, once. Everything after this is close to it.
+    if (!from.trim()) await findMe(false);
+    if (!useDraft.getState().from.trim()) {
       setNoStart(true);
       return;
     }
@@ -135,7 +138,8 @@ function Asking() {
           </Text>
           <Text tone="secondary">
             A feeling, a mood or something broad. Leave it empty and we surprise you. You pick from
-            20 real places for each one, and we plan them in this order.
+            50 places at a time, all starting close to you, or close to the middle if friends are
+            coming.
           </Text>
           {quests.map((q, i) => (
             <View key={i} style={styles.row}>
@@ -190,33 +194,19 @@ function Asking() {
             />
           ) : null}
         </View>
-        <View style={styles.pair}>
-          <View style={styles.half}>
-            <Checkbox checked={nearMe} onChange={(v) => void near.toggle(v)} label="Near me" />
-            <Text variant="caption" tone="secondary" accessibilityLiveRegion="polite">
-              {!nearMe
-                ? 'Tick this for places close to where you are now.'
-                : near.locating
-                  ? 'Finding you…'
-                  : me
-                    ? 'Only places within about 2.5 km, or 5 km if there are few. Your location stays on this device.'
-                    : `Around ${home}, measured from its middle, because we could not get your exact spot.`}
-            </Text>
-          </View>
-          <View style={styles.half}>
-            <Checkbox
-              checked={blind}
-              onChange={(v) => set({ blind: v })}
-              label="Don’t consider my interests"
-            />
-            <Text variant="caption" tone="secondary">
-              {blind
-                ? 'Nothing about you is used. The rarest things we know come first.'
-                : likes
-                  ? 'We lean on what you like and say why. Tick this for true randomness.'
-                  : 'We don’t know what you like yet, so these start with the unusual. Pick interests in Profile to change that.'}
-            </Text>
-          </View>
+        <View style={styles.gap}>
+          <Checkbox
+            checked={blind}
+            onChange={(v) => set({ blind: v })}
+            label="Don’t consider my interests"
+          />
+          <Text variant="caption" tone="secondary">
+            {blind
+              ? 'Nothing about you is used. The rarest things we know come first.'
+              : likes
+                ? 'We lean on what you like and say why. Tick this for true randomness.'
+                : 'We don’t know what you like yet, so these start with the unusual. Pick interests in Profile to change that.'}
+          </Text>
         </View>
         {care ? null : (
           <>
@@ -231,6 +221,15 @@ function Asking() {
                 }}
                 placeholder="Address, postal code or station"
                 exact
+              />
+              <PillButton
+                size="sm"
+                variant="ghost"
+                iconLeft={MapPin}
+                label={locating ? 'Finding you…' : 'Use where I am now'}
+                onPress={() => void findMe(true)}
+                disabled={locating}
+                style={styles.start}
               />
               {noStart ? (
                 <Text variant="caption" tone="accent" role="alert">
@@ -252,7 +251,7 @@ function Asking() {
               variant="signal"
               iconLeft={Dices}
               onPress={() => void go()}
-              disabled={busy || near.locating}
+              disabled={busy || locating}
             />
           </>
         )}
@@ -296,50 +295,59 @@ function Picking({ at }: { at: number }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const { quests, blind, nearMe, picks, set } = useSidequest();
+  const { quests, blind, picks, set } = useSidequest();
   const plan = useMakePlan();
   const { date, setOff } = useDay();
   const quest = quests[at]!;
   const read = quest.read ?? aiPlanner.readVibe(quest.vibe);
-  const x = useExplore(
-    nearMe ? 'near' : 'you',
-    EMPTY_EXPLORE_FILTERS,
-    read.activities,
-    aiPlanner.nameIn(quest.vibe, read),
-  );
-  const [seed] = useState(() => Date.now());
-  const [round, setRound] = useState(0);
-  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
-  const [width, setWidth] = useState(0);
+  const [typing, setTyping] = useState(false);
+  const { from, looking } = useStarts(null, typing);
   const before = picks.filter((p) => p.quest < at).at(-1)?.candidate ?? null;
-  // Settled for a round: a pick must not deal the cards again under someone's thumb.
+  // The first is close to them, or to the middle of everybody. The next is close to the last pick.
+  const spot = aiPlanner.centreOf({ after: before, from });
+  const lat = spot?.lat ?? null;
+  const lng = spot?.lng ?? null;
+  const centre = useMemo(() => (lat == null || lng == null ? null : { lat, lng }), [lat, lng]);
+  const named = aiPlanner.nameIn(quest.vibe, read);
+  const x = useExplore('you', EMPTY_EXPLORE_FILTERS, read.activities, named, centre);
+  const [seed] = useState(() => Date.now());
+  const [batches, setBatches] = useState(1);
+  const [width, setWidth] = useState(0);
+  // Settled for this page: a pick must not deal the cards again under someone's thumb.
   const [taken] = useState(() => picks.filter((p) => p.quest !== at).map((p) => p.key));
-  const ready = !x.pending && !x.looking && !x.finding;
-  const spots = useMemo(
+  const ready = !looking && !x.pending && !x.looking && !x.finding;
+  const {
+    spots,
+    total: inSingapore,
+    size,
+    none,
+  } = useMemo(
     () =>
       ready
-        ? sidequestSpots<ExploreJudged>(x.everything, {
+        ? sidequestDeal<ExploreJudged>(x.everything, {
             wanted: read.activities.flatMap((k) => ACTIVITY_BY_KEY.get(k) ?? []),
             mine: !blind,
             cheap: read.cheap,
-            said: aiPlanner.nameIn(quest.vibe, read),
+            said: named,
+            how: read.how,
             today: x.today,
-            had: new Set([...taken, ...seen]),
-            around: nearMe && x.near ? { lat: x.near.lat, lng: x.near.lng } : null,
-            near: before ? { lat: before.lat, lng: before.lng } : null,
-            random: seededRandom(seedOf(seed, at, round)),
+            had: new Set(taken),
+            at: centre,
+            batches,
+            random: seededRandom(seedOf(seed, at)),
           })
-        : [],
-    // Dealt once a round. What loads later, or a heart, does not move the cards.
+        : { spots: [], total: 0, size: 50, none: false },
+    // More only adds to the end; a new start is a new list. A heart does not move the cards.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ready, round, blind],
+    [ready, batches, blind, centre],
   );
-  const named = aiPlanner.nameIn(quest.vibe, read);
-  /** The nearest thing there is, when nothing they asked for is close by. */
-  const nearest = nearMe && x.near && named ? Math.min(...spots.map(({ judged: { card } }) => haversineMetres(x.near!, { lat: card.lat!, lng: card.lng! }))) : 0; // prettier-ignore
+  const metres = (j: ExploreJudged) =>
+    centre ? haversineMetres(centre, { lat: j.card.lat!, lng: j.card.lng! }) : null;
+  const nearest = centre && spots.length ? Math.min(...spots.filter((s) => !s.similar).map((s) => metres(s.judged)!)) : 0; // prettier-ignore
+  const where = !centre ? '' : before ? `near ${before.name}` : from.length > 1 ? 'near the middle of everybody' : 'near you'; // prettier-ignore
   const mine = picks.filter((p) => p.quest === at);
   const [view, setView] = useState<'all' | 'map' | 'swipe'>('all');
-  // The same twenty as stops, for the map and the cards.
+  // The same places as stops, for the map and the cards.
   const [made] = useState(() => new Date().toISOString());
   const stops = useMemo(
     () =>
@@ -355,8 +363,6 @@ function Picking({ at }: { at: number }) {
     const { j } = spotOf(c);
     return j.lane ?? j.card.niche?.label ?? kindLabel(j.card.placeKind) ?? 'Place';
   };
-  const [typing, setTyping] = useState(false);
-  const from = useFrom(null, typing);
   /** Swiped this round, oldest first: which, and whether that swipe is what picked it. */
   const [swiped, setSwiped] = useState<readonly { key: string; picked: boolean }[]>([]);
   const left = stops.filter(({ j }) => !swiped.some((w) => w.key === j.card.key) && !mine.some((p) => p.key === j.card.key)).map((x) => x.c); // prettier-ignore
@@ -381,13 +387,6 @@ function Picking({ at }: { at: number }) {
       set({ picks: [...picks, { quest: at, key, candidate }].sort((a, b) => a.quest - b.quest) });
     return !!candidate;
   };
-  const deal = () => {
-    const keep = new Set(mine.map((p) => p.key));
-    set({ picks: picks.filter((p) => p.quest !== at || keep.has(p.key)) });
-    setSeen(new Set([...seen, ...spots.map((s) => s.judged.card.key)]));
-    setSwiped([]);
-    setRound(round + 1);
-  };
   const go = () => {
     if (next) set({ at: at + 1 });
     else void plan.make({ shared: asDay(picks.map((p) => p.candidate)), date, begins: setOff });
@@ -411,15 +410,17 @@ function Picking({ at }: { at: number }) {
           ) : (
             <>
               <Text tone="secondary" accessibilityLiveRegion="polite">
-                {said(
+                {said({
                   read,
-                  quest.vibe,
-                  spots.length,
+                  vibe: quest.vibe,
+                  n: spots.length,
                   blind,
                   based,
-                  nearMe ? (x.exact ? 'near you' : `around ${x.town}`) : '',
-                  nearest > 5000 && nearest < Infinity ? nearest : 0,
-                )}
+                  where,
+                  total: inSingapore,
+                  nearest,
+                  none,
+                })}
               </Text>
               {spots.length ? (
                 <ChipGroup
@@ -436,7 +437,7 @@ function Picking({ at }: { at: number }) {
               ) : null}
               {view === 'map' && cards.length ? (
                 <MeetMap
-                  stopId={`${at}/${round}`}
+                  stopId={String(at)}
                   cards={cards}
                   from={from}
                   after={before}
@@ -488,8 +489,8 @@ function Picking({ at }: { at: number }) {
                       <Text variant="h3">That’s all of them.</Text>
                       <Text>
                         {mine.length
-                          ? `You picked ${mine.length}. Carry on, or see 20 others.`
-                          : 'None of them did it? See 20 others.'}
+                          ? `You picked ${mine.length}. Carry on, or add more below.`
+                          : 'None of them did it? Add more below.'}
                       </Text>
                     </Card>
                   )}
@@ -497,11 +498,14 @@ function Picking({ at }: { at: number }) {
               ) : (
                 <View style={styles.grid} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
                   {cardWidth
-                    ? spots.map(({ judged, why }) => (
+                    ? spots.map(({ judged, why, similar }) => (
                         <SpotCard
                           key={judged.card.key}
                           judged={judged}
                           why={why}
+                          similar={similar}
+                          far={metres(judged)}
+                          of={before ? null : from.length > 1 ? 'the middle' : 'you'}
                           shared={x.shared}
                           width={cardWidth}
                           on={picks.some((p) => p.key === judged.card.key)}
@@ -515,20 +519,15 @@ function Picking({ at }: { at: number }) {
                     : null}
                 </View>
               )}
-              <PillButton
-                label={spots.length ? 'Give me 20 others' : 'Start again'}
-                variant="ghost"
-                iconLeft={RotateCcw}
-                onPress={
-                  spots.length
-                    ? deal
-                    : () => {
-                        setSeen(new Set());
-                        setRound(round + 1);
-                      }
-                }
-                style={styles.start}
-              />
+              {spots.length >= size * batches ? (
+                <PillButton
+                  label={`Give me ${size} more`}
+                  variant="ghost"
+                  iconLeft={Plus}
+                  onPress={() => setBatches(batches + 1)}
+                  style={styles.start}
+                />
+              ) : null}
               {plan.problem ? (
                 <Card variant="paper">
                   <Text role="alert">{plan.problem}</Text>
@@ -583,32 +582,36 @@ function Picking({ at }: { at: number }) {
 }
 
 /** What we made of their words, said plainly, so a wrong guess is easy to see. */
-function said(
-  r: aiPlanner.VibeRead,
-  vibe: string,
-  n: number,
-  blind: boolean,
-  based: readonly string[],
-  /** "near you", when they asked for that. */
-  where: string,
-  /** Metres to the nearest, when none is within reach. */
-  beyond: number,
-): string {
-  if (!n)
-    return where
-      ? `We know nothing else like that ${where}. Try another vibe, or go back and untick “Near me”.`
-      : 'You have seen everything we know for this one.';
-  if (beyond)
-    return `None within 5 km ${where}. ${n === 1 ? 'This is the nearest' : `These ${n} are the nearest`}, from ${Math.round(beyond / 1000)} km away.`;
-  const count = `${n === 1 ? '1 place' : `${n} places`}${where ? ` ${where}` : ''}`;
-  const about = based.length ? ` Based on what you like: ${based.slice(0, 3).join(', ')}${based.length > 3 ? ' and more' : ''}.` : blind ? ' Your interests are not used.' : ''; // prettier-ignore
-  if (!vibe.trim()) return `${count}, dealt at random.${about}`;
-  if (r.how === 'none') return `We couldn’t place “${vibe.trim()}”, so here are ${count} at random.${about}`; // prettier-ignore
+function said(p: {
+  read: aiPlanner.VibeRead;
+  vibe: string;
+  n: number;
+  blind: boolean;
+  based: readonly string[];
+  /** "near you", "near the middle of everybody", or nothing when we do not know. */
+  where: string;
+  /** How many of it there are in Singapore, when they named a thing. */
+  total: number;
+  /** Metres to the closest of the thing itself. */
+  nearest: number;
+  /** They named an exact thing and we hold none. */
+  none: boolean;
+}): string {
+  const { read: r, vibe, n, based, where } = p;
+  if (!n) return 'We know nothing like that. Try other words.';
+  const count = `${n === 1 ? '1 place' : `${n} places`}${where ? `, starting ${where}` : ''}`;
+  const about = based.length ? ` Based on what you like: ${based.slice(0, 3).join(', ')}${based.length > 3 ? ' and more' : ''}.` : p.blind ? ' Your interests are not used.' : ''; // prettier-ignore
+  const far = where && p.nearest > 3000 && p.nearest < Infinity ? ` The closest is ${Math.round(p.nearest / 1000)} km away.` : ''; // prettier-ignore
+  const few =
+    p.total && p.total < COMMON ? ` We know ${p.total} of these in all of Singapore.` : '';
+  if (p.none) return `We don’t know any place for “${vibe.trim()}” yet. These ${n} are the closest thing to it${where ? `, starting ${where}` : ''}.`; // prettier-ignore
+  if (!vibe.trim()) return `${count}.${about}`;
+  if (r.how === 'none') return `We couldn’t place “${vibe.trim()}”, so here are ${count}.${about}`;
   if (r.how === 'ai' || r.how === 'guess') {
     const kinds = r.activities.slice(0, 4).flatMap((k) => ACTIVITY_BY_KEY.get(k)?.label.toLowerCase() ?? []); // prettier-ignore
-    return `We took that as ${kinds.join(', ')}. ${count}.${about}`;
+    return `We took that as ${kinds.join(', ')}. ${count}.${far}${about}`;
   }
-  return `${count} for ${r.took!.toLowerCase()}.${about}`;
+  return `${count}, for ${r.took!.toLowerCase()}.${far}${few}${about}`;
 }
 
 const styles = StyleSheet.create({
@@ -617,9 +620,6 @@ const styles = StyleSheet.create({
   wide: { gap: space.sm, maxWidth: 1120 },
   gap: { gap: space.sm },
   tight: { gap: space.xs },
-  // Side by side on every screen, phones too.
-  pair: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
-  half: { flex: 1, minWidth: 0, gap: space.xs },
   deck: { width: '100%', maxWidth: 520, alignSelf: 'center', gap: space.sm },
   flex: { flex: 1, minWidth: 0 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xs },

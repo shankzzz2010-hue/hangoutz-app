@@ -54,4 +54,4 @@ export function LeafletMap(props: LeafletMapProps) {
   );
 }
 
-const styles = StyleSheet.create({ map: { flex: 1, backgroundColor: palette.ink } });
+const styles = StyleSheet.create({ map: { flex: 1, backgroundColor: palette.blush } });

@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   tags: { gap: space.xs },
-  map: { borderRadius: radius.card, overflow: 'hidden', backgroundColor: palette.ink },
+  map: { borderRadius: radius.card, overflow: 'hidden', backgroundColor: palette.blush },
   none: { padding: space.lg },
   over: {
     position: 'absolute',

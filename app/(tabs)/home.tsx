@@ -18,17 +18,20 @@ import {
   PressableScale,
   Screen,
   Sparkles,
+  SurfaceContext,
   Text,
   UserPlus,
   Users,
   WandSparkles,
   type LucideIcon,
 } from '@/components';
-import { heroSurface, lift, redGlow, surfaceStyle } from '@/components/glass';
+import { disc, heroSurface, lift, redGlow, surfaceStyle } from '@/components/glass';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { GuestNote, TryPersonal } from '@/features/auth/GuestCards';
 import { onboardingFlag } from '@/features/auth/onboardingFlag';
-import { Flow, FlowPiece, useFlowBox } from '@/features/home/Flow';
+import { Flow, FlowPiece, useFlowBox, useNarrow } from '@/features/home/Flow';
+import { Skyline } from '@/features/home/Skyline';
+import { StatusButton } from '@/features/home/StatusButton';
 import { WeatherCard } from '@/features/home/WeatherCard';
 import { TellUsCard } from '@/features/interests/TellUsCard';
 import { planDashboard } from '@/features/plans/lifecycle';
@@ -50,6 +53,7 @@ export default function Home() {
   const now = useNow();
   const friends = useFriends();
   const plans = usePlans();
+  const small = useNarrow();
   const [invite, setInvite] = useState<string | null>(null);
 
   useEffect(() => {
@@ -69,16 +73,16 @@ export default function Home() {
   return (
     <Screen bleed barTitle="Home">
       <PageContainer style={styles.page}>
-        <View>
-          <Text variant="h2" tone="secondary">
-            {`${partOfDay(now)}${first ? ',' : ''}`}
-          </Text>
-          <Text variant="display" accessibilityRole="header" numberOfLines={2}>
-            {first || 'Hangoutz'}
-          </Text>
-          <Text tone="secondary" style={styles.motto}>
-            Discover. Plan. Hang out.
-          </Text>
+        <View style={styles.hello}>
+          <View style={styles.flex}>
+            <Text variant="display" accessibilityRole="header" numberOfLines={2}>
+              {first || 'Hangoutz'}
+            </Text>
+            <Text tone="secondary" style={styles.motto}>
+              Discover. Plan. Hang out.
+            </Text>
+          </View>
+          {guest ? null : <StatusButton />}
         </View>
 
         {guest ? <GuestNote /> : <LiveFriends friends={friendList} now={now} />}
@@ -90,26 +94,33 @@ export default function Home() {
               Let’s plan your day
             </Text>
           </View>
-          <Flow style={styles.doors}>
+          <Flow style={small ? styles.doorsSmall : styles.doors}>
             <Door
               to="/plan/sidequest"
               icon={Dices}
               title="Give me a sidequest"
-              body="Say a vibe, or nothing at all. Pick from 20 places for each, and we plan the rest."
+              body="Say a vibe, or nothing at all. Pick from 50 places, and we plan the rest."
+              short="Say a vibe. Pick from 50 places."
               go="Go"
             />
             <Door
               to="/plan/ai"
               icon={Pencil}
               title="Describe your day"
-              body="A run, lunch, a movie: add what you want. We find real places close together and the way there for everyone."
+              body="A run, lunch, a movie: add what you want. We find real places and the way there."
+              short="A run, lunch, a movie. We plan it."
               go="Start"
             />
             <WeatherCard />
           </Flow>
           <Quick />
-          <SurpriseMe />
         </View>
+      </PageContainer>
+
+      <Skyline />
+
+      <PageContainer style={styles.rest}>
+        <SurpriseMe />
 
         <TodaysFind now={now} />
 
@@ -153,35 +164,49 @@ function Door(props: {
   icon: LucideIcon;
   title: string;
   body: string;
+  /** The same, for a card a third of a phone wide. */
+  short: string;
   go: string;
 }) {
   const { box, onLayout } = useFlowBox();
+  const { dark, colors } = useTheme();
+  const small = useNarrow();
+  const look = disc(dark);
   const Icon = props.icon;
   return (
-    <View {...lift} onLayout={onLayout} style={[heroSurface, styles.door]}>
-      <FlowPiece box={box} />
-      <PressableScale
-        onPress={() => router.push(props.to)}
-        accessibilityRole="button"
-        style={styles.doorIn}
+    <SurfaceContext value={dark ? 'dark' : 'light'}>
+      <View
+        {...lift}
+        onLayout={onLayout}
+        style={[heroSurface(dark), styles.door, small && styles.third]}
       >
-        <View style={styles.doorIcon}>
-          <Icon size={24} color={palette.white} />
-        </View>
-        <Text variant="h2" tone="white">
-          {props.title}
-        </Text>
-        <Text tone="white" style={styles.flex}>
-          {props.body}
-        </Text>
-        <View style={styles.go}>
-          <Text variant="bodyStrong" tone="white">
-            {props.go}
+        {dark ? <FlowPiece box={box} /> : null}
+        <PressableScale
+          onPress={() => router.push(props.to)}
+          accessibilityRole="button"
+          style={[styles.doorIn, small && styles.doorSmall]}
+        >
+          <View style={[styles.doorIcon, { backgroundColor: look.backgroundColor }]}>
+            <Icon size={small ? 21 : 24} color={look.icon} />
+          </View>
+          <Text variant={small ? 'h3' : 'h2'} style={small && styles.titleSmall}>
+            {props.title}
           </Text>
-          <ArrowRight size={18} color={palette.white} />
-        </View>
-      </PressableScale>
-    </View>
+          <Text
+            variant={small ? 'caption' : 'body'}
+            style={[styles.grow, { color: colors.onBackground }]}
+          >
+            {small ? props.short : props.body}
+          </Text>
+          <View style={[styles.go, small && styles.goSmall]}>
+            <Text variant="bodyStrong" tone="white">
+              {props.go}
+            </Text>
+            <ArrowRight size={small ? 16 : 18} color={palette.white} />
+          </View>
+        </PressableScale>
+      </View>
+    </SurfaceContext>
   );
 }
 
@@ -207,12 +232,12 @@ function Quick() {
           <View
             style={[
               styles.quickIcon,
-              { backgroundColor: theme.dark ? 'rgba(255,90,97,0.14)' : 'rgba(227,20,31,0.08)' },
+              { backgroundColor: theme.dark ? 'rgba(255,90,97,0.14)' : palette.blush },
             ]}
           >
-            <Icon size={20} color={theme.dark ? palette.signalOnDark : palette.signalText} />
+            <Icon size={22} color={theme.dark ? palette.signalOnDark : palette.signalText} />
           </View>
-          <Text variant="caption" numberOfLines={1}>
+          <Text variant="bodyStrong" numberOfLines={1} style={styles.quickLabel}>
             {label}
           </Text>
         </PressableScale>
@@ -322,11 +347,6 @@ function TodaysFind({ now }: { now: number }) {
   );
 }
 
-const partOfDay = (now: number) => {
-  const h = new Date(now + 8 * 3_600_000).getUTCHours();
-  return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-};
-
 function SurpriseMe() {
   const theme = useTheme();
   return (
@@ -417,16 +437,24 @@ function PendingInvite({ username, onDone }: { username: string; onDone: () => v
 }
 
 const styles = StyleSheet.create({
-  page: { gap: space.xl, paddingTop: space.lg, paddingBottom: space.huge },
+  page: { gap: space.xl, paddingTop: space.lg },
+  rest: { gap: space.xl, paddingTop: space.md, paddingBottom: space.huge },
+  hello: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  grow: { flexGrow: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  doors: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  door: { flexGrow: 1, flexBasis: 300, borderRadius: radius.card, overflow: 'hidden' },
+  doorsSmall: { flexDirection: 'row', gap: space.xs },
+  doors: { flexDirection: 'row', gap: space.sm },
+  door: { flex: 1.2, borderRadius: radius.card, overflow: 'hidden' },
+  third: { flex: 1.12, minWidth: 0 },
   doorIn: { flexGrow: 1, gap: space.sm, padding: space.lg },
+  doorSmall: { gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.md },
+  titleSmall: { fontSize: 17, lineHeight: 20 },
+  goSmall: { height: 40, paddingHorizontal: 14, gap: 6 },
+  quickLabel: { fontSize: 14, lineHeight: 18 },
   doorIcon: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: palette.signal,
     alignItems: 'center',
     justifyContent: 'center',
   },

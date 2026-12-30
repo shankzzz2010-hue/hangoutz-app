@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: space.sm,
     zIndex: 2,
-    backgroundColor: palette.ink,
+    backgroundColor: palette.signalDeep,
     borderRadius: radius.pill,
     paddingHorizontal: space.sm,
     paddingVertical: 6,

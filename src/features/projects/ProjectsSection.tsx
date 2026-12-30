@@ -80,7 +80,7 @@ function MyProjects() {
   if (!list.length) return null;
   return (
     <Card variant="ink" contentStyle={styles.gap}>
-      <Text variant="h3" tone="white" accessibilityRole="header">
+      <Text variant="h3" accessibilityRole="header">
         Projects you run
       </Text>
       {list.map((p) => (
@@ -92,7 +92,7 @@ function MyProjects() {
           style={styles.row}
         >
           <View style={styles.flex}>
-            <Text variant="bodyStrong" tone="white" numberOfLines={2}>
+            <Text variant="bodyStrong" numberOfLines={2}>
               {p.title}
             </Text>
             <Text variant="caption" tone="secondary">
@@ -104,7 +104,7 @@ function MyProjects() {
               ].join(' · ')}
             </Text>
           </View>
-          <ChevronRight size={18} color={palette.white} />
+          <ChevronRight size={18} color={palette.signal} />
         </PressableScale>
       ))}
     </Card>

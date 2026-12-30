@@ -61,6 +61,10 @@ const GROUPS: Record<string, string[]> = {
   'marina bay': ['bayfront subzone', 'marina centre', 'downtown core', 'marina south'],
   city: ['downtown core', 'orchard', 'museum', 'rochor', 'singapore river', 'outram'],
   town: ['downtown core', 'orchard', 'museum', 'rochor', 'singapore river', 'outram'],
+  // The URA's Central Area, and the HDB town that is Kallang with Whampoa and Balestier.
+  'central area': ['downtown core', 'marina east', 'marina south', 'museum', 'newton', 'orchard', 'outram', 'river valley', 'rochor', 'singapore river', 'straits view'], // prettier-ignore
+  'kallang whampoa': ['kallang', 'balestier'],
+  whampoa: ['balestier', 'bendemeer'],
   'tiong bahru': ['tiong bahru', 'tiong bahru station', 'kampong tiong bahru'],
   'telok blangah': ['telok blangah drive', 'telok blangah rise', 'telok blangah way'],
   'pasir panjang': ['pasir panjang 1', 'pasir panjang 2'],
@@ -88,7 +92,8 @@ const rowsFor = (name: string): ReadonlyArray<readonly string[]> => {
 const cache = new Map<string, Outline[]>();
 /** Official outlines for a name, or [] when it is not an official or everyday area name. */
 export function outlinesOf(name: string): Outline[] {
-  const n = plainPlace(name).replace(/\s+(area|estate|region|side)$/, '');
+  const plain = plainPlace(name);
+  const n = GROUPS[plain] ? plain : plain.replace(/\s+(area|estate|region|side)$/, '');
   const hit = cache.get(n);
   if (hit) return hit;
   const region = REGIONS[n];
@@ -254,6 +259,41 @@ export function fairMeetingPoint(
   const best = [...hubs].sort((x, y) => cost(x) - cost(y))[0];
   return best ? { name: best.name, lat: best.lat, lng: best.lng } : null;
 }
+
+/**
+ * "Which part of Singapore?": the 24 HDB towns and 3 estates, by HDB's own names (founder,
+ * 2026-12-31). Planning areas such as Orchard or Novena are not towns: they are in HOME_AREAS below,
+ * which only says which area a pin is in.
+ */
+export const TOWNS = [
+  'Ang Mo Kio',
+  'Bedok',
+  'Bishan',
+  'Bukit Batok',
+  'Bukit Merah',
+  'Bukit Panjang',
+  'Bukit Timah',
+  'Central Area',
+  'Choa Chu Kang',
+  'Clementi',
+  'Geylang',
+  'Hougang',
+  'Jurong East',
+  'Jurong West',
+  'Kallang/Whampoa',
+  'Marine Parade',
+  'Pasir Ris',
+  'Punggol',
+  'Queenstown',
+  'Sembawang',
+  'Sengkang',
+  'Serangoon',
+  'Tampines',
+  'Tengah',
+  'Toa Payoh',
+  'Woodlands',
+  'Yishun',
+] as const;
 
 /** Planning areas people live in, spelled as in the planning_areas table. */
 export const HOME_AREAS = [

@@ -16,22 +16,28 @@ export const palette = {
   ink: '#131211',
   ink2: '#1E1C1A',
   ink3: '#2A2724',
-  paper: '#F3F1EC',
-  paper2: '#E9E6DF',
+  /** Blush (founder, 2026-12-31, ADR-099): light mode is pink paper, never grey. */
+  paper: '#FFF4F4',
+  paper2: '#FCE1E3',
   white: '#FFFFFF',
   canvas: '#6F6C68',
   /** Light-mode screen background (behind cards). */
-  canvasLight: '#FAF9F6',
+  canvasLight: '#FFF0F0',
+  /** Where the light page's sky ends, and the circle behind an icon. */
+  blush: '#FCE4E5',
+  blushDeep: '#FBD0D3',
+  /** A solid card on the pink page. */
+  petal: '#FFFAFA',
   canvasDark: '#000000',
-  signal: '#E3141F',
-  signalDeep: '#A50D16',
-  signalGlow: 'rgba(227,20,31,0.55)',
-  signalText: '#C9111B',
+  signal: '#DC0A2B',
+  signalDeep: '#9E0A1E',
+  signalGlow: 'rgba(220,10,43,0.55)',
+  signalText: '#BF0A25',
   signalOnDark: '#FF5A61',
   muted: '#9C9690',
-  mutedInk: '#605A54',
+  mutedInk: '#67585B',
   lineDark: 'rgba(255,248,240,0.10)',
-  lineLight: 'rgba(19,18,17,0.10)',
+  lineLight: 'rgba(158,10,30,0.13)',
   /**
    * Rings around friends' plans: red for a friend, purplish red for a close friend (ADR-077).
    * Decoration only; the words say it too.

@@ -33,7 +33,7 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   const offline = net.isConnected === false;
   return (
     <Card variant="ink" contentStyle={styles.card}>
-      {offline ? <WifiOff color={palette.white} size={28} /> : null}
+      {offline ? <WifiOff color={palette.signal} size={28} /> : null}
       <Text variant="h2">{offline ? 'You are offline' : 'That did not load'}</Text>
       <Text tone="secondary">
         {offline ? 'Reconnect and try again. Nothing you did was lost.' : errorMessage(error)}

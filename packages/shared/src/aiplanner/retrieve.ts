@@ -611,7 +611,12 @@ async function broaden(
   dietary: readonly string[],
 ): Promise<Retrieved> {
   // Google may answer with nothing that fits ("run" near a stadium): then ours are all there is.
-  if (!got.inside.length && !got.fromGoogle) return got;
+  const wish = slot.dish ?? slot.query ?? slot.title ?? '';
+  // "Bingsu" is a dish, and other desserts are still like it.
+  const kin = slot.activity ?? (slot.dish ? activityOf(slot.dish)?.activity.key : undefined);
+  const exactly = !!kin && !slot.venue && (!slot.activity || !!sharpOf(wish));
+  // An exact thing we hold none of ("sauna"): what is like it, and each one says so.
+  if (!got.inside.length && !got.fromGoogle && !(exactly && !rc && !got.relaxed.length)) return got;
   // They named the place and Google does not know it: ours may (ADR-095).
   if (slot.venue ? got.inside.length > 0 || !!rc : false) return got;
   if (got.notes.length || slot.kind === 'rest' || slot.kind === 'fixed') return got;
@@ -692,21 +697,30 @@ async function broaden(
   }
   // Fewer than a good long look: what is close to it as well, and called that.
   const have = got.inside.length + extra.length;
+  const like: Slot = kin && !slot.activity ? { ...slot, kind: 'activity', activity: kin, cuisine: undefined, dish: undefined } : slot; // prettier-ignore
   const wide =
-    have && have < ENOUGH && slot.activity && sharpOf(words ?? '')
-      ? await look([{ ...ask(radii.at(-1)!), loose: true }])
+    have < ENOUGH && exactly
+      ? await look([
+          { ...ask(radii.at(-1)!), kind: like.kind, activity: kin, dish: undefined, sweet: undefined, limit: 400, loose: true }, // prettier-ignore
+        ])
       : [];
   const close =
-    have && have < ENOUGH && slot.activity
+    have < ENOUGH && kin && (have || exactly)
       ? mergeSamePlace(dedupe([...all, ...wide])).flatMap((c) => {
-          const similar = !isHidden(c, slot, src.hidden ?? []) && (src.adult || !forAdults(c)) && insideContainer(proveContainment(c, malls), rc) ? similarLane(c, slot) : null; // prettier-ignore
+          const similar = !isHidden(c, slot, src.hidden ?? []) && (src.adult || !forAdults(c)) && insideContainer(proveContainment(c, malls), rc) ? similarLane(c, like, !slot.activity) : null; // prettier-ignore
           return similar && ![...got.inside, ...extra].some((x) => x.id === c.id || same(x, c)) ? [{ ...c, similar }] : []; // prettier-ignore
         })
       : [];
-  extra.push(
-    ...close.sort((a, b) => distanceKm(a, at) - distanceKm(b, at)).slice(0, ENOUGH - have),
-  );
-  return extra.length ? { ...got, inside: [...got.inside, ...extra] } : got;
+  // The most alike first: bookshops before tea houses, when it was second-hand books they wanted.
+  const lanes = (kin && ACTIVITY_BY_KEY.get(kin)?.lanes.map((l) => l.label.toLowerCase())) || [];
+  const apart = (c: Candidate) => distanceKm(c, at) + Math.max(0, lanes.indexOf(c.similar ?? '')) * 3; // prettier-ignore
+  // Only as far down the lanes as it takes to have a good look.
+  const kinds = lanes.filter((_, i) => close.filter((c) => lanes.indexOf(c.similar ?? '') < i).length < 25); // prettier-ignore
+  const nigh = close.filter((c) => !lanes.includes(c.similar ?? '') || kinds.includes(c.similar!));
+  extra.push(...nigh.sort((a, b) => apart(a) - apart(b)).slice(0, have ? ENOUGH - have : 60));
+  if (!extra.length) return got;
+  const notes = have ? got.notes : [`We don’t know any place for “${wish}” yet, so these are the closest thing to it.`]; // prettier-ignore
+  return { ...got, notes, inside: [...got.inside, ...extra] };
 }
 
 /**

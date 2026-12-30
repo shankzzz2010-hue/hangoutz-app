@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: palette.ink,
+    backgroundColor: palette.signalText,
     borderWidth: 2,
     borderColor: palette.white,
     alignItems: 'center',

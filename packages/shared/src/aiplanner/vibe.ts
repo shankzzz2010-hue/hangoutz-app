@@ -109,7 +109,9 @@ function words(t: string): VibeRead {
  */
 export const nameIn = (text: string, r: VibeRead): string => {
   const t = clean(text);
-  return r.how === 'feeling' || needsCare(t) || t.length < 3 || t.length > 45 || /\d{4,}/.test(t) || t.split(' ').length > 5 ? '' : t; // prettier-ignore
+  // "Hot spring" has a feeling's word in it and is still a thing. A feeling said as one is not.
+  const thing = /^[\p{L}'’]+ [\p{L}'’ ]+$/u.test(t) && !/\b(i|im|me|my|we|us|feel\w*|need\w*|want\w*|something|anything|somewhere|so|very|super|kinda|with|today|tonight|a|the|in|for|to|and|or|mood|day|night|date|vibes?|fun|out|it)\b/.test(t); // prettier-ignore
+  return (r.how === 'feeling' && !thing) || needsCare(t) || t.length < 2 || t.length > 45 || /\d{4,}/.test(t) || t.split(' ').length > 5 ? '' : t; // prettier-ignore
 };
 
 /** Only wording our own lists cannot place is worth a model. */

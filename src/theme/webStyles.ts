@@ -12,7 +12,7 @@ body { overflow-x: clip; overscroll-behavior-x: none; }
 body, input, textarea, button { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 [role="heading"], h1, h2, h3 { text-wrap: balance; overflow-wrap: anywhere; }
 [data-codes="1"], [data-codes="1"] * { font-feature-settings: "zero" 1, "tnum" 1; font-variant-numeric: slashed-zero tabular-nums; }
-:focus-visible { outline: 2px solid #131211 !important; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(255,255,255,.92); }
+:focus-visible { outline: 2px solid #9E0A1E !important; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(255,255,255,.92); }
 [data-scheme="dark"] :focus-visible { outline-color: #FFFFFF !important; box-shadow: 0 0 0 5px rgba(13,12,11,.92); }
 input:focus-visible, textarea:focus-visible, [role="main"]:focus-visible { outline: none !important; box-shadow: none !important; }
 @media (hover: hover) and (pointer: fine) {

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { cardsOf, orderDeck } from './deck.ts';
+import { cardsOf, orderDeck, pageOf } from './deck.ts';
 import { openPlacesFrom, rowsFromFile, type OpenPlacesFile } from './open.ts';
 import { suggestKind } from '../placeKinds.ts';
 import { generate } from './pipeline.ts';
@@ -85,7 +85,7 @@ it('leads with what was asked for, and is still long', async () => {
     expect(s, what).toBeTruthy();
     const cs = orderDeck(cardsOf(s!), { from: [{ lat: 1.3521, lng: 103.8198 }] });
     const real = cs.filter((c) => !c.similar);
-    const first = real.slice(0, Math.max(4, Math.ceil(real.length * 0.2)));
+    const first = real.slice(0, Math.max(4, Math.ceil(pageOf(cs) * 0.2)));
     expect(first.filter((c) => !c.trust).length, what).toBeLessThanOrEqual(1);
     head += first.length;
     sure += first.filter((c) => c.trust === 2).length;

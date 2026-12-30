@@ -75,7 +75,7 @@ export function WheelPicker<V>({ options, value, onChange, accessibilityLabel }:
 
   return (
     <View
-      style={[styles.frame, { backgroundColor: dark ? palette.ink3 : palette.white }]}
+      style={[styles.frame, { backgroundColor: dark ? palette.ink3 : palette.petal }]}
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={accessibilityLabel}

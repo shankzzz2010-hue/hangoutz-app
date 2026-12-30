@@ -12,6 +12,7 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { layout, useTheme } from '@/theme';
 
+import { Backdrop } from './Backdrop';
 import { CollapsingBar } from './CollapsingBar';
 import { useNavScroll, useTabBarSpace } from './navScroll';
 import { PAGE_MAX_WIDTH } from './PageContainer';
@@ -97,6 +98,7 @@ export function Screen({
         edges={edges}
         style={[styles.fill, { backgroundColor: theme.colors.background }]}
       >
+        {theme.dark ? null : <Backdrop />}
         <View ref={main} role="main" tabIndex={-1} style={[styles.fill, styles.noOutline]}>
           {content}
           {barTitle && scroll ? <CollapsingBar title={barTitle} y={scrolled} /> : null}

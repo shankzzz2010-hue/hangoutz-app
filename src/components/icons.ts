@@ -25,6 +25,7 @@ export { default as QrCode } from 'lucide-react-native/icons/qr-code';
 export { default as Zap } from 'lucide-react-native/icons/zap';
 export { default as Archive } from 'lucide-react-native/icons/archive';
 export { default as RotateCcw } from 'lucide-react-native/icons/rotate-ccw';
+export { default as SmilePlus } from 'lucide-react-native/icons/smile-plus';
 export { default as House } from 'lucide-react-native/icons/house';
 export { default as Repeat } from 'lucide-react-native/icons/repeat';
 export { default as CircleUser } from 'lucide-react-native/icons/circle-user';

@@ -87,7 +87,7 @@ export type Gender = 'woman' | 'man' | 'another' | 'prefer_not_to_say';
 export type MyBasics = {
   birthYear: number | null;
   gender: Gender | null;
-  /** A town from HOME_AREAS, never an address. Separate from the opt-in for meeting halfway. */
+  /** A town from TOWNS, never an address. Separate from the opt-in for meeting halfway. */
   homeArea: string | null;
 };
 export type MyBasicsStored = MyBasics & {

@@ -565,7 +565,7 @@ export default function Explore() {
       ) : x.items.length && !x.pending ? (
         <View pointerEvents="box-none" style={[styles.mapPill, { bottom: under + space.xs }]}>
           <PillButton
-            variant="ink"
+            variant="signal"
             iconLeft={MapIcon}
             label="Map"
             accessibilityLabel={`See ${x.items.length === 1 ? 'it' : `all ${x.items.length}`} on the map`}

@@ -88,7 +88,7 @@ export function Avatar({
 const styles = StyleSheet.create({
   base: {
     borderRadius: radius.pill,
-    backgroundColor: palette.ink3,
+    backgroundColor: palette.blushDeep,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

@@ -113,13 +113,13 @@ export function PlaceTile({
 const BADGE_BG = StyleSheet.create({
   signal: { backgroundColor: palette.signal },
   paper: { backgroundColor: palette.paper },
-  ink: { backgroundColor: palette.ink },
+  ink: { backgroundColor: palette.signalDeep },
 });
 
 const styles = StyleSheet.create({
   wrap: { position: 'relative', flex: 1 },
   gap: { gap: 3 },
-  photoWrap: { borderRadius: 12, overflow: 'hidden', backgroundColor: palette.ink3 },
+  photoWrap: { borderRadius: 12, overflow: 'hidden', backgroundColor: palette.blushDeep },
   photo: { width: '100%', aspectRatio: 16 / 10 },
   badge: {
     position: 'absolute',

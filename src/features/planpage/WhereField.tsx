@@ -12,6 +12,7 @@ const STATIONS = new Set(MRT_STATIONS.map((s) => s.name));
 /** Towns, stations, malls and the big parks: what people type into "Where". */
 const NAMES = [
   ...new Set([
+    ...aiPlanner.TOWNS,
     ...PLANNING_AREAS.map((a) => cap(a.name)),
     ...MRT_STATIONS.map((s) => s.name),
     ...aiPlanner.MALLS.map((m) => m.name),

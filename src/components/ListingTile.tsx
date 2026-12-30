@@ -71,7 +71,7 @@ export function ListingTile({ item, now, friends = [], friendsTotal, onPress }: 
 
 const styles = StyleSheet.create({
   gap: { gap: 3 },
-  photoWrap: { borderRadius: 12, overflow: 'hidden', backgroundColor: palette.ink3 },
+  photoWrap: { borderRadius: 12, overflow: 'hidden', backgroundColor: palette.blushDeep },
   photo: { width: '100%', aspectRatio: 4 / 3 },
   label: { position: 'absolute', left: space.xs, bottom: space.xs },
 });

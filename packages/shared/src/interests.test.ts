@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { HOME_AREAS } from './aiplanner/areas.ts';
+import { TOWNS } from './aiplanner/areas.ts';
 import { interestPicks } from './interestPicks.ts';
 import {
   ageBand,
@@ -83,10 +83,11 @@ describe('interests', () => {
 describe('towns', () => {
   it('are the same list in the app and in the database', () => {
     const sql = readFileSync(
-      new URL('../../../supabase/migrations/20261230000001_welcome.sql', import.meta.url),
+      new URL('../../../supabase/migrations/20270119000001_towns.sql', import.meta.url),
       'utf8',
     );
-    for (const a of HOME_AREAS) expect(sql).toContain(`'${a.replace(/'/g, "''")}'`);
+    expect(TOWNS).toHaveLength(27);
+    for (const a of TOWNS) expect(sql).toContain(`'${a.replace(/'/g, "''")}'`);
   });
 });
 

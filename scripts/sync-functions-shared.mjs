@@ -24,6 +24,7 @@ const FILES = [
   'interestTopics.ts',
   'interests.ts',
   'mrtStations.ts',
+  'near.ts',
   'onemap.ts',
   'opportunities.ts',
   'photoMatch.ts',

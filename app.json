@@ -37,8 +37,8 @@
       "output": "server",
       "favicon": "./assets/images/favicon.png",
       "name": "Hangoutz",
-      "themeColor": "#131211",
-      "backgroundColor": "#131211"
+      "themeColor": "#FFF0F0",
+      "backgroundColor": "#FFF0F0"
     },
     "plugins": [
       "expo-router",

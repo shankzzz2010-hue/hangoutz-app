@@ -12,7 +12,11 @@ import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 import { fonts, palette, useReducedMotion, useTheme } from '@/theme';
 
 const R = 150;
-const SLICES = [palette.signalDeep, palette.ink2, palette.signalText, palette.ink3];
+/** Dark mode alternates red and near black; light mode red and pink paper, each with its own ink. */
+const SLICES = {
+  dark: [palette.signalDeep, palette.ink2, palette.signalText, palette.ink3],
+  light: [palette.signalDeep, palette.petal, palette.signalText, palette.blush],
+};
 const at = (deg: number, r: number) => {
   const a = ((deg - 90) * Math.PI) / 180;
   return `${(R + r * Math.cos(a)).toFixed(2)} ${(R + r * Math.sin(a)).toFixed(2)}`;
@@ -50,6 +54,7 @@ export function SurpriseWheel({
   const reduced = useReducedMotion();
   const theme = useTheme();
   const each = 360 / names.length;
+  const slices = theme.dark ? SLICES.dark : SLICES.light;
   const turn = useSharedValue(0);
   const [first] = useState(spin.n);
   useEffect(() => {
@@ -87,7 +92,7 @@ export function SurpriseWheel({
               <G key={`${name}-${i}`}>
                 <Path
                   d={`M${R} ${R} L${at(a, R)} A${R} ${R} 0 0 1 ${at(a + each, R)} Z`}
-                  fill={SLICES[i % SLICES.length]!}
+                  fill={slices[i % slices.length]!}
                   stroke={palette.gold}
                   strokeWidth={1.5}
                 />
@@ -98,7 +103,7 @@ export function SurpriseWheel({
                       key={n}
                       x={R + R - 12}
                       y={R + 4 + (n - (lines.length - 1) / 2) * 15}
-                      fill={palette.white}
+                      fill={!theme.dark && i % 2 ? palette.ink : palette.white}
                       fontSize={12.5}
                       fontFamily={fonts.bodyMedium}
                       textAnchor="end"
@@ -111,7 +116,7 @@ export function SurpriseWheel({
             );
           })}
           <Circle cx={R} cy={R} r={17} fill={palette.gold} />
-          <Circle cx={R} cy={R} r={11} fill={palette.ink} />
+          <Circle cx={R} cy={R} r={11} fill={theme.dark ? palette.ink : palette.signal} />
         </Svg>
       </Animated.View>
       <View style={[styles.pointer, { borderTopColor: theme.colors.onBackground }]} />

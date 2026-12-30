@@ -63,7 +63,7 @@ import {
 
 /** Food, moving, making and playing, being outside: four calm colours, not ten loud ones. */
 const EAT = '#D9822B';
-const MOVE = '#E3141F';
+const MOVE = '#DC0A2B';
 const MAKE = '#3FB6A8';
 const GREEN = '#58B26E';
 const BLUE = '#4C9BE8';

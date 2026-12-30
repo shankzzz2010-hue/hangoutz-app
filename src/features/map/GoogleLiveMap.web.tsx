@@ -392,6 +392,6 @@ export function GoogleLiveMap(props: LeafletMapProps) {
 }
 
 const styles = StyleSheet.create({
-  map: { flex: 1, backgroundColor: palette.ink },
+  map: { flex: 1, backgroundColor: palette.blush },
   failed: { padding: space.lg },
 });

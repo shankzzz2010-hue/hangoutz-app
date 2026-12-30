@@ -17,7 +17,8 @@ import { useGuest } from '@/features/auth/guestMode';
 import { DemoBanner } from '@/features/auth/DemoBanner';
 import { backend, DEMO_CODE, DEMO_TOUR_EMAIL, isDemo } from '@/lib/backend';
 import { keys } from '@/lib/queries';
-import { space } from '@/theme';
+import { Skyline } from '@/features/home/Skyline';
+import { layout, space, useTheme } from '@/theme';
 
 const POINTS = [
   ['Decide', 'Places and events across Singapore, picked for your time, area and budget.'],
@@ -30,6 +31,7 @@ const hero = require('../../assets/images/placeholders/street.jpg') as number;
 export default function Welcome() {
   const [entering, setEntering] = useState(false);
   const busy = useRef(false);
+  const { dark } = useTheme();
   const qc = useQueryClient();
   const toast = useToast();
   // Demo only: sign straight in as the sample user. The demo backend creates the profile in the
@@ -62,18 +64,33 @@ export default function Welcome() {
       <View style={styles.logo}>
         <Logo size={28} />
       </View>
-      <LabelChipHeadline
-        words={['Stop', 'wondering.', 'Start', 'planning.']}
-        variant="h1"
-        source={hero}
-        height={420}
-        rimLight="left"
-      >
-        <Text tone="white" variant="bodyStrong">
-          Say what you feel like doing, how far you will travel and what you want to spend. Get a
-          plan you can edit, share and decide on with friends.
-        </Text>
-      </LabelChipHeadline>
+      {dark ? (
+        <LabelChipHeadline
+          words={['Stop', 'wondering.', 'Start', 'planning.']}
+          variant="h1"
+          source={hero}
+          height={420}
+          rimLight="left"
+        >
+          <Text tone="white" variant="bodyStrong">
+            Say what you feel like doing, how far you will travel and what you want to spend. Get a
+            plan you can edit, share and decide on with friends.
+          </Text>
+        </LabelChipHeadline>
+      ) : (
+        <>
+          <Text variant="display" accessibilityRole="header">
+            Stop wondering. Start planning.
+          </Text>
+          <Text tone="secondary">
+            Say what you feel like doing, how far you will travel and what you want to spend. Get a
+            plan you can edit, share and decide on with friends.
+          </Text>
+          <View style={styles.sky}>
+            <Skyline />
+          </View>
+        </>
+      )}
       <View style={styles.points}>
         {POINTS.map(([title, body]) => (
           <View key={title} style={styles.point}>
@@ -130,6 +147,7 @@ export default function Welcome() {
 const styles = StyleSheet.create({
   content: { gap: space.md },
   logo: { paddingVertical: space.xs },
+  sky: { marginHorizontal: -layout.screenPadding, marginVertical: -space.sm },
   points: { gap: space.sm },
   point: { gap: 2 },
   legal: { marginTop: space.xs },

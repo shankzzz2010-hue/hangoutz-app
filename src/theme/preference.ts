@@ -10,8 +10,8 @@ type State = { preference: ThemePreference; set: (p: ThemePreference) => void };
 
 /** The user's choice in Profile > Appearance. Saved on the device only. */
 export const useThemePreference = create<State>((set) => ({
-  // Dark is how Hangoutz is meant to look (founder, 2026-12-28, ADR-082); Profile changes it.
-  preference: 'dark',
+  // Light is how Hangoutz looks (founder, 2026-12-31, ADR-099). Profile changes it.
+  preference: 'light',
   set: (preference) => {
     set({ preference });
     void kv.set(KEY, preference);

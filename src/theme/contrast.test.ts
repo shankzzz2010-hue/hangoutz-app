@@ -49,7 +49,21 @@ const TEXT_PAIRS: [string, string, string][] = [
   ['goldOnDark on ink', p.goldOnDark, p.ink],
   ['white on violet pill', p.white, p.violetDeep],
   ['muted on the lightest part of a dark card', p.muted, '#262120'],
-  ['white on the top of a red button', p.white, '#E3141F'],
+  ['white on the top of a red button', p.white, '#DC0A2B'],
+];
+
+// prettier-ignore
+const BLUSH: [string, string, string][] = [
+  // Light mode's own pairs (ADR-099).
+  ['ink on blush', p.ink, p.blush],
+  ['muted-ink on blush', p.mutedInk, p.blush],
+  ['signalText on blush', p.signalText, p.blush],
+  ['signalText on blush-deep (icon circle, soft button)', p.signalText, p.blushDeep],
+  ['signalDeep on blush-deep (soft button label)', p.signalDeep, p.blushDeep],
+  ['ink on blush-deep (plan status)', p.ink, p.blushDeep],
+  ['muted-ink on petal', p.mutedInk, p.petal],
+  ['signalText on petal', p.signalText, p.petal],
+  ['white on the foot of a topic card', p.white, '#5E0616'],
 ];
 
 const NON_TEXT_PAIRS: [string, string, string][] = [
@@ -64,7 +78,7 @@ const NON_TEXT_PAIRS: [string, string, string][] = [
 ];
 
 describe('colour contrast (WCAG AA)', () => {
-  it.each(TEXT_PAIRS)('%s >= 4.5:1', (_name, fg, bg) => {
+  it.each([...TEXT_PAIRS, ...BLUSH])('%s >= 4.5:1', (_name, fg, bg) => {
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 
@@ -73,7 +87,7 @@ describe('colour contrast (WCAG AA)', () => {
   });
 
   it('documents why raw signal is not used for small text', () => {
-    expect(contrastRatio(p.signal, p.paper)).toBeLessThan(4.5);
+    expect(contrastRatio(p.signal, p.blush)).toBeLessThan(4.5);
     expect(contrastRatio(p.signal, p.ink)).toBeLessThan(4.5);
   });
 });

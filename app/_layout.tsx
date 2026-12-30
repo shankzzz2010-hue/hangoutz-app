@@ -69,8 +69,8 @@ function RootStack() {
 
   if (status === 'loading' && !isPublicPath(pathname)) {
     return (
-      <View style={[styles.loading, { backgroundColor: palette.ink }]}>
-        <StatusBar style="light" />
+      <View style={[styles.loading, { backgroundColor: theme.colors.background }]}>
+        <StatusBar style={theme.colors.statusBar} />
         <ActivityIndicator color={palette.signal} accessibilityLabel="Loading" />
       </View>
     );

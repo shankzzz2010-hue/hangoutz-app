@@ -82,7 +82,13 @@ export function Card({
   const theme = useTheme();
   // In dark mode the light card becomes a raised dark card with a hairline edge, so the whole
   // screen follows the theme instead of showing off-white panels on a black page.
-  const darkPaper = variant === 'paper' && theme.dark;
+  // And in light mode there are no black cards: 'ink' is the same pale card, with ink on it (ADR-099).
+  const surface: Surface =
+    variant === 'paper' || variant === 'ink'
+      ? theme.dark
+        ? 'dark'
+        : 'light'
+      : surfaceFor[variant];
   const isPhoto = variant === 'photo';
   const body = (
     <>
@@ -101,7 +107,7 @@ export function Card({
             />
           ) : (
             <LinearGradient
-              colors={[palette.ink3, palette.ink]}
+              colors={theme.dark ? [palette.ink3, palette.ink] : [palette.signalText, '#5E0616']}
               start={{ x: 0.2, y: 0 }}
               end={{ x: 0.8, y: 1 }}
               style={StyleSheet.absoluteFill}
@@ -109,8 +115,8 @@ export function Card({
           )}
           {rimLight ? (
             <EasedGradient
-              from="rgba(227,20,31,0.25)"
-              to="rgba(227,20,31,0)"
+              from="rgba(220,10,43,0.25)"
+              to="rgba(220,10,43,0)"
               direction={rimGradient[rimLight]}
               style={StyleSheet.absoluteFill}
             />
@@ -135,9 +141,10 @@ export function Card({
   const cardStyle: StyleProp<ViewStyle> = [
     styles.card,
     { backgroundColor: backgroundFor[variant], minHeight },
+    isPhoto && !theme.dark && { backgroundColor: '#5E0616' },
     // The off-white card became the page's own surface: light from above and a fine edge.
     variant === 'paper' && surfaceStyle(theme.dark),
-    variant === 'ink' && surfaceStyle(true),
+    variant === 'ink' && surfaceStyle(theme.dark),
     variant === 'signal' && redGlow,
     isPhoto && styles.photoEdge,
     glow && glowStyle,
@@ -145,7 +152,7 @@ export function Card({
   ];
 
   return (
-    <SurfaceContext.Provider value={darkPaper ? 'dark' : surfaceFor[variant]}>
+    <SurfaceContext.Provider value={surface}>
       {onPress ? (
         <PressableScale
           {...lift}

@@ -54,7 +54,7 @@ export function WeatherSheet(props: {
                 key={p.name}
                 style={[
                   styles.part,
-                  { backgroundColor: theme.dark ? palette.ink3 : palette.white },
+                  { backgroundColor: theme.dark ? palette.ink3 : palette.petal },
                 ]}
               >
                 <Part size={24} color={theme.colors.onBackground} strokeWidth={1.75} />

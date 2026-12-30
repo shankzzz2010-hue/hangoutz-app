@@ -41,6 +41,8 @@ const TABS: Record<string, { label: string; icon: LucideIcon }> = {
 const BIG = 62;
 const SMALL = 48;
 const PAD = 5;
+/** Room at the end of the bar for the red button that rests on it (ADR-099). */
+const END = 62;
 const MS = 240;
 const SPRING = { damping: 20, stiffness: 240, mass: 0.8 };
 const ROW = 52;
@@ -85,7 +87,7 @@ export function FloatingTabs({
     at.set(reduced ? active : withSpring(active, SPRING));
   }, [active, reduced, at]);
 
-  const slot = (width - PAD * 2) / Math.max(1, routes.length);
+  const slot = (width - PAD - END) / Math.max(1, routes.length);
   const pill = useAnimatedStyle(() => ({ height: interpolate(size.get(), [0, 1], [BIG, SMALL]) }));
   const glow = useAnimatedStyle(() => ({ transform: [{ translateX: at.get() * slot }] }));
   const whole = useAnimatedStyle(() => ({
@@ -140,9 +142,7 @@ export function FloatingTabs({
                     styles.glow,
                     {
                       width: slot,
-                      backgroundColor: dark ? 'rgba(255,90,97,0.17)' : 'rgba(227,20,31,0.09)',
-                      borderWidth: 1,
-                      borderColor: dark ? 'rgba(255,120,110,0.22)' : 'rgba(227,20,31,0.10)',
+                      backgroundColor: dark ? 'rgba(255,90,97,0.17)' : palette.blush,
                     },
                     glow,
                   ]}
@@ -231,7 +231,7 @@ function Tab(props: {
           color={colour}
           strokeWidth={focused ? 2.2 : 1.8}
           fill={focused ? colour : 'transparent'}
-          fillOpacity={focused ? 0.18 : 0}
+          fillOpacity={focused ? (dark ? 0.18 : 0.9) : 0}
         />
         {badge ? (
           <View aria-hidden style={badge.dot ? styles.dot : styles.badge}>
@@ -384,7 +384,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: BIG / 2,
     borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: PAD,
+    paddingLeft: PAD,
+    paddingRight: END,
     overflow: 'hidden',
   },
   glow: { position: 'absolute', left: PAD, top: PAD, bottom: PAD, borderRadius: BIG / 2 },
@@ -422,7 +423,7 @@ const styles = StyleSheet.create({
   },
   count: { fontSize: 11, lineHeight: 14, fontFamily: fonts.bodySemi },
   // Its own room in the row stays the size of the button; the menu grows up and to the left.
-  make: { width: BIG - 6, height: BIG - 6, marginBottom: 3 },
+  make: { position: 'absolute', right: 0, bottom: 14, width: BIG - 6, height: BIG - 6 },
   // On red the shadow is red: ink under it looks like a smudge.
   grown: {
     shadowColor: palette.signalDeep,

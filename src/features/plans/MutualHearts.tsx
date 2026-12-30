@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: radius.pill,
-    backgroundColor: palette.ink,
+    backgroundColor: palette.signalDeep,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,

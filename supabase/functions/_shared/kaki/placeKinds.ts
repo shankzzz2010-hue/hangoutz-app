@@ -92,7 +92,8 @@ type KindInput = { name: string; description: string; category: string; tags: re
  */
 export function suggestKind(p: KindInput): PlaceKind | null {
   const name = p.name.toLowerCase();
-  const desc = p.description.toLowerCase();
+  // What it is near says nothing about what it is: a skate park near a VR arcade is a skate park.
+  const desc = p.description.toLowerCase().replace(/\b(near|beside|next to|opposite)\b[^.]*/g, '');
   const all = `${name} ${desc} ${p.tags.join(' ')}`;
   const n = (re: RegExp) => re.test(name);
   const a = (re: RegExp) => re.test(all);

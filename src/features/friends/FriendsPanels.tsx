@@ -46,7 +46,7 @@ export function Requests({ incoming, outgoing }: { incoming: Person[]; outgoing:
         Requests
       </Text>
       {incoming.map((p) => (
-        <PersonRow key={p.id} person={p} dark>
+        <PersonRow key={p.id} person={p}>
           <View style={styles.row}>
             <PillButton
               label="Accept"
@@ -66,7 +66,7 @@ export function Requests({ incoming, outgoing }: { incoming: Person[]; outgoing:
         </PersonRow>
       ))}
       {outgoing.map((p) => (
-        <PersonRow key={p.id} person={p} dark caption="Waiting for them">
+        <PersonRow key={p.id} person={p} caption="Waiting for them">
           <PillButton
             label="Cancel"
             size="sm"

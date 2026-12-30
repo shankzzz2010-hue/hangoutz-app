@@ -45,7 +45,7 @@ export const PRIVACY: LegalSection[] = [
       'Which days you open the app while signed in: the date only, no time, screen or device. We use it to count how many people come back. It is deleted with your account, or after 400 days.',
       'How often each listing page is opened and its registration link tapped, as daily totals per listing with no person attached, whether or not you are signed in.',
       'If you vote on a plan from a web link without an account, we store the name you type and a one-way hash of a random token kept in your browser.',
-      'We do not collect your contacts, background location, advertising IDs or payment details. "Near me" uses your location only while the app is open, only after you allow it, and it never leaves your device.',
+      'We do not collect your contacts, background location, advertising IDs or payment details. "Near me" and "Use where I am now" use your location only while the app is open, only after you allow it, and it never leaves your device.',
     ],
   },
   {

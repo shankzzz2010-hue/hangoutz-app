@@ -6,14 +6,20 @@ import { StyleSheet, View } from 'react-native';
 import { Check, KindArt, kindIcon, PressableScale, Text } from '@/components';
 import { lift, surfaceStyle } from '@/components/glass';
 import { worthLine } from '@/features/explore/discoverCards';
+import { formatDistance } from '@/features/places/nearMe';
 import { topicLook } from '@/features/explore/topicStyle';
 import type { ExploreJudged } from '@/features/explore/useExplore';
 import { palette, radius, space, useTheme } from '@/theme';
 
-/** One of the twenty: tap to pick it, "Details" to read about it first. */
+/** One of the places: tap to pick it, "Details" to read about it first. */
 export function SpotCard(props: {
   judged: ExploreJudged;
   why: string | null;
+  /** Not the thing they asked for, only like it. */
+  similar: boolean;
+  /** Metres from them, or from the middle, and which. Null when we do not know. */
+  far: number | null;
+  of: string | null;
   shared: ReadonlySet<string>;
   width: number;
   on: boolean;
@@ -81,7 +87,14 @@ export function SpotCard(props: {
             </Text>
           ) : null}
           <Text variant="caption" tone="secondary">
-            {[kind, card.area, card.costBand ? COST_BAND_LABELS[card.costBand as CostBand] : null]
+            {[
+              props.far == null
+                ? null
+                : `${formatDistance(props.far)}${props.of ? ` from ${props.of}` : ''}`,
+              props.similar ? `Similar: ${kind.toLowerCase()}` : kind,
+              card.area,
+              card.costBand ? COST_BAND_LABELS[card.costBand as CostBand] : null,
+            ]
               .filter(Boolean)
               .join(' · ')}
           </Text>

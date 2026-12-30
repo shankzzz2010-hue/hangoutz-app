@@ -41,4 +41,5 @@ export * from './activities.ts';
 export * from './guess.ts';
 export * from './photoMatch.ts';
 export * from './samePlace.ts';
+export * from './near.ts';
 export * from './trust.ts';

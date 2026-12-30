@@ -5,8 +5,8 @@ import { backend } from '@/lib/backend';
 
 import { isTown, lookUp, useDraft } from './draftStore';
 
-/** Where each person sets off from. Looked up for this plan, kept in memory only. */
-export function useFrom(start: { lat: number; lng: number } | null, typing: boolean) {
+/** Where each person sets off from, and whether everybody has been looked up yet. In memory only. */
+export function useStarts(start: { lat: number; lng: number } | null, typing: boolean) {
   const others = useDraft((s) => s.others);
   const typed = useDraft((s) => s.from).trim();
   const known = [
@@ -39,8 +39,11 @@ export function useFrom(start: { lat: number; lng: number } | null, typing: bool
     staleTime: Infinity,
     gcTime: 0,
   });
-  return [
+  const from = [
     ...(start ? [{ name: 'You', lat: start.lat, lng: start.lng }] : []),
     ...(known.length ? (q.data ?? []) : []).filter((x): x is NonNullable<typeof x> => !!x),
   ];
+  return { from, looking: known.length > 0 && (q.isPending || q.isPlaceholderData) };
 }
+export const useFrom = (start: { lat: number; lng: number } | null, typing: boolean) =>
+  useStarts(start, typing).from;

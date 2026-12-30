@@ -48,7 +48,7 @@ export function TextField({
           styles.box,
           bare && styles.bare,
           {
-            backgroundColor: dark ? palette.ink3 : palette.white,
+            backgroundColor: dark ? palette.ink3 : palette.petal,
             borderColor: error
               ? palette.signal
               : focused

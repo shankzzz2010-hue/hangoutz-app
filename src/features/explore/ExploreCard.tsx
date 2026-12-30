@@ -160,7 +160,7 @@ export function ExploreCard(props: Props) {
             />
           ) : (
             <KindArt icon={art.icon} hue={art.hue} size={32} style={styles.art}>
-              <Text variant="caption" tone="white" numberOfLines={1} style={styles.band}>
+              <Text variant="caption" numberOfLines={1} style={styles.band}>
                 {bandLabel}
               </Text>
             </KindArt>
@@ -246,14 +246,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   label: {
-    backgroundColor: 'rgba(17,18,20,0.82)',
+    backgroundColor: 'rgba(120,8,26,0.88)',
     borderRadius: radius.pill,
     paddingHorizontal: space.sm,
     paddingVertical: 2,
   },
   body: { padding: space.sm, gap: 3 },
   title: { lineHeight: 21 },
-  plainLabel: { backgroundColor: palette.ink3 },
+  plainLabel: { backgroundColor: palette.signalText },
   fresh: { backgroundColor: palette.signalDeep },
   rated: { position: 'absolute', right: space.xs, bottom: space.xs },
   bold: { fontWeight: '700' },

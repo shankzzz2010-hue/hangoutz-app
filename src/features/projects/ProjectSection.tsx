@@ -51,11 +51,7 @@ export function ProjectSection({ listing: l }: { listing: Listing }) {
         <Text variant="overline" tone="secondary">
           {`Project · ${PROJECT_STAGE_LABELS[p.stage]}`}
         </Text>
-        {p.mission ? (
-          <Text variant="h3" tone="white">
-            {p.mission}
-          </Text>
-        ) : null}
+        {p.mission ? <Text variant="h3">{p.mission}</Text> : null}
         <Text tone="secondary">
           {p.accepting && open.length
             ? `Looking for ${open.length} role${open.length === 1 ? '' : 's'}`

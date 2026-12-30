@@ -231,8 +231,8 @@ function PastButton({ count }: { count: number }) {
 
 const PILL: Partial<Record<PlanPhase, string>> = {
   confirmed: palette.success,
-  open: palette.ink3,
-  tentative: palette.ink3,
+  open: palette.blushDeep,
+  tentative: palette.blushDeep,
   needs_decision: palette.signalDeep,
 };
 
@@ -320,8 +320,8 @@ function PlanTile({
           <Text variant="caption" tone="secondary" style={styles.grow}>
             {`${going} going`}
           </Text>
-          <View style={[styles.pill, { backgroundColor: PILL[phase] ?? palette.ink3 }]}>
-            <Text variant="caption" tone={phase === 'confirmed' ? 'ink' : 'white'}>
+          <View style={[styles.pill, { backgroundColor: PILL[phase] ?? palette.blushDeep }]}>
+            <Text variant="caption" tone={phase === 'needs_decision' ? 'white' : 'ink'}>
               {PHASE_LABEL[phase]}
             </Text>
           </View>
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
   },
-  cover: { height: 120, backgroundColor: palette.ink2 },
+  cover: { height: 120, backgroundColor: palette.blushDeep },
   blank: { alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',

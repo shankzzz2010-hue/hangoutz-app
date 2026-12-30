@@ -8,6 +8,7 @@ import { openToPlace } from '@/lib/backend/openPlaces';
 
 /** Enough to look through, and light enough to sort on an old phone. */
 const MOST = 2000;
+const FURTHER_M = 8000;
 const NOTHING: Place[] = [];
 
 /**
@@ -18,12 +19,15 @@ const NOTHING: Place[] = [];
 export function useAround(
   at: { lat: number; lng: number } | null,
   own: boolean,
+  /** At least this many, going further out until there are (never past 8 km). */
+  atLeast = 0,
 ): Place[] | undefined {
   const q = useQuery({
     // An exact spot is not kept as a key any longer than the page needs it.
-    queryKey: ['around', own, at?.lat, at?.lng],
+    queryKey: ['around', own, atLeast, at?.lat, at?.lng],
     queryFn: async () => {
-      const d = NEAR_YOU_M / 111_000;
+      const reach = atLeast ? FURTHER_M : NEAR_YOU_M;
+      const d = reach / 111_000;
       const box = { south: at!.lat - d, north: at!.lat + d, west: at!.lng - d, east: at!.lng + d };
       const all = own
         ? ((await loadOpenPlaces()) ?? [])
@@ -34,8 +38,9 @@ export function useAround(
         : (await Promise.all(squares(box, 16).map((b) => backend.places.openIn(b)))).flat();
       return all
         .map((p) => ({ p, m: haversineMetres(at!, p) }))
-        .filter((x) => x.m <= NEAR_YOU_M)
+        .filter((x) => x.m <= reach)
         .sort((a, b) => a.m - b.m)
+        .filter((x, i) => x.m <= NEAR_YOU_M || i < atLeast)
         .slice(0, MOST)
         .map((x) => x.p);
     },

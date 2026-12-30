@@ -25,6 +25,7 @@ import { insideContainer, retrieveForSlot, type CandidateQuery } from './retriev
 import { dayAround, dayAsShared, NOTHING_ASKED, type SharedDay } from './around.ts';
 import { requirementsFromSteps, withFrame, type DayFrame, type Step } from './steps.ts';
 import { schedule, type Assignment } from './schedule.ts';
+import { middleOf } from './meet.ts';
 import { postalCode, resolveStart, splitStart } from './start.ts';
 import { showtimesFor, type ShowtimeSource } from './sources.ts';
 import type { GoogleClient } from './google.ts';
@@ -462,13 +463,10 @@ export async function buildPlan(
   const tried = new Set<string>();
   let prev: { lat: number; lng: number } | null = null;
   /** The middle of where everyone sets off from, when it is not just one person. */
-  const heads = people.reduce((n, p) => n + p.people, 0);
   const middle =
     otherPoints.length && (start || theirPoints.length)
-      ? {
-          lat: people.reduce((n, p) => n + p.lat * p.people, 0) / heads,
-          lng: people.reduce((n, p) => n + p.lng * p.people, 0) / heads,
-        }
+      ? // The same middle as the map draws: nobody's trip is longer than it has to be.
+        (middleOf(people) ?? people[0]!)
       : null;
   const seen = deps.seen ?? new Set<string>();
   /** Stops whose place was only a preference and could not be met there. */

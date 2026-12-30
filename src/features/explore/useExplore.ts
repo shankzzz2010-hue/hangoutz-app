@@ -8,6 +8,7 @@ import {
   EMPTY_EXPLORE_FILTERS,
   discoverTab,
   judge,
+  haversineMetres,
   matchesExplore,
   OPENING,
   surprises,
@@ -21,9 +22,11 @@ import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useTastes } from '@/features/auth/useTastes';
+import { loadOpenPlaces } from '@/features/aiplanner/device';
 import { useNearMe } from '@/features/places/nearMe';
 import { backend, type Place } from '@/lib/backend';
 import { mayShow } from './openOnMap';
+import { searchOpenRows } from '@/lib/backend/openPlaces';
 import { useAround } from './useAround';
 import { sgDate } from '@/lib/backend/exploreEntries';
 import {
@@ -53,6 +56,7 @@ import { entryOf, find, type ExploreJudged, type Found } from './find';
 export type { ExploreJudged };
 
 const NONE: ReadonlySet<string> = new Set();
+const MOST = 2500;
 const NOTHING: readonly ExploreJudged[] = [];
 
 /** Everything Explore shows, worked out on this device: only cuisines you chose are asked for by name. */
@@ -63,6 +67,8 @@ export function useExplore(
   doing: readonly string[] = [],
   /** A place or thing named in a sidequest, looked for by name as well. */
   named = '',
+  /** For a sidequest: where to be close to. All 37,000 are looked through on the device, so where that is leaves with nobody. */
+  centre: { lat: number; lng: number } | null = null,
 ) {
   const { session } = useAuth();
   const profile = useTastes();
@@ -102,18 +108,30 @@ export function useExplore(
     typed || [named, ...wanted.map((a) => a.label)].filter(Boolean).join('|'),
   );
   const more = useQuery({
-    queryKey: ['open-search', asked.toLowerCase()],
+    queryKey: ['open-search', !!centre, asked.toLowerCase()],
     // Several at once: bowling and pool are two questions, not one.
-    queryFn: async () =>
-      (
-        await Promise.all(
-          (typed ? [asked] : asked.split('|')).map((q) => backend.places.searchOpen(q)),
-        )
-      ).flat(),
+    queryFn: async () => {
+      const qs = typed ? [asked] : asked.split('|');
+      // The database hands over the surest few hundred, which are mostly in town. The device has all.
+      const all = centre ? await loadOpenPlaces() : null;
+      if (all) return qs.flatMap((q) => searchOpenRows(all, q));
+      return (await Promise.all(qs.map((q) => backend.places.searchOpen(q)))).flat();
+    },
     enabled: asked.length >= 3,
     staleTime: 10 * 60_000,
   });
-  const extra = asked.length >= 3 ? more.data : undefined;
+  const lat = centre?.lat;
+  const lng = centre?.lng;
+  const extra = useMemo(() => {
+    const got = asked.length >= 3 ? more.data : undefined;
+    // Thousands of cafes are too many to judge on an old phone: the closest are what is asked for.
+    if (!got || got.length <= MOST || lat == null || lng == null) return got;
+    return got
+      .map((p) => [haversineMetres({ lat, lng }, p), p] as const)
+      .sort((a, b) => a[0] - b[0])
+      .slice(0, MOST)
+      .map(([, p]) => p);
+  }, [asked, more.data, lat, lng]);
   // Picked by a tap or dealt in a sidequest, it is never somewhere for adults only.
   const dealt = doing.length > 0 || !!named;
   // Someone who chose Korean food gets Korean restaurants, which only the open data lists.
@@ -137,7 +155,7 @@ export function useExplore(
   // Near you looks at every place we can: the open data too, not only the few thousand Explore lists.
   const town = basics.data?.homeArea ?? null;
   const near = useMemo(() => (me ? { ...me, name: 'you' } : townPoint(town)), [me, town]);
-  const around = useAround(tab === 'near' ? near : null, !!me);
+  const around = useAround(centre ?? (tab === 'near' ? near : null), !!centre || !!me, centre ? 600 : 0); // prettier-ignore
   const cards = useMemo(() => {
     const ours = places.data ?? [];
     const had = new Set(ours.map((p) => p.id));
@@ -326,7 +344,7 @@ export function useExplore(
     mended: found?.mended ?? null,
     looking: asked.length >= 3 && more.isFetching,
     /** Still finding what is around them. */
-    finding: tab === 'near' && !!near && !around,
+    finding: (!!centre || (tab === 'near' && !!near)) && !around,
     need: result?.need ?? null,
     ours: !!result?.ours,
     lookFor: judged?.lookFor ?? [],

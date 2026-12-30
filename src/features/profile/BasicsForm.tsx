@@ -16,7 +16,7 @@ const GENDERS: { value: Gender; label: string }[] = [
   { value: 'another', label: 'Another' },
   { value: 'prefer_not_to_say', label: 'Prefer not to say' },
 ];
-const AREAS = aiPlanner.HOME_AREAS.map((a) => ({ value: a as string, label: a }));
+const AREAS = aiPlanner.TOWNS.map((a) => ({ value: a as string, label: a }));
 
 export const BASICS_PROMISE =
   'Only you can see your birth year, gender and area. Change or delete them any time.';

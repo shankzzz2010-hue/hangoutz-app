@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Avatar, Text } from '@/components';
+import { isDarkSurface, useSurface } from '@/components/primitives/Surface';
 import type { Person } from '@/lib/backend';
 import { palette, space } from '@/theme';
 
@@ -9,14 +10,13 @@ import { palette, space } from '@/theme';
 export function PersonRow({
   person,
   caption,
-  dark,
   children,
 }: {
   person: Person;
   caption?: string;
-  dark?: boolean;
   children?: ReactNode;
 }) {
+  const onDark = isDarkSurface(useSurface());
   return (
     <View style={styles.person}>
       <Avatar
@@ -24,7 +24,7 @@ export function PersonRow({
         url={person.avatarUrl}
         seed={person.id}
         size={40}
-        ringColor={dark ? palette.ink : palette.paper}
+        ringColor={onDark ? palette.ink : palette.petal}
       />
       <View style={styles.flex}>
         <Text variant="bodyStrong" numberOfLines={1}>

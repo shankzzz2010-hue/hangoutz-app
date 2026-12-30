@@ -1,5 +1,11 @@
 import { createContext, useContext, useId, useMemo, useState, type ReactNode } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
+import {
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type LayoutChangeEvent,
+  type ViewStyle,
+} from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { palette } from '@/theme';
@@ -46,6 +52,9 @@ export function Flow({ children, style }: { children: ReactNode; style?: ViewSty
     </FlowSize.Provider>
   );
 }
+
+/** A phone: the three cards stand side by side, each small (ADR-099). */
+export const useNarrow = () => useWindowDimensions().width < 760;
 
 /** Where a card sits in the group. Give `onLayout` to the card and `box` to its FlowPiece. */
 export function useFlowBox() {

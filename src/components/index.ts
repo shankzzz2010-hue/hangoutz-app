@@ -1,3 +1,4 @@
+export { Backdrop } from './Backdrop';
 export { Avatar, defaultAvatar } from './Avatar';
 export { AvatarRing, type RingTone } from './AvatarRing';
 export { ListingTile } from './ListingTile';
