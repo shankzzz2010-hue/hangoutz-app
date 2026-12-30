@@ -189,31 +189,33 @@ function Asking() {
             />
           ) : null}
         </View>
-        <View style={styles.tight}>
-          <Checkbox checked={nearMe} onChange={(v) => void near.toggle(v)} label="Near me" />
-          <Text variant="caption" tone="secondary" accessibilityLiveRegion="polite">
-            {!nearMe
-              ? 'Tick this for places close to where you are now.'
-              : near.locating
-                ? 'Finding you…'
-                : me
-                  ? 'Only places within about 2.5 km, or 5 km if there are few. Your location stays on this device.'
-                  : `Around ${home}, measured from its middle, because we could not get your exact spot.`}
-          </Text>
-        </View>
-        <View style={styles.tight}>
-          <Checkbox
-            checked={blind}
-            onChange={(v) => set({ blind: v })}
-            label="Don’t consider my interests"
-          />
-          <Text variant="caption" tone="secondary">
-            {blind
-              ? 'Nothing about you is used. The rarest things we know come first.'
-              : likes
-                ? 'We lean on what you like and say why. Tick this for true randomness.'
-                : 'We don’t know what you like yet, so these start with the unusual. Pick interests in Profile to change that.'}
-          </Text>
+        <View style={styles.pair}>
+          <View style={styles.half}>
+            <Checkbox checked={nearMe} onChange={(v) => void near.toggle(v)} label="Near me" />
+            <Text variant="caption" tone="secondary" accessibilityLiveRegion="polite">
+              {!nearMe
+                ? 'Tick this for places close to where you are now.'
+                : near.locating
+                  ? 'Finding you…'
+                  : me
+                    ? 'Only places within about 2.5 km, or 5 km if there are few. Your location stays on this device.'
+                    : `Around ${home}, measured from its middle, because we could not get your exact spot.`}
+            </Text>
+          </View>
+          <View style={styles.half}>
+            <Checkbox
+              checked={blind}
+              onChange={(v) => set({ blind: v })}
+              label="Don’t consider my interests"
+            />
+            <Text variant="caption" tone="secondary">
+              {blind
+                ? 'Nothing about you is used. The rarest things we know come first.'
+                : likes
+                  ? 'We lean on what you like and say why. Tick this for true randomness.'
+                  : 'We don’t know what you like yet, so these start with the unusual. Pick interests in Profile to change that.'}
+            </Text>
+          </View>
         </View>
         {care ? null : (
           <>
@@ -600,6 +602,9 @@ const styles = StyleSheet.create({
   wide: { gap: space.sm, maxWidth: 1120 },
   gap: { gap: space.sm },
   tight: { gap: space.xs },
+  // Side by side on every screen, phones too.
+  pair: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
+  half: { flex: 1, minWidth: 0, gap: space.xs },
   deck: { width: '100%', maxWidth: 520, alignSelf: 'center', gap: space.sm },
   flex: { flex: 1, minWidth: 0 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xs },
