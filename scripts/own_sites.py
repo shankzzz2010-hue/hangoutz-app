@@ -7,7 +7,7 @@ import concurrent.futures as cf, html, re, time, urllib.error, urllib.parse as u
 WHO = 'HangoutzBot/1.0 (+https://hangoutz.pages.dev/about)'
 SKIP = re.compile(r'(facebook|instagram|linktr|tiktok|twitter|youtube|google|goo\.gl|bit\.ly|tripadvisor|foursquare|'
                   r'eventbrite|klook|chope|quandoo|sevenrooms|grab|foodpanda|deliveroo|shaw\.sg|shaw\.com|gv\.com|whatsapp|wa\.me|(^|\.)t\.me)')
-MORE = re.compile(r'contact|location|outlet|branch|find-?us|visit|store|getting-here|about', re.I)
+MORE = re.compile(r'location|outlet|contact|branch|find-?us|visit|store|getting-here|about', re.I)
 CODE = re.compile(r'(?:Singapore|S(?:\'?pore)?)[\s,:\-]*[\(\[]?\s*S?\s*(\d{6})(?!\d)|"postalCode"\s*:\s*"(?:S|Singapore)?\s*(\d{6})"', re.I)
 
 
@@ -43,22 +43,34 @@ def codes(page):
     return out
 
 
+SHUT = re.compile(r"(permanently closed|closed (?:down )?(?:permanently|for good)|(?:has|have) (?:now )?(?:closed|ceased)|ceased operations?|"
+                  r"last day of (?:operations?|business|service)|closing (?:our|its) doors|no longer (?:in operation|operating))", re.I)
+
+
+def goodbye(page):
+    text = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style|noscript)\b.*?</\1>', ' ', page, flags=re.S | re.I))))
+    m = SHUT.search(text)
+    return text[max(0, m.start() - 90):m.end() + 90].strip() if m else ''
+
+
 def one(url):
-    robots, found, end = {}, {}, time.time() + 40
+    robots, found, end, shut = {}, {}, time.time() + 60, ''
     try:
         page = get(url, robots)
         found = codes(page)
-        if not found:
+        shut = goodbye(page)
+        # A few codes on the front page may be only the footer: a chain keeps its outlets on a page of their own.
+        if len(found) < 40:
             home = up.urlsplit(url).netloc
             links = dict.fromkeys(up.urljoin(url, html.unescape(h)).split('#')[0] for h in re.findall(r'<a[^>]+href=["\']([^"\']+)', page))
-            for u in [u for u in links if u.startswith('http') and up.urlsplit(u).netloc == home and MORE.search(up.urlsplit(u).path)][:2]:
+            for u in [u for u in links if u.startswith('http') and up.urlsplit(u).netloc == home and MORE.search(up.urlsplit(u).path)][:4]:
                 if time.time() > end:
                     break
                 time.sleep(1)
                 found.update(codes(get(u, robots)))
     except Exception as e:
         return {'error': type(e).__name__}
-    return {'codes': dict(list(found.items())[:60])}
+    return {'codes': dict(list(found.items())[:500]), **({'shut': shut} if shut else {})}
 
 
 def read(places):

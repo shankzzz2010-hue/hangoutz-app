@@ -1,9 +1,10 @@
 """Talks to the fill-addresses function (ADR-086). Run by the workflow of the same name.
 
-pins: every place, where OneMap puts each postal code and the address on its own site, into the log. ask: the same for
+pins: every place, where OneMap puts each postal code and the address on its own site, into the log. sites: the addresses on
+every venue's own site again, and OpenStreetMap to break ties. ask: the same for
 data/curated/pins-ask.json. move: sends the reviewed
 corrections in data/curated/open-moves.tsv. look: writes addresses.json, what OneMap says is at each pin. save: sends the reviewed list."""
-import csv, json, os, sys, time, urllib.error, urllib.request
+import csv, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 URL = f"https://{os.environ['REF']}.supabase.co/functions/v1/fill-addresses"
 
@@ -60,6 +61,30 @@ elif sys.argv[1] == 'ask':
             found.update(call({kind: wanted[kind][i:i + 130]})['found'])
             time.sleep(max(0, 34 - (time.time() - t)))
     pack('asked', found)
+elif sys.argv[1] == 'sites':
+    import own_sites
+    places, after = [], ''
+    while after is not None:
+        got = call({'all': {'after': after}})
+        places += got['rows']
+        after = got['next']
+    # Named places on OpenStreetMap, only to break a tie between two of our own answers. Nothing of it is kept.
+    ask = ('[out:json][timeout:240];area["ISO3166-1"="SG"][admin_level=2]->.a;('
+           + ''.join(f'nwr["name"]["{k}"](area.a);' for k in ('shop', 'amenity', 'leisure', 'tourism', 'craft', 'office', 'healthcare')) + ');out center tags;')
+    osm = []
+    for host in ('overpass-api.de', 'overpass.private.coffee'):
+        try:
+            req = urllib.request.Request(f'https://{host}/api/interpreter', urllib.parse.urlencode({'data': ask}).encode(), {'User-Agent': own_sites.WHO})
+            with urllib.request.urlopen(req, timeout=280) as r:
+                for e in json.load(r)['elements']:
+                    at = e.get('center') or e
+                    osm.append([e['tags']['name'], round(at['lat'], 6), round(at['lon'], 6), e['tags'].get('addr:postcode', '')])
+            break
+        except Exception as e:
+            print('osm', host, type(e).__name__, e)
+    print(len(osm), 'named on OpenStreetMap')
+    pack('osm', osm)
+    pack('sites', own_sites.read(places))
 elif sys.argv[1] == 'move':
     with open('data/curated/open-moves.tsv', encoding='utf-8') as f:
         todo = [{'id': r['id'], 'was': [float(r['was_lat']), float(r['was_lng'])], 'to': [float(r['lat']), float(r['lng'])],
