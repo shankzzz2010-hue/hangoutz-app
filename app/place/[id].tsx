@@ -52,6 +52,7 @@ import { PlaceRail } from '@/features/places/PlaceRail';
 import { PlanTogether } from '@/features/plans/PlanTogether';
 import type { HiddenTarget, Place, ReportReason } from '@/lib/backend';
 import { PlacePinMap } from '@/features/map/PlacePinMap';
+import { StreetView } from '@/features/map/StreetView';
 import { GooglePhoto } from '@/features/places/GooglePhoto';
 import {
   friendsFor,
@@ -122,6 +123,7 @@ function PlaceBody({ place }: { place: Place }) {
   const photo = gallery[Math.min(shown, gallery.length - 1)] ?? null;
   const heroUrl = photo?.url ?? place.photoUrl;
   const google = useGooglePhoto(place.id, !!place.openData && !photos.isPending && !heroUrl).data;
+  const [street, setStreet] = useState(false);
   const kind = place.kind ? PLACE_KIND_BY_KEY.get(place.kind) : undefined;
   const niche = place.niche ? NICHE_BY_KEY.get(place.niche) : undefined;
 
@@ -176,6 +178,9 @@ function PlaceBody({ place }: { place: Place }) {
       </Card>
 
       {google ? <GooglePhoto photo={google} name={place.name} /> : null}
+      {!heroUrl && !google && !photos.isPending ? (
+        <StreetView place={place} onShown={setStreet} />
+      ) : null}
 
       {gallery.length > 1 ? (
         <ScrollView
@@ -323,7 +328,8 @@ function PlaceBody({ place }: { place: Place }) {
       {signedIn ? <Reviews placeId={place.id} /> : null}
 
       <Card variant="paper" contentStyle={styles.gap}>
-        {google ? null : <PlacePinMap place={place} />}
+        {/* Google's content may not sit beside another map. */}
+        {google || street ? null : <PlacePinMap place={place} />}
         <Text variant="caption" tone="secondary">
           {stationLabel
             ? `${stationLabel} MRT${place.walkMinutes != null ? ` · about ${place.walkMinutes} min walk` : ''}`

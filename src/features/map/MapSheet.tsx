@@ -84,14 +84,17 @@ function PlaceMap({ place }: { place: MapPlace }) {
         url={from ? directionsUrl(start, [mapQuery(place)], by) : embedUrl(place)}
         title={from ? `Directions to ${place.name}` : `Google map of ${place.name}`}
       />
-      <TextField
-        label="Directions from (a place or MRT station)"
-        value={typed}
-        onChangeText={setTyped}
-        onSubmitEditing={() => setFrom(typed.trim())}
-        returnKeyType="go"
-        maxLength={120}
-      />
+      {/* A stop we hold only Google's id for: Google's own card in the map has directions. */}
+      {place.googleId && !place.address ? null : (
+        <TextField
+          label="Directions from (a place or MRT station)"
+          value={typed}
+          onChangeText={setTyped}
+          onSubmitEditing={() => setFrom(typed.trim())}
+          returnKeyType="go"
+          maxLength={120}
+        />
+      )}
       {from ? (
         <ChipGroup
           options={BY}
@@ -101,13 +104,15 @@ function PlaceMap({ place }: { place: MapPlace }) {
         />
       ) : null}
       <View style={styles.row}>
-        <PillButton
-          label="Show the way"
-          size="sm"
-          variant="signal"
-          disabled={!typed.trim()}
-          onPress={() => setFrom(typed.trim())}
-        />
+        {place.googleId && !place.address ? null : (
+          <PillButton
+            label="Show the way"
+            size="sm"
+            variant="signal"
+            disabled={!typed.trim()}
+            onPress={() => setFrom(typed.trim())}
+          />
+        )}
         <PillButton
           label="Photos on Google Maps"
           size="sm"

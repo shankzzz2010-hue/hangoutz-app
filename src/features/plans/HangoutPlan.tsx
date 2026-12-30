@@ -20,7 +20,7 @@ import {
 } from '@/components';
 import { LegSteps, RouteMap } from '@/features/plans/RouteMap';
 import { useRoutes } from '@/lib/queries';
-import { googlePlaceUrl, openExternalUrl } from '@/lib/share';
+import { openGoogleStop } from '@/features/map/openMap';
 import { palette, radius, space, useTheme } from '@/theme';
 
 /** One stop as the hangout view shows it: the plan's facts plus what the app knows of the venue. */
@@ -400,7 +400,7 @@ export function HangoutPlan({
                     variant="ghost"
                     iconLeft={ExternalLink}
                     label="See this place on Google Maps"
-                    onPress={() => openExternalUrl(googlePlaceUrl(s.googlePlaceId!, s.name))}
+                    onPress={() => openGoogleStop(s.googlePlaceId!, s.name)}
                     style={styles.start}
                   />
                 ) : null}

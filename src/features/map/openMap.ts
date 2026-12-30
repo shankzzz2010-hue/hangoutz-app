@@ -1,4 +1,7 @@
+import { Platform } from 'react-native';
 import { create } from 'zustand';
+
+import { googlePlaceUrl, openExternalUrl } from '@/lib/share';
 
 /** A place to look at on Google Maps without leaving Hangoutz (ADR-079). */
 export type MapPlace = {
@@ -36,8 +39,17 @@ export const mapQuery = (p: MapPlace) => {
   const q = [name, p.address].filter(Boolean).join(', ').trim();
   return /singapore/i.test(q) ? q : `${q}, Singapore`;
 };
-/** Google's embedded map: free, no key, and nothing from it passes through us. */
+/** The browser map key works only on our own sites, so phones use the embed that needs none. */
+const KEY = Platform.OS === 'web' ? (process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY ?? '') : '';
+const embed = (mode: 'place' | 'streetview', q: string) =>
+  `https://www.google.com/maps/embed/v1/${mode}?key=${encodeURIComponent(KEY)}&region=SG&${q}`;
+
+/** Google's embedded map: free, and nothing from it passes through us. */
 export const embedUrl = (p: MapPlace) =>
+  p.googleId && KEY
+    ? embed('place', `q=place_id:${encodeURIComponent(p.googleId)}`)
+    : plainEmbed(p);
+const plainEmbed = (p: MapPlace) =>
   `https://www.google.com/maps?q=${encodeURIComponent(mapQuery(p))}&z=16&output=embed`;
 
 const FLAG: Record<TravelBy, string> = { public: 'r', walk: 'w', drive: 'd' };
@@ -53,3 +65,18 @@ export const tripUrl = (t: Pick<MapTrip, 'points' | 'by'>) => {
     return `https://www.google.com/maps?q=${encodeURIComponent(first ?? 'Singapore')}&z=16&output=embed`;
   return directionsUrl(first!, rest, t.by);
 };
+
+/** A stop we hold only Google's id for: in the sheet where the key works, else on Google Maps. */
+export const openGoogleStop = (googleId: string, name: string) =>
+  KEY ? openMap({ name, googleId }) : openExternalUrl(googlePlaceUrl(googleId, name));
+
+export type StreetSpot = { pano: string; heading: number };
+/** Google's embedded Street View: free and without a limit (ADR-094). */
+export const streetUrl = (s: StreetSpot) =>
+  embed('streetview', `pano=${encodeURIComponent(s.pano)}&heading=${s.heading}&pitch=5&fov=80`);
+
+/** The compass direction from one point to another, 0 to 359. */
+export function headingTo(from: Pt, to: Pt): number {
+  const x = (to.lng - from.lng) * Math.cos((from.lat * Math.PI) / 180);
+  return Math.round((Math.atan2(x, to.lat - from.lat) * 180) / Math.PI + 360) % 360;
+}

@@ -5,7 +5,7 @@ import type { HangoutPerson, HangoutStop } from '@/features/plans/HangoutPlan';
 import { RouteMap } from '@/features/plans/RouteMap';
 import type { PlaceRef } from '@/lib/backend';
 import { useForecast, usePeopleSay, useRoutes } from '@/lib/queries';
-import { googlePlaceUrl, openExternalUrl } from '@/lib/share';
+import { openGoogleStop } from '@/features/map/openMap';
 
 import { costOf } from './draftPage';
 import { dayMonth, lengthText, PlanPage } from './PlanPage';
@@ -145,7 +145,7 @@ export function SavedPlanPage(p: Props) {
       onStop={(id) => {
         const s = stops[ids.indexOf(id)];
         if (!s) return;
-        if (s.googlePlaceId) openExternalUrl(googlePlaceUrl(s.googlePlaceId, s.name));
+        if (s.googlePlaceId) openGoogleStop(s.googlePlaceId, s.name);
         else p.onOpenStop(s);
       }}
       stopHint="Opens this place"

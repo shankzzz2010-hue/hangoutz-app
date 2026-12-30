@@ -30,6 +30,15 @@ export type Maps = {
   Marker: new (o: object) => Overlay;
   Polyline: new (o: object) => Overlay;
   SymbolPath: { CIRCLE: number };
+  importLibrary: (name: 'streetView') => Promise<{
+    StreetViewService: new () => {
+      getPanorama: (o: object) => Promise<{
+        data: {
+          location?: { pano: string; latLng?: { lat: () => number; lng: () => number } | null };
+        };
+      }>;
+    };
+  }>;
 };
 type W = Window & {
   google?: { maps: Maps };

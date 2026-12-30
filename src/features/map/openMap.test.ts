@@ -1,4 +1,4 @@
-import { directionsUrl, embedUrl, tripUrl } from './openMap';
+import { directionsUrl, embedUrl, headingTo, tripUrl } from './openMap';
 
 const a = { lat: 1.3, lng: 103.8 };
 const b = { lat: 1.31, lng: 103.81 };
@@ -21,4 +21,10 @@ test('what someone types stays one value', () => {
   expect(directionsUrl('Bugis & co', ['X'], 'public')).toContain(
     'saddr=Bugis%20%26%20co&daddr=X&dirflg=r',
   );
+});
+
+test('the street is seen facing the place', () => {
+  expect(headingTo(a, { lat: 1.31, lng: 103.8 })).toBe(0);
+  expect(headingTo(a, { lat: 1.3, lng: 103.81 })).toBe(90);
+  expect(headingTo(a, { lat: 1.3, lng: 103.79 })).toBe(270);
 });

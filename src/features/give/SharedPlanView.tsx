@@ -13,7 +13,7 @@ import { StyleSheet, View } from 'react-native';
 import { ExternalLink, PlaceImage, PressableScale, Text } from '@/components';
 import type { Listing, Place } from '@/lib/backend';
 import { useListings, usePlaces } from '@/lib/queries';
-import { googlePlaceUrl, openExternalUrl } from '@/lib/share';
+import { openGoogleStop } from '@/features/map/openMap';
 import { palette, radius, space, useTheme } from '@/theme';
 
 export type KnownStop = { stop: PublicStop; place?: Place; listing?: Listing; name: string };
@@ -81,7 +81,7 @@ function Stop({ n, known: { stop, place, listing, name } }: { n: number; known: 
     : listing
       ? () => router.push({ pathname: '/listing/[id]', params: { id: listing.id } })
       : google
-        ? () => openExternalUrl(googlePlaceUrl(google, 'Singapore'))
+        ? () => openGoogleStop(google, 'On Google Maps')
         : undefined;
   const where = place?.area ?? listing?.locationName ?? null;
   const line = google
