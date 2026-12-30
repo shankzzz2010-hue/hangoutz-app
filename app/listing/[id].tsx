@@ -85,7 +85,8 @@ import {
   useHidden,
   useSetHidden,
 } from '@/lib/queries';
-import { listingLink, openExternalUrl } from '@/lib/share';
+import { openSite } from '@/features/site/openSite';
+import { listingLink } from '@/lib/share';
 import { palette, space } from '@/theme';
 
 export default function ListingDetail() {
@@ -220,7 +221,7 @@ function ListingBody({ listing: l }: { listing: Listing }) {
             accessibilityRole="link"
             accessibilityHint="Opens the photo's source page, with its author and licence"
             onPress={() => {
-              if (l.imageSourceUrl) openExternalUrl(l.imageSourceUrl);
+              if (l.imageSourceUrl) openSite(l.imageSourceUrl, 'Photo source');
             }}
             style={styles.creditLink}
           >
@@ -354,7 +355,7 @@ function ListingBody({ listing: l }: { listing: Listing }) {
               iconLeft={ExternalLink}
               size="sm"
               variant="ghost"
-              onPress={() => void WebBrowser.openBrowserAsync(l.informationUrl!)}
+              onPress={() => openSite(l.informationUrl!, l.title)}
             />
           ) : null}
         </View>

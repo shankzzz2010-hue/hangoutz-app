@@ -11,6 +11,7 @@ import { Crash, useFreshVersion } from '@/components/Crash';
 import { FocusOnNavigate } from '@/components/FocusOnNavigate';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { MapSheet } from '@/features/map/MapSheet';
+import { SiteSheet } from '@/features/site/SiteSheet';
 import { queryClient } from '@/lib/queries';
 import { isPublicPath } from '@/lib/routes';
 import { initSentry } from '@/lib/sentry';
@@ -45,6 +46,7 @@ export default function RootLayout() {
           <RootStack />
           <ConfirmHost />
           <MapSheet />
+          <SiteSheet />
         </AuthProvider>
       </ToastProvider>
     </QueryClientProvider>

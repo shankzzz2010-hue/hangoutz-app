@@ -1,5 +1,6 @@
-import { Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { openSite } from '@/features/site/openSite';
 import { PressableScale, Text } from '@/components';
 import { ExternalLink } from '@/components/icons';
 import type { CommunityEvent } from '@/lib/backend';
@@ -31,7 +32,7 @@ export function CommunityStrip({ events }: { events: readonly CommunityEvent[] }
           Near you from OnePA and your CC
         </Text>
         <PressableScale
-          onPress={() => void Linking.openURL(ONEPA)}
+          onPress={() => openSite(ONEPA, 'onePA')}
           accessibilityRole="link"
           accessibilityLabel="See all on onepa.gov.sg"
           style={styles.link}
@@ -50,7 +51,7 @@ export function CommunityStrip({ events }: { events: readonly CommunityEvent[] }
         {events.slice(0, 3).map((e) => (
           <PressableScale
             key={e.id}
-            onPress={() => void Linking.openURL(e.url ?? ONEPA)}
+            onPress={() => openSite(e.url ?? ONEPA, 'onePA')}
             accessibilityRole="link"
             accessibilityLabel={`${e.title}, ${when(e.startsAt)}${e.venue ? `, ${e.venue}` : ''}`}
             style={[styles.tile, { backgroundColor: colors.raised }]}

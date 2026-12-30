@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { BottomSheet, Clock, ExternalLink, PillButton, Text, TextField } from '@/components';
 import type { AiPageRef } from '@/lib/backend';
 import { usePageFacts } from '@/lib/queries';
+import { openSite } from '@/features/site/openSite';
 import { openExternalUrl } from '@/lib/share';
 import { space, useTheme } from '@/theme';
 
@@ -223,7 +224,7 @@ function About({ stop: s, busy, onEdit }: Inner) {
             iconLeft={ExternalLink}
             label={site && ref ? 'Open its website' : 'Open its page'}
             accessibilityLabel={`${site && ref ? 'Open its website' : 'Open its page'}: ${c.name}`}
-            onPress={() => openExternalUrl((facts?.url ?? site ?? c.prov.sourceUrl)!)}
+            onPress={() => openSite((facts?.url ?? site ?? c.prov.sourceUrl)!, c.name)}
           />
         ) : null}
       </View>
@@ -310,7 +311,7 @@ function Session({
             variant="ghost"
             iconLeft={ExternalLink}
             label="See it on Showfind"
-            onPress={() => openExternalUrl(t.sourceUrl!)}
+            onPress={() => openSite(t.sourceUrl!, 'Showfind')}
           />
         ) : null}
       </View>

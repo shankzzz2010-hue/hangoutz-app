@@ -7,8 +7,8 @@ import {
   Bus,
   Car,
   ChevronRight,
-  ExternalLink,
   Footprints,
+  Navigation,
   PillButton,
   Text,
   TrainFront,
@@ -16,7 +16,7 @@ import {
 import { GOOGLE_MAP_READY, GoogleRouteMap } from '@/features/map/GoogleRouteMap';
 import { LeafletMap } from '@/features/map/LeafletMap';
 import type { MapPin } from '@/features/map/mapHtml';
-import { openExternalUrl } from '@/lib/share';
+import { openTrip } from '@/features/map/openMap';
 import { radius, space, useTheme } from '@/theme';
 
 type Pt = { lat: number; lng: number };
@@ -71,7 +71,6 @@ export function RouteMap(props: {
   const { height } = useWindowDimensions();
   const lines = useMemo(() => aiPlanner.linesFor(legs), [legs]);
   if (!pins.length) return null;
-  const day = aiPlanner.googleDayUrl(pins);
   const missing = legs.filter((l) => !l.segments?.length && !/same mall/i.test(l.note)).length;
   const show = !google || GOOGLE_MAP_READY;
   const map = {
@@ -130,17 +129,17 @@ export function RouteMap(props: {
           : props.loading
             ? 'Finding the routes between your stops…'
             : stops.length > 1
-              ? 'Stops only: no route came back, or the stops are in the same mall. Open the day in Google Maps for directions.'
+              ? 'Stops only: no route came back, or the stops are in the same mall. Google Maps has directions.'
               : 'One stop.'}
       </Text>
-      {day ? (
+      {pins.length ? (
         <PillButton
           size="sm"
           variant="ghost"
-          iconLeft={ExternalLink}
-          label="Open in Google Maps"
-          accessibilityLabel="Open the whole day in Google Maps"
-          onPress={() => openExternalUrl(day)}
+          iconLeft={Navigation}
+          label="Directions on Google Maps"
+          accessibilityLabel="Directions for the whole day on Google Maps"
+          onPress={() => openTrip({ title: 'Your day', points: pins, by: 'walk' })}
           style={styles.start}
         />
       ) : null}
@@ -197,10 +196,12 @@ export function LegSteps({
             accessibilityRole="link"
             accessibilityLabel="Directions for this journey in Google Maps"
             hitSlop={12}
-            onPress={() => openExternalUrl(aiPlanner.googleLegUrl(ends.from, ends.to, leg.mode))}
+            onPress={() =>
+              openTrip({ title: 'Directions', points: [ends.from, ends.to], by: leg.mode })
+            }
           >
             <Text variant="caption" style={styles.link}>
-              Open in Google Maps
+              Directions on Google Maps
             </Text>
           </Pressable>
         ) : null}

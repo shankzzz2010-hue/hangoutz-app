@@ -7,7 +7,7 @@ import { PressableScale, Text } from '@/components';
 import { useDraft } from '@/features/planpage/draftStore';
 import { backend } from '@/lib/backend';
 import { useNow } from '@/lib/useNow';
-import { openExternalUrl } from '@/lib/share';
+import { openSite } from '@/features/site/openSite';
 import { space } from '@/theme';
 
 import { FilmPoster } from './FilmPoster';
@@ -57,7 +57,7 @@ export function FilmsRow({ query = '' }: { query?: string }) {
         variant="caption"
         tone="secondary"
         accessibilityRole="link"
-        onPress={() => openExternalUrl(q.data!.sourceUrl)}
+        onPress={() => openSite(q.data!.sourceUrl, 'Showfind')}
       >
         Listings and posters from Showfind. Tap a film to plan a day with it.
       </Text>

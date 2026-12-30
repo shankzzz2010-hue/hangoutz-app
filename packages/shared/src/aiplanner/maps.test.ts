@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { areaCentre, fairMeetingPoint, HOME_AREAS } from './areas.ts';
-import { decodePath, googleDayUrl, googleLegUrl, linesFor, segmentText } from './maps.ts';
+import { decodePath, linesFor, segmentText } from './maps.ts';
 import { mergeSamePlace } from './retrieve.ts';
 import type { Candidate } from './types.ts';
 import { googleRouter, ROUTES_FIELDS } from './travel.ts';
@@ -33,14 +33,6 @@ describe('route map', () => {
     expect(
       segmentText({ ...seg, mode: 'bus', line: '98', from: 'Blk 266', to: 'Jurong East Int' }),
     ).toBe('Bus 98, Blk 266 to Jurong East Int · 3 min');
-  });
-
-  it('links each journey and the day to Google Maps', () => {
-    const a = { lat: 1.34, lng: 103.74 };
-    const b = { lat: 1.33, lng: 103.75 };
-    expect(googleLegUrl(a, b, 'public')).toContain('travelmode=transit');
-    expect(googleDayUrl([a, b, a])).toContain('waypoints=1.33%2C103.75');
-    expect(googleDayUrl([])).toBeNull();
   });
 
   it('reads a Google route, and calls nothing when the free amount is used up', async () => {

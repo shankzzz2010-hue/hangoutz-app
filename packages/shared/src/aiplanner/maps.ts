@@ -80,27 +80,6 @@ export function linesFor(legs: readonly Pick<Leg, 'segments'>[]): MapLine[] {
   );
 }
 
-const at = (p: Pt) => `${p.lat},${p.lng}`;
-const TRAVEL: Record<Leg['mode'], string> = {
-  walk: 'walking',
-  public: 'transit',
-  drive: 'driving',
-};
-/** Opens Google Maps with directions for one leg. A plain link: no key, no call, no cost. */
-export const googleLegUrl = (from: Pt, to: Pt, mode: Leg['mode']) =>
-  `https://www.google.com/maps/dir/?api=1&origin=${at(from)}&destination=${at(to)}&travelmode=${TRAVEL[mode]}`;
-
-/** The whole day in order. Google Maps takes stops on the way for any mode but transit. */
-export function googleDayUrl(points: readonly Pt[]): string | null {
-  if (points.length === 0) return null;
-  if (points.length === 1)
-    return `https://www.google.com/maps/search/?api=1&query=${at(points[0]!)}`;
-  const mid = points.slice(1, -1).slice(0, 8);
-  return `https://www.google.com/maps/dir/?api=1&origin=${at(points[0]!)}&destination=${at(points.at(-1)!)}${
-    mid.length ? `&waypoints=${encodeURIComponent(mid.map(at).join('|'))}` : ''
-  }`;
-}
-
 /** Where a leg starts and ends: the starting point, a stop, or home. */
 export function legEnds(plan: Plan, leg: Leg): { from: Pt; to: Pt } | null {
   const find = (id: string): Pt | null =>

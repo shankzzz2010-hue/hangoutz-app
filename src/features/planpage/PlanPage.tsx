@@ -30,7 +30,7 @@ import {
   type LucideIcon,
 } from '@/components';
 import { LegSteps } from '@/features/plans/RouteMap';
-import { openExternalUrl } from '@/lib/share';
+import { openSite } from '@/features/site/openSite';
 import { palette, radius, space, useTheme } from '@/theme';
 
 import type { PageLeg, PagePerson, PageStop } from './types';
@@ -440,7 +440,7 @@ function WorthKnowing({ facts }: { facts: readonly Fact[] }) {
             {...(f.sourceUrl
               ? {
                   accessibilityRole: 'link' as const,
-                  onPress: () => openExternalUrl(f.sourceUrl!),
+                  onPress: () => openSite(f.sourceUrl!, f.sourceName),
                   style: { textDecorationLine: 'underline' as const },
                 }
               : {})}

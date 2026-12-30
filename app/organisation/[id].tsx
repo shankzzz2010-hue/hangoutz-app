@@ -1,5 +1,4 @@
 import { COMMUNITY_CLUBS_ATTRIBUTION, ORGANISATION_KIND_LABELS } from '@kaki/shared';
-import * as WebBrowser from 'expo-web-browser';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -18,6 +17,7 @@ import {
   ScreenHeader,
   Text,
 } from '@/components';
+import { openSite } from '@/features/site/openSite';
 import { OrganisationListings } from '@/features/organisations/OrganisationListings';
 import { useMyOrganisations, useOrganisation } from '@/lib/queries';
 import { palette, space } from '@/theme';
@@ -146,7 +146,7 @@ function Body(o: {
               iconLeft={ExternalLink}
               size="sm"
               variant="ghost"
-              onPress={() => void WebBrowser.openBrowserAsync(o.websiteUrl!)}
+              onPress={() => openSite(o.websiteUrl!, o.name)}
               style={styles.start}
             />
           ) : null}

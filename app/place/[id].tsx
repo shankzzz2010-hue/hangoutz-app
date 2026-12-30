@@ -71,7 +71,8 @@ import {
   useToggleVisit,
 } from '@/lib/queries';
 import { openMap } from '@/features/map/openMap';
-import { openExternalUrl, placeLink } from '@/lib/share';
+import { openSite } from '@/features/site/openSite';
+import { placeLink } from '@/lib/share';
 import { palette, space } from '@/theme';
 
 export default function PlaceDetail() {
@@ -202,14 +203,15 @@ function PlaceBody({ place }: { place: Place }) {
         </ScrollView>
       ) : null}
 
-      {place.openData ? null : (
-        <PlacePhotoActions
-          placeId={place.id}
-          name={place.name}
-          photo={photo}
-          empty={!heroUrl && !photos.isPending}
-        />
-      )}
+      <PlacePhotoActions
+        placeId={place.id}
+        name={place.name}
+        photo={photo}
+        empty={
+          !photos.isPending &&
+          (!heroUrl || (photo ? photo.representative : place.photoRepresentative))
+        }
+      />
 
       <Card variant="paper" contentStyle={styles.gap}>
         <View style={styles.metaRow}>
@@ -246,7 +248,7 @@ function PlaceBody({ place }: { place: Place }) {
             size="sm"
             variant="ghost"
             iconLeft={ExternalLink}
-            onPress={() => openExternalUrl(place.website!)}
+            onPress={() => openSite(place.website!, place.name)}
             style={styles.start}
           />
         ) : null}
@@ -361,7 +363,7 @@ function PlaceBody({ place }: { place: Place }) {
             accessibilityHint="Opens the photo's source page, with its author and licence"
             onPress={() => {
               const url = photo?.sourceUrl ?? place.photoSourceUrl;
-              if (url) openExternalUrl(url);
+              if (url) openSite(url, 'Photo source');
             }}
             style={styles.creditLink}
           >
