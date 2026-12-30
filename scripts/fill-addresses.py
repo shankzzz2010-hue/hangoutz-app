@@ -1,6 +1,7 @@
 """Talks to the fill-addresses function (ADR-086). Run by the workflow of the same name.
 
-look: writes addresses.json, what OneMap says is at each pin. save: sends the reviewed list."""
+pins: every place, where OneMap puts each postal code and the address on its own site, into the log. move: sends the reviewed
+corrections in data/curated/open-moves.tsv. look: writes addresses.json, what OneMap says is at each pin. save: sends the reviewed list."""
 import csv, json, os, sys, time, urllib.error, urllib.request
 
 URL = f"https://{os.environ['REF']}.supabase.co/functions/v1/fill-addresses"
@@ -21,7 +22,42 @@ def call(body):
     raise SystemExit('no answer')
 
 
-if sys.argv[1] == 'look':
+def pack(name, data):
+    """Prints data small enough for the log: gzip, base64, one numbered line at a time."""
+    import base64, gzip
+    b = base64.b64encode(gzip.compress(json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode(), 9)).decode()
+    for i in range(0, len(b), 8000):
+        print(f'PACK {name} {i // 8000} {b[i:i + 8000]}')
+    sys.stdout.flush()
+
+
+if sys.argv[1] == 'pins':
+    import re
+    after, places = '', []
+    while after is not None:
+        got = call({'all': {'after': after}})
+        places += got['rows']
+        after = got['next']
+    codes = sorted({c for p in places for c in [p['postal_code'], *re.findall(r'\b\d{6}\b', p['address'] or '')] if c})
+    print(len(places), 'places', len(codes), 'postal codes')
+    pack('places', places)
+    found = {}
+    for i in range(0, len(codes), 130):
+        t = time.time()
+        found.update(call({'codes': codes[i:i + 130]})['found'])
+        print(len(found), 'codes, no answer for', sum(v is None for v in found.values()), flush=True)
+        time.sleep(max(0, 34 - (time.time() - t)))
+    pack('onemap', found)
+    import own_sites
+    pack('sites', own_sites.read(places))
+elif sys.argv[1] == 'move':
+    with open('data/curated/open-moves.tsv', encoding='utf-8') as f:
+        todo = [{'id': r['id'], 'was': [float(r['was_lat']), float(r['was_lng'])], 'to': [float(r['lat']), float(r['lng'])],
+                 'why': r['why'], 'source': r['source'] or None, 'address': r['address'] or None, 'postal': r['postal'] or None}
+                for r in csv.DictReader(f, delimiter='\t')]
+    moved = sum(call({'move': todo[i:i + 100]})['moved'] for i in range(0, len(todo), 100))
+    print('reviewed', len(todo), 'moved', moved)
+elif sys.argv[1] == 'look':
     after, rows = '', []
     while after is not None:
         t = time.time()

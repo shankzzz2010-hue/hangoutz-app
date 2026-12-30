@@ -27,14 +27,71 @@ const bodySchema = z.object({
     )
     .max(300)
     .optional(),
+  /** Every place, a page at a time, for checking on a computer. */
+  all: z.object({ after: z.string().max(64) }).optional(),
+  /** Where OneMap puts these postal codes. */
+  codes: z
+    .array(z.string().regex(/^\d{6}$/))
+    .max(150)
+    .optional(),
+  move: z
+    .array(
+      z.object({
+        id: z.string().min(8).max(64),
+        was: z.tuple([z.number(), z.number()]),
+        to: z.tuple([z.number().min(1.15).max(1.48), z.number().min(103.6).max(104.1)]),
+        why: z.enum(['onemap', 'website', 'two_sources', 'checked']),
+        source: z.string().max(300).nullable().default(null),
+        address: z.string().min(6).max(240).nullable().default(null),
+        postal: z
+          .string()
+          .regex(/^\d{6}$/)
+          .nullable()
+          .default(null),
+      }),
+    )
+    .max(300)
+    .optional(),
 });
 type Row = { id: string; name: string; address: string | null; postal_code: string | null; lat: number; lng: number }; // prettier-ignore
 
 Deno.serve(
   handler(async (req) => {
-    const { key, look, save } = await parseBody(req, bodySchema);
+    const { key, look, save, all, codes, move } = await parseBody(req, bodySchema);
     if ((await sha256Hex(key)) !== KEY_SHA256) throw new HttpError(403, 'No');
     const db = serviceClient();
+    if (all) {
+      const { data, error } = await db
+        .from('open_places')
+        .select(
+          'id, name, category, kinds, address, postal_code, lat, lng, website, confidence, checked_on, niche',
+        ) // prettier-ignore
+        .gt('id', all.after)
+        .order('id')
+        .limit(1000);
+      if (error) throw new Error(error.message);
+      return { rows: data, next: data.length === 1000 ? data.at(-1)!.id : null };
+    }
+    if (codes) return { found: await where(codes) };
+    if (move) {
+      let moved = 0;
+      for (const m of move) {
+        const r = await db.rpc('move_open_place', {
+          p_id: m.id,
+          p_was_lat: m.was[0],
+          p_was_lng: m.was[1],
+          p_lat: m.to[0],
+          p_lng: m.to[1],
+          p_why: m.why,
+          p_source: m.source,
+          p_address: m.address,
+          p_postal: m.postal,
+        });
+        if (r.error) throw new Error(r.error.message);
+        if (r.data === true) moved++;
+      }
+      return { moved };
+    }
     if (look) {
       const weak: Row[] = [];
       let after = look.after;
@@ -80,6 +137,41 @@ Deno.serve(
     return { open, kept };
   }),
 );
+
+/** Every building OneMap has under each postal code. Null means it did not answer. */
+async function where(codes: string[]) {
+  const token = await onemapAccess();
+  if (!token) throw new HttpError(503, 'OneMap is not set up');
+  const out: Record<string, unknown[] | null> = {};
+  const queue = [...codes];
+  const work = async () => {
+    for (let c = queue.shift(); c; c = queue.shift()) {
+      out[c] = null;
+      for (let go = 0; go < 3 && !out[c]; go++) {
+        const r = await fetch(`https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${c}&returnGeom=Y&getAddrDetails=Y&pageNum=1`, { headers: { Authorization: token } }).catch(() => null); // prettier-ignore
+        if (r?.ok) {
+          const hits = ((await r.json()) as { results?: Record<string, string>[] }).results ?? [];
+          out[c] = hits
+            .filter((h) => h.POSTAL === c)
+            .slice(0, 6)
+            .map((h) => [
+              h.BLK_NO,
+              h.ROAD_NAME,
+              h.BUILDING,
+              Number(h.LATITUDE),
+              Number(h.LONGITUDE),
+            ]);
+        } else {
+          await r?.body?.cancel();
+          await new Promise((done) => setTimeout(done, 2000 * (go + 1)));
+        }
+      }
+    }
+  };
+  // OneMap allows about 250 a minute.
+  await Promise.all([work(), work(), work(), work()]);
+  return out;
+}
 
 /** What OneMap has at each pin, nearest first, as it says it. Null means it did not answer. */
 async function ask(rows: Row[]) {
