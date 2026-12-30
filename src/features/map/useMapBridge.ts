@@ -61,7 +61,7 @@ export function useMapBridge(post: (m: ToMap) => void, props: LeafletMapProps) {
     post({ type: 'pins', pins: l.pins, selected: l.selected, lines: l.lines });
     fit();
     // A focus sent before the map was ready was dropped; replay it, after any fit.
-    if (l.focus) post({ type: 'focus', ...l.focus });
+    if (l.focus) post({ type: 'focus', ...l.focus, pad: l.pad });
     if (l.me) post({ type: 'me', ...l.me });
     if (l.canDrop) post({ type: 'drop', on: true });
     if (l.meet) post({ type: 'meet', meet: l.meet, still: l.still });
@@ -75,7 +75,7 @@ export function useMapBridge(post: (m: ToMap) => void, props: LeafletMapProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pins, selected, fitKey, lines]);
   useEffect(() => {
-    if (ready.current && focus) post({ type: 'focus', ...focus });
+    if (ready.current && focus) post({ type: 'focus', ...focus, pad: latest.current.pad });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus]);
   useEffect(() => {

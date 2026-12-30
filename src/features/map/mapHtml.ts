@@ -76,7 +76,7 @@ export type MapPad = { top: number; right: number; bottom: number; left: number 
 /** Messages the page understands (sent from React Native / the parent window). */
 export type ToMap =
   | { type: 'pins'; pins: MapPin[]; selected: string | null; lines?: MapLine[] }
-  | { type: 'focus'; lat: number; lng: number; zoom?: number }
+  | { type: 'focus'; lat: number; lng: number; zoom?: number; pad?: MapPad }
   | { type: 'fit'; points?: { lat: number; lng: number }[]; pad?: MapPad }
   | { type: 'paths'; paths: MapPath[]; still: boolean }
   | { type: 'meet'; meet: MapMeet | null; still: boolean }

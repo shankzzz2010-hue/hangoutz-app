@@ -186,7 +186,9 @@ export const MAP_JS = `
     } else if (m.type === 'meet') { meet(m.meet, m.still);
     } else if (m.type === 'paths') { paths(m.paths, m.still);
     } else if (m.type === 'focus') {
-      map.flyTo([m.lat, m.lng], m.zoom || Math.max(map.getZoom(), 15), {duration:.6});
+      // Into the middle of what the card at the bottom leaves free, or it would cover its own pin.
+      var z = m.zoom || Math.max(map.getZoom(), 15), f = m.pad || {top:0, bottom:0};
+      map.flyTo(map.unproject(map.project([m.lat, m.lng], z).add([0, (f.bottom - f.top) / 2]), z), z, {duration:.6});
     } else if (m.type === 'drop') {
       dropping = !!m.on;
       map.getContainer().style.cursor = dropping ? 'crosshair' : '';
