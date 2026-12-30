@@ -166,7 +166,7 @@ def web(data):
 def web_file(name, keep):
     kinds = {}
     rows = [[d['id'], d['name'], d['category'], [kinds.setdefault(k, len(kinds)) for k in d['kinds'][-3:]],
-             d['address'], round(d['lat'], 5), round(d['lng'], 5), round(d['confidence'], 2), d['checked_on']] for d in keep]
+             d['address'], round(d['lat'], 5), round(d['lng'], 5), round(d['confidence'], 2), d['checked_on'], *([1] if d.get('spot_ok') else [])] for d in keep]
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'public', f'{name}.json')
     with open(path, 'w') as f:
         json.dump({'about': 'Overture Maps places, Singapore (overturemaps.org). CDLA-Permissive-2.0; records from Foursquare Apache-2.0. '

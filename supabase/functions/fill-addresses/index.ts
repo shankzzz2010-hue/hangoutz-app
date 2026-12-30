@@ -36,6 +36,26 @@ const bodySchema = z.object({
     .optional(),
   /** The same for a block and road, for an address with no postal code we can trust. */
   texts: z.array(z.string().min(4).max(80)).max(150).optional(),
+  /** Places that have closed, or may have, and how we know. `null` takes it back. */
+  closed: z
+    .array(
+      z.object({
+        id: z.string().min(8).max(64),
+        closed: z.enum(['maybe', 'closed']).nullable(),
+        why: z.enum(['own_list', 'own_site', 'building', 'checked']).nullable(),
+        on: z
+          .string()
+          .regex(/^\d{4}-\d\d-\d\d$/)
+          .nullable()
+          .default(null),
+      }),
+    )
+    .max(300)
+    .optional(),
+  /** Not shown to be where they say, so never in the first fifth of a list. */
+  unproven: z.array(z.string().min(8).max(64)).max(300).optional(),
+  /** Settled after all: the note comes off. */
+  settled: z.array(z.string().min(8).max(64)).max(300).optional(),
   /** Places nothing official could settle. */
   doubt: z.array(z.string().min(8).max(64)).max(300).optional(),
   move: z
@@ -61,7 +81,8 @@ type Row = { id: string; name: string; address: string | null; postal_code: stri
 
 Deno.serve(
   handler(async (req) => {
-    const { key, look, save, all, codes, texts, move, doubt } = await parseBody(req, bodySchema);
+    const { key, look, save, all, codes, texts, move, doubt, closed, settled, unproven } =
+      await parseBody(req, bodySchema);
     if ((await sha256Hex(key)) !== KEY_SHA256) throw new HttpError(403, 'No');
     const db = serviceClient();
     if (all) {
@@ -78,6 +99,26 @@ Deno.serve(
     }
     const asked = codes ?? texts;
     if (asked) return { found: await where(asked) };
+    if (closed) {
+      for (const c of closed) {
+        const r = await db.from('open_places').update({ closed: c.closed, closed_why: c.why, closes_on: c.on }).eq('id', c.id); // prettier-ignore
+        if (r.error) throw new Error(r.error.message);
+      }
+      return { said: closed.length };
+    }
+    if (unproven) {
+      const r = await db.from('open_places').update({ spot_ok: false }).in('id', unproven);
+      if (r.error) throw new Error(r.error.message);
+      return { said: unproven.length };
+    }
+    if (settled) {
+      const r = await db
+        .from('open_places')
+        .update({ pin_doubted: false, spot_ok: true })
+        .in('id', settled);
+      if (r.error) throw new Error(r.error.message);
+      return { said: settled.length };
+    }
     if (doubt) {
       const r = await db.from('open_places').update({ pin_doubted: true }).in('id', doubt);
       if (r.error) throw new Error(r.error.message);

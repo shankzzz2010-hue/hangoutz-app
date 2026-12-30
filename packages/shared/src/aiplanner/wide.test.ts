@@ -14,7 +14,7 @@ const file = (n: string) => rowsFromFile(JSON.parse(readFileSync(new URL(`../../
 const rows = [...file('open-places'), ...file('open-places-rest')];
 const deps = (google: PlannerDeps['google']): PlannerDeps => {
   let n = 0;
-  return { now: NOW, geocode: async () => [], google, catalogue: null, open: openPlacesFrom(rows, NOW.toISOString()), osm: null, router: null, llm: null, newId: () => `id${++n}` } as PlannerDeps; // prettier-ignore
+  return { now: NOW, geocode: async () => [], google, catalogue: null, open: openPlacesFrom(rows, NOW.toISOString()), osm: null, router: null, llm: null, showtimes: null, newId: () => `id${++n}` } as PlannerDeps; // prettier-ignore
 };
 const titles: unknown[] = [];
 const stop = async (what: string, google = false) => {

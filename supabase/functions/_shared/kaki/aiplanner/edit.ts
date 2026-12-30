@@ -64,9 +64,9 @@ export function assignmentsOf(plan: Plan, req: Req): Assignment[] {
 }
 
 /** Other good places kept with each stop, so changing one's mind costs no new search. */
-export const KEPT_CHOICES = 149;
+export const KEPT_CHOICES = 199;
 /** And after "Find more places", which must have room to add some. */
-export const MOST_CHOICES = 299;
+export const MOST_CHOICES = 399;
 
 const plainName = (s: string) =>
   s

@@ -93,7 +93,12 @@ elif sys.argv[1] == 'move':
     moved = sum(call({'move': todo[i:i + 100]})['moved'] for i in range(0, len(todo), 100))
     print('reviewed', len(todo), 'moved', moved)
     ids = json.load(open('data/curated/pins-doubted.json'))
-    print('not settled', sum(call({'doubt': ids[i:i + 100]})['said'] for i in range(0, len(ids), 100)))
+    done = json.load(open('data/curated/pins-settled.json'))
+    with open('data/curated/open-closed.tsv', encoding='utf-8') as f:
+        shut = [{'id': r['id'], 'closed': r['closed'] or None, 'why': r['why'] or None, 'on': r['on'] or None} for r in csv.DictReader(f, delimiter='\t')]
+    unproven = json.load(open('data/curated/pins-unproven.json'))
+    for name, step, rows in (('not proven', 'unproven', unproven), ('not settled', 'doubt', ids), ('settled after all', 'settled', done), ('closed or maybe', 'closed', shut)):
+        print(name, sum(call({step: rows[i:i + 100]})['said'] for i in range(0, len(rows), 100)))
 elif sys.argv[1] == 'look':
     after, rows = '', []
     while after is not None:

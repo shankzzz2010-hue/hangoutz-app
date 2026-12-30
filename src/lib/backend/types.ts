@@ -127,8 +127,17 @@ export type Place = PlaceSummary & {
   openData?: boolean;
   /** The open data itself is not sure it is still there. */
   unsure?: boolean;
+  /** Beyond doubt: open, and where we say it is. */
+  sure?: boolean;
   /** Nothing official could settle where exactly it is. */
   pinDoubted?: boolean;
+  /** It has closed, or may have, and how we know. */
+  closed?: {
+    sure: boolean;
+    why: 'own_list' | 'own_site' | 'building' | 'reports' | 'checked';
+  } | null;
+  /** The day its building shuts for good. */
+  closesOn?: string | null;
   /** The open data's own type labels. */
   openKinds?: readonly string[];
 };
@@ -869,7 +878,7 @@ export type MessageReportReason = 'harassment' | 'spam' | 'inappropriate' | 'oth
 
 export const MAX_MESSAGE_LENGTH = 1000;
 
-export type ReportReason = 'closed' | 'wrong_info' | 'inappropriate' | 'other';
+export type ReportReason = 'closed' | 'moved' | 'wrong_info' | 'inappropriate' | 'other';
 export type UserReportReason =
   'harassment' | 'spam' | 'unsafe' | 'impersonation' | 'underage' | 'other';
 

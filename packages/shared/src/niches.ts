@@ -86,12 +86,20 @@ export const NICHES: readonly Niche[] = [
 export const NICHE_BY_KEY: ReadonlyMap<string, Niche> = new Map(NICHES.map((n) => [n.key, n]));
 
 /** Lower case, no apostrophes or accents: what the patterns are matched against. SQL does the same. */
-export const nicheText = (name: string) =>
-  name
+const SEEN = new Map<string, string>();
+/** Asked many times for the same names in one search, so it is worked out once for each. */
+export const nicheText = (name: string): string => {
+  const had = SEEN.get(name);
+  if (had !== undefined) return had;
+  const text = name
     .toLowerCase()
     .replace(/['’‘`]/g, '')
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '');
+  if (SEEN.size >= 60_000) SEEN.clear();
+  SEEN.set(name, text);
+  return text;
+};
 
 const COMPILED = NICHES.map((n) => ({
   n,

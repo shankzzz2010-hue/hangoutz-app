@@ -16,7 +16,7 @@ git archive HEAD -- app src admin packages functions public assets data scripts 
   pnpm-workspace.yaml tsconfig.json .prettierrc.json .prettierignore .npmrc .gitignore .env.example \
   | tar -x -C "$out"
 # Only the lists the app is built from. The raw ones, some gathered from other sites, stay private.
-find "$out/data/curated" -type f ! -name facilities.tsv ! -name open-addresses.tsv ! -name open-moves.tsv ! -name pins-ask.json ! -name pins-doubted.json ! -name interests.tsv ! -name place-lines.tsv \
+find "$out/data/curated" -type f ! -name facilities.tsv ! -name open-addresses.tsv ! -name open-moves.tsv ! -name pins-ask.json ! -name pins-doubted.json ! -name pins-settled.json ! -name pins-unproven.json ! -name open-closed.tsv ! -name interests.tsv ! -name place-lines.tsv \
   ! -name place-kinds.tsv ! -name interest-images.tsv ! -name onemap-malls.json -delete
 cat > "$out/README.md" <<'R'
 # Hangoutz

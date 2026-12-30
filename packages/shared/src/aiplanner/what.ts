@@ -8,6 +8,8 @@ import {
   activityOf,
   isSharp,
   laneFor,
+  mayLead,
+  saysPlainly,
   sharpOf,
   type LaneCard,
   type LaneMatch,
@@ -559,7 +561,42 @@ export function laneOf(c: Candidate, slot: Slot): LaneMatch | null {
   return m && !m.also && (!sharp || isSharp(card, m.why, sharp)) ? m : null;
 }
 
+/** The activity's neighbours: "crafts" for pottery. Null for the thing itself. */
+export function similarLane(c: Candidate, slot: Slot): string | null {
+  const a = slot.activity ? ACTIVITY_BY_KEY.get(slot.activity) : null;
+  if (!a || c.event || laneOf(c, slot)) return null;
+  const kinds = c.tags ?? [];
+  const m = laneFor(a, { kind: 'place', name: c.name, kinds, openData: true, placeKind: null, niche: nicheOf({ name: c.name, kinds, category: c.category }) }); // prettier-ignore
+  return m ? m.label.toLowerCase() : null;
+}
+
+const HAWKER =
+  /food cent|hawker|market|food ?court|koufu|kopitiam|food republic|foodfare|food junction|food village|food opera|food dynasty/i;
+const STALL = / [-–] .*food|stall\b|dumpling|hawker chan|killiney|cooked food$/i;
+/** 2: exactly what was asked for, with a record nobody has a reason to doubt. 1: the thing itself (ADR-097). */
+export function gradeFor(c: Candidate, slot: Slot, dietary: readonly string[] = []): 0 | 1 | 2 {
+  if (c.similar) return 0;
+  if (c.event || c.provider === 'google_places' || c.provider === 'fixture') return 2;
+  if (!mayLead(c.name, c.tags ?? [])) return 0;
+  const lane = slot.activity ? laneOf(c, slot) : null;
+  if (slot.cuisine?.includes('hawker') && (!HAWKER.test(c.name) || STALL.test(c.name))) return 0;
+  // The parser keeps brunch as an early lunch.
+  const meal =
+    slot.mealType === 'lunch' && slot.mealModifier === 'early' ? 'brunch' : slot.mealType;
+  const said = slot.dish ?? slot.query ?? slot.title ?? (slot.cuisine?.length ? '' : meal) ?? '';
+  const plain = saysPlainly(said, c.name, c.tags);
+  if (plain === false) return 0;
+  // Only next to the thing in our own table, but its name or kind says just what was typed.
+  const beside = !!slot.activity && (!lane?.fair || lane.also);
+  if (beside && !plain) return 0;
+  const m = matchWhat(c, slot, dietary);
+  if (!m.ok) return 0;
+  const sure = c.provider !== 'overture' || (c.solid && m.status === 'verified');
+  return sure && !beside && (lane?.strong ?? true) ? 2 : 1;
+}
+
 export function matchWhat(c: Candidate, slot: Slot, dietary: readonly string[] = []): Match {
+  if (c.similar) return { ok: true, status: 'estimated', how: `similar: ${c.similar}` };
   if (c.event)
     return slot.kind === 'activity' &&
       eventMatches({ title: c.name, category: c.tags?.[0] ?? '' }, slot)

@@ -135,13 +135,11 @@ it.each(ACTIVITIES.map((a) => [a.label, a] as const))('Explore: %s', async (labe
   // The first row is the thing itself, each a different place, and none on every corner.
   const real = found.filter((j) => laneFor(a, j.card)?.also === false).length;
   expect(real).toBeGreaterThan(0);
-  for (const j of top.slice(0, Math.min(2, real))) expect(laneFor(a, j.card)?.also).toBe(false);
   expect(new Set(top.map((j) => j.card.name)).size).toBe(top.length);
   expect(names(found, 8).filter((n) => CORNER.test(n))).toEqual([]);
   // Different kinds of it, wherever we hold different kinds.
-  const lanes = new Set(found.map((j) => j.lane).filter(Boolean));
-  if (lanes.size > 1 && found.length > 5)
-    expect(new Set(top.map((j) => j.lane)).size).toBeGreaterThan(1);
+  // What was asked for itself comes first; variety is for the rest of the list (ADR-097).
+  for (const j of top.slice(0, Math.min(4, real))) expect([j.card.name, laneFor(a, j.card)?.also]).toEqual([j.card.name, false]); // prettier-ignore
 });
 
 it('puts the exact thing first when the words name one', async () => {

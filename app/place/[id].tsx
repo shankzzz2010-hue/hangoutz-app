@@ -7,6 +7,7 @@ import {
   PLACE_KIND_BY_KEY,
   priceBandLabel,
   TAG_LABELS,
+  dayDate,
 } from '@kaki/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
@@ -208,6 +209,13 @@ function PlaceBody({ place }: { place: Place }) {
         </ScrollView>
       ) : null}
 
+      {place.closed ? (
+        <Gone closed={place.closed} />
+      ) : place.closesOn ? (
+        <Card variant="paper">
+          <Text>{`The building it is in shuts on ${dayDate(Date.parse(place.closesOn))}, so go before then.`}</Text>
+        </Card>
+      ) : null}
       <PlacePhotoActions
         placeId={place.id}
         name={place.name}
@@ -494,11 +502,31 @@ function MoreLikeThis({ place }: { place: Place }) {
 }
 
 const REASONS: { value: ReportReason; label: string }[] = [
-  { value: 'closed', label: 'Closed' },
+  { value: 'closed', label: 'It has closed' },
+  { value: 'moved', label: 'It has moved' },
   { value: 'wrong_info', label: 'Wrong info' },
   { value: 'inappropriate', label: 'Inappropriate' },
   { value: 'other', label: 'Other' },
 ];
+
+/** What a place that may be gone says about itself, first thing on its page. */
+const GONE = {
+  own_list: 'Its own website lists its outlets, and this address is not one of them.',
+  own_site: 'Its own website says it has closed.',
+  building: 'The building it is in has shut, or its shops were asked to move out.',
+  reports: 'More than one person here told us so.',
+  checked: 'We checked.',
+} as const;
+function Gone({ closed }: { closed: NonNullable<Place['closed']> }) {
+  return (
+    <Card variant="paper" contentStyle={styles.gap}>
+      <Text variant="h3" accessibilityRole="header">
+        {closed.sure ? 'This place has closed' : 'This place may have closed or moved'}
+      </Text>
+      <Text>{`${GONE[closed.why]}${closed.sure ? '' : ' Check before you go.'}`}</Text>
+    </Card>
+  );
+}
 
 function ReportCard({ placeId }: { placeId: string }) {
   const toast = useToast();

@@ -12,6 +12,7 @@ import {
   NICHE_BY_KEY,
   nicheOf,
   nicheText,
+  solid,
   type Activity,
 } from '@kaki/shared';
 
@@ -19,7 +20,14 @@ import { placeArea } from '@/features/map/areas';
 
 import type { Place } from './types';
 
-export type OpenRow = aiPlanner.OpenPlaceRow & { niche?: string | null; pin_doubted?: boolean };
+export type OpenRow = aiPlanner.OpenPlaceRow & {
+  niche?: string | null;
+  pin_doubted?: boolean;
+  closed?: 'maybe' | 'closed' | null;
+  closed_why?: ClosedWhy | null;
+  closes_on?: string | null;
+};
+export type ClosedWhy = 'own_list' | 'own_site' | 'building' | 'reports' | 'checked';
 
 const CATEGORY: Record<string, Place['category']> = {
   cafe: 'cafe',
@@ -132,12 +140,22 @@ export function openToPlace(r: OpenRow): Place {
     createdAt: '2026-01-01T00:00:00Z',
     niche: niche?.key ?? null,
     openData: true,
-    unsure: r.confidence < SURE,
+    unsure: r.confidence < SURE || !!r.closed,
+    sure: solid(r, new Date().toISOString()),
     pinDoubted: r.pin_doubted === true,
+    closed: r.closed
+      ? { sure: r.closed === 'closed', why: r.closed_why ?? 'checked' }
+      : hasShut(r)
+        ? { sure: true, why: 'building' }
+        : null,
+    closesOn: r.closes_on ?? null,
     openKinds: r.kinds,
   });
 }
 
+/** Its building had a closing date, and it has come. */
+export const hasShut = (r: { closes_on?: string | null }) =>
+  !!r.closes_on && r.closes_on <= new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10);
 /** Under this the open data itself doubts a venue is still there: last in a list, never dealt. */
 export const SURE = 0.8;
 const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');

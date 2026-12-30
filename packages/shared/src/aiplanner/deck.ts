@@ -5,6 +5,7 @@
  * ones they said no to.
  */
 import { meets, needScore, underRoof, type NeedKey } from '../facilities.ts';
+import { headFirst } from '../trust.ts';
 import { MRT_STATIONS } from '../mrtStations.ts';
 import { nearestStation } from '../geo.ts';
 import { distanceKm } from './time.ts';
@@ -158,14 +159,20 @@ export function orderDeck(cards: readonly Candidate[], ctx: DeckContext): Candid
   );
   const spread = mix(out, score);
   out.splice(0, out.length, ...spread);
-  // The nearest one to everybody is always among the first few.
+  // The first fifth beyond doubt, and what is only similar at the very end (ADR-097).
+  const real = headFirst(
+    out.filter((c) => !c.similar),
+    (c) => c.trust ?? 0,
+  );
+  // Of those, the nearest one to everybody is always among the first few.
   const { from } = ctx;
-  if (!ctx.placeAsked && !ctx.after && from?.length && !ctx.no?.length && out.length > 3) {
-    const near = out.reduce((x, y) => (farFor(y, from) < farFor(x, from) ? y : x));
-    const i = out.indexOf(near);
-    if (i > 2) out.splice(2, 0, ...out.splice(i, 1));
+  if (!ctx.placeAsked && !ctx.after && from?.length && !ctx.no?.length && real.length > 3) {
+    const top = real.filter((c) => c.trust === 2);
+    const near = (top.length ? top : real).reduce((x, y) => (farFor(y, from) < farFor(x, from) ? y : x)); // prettier-ignore
+    const i = real.indexOf(near);
+    if (i > 2) real.splice(2, 0, ...real.splice(i, 1));
   }
-  return out;
+  return [...real, ...out.filter((c) => c.similar)];
 }
 
 export type Why = { key: string; text: string };

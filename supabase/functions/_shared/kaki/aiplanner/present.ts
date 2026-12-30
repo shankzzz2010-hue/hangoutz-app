@@ -102,6 +102,7 @@ const MEAL: Record<string, string> = {
 
 /** The short tag next to a stop's name: "Korean lunch", "Movie", "Bowling". */
 export function typeLabel(c: Candidate, slot?: Slot | null): string {
+  if (c.similar) return cap(`similar: ${c.similar}`);
   if (slot?.kind === 'movie') return 'Movie';
   // "Bubble tea", not "Dessert": what they asked for, when it is one thing.
   if (slot?.kind === 'meal' && slot.dish && /^(dessert|snack)$/.test(slot.mealType ?? ''))

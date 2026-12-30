@@ -18,6 +18,7 @@ type Report = {
 
 const REASON: Record<string, string> = {
   closed: 'Closed',
+  moved: 'Moved',
   wrong_info: 'Wrong info',
   inappropriate: 'Inappropriate',
   other: 'Other',

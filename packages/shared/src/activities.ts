@@ -12,6 +12,8 @@ import { nicheText, NOT_FOR_VISITORS } from './niches.ts';
 import type { CategoryKey } from './opportunities.ts';
 
 export type ActivityLane = {
+  /** Its name pattern is proof enough: "cat cafe", "Siloso Beach". */
+  plain?: true;
   /** What this lane is, in two or three words. */
   label: string;
   /** Niches (niches.ts) that belong here. */
@@ -124,6 +126,8 @@ const ODD_PLACES = [
 const LIBRARY: ActivityLane = {
   label: 'Libraries',
   pk: 'library',
+  k: 'library',
+  not: 'court|dormitor|school|medical|law|cafe|coffee|tea|social|studio|institute|college|university|pte',
   picks: [
     ['Library@Orchard', 'All curved shelves, in the middle of Orchard.'],
     ['National Library Building', 'Floors of quiet, and long tables.'],
@@ -255,7 +259,11 @@ const ESCAPE: ActivityLane = {
   ],
 };
 const VR: ActivityLane = { label: 'VR', n: 'vr', pk: 'vr', name: '\\bzero latency\\b' };
-const RACE: ActivityLane = { label: 'Karting', n: 'racing' };
+const RACE: ActivityLane = {
+  label: 'Karting',
+  n: 'racing',
+  picks: [['HyperDrive', 'Electric karts on three indoor levels.']],
+};
 const TARGETS: ActivityLane = {
   label: 'Axes & archery',
   n: 'targets',
@@ -275,7 +283,11 @@ const POOL_TABLES: ActivityLane = {
   k: 'pool_billiards',
   name: '\\b(billiards?|snooker|cue ?sports?|cue guru)\\b',
 };
-const MINIGOLF: ActivityLane = { label: 'Mini golf', n: 'minigolf' };
+const MINIGOLF: ActivityLane = {
+  label: 'Mini golf',
+  n: 'minigolf',
+  picks: [['UltraGolf', 'Eighteen holes beside Palawan Beach.']],
+};
 const WATER: ActivityLane = {
   label: 'On the water',
   n: 'water',
@@ -309,7 +321,6 @@ const MUSEUM: ActivityLane = {
     ['MINT Museum of Toys', 'Floors of old toys.'],
     ['The Intan', 'A Peranakan home you visit by appointment.'],
     ['Fuk Tak Chi Museum', 'Tiny, free, and once a temple.'],
-    ['NUS Baba House', 'A blue Peranakan house, kept as it was.'],
   ],
 };
 const BIG_MUSEUM: ActivityLane = {
@@ -352,6 +363,8 @@ const WAR: ActivityLane = {
 const TEMPLE: ActivityLane = {
   label: 'Temples, mosques & churches',
   pk: 'worship',
+  k: 'buddhist_place_of_worship|hindu_place_of_worship|muslim_place_of_worship|sikh_place_of_worship|christian_place_of_worship|jewish_place_of_worship|place_of_worship|temple|mosque',
+  not: 'pte|ministr|office|school|kindergarten|childcare|student|association|society|service|cell group|bookstore|columbarium',
   picks: [
     ['Sultan Mosque', 'The golden dome over Arab Street.'],
     ['Sri Veeramakaliamman Temple', 'Every inch of the roof is carved.'],
@@ -394,7 +407,6 @@ const ODD_CAFE: ActivityLane = {
   picks: [
     ['BookBar at Tiong Bahru', 'Coffee between bookshelves.'],
     ['King and the Pawn', 'A board game cafe where someone teaches you the rules.'],
-    ['Open Farm Community', 'Eat next to the garden it came from.'],
     ['Foreword Coffee, Enabling Village', 'Good coffee, made by a team with disabilities.'],
   ],
 };
@@ -429,6 +441,12 @@ const STEAM: ActivityLane = {
 };
 const PARKRUN: ActivityLane = { label: 'Free group runs', ev: 'parkrun|marathon|\\brun\\b' };
 const GYM_LANES: readonly ActivityLane[] = [
+  // Asked for a gym, an ordinary gym is the first answer.
+  {
+    label: 'Gyms',
+    k: 'gym',
+    not: 'climb|boulder|yoga|pilates|danc|gymnastic|kids|junior|swim|physio|academy|school|muay|boxing|mma|jitsu|martial',
+  },
   { label: 'CrossFit & HYROX', n: 'crossfit' },
   CLIMB,
   FIGHT,
@@ -457,7 +475,6 @@ const FARMS: ActivityLane = {
   picks: [
     ['Bollywood Farms', 'A farm in Kranji where you can eat what grows.'],
     ['Jurong Frog Farm', 'A real working frog farm in Kranji.'],
-    ['Open Farm Community', 'Eat next to the garden it came from.'],
     ['Native Plant Centre', 'Plants that belong here.'],
   ],
   name: '\\b(kampung admiralty farm|goat farm|farm ?stay|quail)\\b',
@@ -472,7 +489,6 @@ const SCIENCE: ActivityLane = {
   picks: [
     ['Singapore Science Centre', 'Press every button.'],
     ['MakeIT at Punggol Regional Library', '3D printers and tools you can learn to use.'],
-    ['Snow City', 'Real snow, next to the Science Centre.'],
     ['NEWater Visitor Centre', 'Find out how used water becomes drinking water.'],
   ],
   ev: 'science festival|stargazing|observatory|make-?fest|earthfest',
@@ -536,7 +552,7 @@ const RUN_PARKS: ActivityLane = {
   pk: 'park|coast|reserve',
   k: 'park|national_park|hiking_trail',
   name: '\\b(park connector|waterway|reservoir park)\\b',
-  not: 'car ?park|playground|theme|water ?park|skate|dog run|fitness corner|allotment|business park|industrial',
+  not: 'royal|restaurant|car ?park|playground|theme|water ?park|skate|dog run|fitness corner|allotment|business park|industrial',
 };
 const RUN_GYMS: ActivityLane = {
   label: 'Gyms with treadmills',
@@ -562,8 +578,8 @@ export const ACTIVITIES: readonly Activity[] = [
   { key: 'trampolines', label: 'Trampolines & parkour', topic: 'sports_fitness', words: 'trampolines?|trampoline parks?|parkour|aerial( silks)?|pole dancing|ninja warrior|bouncy castles?|inflatables?', i: ['trampoline_parks', 'parkour'], also: [1], lanes: [{ label: 'Trampolines & aerial', n: 'bounce', name: '\\b(superpark|sky nets|bounc(e|ing|y))\\b' }, CLIMB] },
   { key: 'targets', label: 'Axe throwing & archery', topic: 'sports_fitness', words: 'axe ?throwing|axes|archery|shooting( range)?|paintball|airsoft', i: ['archery', 'axe_throwing'], also: [1], lanes: [TARGETS, LASER] },
   { key: 'racing', label: 'Karting & sim racing', topic: 'sports_fitness', words: 'go ?-?karts?|go ?-?karting|karting|sim racing|racing|f1|motorsport', i: ['go_karting', 'sim_racing', 'motorsport'], also: [1, 2], lanes: [{ ...RACE, ev: 'grand prix' }, { label: 'Downhill rides', name: '\\b(luge|slingshot)\\b' }, VR] },
-  { key: 'skating', label: 'Skating', topic: 'sports_fitness', words: 'skat(e|es|ing)|ice ?skating|roller ?(skating|blading)|inline skating|skate ?boarding|long ?boarding|ice hockey', i: ['roller_skating', 'ice_skating', 'skateboarding'], also: [1, 2], lanes: [{ label: 'Rinks & parks', k: 'skate_park|ice_skating_rink|skating_rink|roller_skating_rink', name: '\\b(ice world|skate ?park|rink|hirollers)\\b', picks: [['Somerset Skate Park', 'Free, central and busy after school.']] }, SKATE, { label: 'Snow', picks: [['Snow City', 'Real snow, next to the Science Centre.']] }] },
-  { key: 'snow', label: 'Snow & ice', topic: 'sports_fitness', words: 'snow|ski|skiing|snowboarding|ice', i: [], also: [1], lanes: [{ label: 'Snow & ice', picks: [['Snow City', 'Real snow, next to the Science Centre.']], name: '\\b(ice world|ski|snow)\\b', not: 'ice cream|dessert|snow ice|restaurant|bingsu|cafe|beer|frosty|crab|fugu' }, { label: 'Ice baths', n: 'bathhouse' }] },
+  { key: 'skating', label: 'Skating', topic: 'sports_fitness', words: 'skat(e|es|ing)|ice ?skating|roller ?(skating|blading)|inline skating|skate ?boarding|long ?boarding|ice hockey', i: ['roller_skating', 'ice_skating', 'skateboarding'], also: [1], lanes: [{ label: 'Rinks & parks', k: 'skate_park|ice_skating_rink|skating_rink|roller_skating_rink', name: '\\b(ice world|skate ?park|rink|hirollers)\\b', picks: [['Somerset Skate Park', 'Free, central and busy after school.']] }, SKATE] },
+  { key: 'snow', label: 'Snow & ice', topic: 'sports_fitness', words: 'snow|ski|skiing|snowboarding|ice', i: [], also: [1], lanes: [{ label: 'Snow & ice', picks: [['TRIFECTA Riders\' Lounge', 'Snow sports in the middle of town.']], name: '\\b(ice world|ski|snow)\\b', not: 'ice cream|dessert|snow ice|restaurant|bingsu|cafe|beer|frosty|crab|fugu' }, { label: 'Ice baths', n: 'bathhouse' }] },
   { key: 'badminton', label: 'Badminton', topic: 'sports_fitness', words: 'badminton', i: ['badminton'], lanes: [{ label: 'Badminton halls', k: 'badminton_court', name: '\\bbadminton\\b', not: 'fernvale' }, { label: 'Sports halls', picks: [['OCBC Arena', 'Indoor courts at the Sports Hub.'], ['Hougang Sports Centre', 'Indoor courts and a stadium.'], ['Bukit Canberra', 'Courts, a pool and a hawker centre in one place.']] }] },
   { key: 'pickleball', label: 'Pickleball', topic: 'sports_fitness', words: 'pickle ?ball|padel', i: ['pickleball'], also: [1], lanes: [{ label: 'Pickleball & padel', name: '\\b(pickle ?ball|padel)\\b', ev: 'pickleball' }, { label: 'Tennis centres', k: 'tennis_court', name: '\\btennis (centre|hub|arena)\\b' }] },
   { key: 'tennis', label: 'Tennis & squash', topic: 'sports_fitness', words: 'tennis|squash', i: ['tennis', 'squash'], lanes: [{ label: 'Tennis courts', k: 'tennis_court|squash_court', name: '\\btennis\\b', not: 'table tennis' }] },
@@ -584,7 +600,7 @@ export const ACTIVITIES: readonly Activity[] = [
   { key: 'diving', label: 'Diving & snorkelling', topic: 'sports_fitness', words: 'dive|diving|scuba( diving)?|snorkel(l?ing)?|free ?diving', i: ['snorkelling', 'scuba'], also: [2], lanes: [{ label: 'Dive centres', k: 'scuba_diving_center|scuba_diving_instruction|diving_center|diving_instruction', name: '\\b(scuba|div(e|ers|ing)|freediv\\w*)\\b', not: 'dive bar|restaurant' }, { label: 'Try it in a pool', picks: [['Adventure Cove Waterpark', 'Snorkel over a made reef, with real fish.']] }, WATER] },
   { key: 'fishing', label: 'Fishing & prawning', topic: 'outdoors', words: 'fish|fishing|prawning|prawn', i: ['fishing'], lanes: [{ label: 'Prawning & fishing ponds', k: 'fishing|fishing_club|fishing_charter', name: '\\b(prawning|fishing (pond|village|spot|jetty)|longkang)\\b', not: 'fishing gear' }, { label: 'Jetties & ponds', picks: [['Pasir Ris Town Park', 'A fishing pond in the middle of the park.'], ['Bedok Reservoir Park', 'Fishing decks around the water.'], ['Lower Seletar Reservoir Park', 'A long fishing jetty.'], ['Woodlands Waterfront Park', 'A long jetty facing Johor.']] }] },
   { key: 'thrills', label: 'Thrills', topic: 'games_hobbies', words: 'thrills?|adrenaline|adventures?|sky ?diving|indoor sky ?diving|bungee( jump(ing)?)?|zip ?lines?|zip ?lining|luge', i: ['indoor_skydiving'], lanes: [{ label: 'Heights & speed', name: '\\b(ifly|bungy|bungee|megazip|mega ?zip|luge|slingshot|skyhelix|sky nets|jomando|forest adventure)\\b', picks: [['Mega Adventure', 'Ropes, a zip line and a free fall on Sentosa.'], ['Universal Studios Singapore', 'Battlestar Galactica is the one to queue for.']] }, RACE, { label: 'Trampolines', n: 'bounce', not: 'pole|dance' }, VR, TARGETS] },
-  { key: 'theme_parks', label: 'Theme parks', topic: 'games_hobbies', words: 'theme ?parks?|amusement parks?|rides|uss|roller ?coasters?', i: ['theme_parks'], also: [1, 2], lanes: [{ label: 'Theme parks', picks: [['Universal Studios Singapore', 'Battlestar Galactica is the one to queue for.'], ['Adventure Cove Waterpark', 'Slides, and snorkelling with fish.'], ['Mega Adventure', 'Ropes, a zip line and a free fall on Sentosa.'], ['Rainforest Wild Adventure', 'A zoo you climb and scramble through.']], name: '\\b(luge|megazip|skyhelix|slingshot|wild wild wet)\\b', ev: 'horror nights|spooktacular' }, SLIDES, { label: 'Snow', picks: [['Snow City', 'Real snow, next to the Science Centre.']] }] },
+  { key: 'theme_parks', label: 'Theme parks', topic: 'games_hobbies', words: 'theme ?parks?|amusement parks?|rides|uss|roller ?coasters?', i: ['theme_parks'], also: [1], lanes: [{ label: 'Theme parks', picks: [['Universal Studios Singapore', 'Battlestar Galactica is the one to queue for.'], ['Adventure Cove Waterpark', 'Slides, and snorkelling with fish.'], ['Mega Adventure', 'Ropes, a zip line and a free fall on Sentosa.'], ['Rainforest Wild Adventure', 'A zoo you climb and scramble through.']], name: '\\b(luge|megazip|skyhelix|slingshot|wild wild wet)\\b', ev: 'horror nights|spooktacular' }, SLIDES] },
   { key: 'watch_sport', label: 'Watching live sport', topic: 'sports_fitness', words: 'watch(ing)? (live )?(sports?|football|soccer|a match|the match|f1)|live sports?|matches', i: ['watching_sport'], lanes: [{ label: 'Coming up', ev: 'grand prix|pickleball open|marathon|sports day' }, { label: 'Stadiums', pk: 'stadium', name: '\\bstadium\\b', not: 'skate' }] },
   { key: 'wellness', label: 'Spas & ice baths', topic: 'sports_fitness', words: 'spas?|massages?|saunas?|ice baths?|cold plunge|onsen|jjimjilbang|wellness|relax(ing)?|recovery', i: ['saunas', 'spas'], also: [3], lanes: [{ label: 'Onsen & ice baths', n: 'bathhouse' }, { label: 'Spas', k: 'spa|day_spa', name: '\\b(spa|massage)\\b', not: 'spaghetti|space|beauty school' }, { label: 'Hot springs', picks: [['Sembawang Hot Spring Park', 'Soak your feet for free, or cook an egg.']] }, { label: 'Hot yoga', name: '\\b(hot (yoga|wellness)|lava hot)\\b' }] },
 
@@ -592,11 +608,12 @@ export const ACTIVITIES: readonly Activity[] = [
   { key: 'hiking', label: 'Hiking', topic: 'outdoors', words: 'hik(e|es|ing)|trek(king)?|trails?|nature walks?|forest( walks?)?', i: ['hiking', 'guided_nature_walks'], lanes: [NATURE, GUIDED, { label: 'Ridges & coast', picks: [['Henderson Waves', 'A wooden wave 36 metres above the road.'], ...HILLS, ['Coney Island Park', 'Wild, sandy and hardly built on.'], ['Pulau Ubin', 'A bumboat to what Singapore used to look like.']] }, { label: 'Stories on foot', picks: [['Bukit Timah Railway Station', 'The old station on the Rail Corridor.'], ['Bukit Brown Cemetery', 'Overgrown tombs and a lot of history.'], ['Bukit Timah Kampong Life Trail', 'Where the villages used to be.']] }] },
   { key: 'walks', label: 'Walks', topic: 'outdoors', words: 'walks?|walking|a walk|stroll(ing)?|evening walk|night walk|park connectors?|boardwalks?|reservoirs?', i: ['park_connectors', 'reservoir_walks', 'mangroves'], lanes: [{ label: 'By the water', picks: WATERSIDE }, { label: 'Mangroves & marsh', picks: [['Sungei Buloh Wetland Reserve', 'Crocodiles, mudskippers and migratory birds.'], ['Chek Jawa', 'Six habitats on one boardwalk, on Pulau Ubin.'], ['Kranji Marshes', 'Freshwater marsh, best early.'], ['Hampstead Wetlands Park', 'A small pond hidden near Seletar Aerospace.']] }, TRAILS, { label: 'City walks', picks: [['Fort Canning Park', 'Green steps above the city, and that tree tunnel.'], ['Civic District', 'Old Singapore, all in one loop.'], ['Joo Chiat/Katong', 'Painted shophouses and good food.'], ['Singapore Botanic Gardens Learning Forest', 'Walk through the treetops for free.']] }] },
   { key: 'cycling', label: 'Cycling', topic: 'outdoors', words: 'cycl(e|es|ing)|bikes?|biking|bike rides?|night cycling|mountain biking|bmx|bicycle|bike rental|road (cycling|bikes?)|brompton|fixie', i: ['cycling', 'night_cycling', 'bmx'], also: [2, 3], lanes: [{ label: 'Good rides', ev: 'brompton', picks: [['East Coast Park', 'Flat, by the sea, and bikes for rent.'], ['Pulau Ubin', 'Rent a bike by the jetty and get lost.'], ['Coney Island Park', 'Sandy, shady and wild.'], ['Punggol Waterway Park', 'Joins up with Coney Island.'], ['Changi Beach Park', 'Quiet road, planes overhead.'], ['Jurong Lake Gardens', 'Loop the lake.'], ['Marina Barrage', 'Join the loop around the bay from here.']] }, { label: 'Mountain biking', k: 'mountain_bike_trail', picks: [['Chestnut Nature Park', 'Separate trails for hikers and mountain bikes.']] }, { label: 'Bike rental', k: 'bike_rental', name: '\\b(go ?cycling|bicycle hut|bike (rental|stop))\\b' }, { label: 'Bike cafes', name: '\\b(wheelers|willow. bike)\\b' }] },
-  { key: 'beach', label: 'Beach', topic: 'outdoors', words: 'beach(es)?|a beach|beach day|the beach|sea|seaside|swim in the sea', i: ['beach'], also: [2], lanes: [{ label: 'Quiet sand', picks: COAST, pk: 'coast' }, { label: 'Sentosa', name: '\\b(palawan|siloso|tanjong) beach\\b', not: 'suspension|station|club|bar|villa' }, WATER] },
+  { key: 'beach', label: 'Beach', topic: 'outdoors', words: 'beach(es)?|a beach|beach day|the beach|sea|seaside|swim in the sea', i: ['beach'], also: [2], lanes: [{ label: 'Quiet sand', picks: COAST, pk: 'coast' }, { label: 'Sentosa', plain: true, k: 'beach', name: '\\b(palawan|siloso|tanjong) beach\\b', not: 'suspension|station|club|bar|villa|restaurant|surau|road|hotel|resort|by the beach' }, WATER] },
   { key: 'islands', label: 'Island day trips', topic: 'outdoors', words: 'islands?|island hopping|day trips?|ferry|pulau', i: ['island_trips'], lanes: [{ label: 'Islands', picks: [['Pulau Ubin', 'A bumboat to what Singapore used to look like.'], ['Kusu Island', 'A ferry ride away, with lagoons and a temple.'], ['Chek Jawa', 'Six habitats on one boardwalk, on Pulau Ubin.'], ['Coney Island Park', 'An island you can walk onto.'], ['Fort Siloso', 'Guns, tunnels and a walk in the treetops.']], name: '\\blazarus\\b' }, { label: 'Paddles', ev: 'ubin' }] },
   { key: 'sunset', label: 'Sunset & skyline', topic: 'outdoors', words: 'sunsets?|sunrises?|views?|sky ?line|nice views?|rooftops?|city lights|look ?outs?', i: ['sunrise_sunset', 'skyline_views'], lanes: [{ label: 'Views', picks: VIEWS }, { label: 'By the sea', picks: [['Changi Point Promenade', 'A boardwalk over the sea, quiet at sunset.'], ['Bukit Chermin Boardwalk', 'Over the sea, below old black-and-white houses.'], ['Labrador Nature Reserve', 'Short, by the sea, good at sunset.'], ['Changi Beach Park', 'The side for sunrise.'], ['Woodlands Waterfront Park', 'A long jetty facing Johor.']] }, { label: 'On the water', ev: 'cityscape|\\bi light' }] },
   { key: 'stargazing', label: 'Stargazing', topic: 'outdoors', words: 'stars?|star ?gazing|astronomy|telescopes?|planetarium', i: ['stargazing'], lanes: [{ label: 'Observatories', n: 'stars', ev: 'stargazing|observatory', picks: [['Singapore Science Centre', 'Its observatory opens to the public some evenings.']] }, { label: 'Darker spots', picks: [['Marina Barrage', 'Open sky, lights behind you.'], ['Changi Beach Park', 'Open sky over the sea.'], ['Pulau Ubin', 'About as dark as it gets here.']] }] },
-  { key: 'picnic', label: 'Picnic', topic: 'outdoors', words: 'picnics?|picnicking|bbqs?|barbecues?', i: ['picnics'], also: [1, 2], lanes: [{ label: 'Good grass', picks: [['Marina Barrage', 'The grass roof, with a skyline.'], ['Singapore Botanic Gardens', 'Shade, swans and lawns.'], ['Bishan-Ang Mo Kio Park', 'Open lawns by the river.'], ['Fort Canning Park', 'Slopes to sit on, right in town.'], ['Jurong Lake Gardens', 'Lakeside grass and a big playground.'], ['HortPark', 'Quiet lawns between gardens.'], ['West Coast Park', 'A huge field by the sea.'], ['East Coast Park', 'Sea breeze and barbecue pits.'], ['Changi Beach Park', 'Barbecue pits by the sand.']] }, { label: 'Bakeries for the basket', ...{ k: BAKERY.k!, name: BAKERY.name!, indie: true, not: BAKERY.not! } }, GARDENS] },
+  { key: 'bbq', label: 'Barbecue', topic: 'outdoors', words: 'bbqs?|barbecues?|barbeques?|bbq pits?|barbecue pits?|grilling', i: [], lanes: [{ label: 'Parks with pits to book', plain: true, name: '^(pasir ris park|sembawang park)$', picks: [['East Coast Park', '74 pits along the beach. Book one with NParks first.'], ['Pasir Ris Park', '65 pits by the sea. Book one with NParks first.'], ['Changi Beach Park', '20 pits by the sand. Book one with NParks first.'], ['West Coast Park', 'Pits near the sea. Book one with NParks first.'], ['Sembawang Park', '10 pits by the shore. Book one with NParks first.'], ['Labrador Nature Reserve', 'A few pits near the water. Book one with NParks first.']] }, { label: 'Grill it at the table', plain: true, name: '\\b(korean bbq|bbq (buffet|house|restaurant)|barbe[cq]ue (buffet|house|restaurant)|mookata|yakiniku|charcoal bbq)\\b', not: 'pte|catering|supplies|pit rental|wholesale' }] },
+  { key: 'picnic', label: 'Picnic', topic: 'outdoors', words: 'picnics?|picnicking', i: ['picnics'], also: [2, 3], lanes: [{ label: 'Good grass', picks: [['Marina Barrage', 'The grass roof, with a skyline.'], ['Singapore Botanic Gardens', 'Shade, swans and lawns.'], ['Bishan-Ang Mo Kio Park', 'Open lawns by the river.'], ['Fort Canning Park', 'Slopes to sit on, right in town.'], ['Jurong Lake Gardens', 'Lakeside grass and a big playground.'], ['HortPark', 'Quiet lawns between gardens.'], ['West Coast Park', 'A huge field by the sea.'], ['East Coast Park', 'Sea breeze and barbecue pits.'], ['Changi Beach Park', 'Barbecue pits by the sand.']] }, { label: 'Parks', pk: 'park|garden|coast', not: 'fitness corner|allotment|playground|mscp' }, { label: 'Bakeries for the basket', ...{ k: BAKERY.k!, name: BAKERY.name!, indie: true, not: BAKERY.not! } }, GARDENS] },
   { key: 'kites', label: 'Kite flying', topic: 'outdoors', words: 'kites?|kite flying|fly a kite', i: ['kite_flying'], lanes: [{ label: 'Open sky', picks: [['Marina Barrage', 'The place for it. Go before sunset.'], ['West Coast Park', 'A huge field by the sea.'], ['East Coast Park', 'Steady wind off the sea.'], ['Punggol Waterway Park', 'Open grass by the water.']], ev: 'kite' }] },
   { key: 'camping', label: 'Camping', topic: 'outdoors', words: 'camp|camping|glamping|tents?', i: [], also: [1], lanes: [{ label: 'Campsites', picks: [['East Coast Park', 'Pitch a tent by the sea with an NParks permit.'], ['West Coast Park', 'Camp by the sea with an NParks permit.'], ['Pulau Ubin', 'The rustic one.']] }, { label: 'Beaches', picks: COAST.slice(0, 2) }] },
   { key: 'wildlife', label: 'Wildlife & birds', topic: 'outdoors', words: 'wild ?life|birds?|bird ?watching|birding|otters?|animals?|zoos?|safari|insects?|butterfl(y|ies)', i: ['birdwatching', 'wildlife', 'nature_photography'], lanes: [ANIMALS, { label: 'In the wild', picks: [['Sungei Buloh Wetland Reserve', 'Crocodiles, mudskippers and migratory birds.'], ['Kranji Marshes', 'Freshwater marsh, best early.'], ['Bishan-Ang Mo Kio Park', 'Follow the river, with otters if you are lucky.'], ['Tampines Eco Green', 'Grassland, dragonflies and few people.'], ['Chek Jawa', 'Six habitats on one boardwalk, on Pulau Ubin.'], ['Singapore Botanic Gardens Learning Forest', 'Walk through the treetops for free.']] }, GUIDED, { label: 'Butterflies', name: '\\bbutterfly\\b' }] },
@@ -634,7 +651,7 @@ export const ACTIVITIES: readonly Activity[] = [
   // Culture and exploring
   { key: 'museums', label: 'Museums', topic: 'arts_culture', words: 'museums?', i: ['museums'], lanes: [MUSEUM, BIG_MUSEUM, ART_SHOW, { label: 'More museums', pk: 'museum' }] },
   { key: 'galleries', label: 'Galleries & exhibitions', topic: 'arts_culture', words: 'galler(y|ies)|art galler(y|ies)|exhibitions?|art shows?|exhibits?', i: ['galleries', 'exhibitions'], lanes: [ART_SHOW, GALLERY, { label: 'The big ones', picks: [['National Gallery Singapore', 'Two old court buildings full of Southeast Asian art.'], ['ArtScience Museum', 'Shows that change, and rooms that glow.'], ['Institute of Contemporary Arts Singapore', 'Free shows inside LASALLE.'], ['NUS Museum', 'Free, and never crowded.']] }] },
-  { key: 'heritage', label: 'Heritage walks', topic: 'arts_culture', words: 'heritage( walks?| trails?)?|history|old singapore|historical( places)?|walking tours?', i: ['heritage_walks'], lanes: [TRAILS, WAR, { label: 'Old corners', picks: [['Joo Chiat/Katong', 'Painted shophouses and good food.'], ['Katong Antique House', 'A Peranakan collector’s house. Call first.'], ['NUS Baba House', 'A blue Peranakan house, kept as it was.'], ['Civic District', 'Old Singapore, all in one loop.'], ['Japanese Cemetery Park', 'One of the calmest corners in the city.']] }] },
+  { key: 'heritage', label: 'Heritage walks', topic: 'arts_culture', words: 'heritage( walks?| trails?)?|history|old singapore|historical( places)?|walking tours?', i: ['heritage_walks'], lanes: [TRAILS, WAR, { label: 'Old corners', picks: [['Joo Chiat/Katong', 'Painted shophouses and good food.'], ['Katong Antique House', 'A Peranakan collector’s house. Call first.'], ['Civic District', 'Old Singapore, all in one loop.'], ['Japanese Cemetery Park', 'One of the calmest corners in the city.']] }] },
   { key: 'war_history', label: 'War history', topic: 'arts_culture', words: 'war( history)?|ww2|world war( 2| two)?|bunkers?|forts?', i: ['war_history'], lanes: [WAR, { label: 'War museums', name: '\\b(battlebox|air raid|naval base|civil defence)\\b' }] },
   { key: 'chinatown', label: 'Chinatown', topic: 'arts_culture', words: 'china ?town', i: ['chinatown'], lanes: [{ label: 'See', picks: [['Buddha Tooth Relic Temple and Museum', 'Go up to the roof garden.'], ['Sri Mariamman Temple', 'The oldest Hindu temple here.'], ['Chinatown Heritage Centre', 'How people lived, eight to a room.'], ['Pearl\'s Hill City Park', 'A hill in Chinatown that nobody climbs.'], ['Kreta Ayer Square', 'Sit down and watch the chess players.']] }, { label: 'Eat', picks: [['Maxwell Food Centre', 'Chinatown’s busiest, and worth the queue.'], ['Chinatown Food Street', 'Smith Street, under one long glass roof.'], ['Tea Chapter', 'Learn to brew it properly, on floor cushions.']], name: '\\bchinatown (complex|zhong|seafood)' }, { label: 'Shop & celebrate', ev: 'chinatown', name: '\\bchinatown\\b' }] },
   { key: 'little_india', label: 'Little India', topic: 'arts_culture', words: 'little india|serangoon road|tekka', i: ['little_india'], lanes: [{ label: 'See', picks: [['Little India', 'Go on a Sunday evening for the full thing.'], ['Sri Veeramakaliamman Temple', 'Every inch of the roof is carved.'], ['Indian Heritage Centre', 'Four floors behind a glowing glass wall.'], ['Sakya Muni Buddha Gaya Temple', 'A 15-metre Buddha and a thousand lights.']] }, { label: 'Eat', picks: [['Tekka Centre', 'Indian food downstairs, a wet market beside it.']], name: '\\b(banana leaf apolo|komala|little india)\\b', not: 'pawn' }, { label: 'Celebrate', ev: 'deepavali|pongal|thaipusam' }] },
@@ -645,7 +662,7 @@ export const ACTIVITIES: readonly Activity[] = [
   { key: 'architecture', label: 'Architecture', topic: 'arts_culture', words: 'architecture( walks?)?|buildings?|nice buildings?|hdb|shop ?houses?', i: ['architecture_walks'], lanes: [{ label: 'New', picks: [['The Interlace', 'Blocks stacked like toy bricks.'], ['Pinnacle@Duxton', 'A public block with a skybridge on the 50th floor.'], ['Henderson Waves', 'A wooden wave 36 metres above the road.'], ['Marina Barrage', 'Skyline, sea wind and a big green roof.'], ['Singapore City Gallery', 'The whole city as a model.'], ['Library@Orchard', 'All curved shelves, in the middle of Orchard.']] }, { label: 'Old', picks: [['Tiong Bahru SIT Flats', 'The curvy pre-war blocks.'], ['Capitol Building', 'Old cinema glamour.'], ['Joo Chiat/Katong', 'Painted shophouses and good food.'], ['Raffles Hotel', 'Walk the courtyards. The peanuts are optional.'], ['Kallang Airport', 'A round art deco terminal.'], ['CHIJMES', 'An old convent, now full of tables.']] }] },
   { key: 'worship', label: 'Temples & places of worship', topic: 'arts_culture', words: 'temples?|mosques?|church(es)?|places? of worship|faith|prayers?|monaster(y|ies)|temple visits?|religion|bible stud(y|ies)', i: ['worship', 'faith'], lanes: [TEMPLE, { label: 'Festivals', ev: 'vesak|thaipusam|nine emperor|hungry ghost|hari raya|pongal|festival of praise|qing ming' }] },
   { key: 'thrifting', label: 'Thrifting & vintage', topic: 'games_hobbies', words: 'thrift|thrifting|thrift ?(shopping|shops?|stores?)|vintage( shopping)?|second ?-?hand|pre-?loved|antiques?', i: ['thrifting', 'vintage'], also: [1, 2, 3], lanes: [VINTAGE, VINYL, { label: 'Old cameras', n: 'filmcam' }, MARKETS] },
-  { key: 'shopping', label: 'Shopping', topic: 'games_hobbies', words: 'shop|shops|shopping|fashion|clothes|street ?wear|sneakers?|outfits?|window shopping|malls?', i: ['shopping', 'fashion', 'streetwear', 'sneakers'], lanes: [VINTAGE, { label: 'Skate & street', n: 'skate', name: '\\b(limited edt|leftfoot|street superior|actually|streetwear)\\b', not: 'ice|rink|park' }, COLLECT, VINYL, BOOKSHOPS, { label: 'Boutiques', k: 'fashion_boutique', indie: true }, { label: 'Malls worth a wander', name: '^(queensway shopping cent\\w+|far east plaza|golden mile complex|peninsula (plaza|shopping cent\\w+)|bras basah complex|sim lim square|funan( mall)?|jewel changi airport|the cathay|excelsior shopping cent\\w+|lucky plaza|city gate|textile centre)$' }] },
+  { key: 'shopping', label: 'Shopping', topic: 'games_hobbies', words: 'shop|shops|shopping|fashion|clothes|street ?wear|sneakers?|outfits?|window shopping|malls?', i: ['shopping', 'fashion', 'streetwear', 'sneakers'], lanes: [VINTAGE, { label: 'Skate & street', n: 'skate', name: '\\b(limited edt|leftfoot|street superior|actually|streetwear)\\b', not: 'ice|rink|park' }, COLLECT, VINYL, BOOKSHOPS, { label: 'Boutiques', k: 'fashion_boutique', indie: true }, { label: 'Malls worth a wander', name: '^(queensway shopping cent\\w+|far east plaza|golden mile complex|peninsula (plaza|shopping cent\\w+)|bras basah complex|sim lim square|funan( mall)?|jewel changi airport|the cathay|excelsior shopping cent\\w+|lucky plaza|city gate|textile centre)$' }, { label: 'Sneakers & shoes', k: 'shoe_store', name: '\\bsneakers?\\b' }] },
   { key: 'beauty', label: 'Beauty', topic: 'games_hobbies', words: 'nails?|nail art|manicures?|make ?-?up|skin ?care|beauty|facials?|hair ?cuts?|hair ?(salon|dresser)s?|perfumes?', i: ['nail_art', 'makeup', 'skincare'], lanes: [{ label: 'Perfume', picks: [['Maison 21G Duxton', 'Mix your own perfume and take it home.']], name: '\\b(perfume|fragrances?)\\b', not: 'wok|seafood|restaurant|hotel' }, { label: 'Beauty shops', k: 'cosmetics_and_fragrance_store|beauty_supply_store' }, { label: 'Spas', k: 'spa|day_spa' }], gap: 'We don’t list nail or make-up studios yet. These are the closest.' },
   { key: 'exploring', label: 'Hidden gems & wandering', topic: 'arts_culture', words: 'explor(e|ing)|wander(ing)?|hidden gems?|hidden places|city wandering|something (different|new|weird|fun)|weird( stuff| places)?|random|bored|adventure day|abandoned places|urban exploration|urbex|haunted( places)?|ghost (hunting|tours?)|spooky', i: ['hidden_gems', 'urban_exploring'], lanes: [{ label: 'Odd places', picks: ODD_PLACES }, { label: 'Quiet corners', picks: QUIET }, TRAILS, { label: 'Small shops', n: 'vinyl|vintage|indiebooks|filmcam', not: 'school|game' }] },
   { key: 'quiet', label: 'Doing nothing somewhere nice', topic: 'outdoors', words: 'nothing|chill(ing)?( ?out)?|quiet( places?)?|people ?-?watching|lepak|slack|somewhere (quiet|nice)|alone( time)?|solo( date)?', i: ['people_watching', 'doing_nothing', 'quiet_reading'], lanes: [{ label: 'Quiet corners', picks: QUIET }, QUIET_CAFE, BOOKSHOPS, { label: 'By the water', picks: WATERSIDE }, LIBRARY] },
@@ -692,7 +709,7 @@ export const ACTIVITIES: readonly Activity[] = [
   { key: 'careers', label: 'Careers & start-ups', topic: 'education', words: 'networking|start-?ups?|careers?|career fairs?|hackathons?|entrepreneurs?(hip)?|internships?|invest(ing|ments?)?|finance|side hustles?', i: ['entrepreneurship', 'startup_networking', 'entrepreneur_meetups', 'professional_networking', 'career_fairs', 'cv_clinics', 'interview_coaching', 'entrepreneurship_workshops', 'hackathons'], lanes: [{ label: 'Tech & making', ev: 'tink|make-?fest|design week|science festival' }, MAKER_SPACE, { label: 'Places to work on it', ...{ pk: 'library', picks: LIBRARY.picks! } }], gap: 'Nothing on for this yet. Know one? Add it, and until then these are good places to work.' },
   { key: 'volunteering', label: 'Volunteering', topic: 'social_impact', words: 'volunteer(ing)?|help(ing)? out|give back|(beach|park) clean.?ups?|clean.?ups?|charity|community service|cip|blood donation|animal shelters?|mentoring|tutoring|tutoring kids|elderly( visits?| care)?|befriending|food distribution|recycling', i: ['volunteering', 'food_distribution', 'mentoring', 'tutoring', 'elderly_befriending', 'beach_cleanups', 'park_cleanups', 'animal_shelters', 'event_volunteering', 'blood_donation'], lanes: [HELP, { label: 'Places that do good', picks: [['Dignity Kitchen', 'A food court that trains people with disabilities.'], ['Foreword Coffee, Enabling Village', 'Good coffee, made by a team with disabilities.'], ['Kong Meng San Phor Kark See Monastery', 'Runs a lot of community work.']] }, { label: 'Beaches that need you', picks: [['East Coast Park', 'Bring gloves and a bag. There is always something to pick up.'], ['Changi Beach Park', 'The tide brings plenty in.']] }], gap: 'Few sign-ups listed here right now. Look under Organisations for groups that take volunteers.' },
   { key: 'meet_people', label: 'Meeting people', topic: 'community', words: 'dates?|first dates?|date ideas?|date spots?|friends|meet (new )?(people|friends)|meet ?ups?|speed ?-?friending|hobby meet ?ups?|hang ?outs?', i: ['first_dates', 'hobby_meetups', 'speed_friending'], lanes: SOCIAL },
-  { key: 'cat_cafes', label: 'Animal cafes', topic: 'food', words: '(cat|dog|animal|pet) cafes?|cats?|raccoon cafe', i: ['cat_cafes'], also: [1, 2], lanes: [{ label: 'Animal cafes', n: 'animalcafe', name: '\\b(cat cafe|neko no niwa|catopia|the cat cafe|dog cafe)\\b' }, ANIMALS, { label: 'Cat-themed shops', name: '\\bcat socrates\\b' }] },
+  { key: 'cat_cafes', label: 'Animal cafes', topic: 'food', words: '(cat|dog|animal|pet) cafes?|cats?|raccoon cafe', i: ['cat_cafes'], also: [1, 2], lanes: [{ label: 'Animal cafes', plain: true, n: 'animalcafe', name: '\\b(cat cafe|neko no niwa|catopia|the cat cafe|dog cafe)\\b' }, ANIMALS, { label: 'Cat-themed shops', name: '\\bcat socrates\\b' }] },
   { key: 'festivals', label: 'Festivals & what’s on', topic: 'community', words: 'festivals?|events?|what.?s on|celebrations?|light ?ups?|fireworks|countdown|parades?', i: [], lanes: [{ label: 'On soon', ev: 'light to night|river hongbao|chingay|huayi|fringe|pongal|chinatown light|spring blossoms|all things new|laneway' }, FESTIVALS, ART_SHOW, { label: 'Later', ev: 'festival|fest\\b|parade|week' }] },
   { key: 'kids', label: 'Family days', topic: 'community', words: 'kids?|famil(y|ies)|family (day|time)|children|toddlers?|playgrounds?', i: [], lanes: [{ label: 'Playgrounds', picks: [['Jacob Ballas Children\'s Garden', 'A garden made only for children.'], ['Coastal PlayGrove @ East Coast Park', 'A play tower and water play by the sea.'], ['COMO Adventure Grove @ Singapore Botanic Gardens', 'Climb inside a banyan.'], ['Forest Ramble @ Jurong Lake Gardens', 'Climb, swing and glide like the animals.']], name: '\\bnature playgarden\\b' }, ANIMALS, SCIENCE, { label: 'Toys & trains', picks: [['MINT Museum of Toys', 'Floors of old toys.']] }] },
 ]; // prettier-ignore
@@ -851,7 +868,7 @@ const SHARP: readonly (readonly [said: RegExp, proof?: RegExp])[] = [
   [/\bkayak/, /kayak|paddle|water sports centre|sea ?sports/], [/\bcanoe/, /canoe|kayak|paddle|water sports centre/], [/\bsail/, /sail|constant wind|yacht/], [/\bwake/], [/\bsurf/, /surf|wave house|flowrider/], [/\bdragon ?boat/],
   [/\b(sup|paddle ?board)/, /\bsup\b|paddle/], [/\bsnorkel/, /snorkel|scuba|div/], [/\b(go ?-?)?kart/, /kart/], [/\bsim racing/, /\bsim|simulat/],
   [/\bluge/], [/\bzip ?lin/, /zip/], [/\bbung/, /bung/], [/\bsky ?div/, /ifly|sky ?div/], [/\bdriving range/, /range|golfx|citygolf|driving/],
-  [/\bsauna/], [/\bonsen/], [/\b(ice baths?|cold plunge)/, /ice bath|cryo|plunge/], [/\bmassage/, /massage|\bspa\b|day_spa|tcm/],
+  [/\bsauna/], [/\bonsen/], [/\b(ice baths?|cold plunge)/, /ice bath|cryo|plunge/], [/\bmassage/, /massage|\bspa\b|day_spa|tcm|reflexolog/],
   [/\bcat cafe/, /\bcat|neko/], [/\bdog cafe/, /dog/], [/\braccoon/], [/\bbutterfl/], [/\borchid/], [/\bzoo/, /\bzoo|safari|wild/],
   [/\bmatcha/], [/\bgelato/], [/\bbingsu/, /bingsu|korean dessert/], [/\bchendol/, /c?hendol|cendol/], [/\bwaffle/], [/\bcroissant/], [/\bsourdough/], [/\bbagel/], [/\bchocolate/], [/\bice cream/, /ice.?cream|gelato/],
   [/\bleather/], [/\bcandle/], [/\bperfume/, /perfume|fragranc/], [/\btuft|rug mak/, /tuft|rug/], [/\bcrochet|knit/, /crochet|knit|yarn/], [/\bcalligraphy/],
@@ -859,8 +876,87 @@ const SHARP: readonly (readonly [said: RegExp, proof?: RegExp])[] = [
   [/\blego/, /lego|bricks/], [/\bgun(pla|dam)/, /gun(pla|dam)|hobby/], [/\bwarhammer/, /warhammer|games workshop|hammerhouse/],
   [/\bjazz/], [/\b(comedy|stand.?up)/, /comedy|merry lion/], [/\bimprov/], [/\bopera/], [/\bballet/], [/\borchestra/],
   [/\bphoto ?booth/], [/\bguitar/, /guitar|luthier|music/], [/\bdrum/, /drum|music/], [/\bpiano/, /piano|music/],
+  [/\blibrar/, /librar/], [/\bbeach/, /beach|raintree cove|coney island|east coast park|kusu|lazarus/],
+  [/\bbook ?(shop|store)/, /book ?(shop|store|seller)|\bbooks\b|kinokuniya/],
+  [/\bsneaker/, /sneaker|foot ?locker|limited edt|leftfoot|jd sports|\bkicks\b|onitsuka|new balance|\bvans\b|converse|adidas|\bnike|\bpuma\b|asics|skechers|\bhoka|reebok|\bfila\b|salomon|royal sporting|world of sports/],
+  [/\bcomics?\b/, /comic/], [/\b(anime|manga)\b/, /anime|manga|otaku|aniplus|gundam|gunpla|comic|collectib|figur|cosplay|agora|hobby point|toy station/],
+  [/\bart ?jam/, /art ?jam|jamming|\bpaint|splat|coze/],
+  [/\b(thrift|pre-?loved|second.?hand)/, /thrift|vintage|second[ _]hand[ _]clothing|pre-?loved|reloved|new2u|ssvp|salvation army|\bflea|cash converters/],
+  [/\bvintage/, /thrift|vintage|second[ _-]?hand|pre-?loved|reloved|retro|antique|\bflea/],
+  [/\btheat(re|er)s?\b/, /theat(re|er)|esplanade|playhouse|drama/],
   [/\bmosque/], [/\btemple/], [/\bchurch/, /church|cathedral/], [/\bbmx|mountain bik/, /mountain bik|bmx/], [/\bwar ?hammer/, /warhammer/],
 ]; // prettier-ignore
+/**
+ * May be shown, never in the first fifth (ADR-097): only for members, a school rather than somewhere
+ * to drop in, or a name so bare that nobody could find it.
+ */
+const NEVER_FIRST =
+  /\b(country club|sicc|keppel club|recreation club|american club|british club|hollandse club|town club|tanglin club|swimming club|temasek club|cricket club|polo club|src|scc|members? only|academy of fine arts|school of the arts|secondary|polytechnic|junior college|private|mscp|trishaw|manufacturer|ted baker|signapore|silosa|seloso|east cost|indonesia|malaysia|johor|batam|bintan)\b|^(the )?(skating rink|(tennis|basketball|badminton|futsal|squash)( courts?)?|stage|centre|center|playground|swimming pool|gym|pool|billiards? room|library|cafe|coffee ?shop|restaurant|park|museum|food court|food stalls?|bakery|food|temple|church|mosque|beach|building|shop|store)( singapore)?$/;
+/** What a word brings in that is not what people mean by it. Read against the name and its kinds. */
+const NOT_REALLY: Readonly<Record<string, RegExp>> = {
+  video_games: /game store|\bvideo store/,
+  gym: /children|leisure club|centre$|climb|boulder|yoga|pilates|reformer|danc|barre|muay|\bmma\b|jitsu|boxing|martial|aerial|\bpole\b|trampolin|bounc|gymnast|physio|therapy|movement|personal train|coach|\bcycl|\bspin/,
+  running:
+    /\bgym|fitness|performance|studio|club\b|superpark|pororo|playground|monument|obelisk|merlion|green$|shop|mall|arts cent|cemetery|orchid/,
+  beach: /south beach|long beach|pantai|castle|pavilion|exploration|eastcoa?st beach|by the beach/,
+  theatre: /institute|school|college/,
+  football: /hockey|beijing|rugby|baseball|softball|store|museum/,
+  kayaking: /wake/,
+  watersports: /restaurant/,
+  crafts: /cooking|culinary|kitchen/,
+  wellness: /hair|nail|brow|lash|shugar|wax|beauty|skin|facial/,
+  galleries: /framing|frames/,
+  art: /framing|frames/,
+};
+/** Somewhere from the open data has to say it itself: any small green square is a "park". */
+const MUST_SAY: Readonly<Record<string, RegExp>> = {
+  beach:
+    /\b(siloso|palawan|tanjong|changi|sembawang|pasir ris|punggol|sarimbun|kranji|lazarus|seletar) beach\b|raintree|coney|east coast park|kusu|lazarus|ubin|st john|sisters/,
+  running:
+    /reservoir|connector|waterway|stadium|track|corridor|trail|nature park|coast|riverside|lake|hill park|wetland|east coast|canning|linear|barrage|sports? cent|punggol|bishan|jurong lake|botanic|coney|faber|labrador|bidadari/,
+};
+export const mayLead = (name: string, kinds: readonly string[] = []): boolean =>
+  /[a-z]/i.test(name) &&
+  !NEVER_FIRST.test(nicheText(name)) &&
+  !(kinds.includes('internet_cafe') && !kinds.some((k) => /arcade|gaming/.test(k)));
+
+/**
+ * Food and drink by one plain word: what the place's kinds or name must say, and what it must not,
+ * to be among the first (ADR-097). "Brunch" is not every bakery; bubble tea is not bak kut teh.
+ */
+const PLAINLY: readonly (readonly [said: RegExp, must: RegExp, not?: RegExp])[] = [
+  [/\blibrar/, /librar/, /coffee|tea|caf[eé]|restaurant|bar\b|cooking|toy/],
+  [
+    /^(cafes?|coffee ?shops?)$/,
+    /^[^|]*(caf[eé]|coffee|roaster|espresso)|\|.*\bcafe\b/,
+    /restaurant|gaming|play nation|cold drinks|bakery$|ice cream|书法/,
+  ],
+  [
+    /^coffee$/,
+    /^[^|]*(coffee|koffee|roaster|espresso|kopi|barista|brew)|coffee roastery/,
+    /restaurant|gaming|play nation|书法|nasi|\bmee\b|eating house|stall|miki|rice|noodle|kopitiam|prata|makan|seafood/,
+  ],
+  [
+    /^brunch$/,
+    /brunch|breakfast|pancake|\bcafe\b|café|coffee/,
+    /ice cream|bubble|chicken|gaming|play nation|cold drinks/,
+  ],
+  [/bubble tea|\bboba/, /bubble tea|bubble_tea/, /bak kut|肉骨|coffee ?shop|milkbar|kopitiam/],
+  [
+    /^desserts?$/,
+    /dessert|ice cream|ice_cream|gelato|bingsu|souffle|chendol|tau huay|tang shui|cake|patisserie/,
+  ],
+];
+/** null: no such rule for these words. */
+export function saysPlainly(
+  said: string,
+  name: string,
+  kinds: readonly string[] = [],
+): boolean | null {
+  const rule = PLAINLY.find(([q]) => q.test(PLAIN(said)));
+  const text = `${name.toLowerCase()} | ${kinds.join(' ').replace(/_/g, ' ')}`;
+  return rule ? rule[1].test(text) && !rule[2]?.test(text) : null;
+}
 /** The exact thing asked for, if the words name one. */
 export function sharpOf(text: string): RegExp | null {
   const q = PLAIN(text);
@@ -885,6 +981,10 @@ export type LaneMatch = {
   label: string;
   why: string | null;
   at: number;
+  /** Its own type or our own pick says so, and not only a word in its name. */
+  strong: boolean;
+  /** As strong, but for a word it ought to say itself: a small park for a run. */
+  fair: boolean;
 };
 const EATS =
   /noodle|fish ?ball|restaurant|eatery|bakery|kitchen|food_stand|fast_food|bubble tea|chicken rice/;
@@ -893,7 +993,15 @@ export function laneFor(a: Activity, c: LaneCard): LaneMatch | null {
   const text = nicheText(c.name);
   const own = PLAIN(c.name);
   for (const l of lanesOf(a)) {
-    const hit = (why: string | null, at: number): LaneMatch => ({ also: l.also, lane: l.index, label: l.lane.label, why, at }); // prettier-ignore
+    const hit = (why: string | null, at: number, proven = true): LaneMatch => {
+      const nor = NOT_REALLY[a.key];
+      const fair =
+        proven &&
+        mayLead(c.name, c.kinds ?? []) &&
+        !nor?.test(`${text} | ${(c.kinds ?? []).join(' ').replace(/_/g, ' ')}`);
+      const strong = fair && (MUST_SAY[a.key]?.test(text) ?? true);
+      return { also: l.also, lane: l.index, label: l.lane.label, why, at, strong, fair };
+    };
     if (c.kind === 'event') {
       if (l.ev?.test(text)) return hit(null, 100);
       if (l.lane.evTopic && c.startsOn && c.topic === l.lane.evTopic) return hit(null, 100);
@@ -904,15 +1012,14 @@ export function laneFor(a: Activity, c: LaneCard): LaneMatch | null {
     if (l.not?.test(text) || (l.lane.indie && CHAIN.test(text))) continue;
     if (c.niche && l.n.has(c.niche.key)) return hit(null, 100);
     if (!c.openData && c.placeKind && l.pk.has(c.placeKind)) return hit(null, 200);
-    if (c.openData && CLOSED_OFF.test(text)) continue;
+    // A temple is somewhere to visit when a temple is what was asked for.
+    if (c.openData && a.key !== 'worship' && CLOSED_OFF.test(text)) continue;
     if (l.k && c.kinds?.some((k) => l.k!.test(k))) return hit(null, 150);
+    if (!l.name?.test(text)) continue;
     // "Bounce Teochew Fishball Noodles" is not somewhere to jump.
-    if (
-      (a.topic === 'sports_fitness' || a.key === 'bowling') &&
-      EATS.test(`${text} ${c.kinds?.join(' ') ?? ''}`)
-    )
-      continue;
-    if (l.name?.test(text)) return hit(null, 150);
+    const sporty = a.topic === 'sports_fitness' || a.key === 'bowling';
+    if (sporty && EATS.test(`${text} ${c.kinds?.join(' ') ?? ''}`)) continue;
+    return hit(null, 150, !!l.lane.plain);
   }
   return null;
 }

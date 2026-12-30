@@ -16,7 +16,15 @@ import { isHidden, type HiddenPlace } from './hidden.ts';
 import { allCinemas, tenantCandidates } from './sources.ts';
 import { distanceKm } from './time.ts';
 import type { Candidate, MallRecord, Slot } from './types.ts';
-import { laneOf, MAP_WORDS, matchCuisine, matchWhat, phraseIn, words as wordsOf } from './what.ts';
+import {
+  laneOf,
+  MAP_WORDS,
+  matchCuisine,
+  matchWhat,
+  phraseIn,
+  similarLane,
+  words as wordsOf,
+} from './what.ts';
 import { ACTIVITY_BY_KEY, activityOf, sharpOf } from '../activities.ts';
 import { searchNotes, wantsAmenities } from '../facilities.ts';
 import { guessActivity } from '../guess.ts';
@@ -33,6 +41,8 @@ export type CandidateQuery = {
   dish?: string;
   venue?: string;
   dietary?: readonly string[];
+  /** The whole activity, not only the exact word: vinyl and thrift shops for "sneakers". */
+  loose?: true;
   /** Dessert or a snack rather than a meal. */
   sweet?: boolean;
   /** An activity we know (activities.ts): its own kinds, names and picks. */
@@ -183,7 +193,8 @@ const plainName = (n: string) =>
     .toLowerCase()
     .replace(/&/g, ' and ')
     .replace(/\([^)]*\)/g, ' ')
-    .replace(/\b(the|singapore|pte|ltd)\b/g, ' ')
+    .replace(/\bgv\b/g, 'golden village')
+    .replace(/\b(the|singapore|pte|ltd|public)\b/g, ' ')
     .replace(/[^\p{L}\p{N}]+/gu, '');
 
 /**
@@ -568,7 +579,9 @@ async function retrieveExact(
 }
 
 /** Enough to fill the screen five times over: people asked to see everything (ADR-079). */
-export const BROAD = 150;
+export const BROAD = 200;
+/** With fewer real answers than this, similar places fill the list up to it (ADR-097). */
+const ENOUGH = 120;
 /** The most the database gives for one question, and how many of the list are simply the nearest. */
 const PAGE = 200;
 const NEAREST = 100;
@@ -677,6 +690,22 @@ async function broaden(
     const m = laneOf(c, slot);
     extra.push(m ? { ...c, lane: m.lane, ...(m.why ? { about: m.why, pick: true } : {}) } : c);
   }
+  // Fewer than a good long look: what is close to it as well, and called that.
+  const have = got.inside.length + extra.length;
+  const wide =
+    have && have < ENOUGH && slot.activity && sharpOf(words ?? '')
+      ? await look([{ ...ask(radii.at(-1)!), loose: true }])
+      : [];
+  const close =
+    have && have < ENOUGH && slot.activity
+      ? mergeSamePlace(dedupe([...all, ...wide])).flatMap((c) => {
+          const similar = !isHidden(c, slot, src.hidden ?? []) && (src.adult || !forAdults(c)) && insideContainer(proveContainment(c, malls), rc) ? similarLane(c, slot) : null; // prettier-ignore
+          return similar && ![...got.inside, ...extra].some((x) => x.id === c.id || same(x, c)) ? [{ ...c, similar }] : []; // prettier-ignore
+        })
+      : [];
+  extra.push(
+    ...close.sort((a, b) => distanceKm(a, at) - distanceKm(b, at)).slice(0, ENOUGH - have),
+  );
   return extra.length ? { ...got, inside: [...got.inside, ...extra] } : got;
 }
 
@@ -684,6 +713,8 @@ async function broaden(
  * "Amped trampoline park" is one place and not a kind of park (ADR-095): when their words are a
  * name we hold, and only one to three places have it, that is what they asked for.
  */
+const KIND_WORDS =
+  /\b(cafes?|class(es)?|parks?|gyms?|studios?|shops?|stores?|markets?|museums?|rooms?|clubs?|bars?|schools?|cent(re|er)s?|games?|music|food|temples?|courts?)\b/i;
 async function namedPlace(
   slot: Slot,
   src: RetrieveSources,
@@ -714,7 +745,8 @@ async function namedPlace(
   // Words for a kind of thing count as a name only where a name begins with them, and words that are
   // an activity all by themselves only where they are the whole of it ("Night Safari").
   if (slot.activity && !plainName(title).startsWith(plainName(said))) return null;
-  if (activityOf(said) && plainName(title) !== plainName(said)) return null;
+  if (activityOf(said) && (plainName(title) !== plainName(said) || KIND_WORDS.test(said)))
+    return null;
   return { venue: title, title, activity: undefined };
 }
 

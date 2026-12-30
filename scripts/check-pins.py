@@ -3,10 +3,11 @@
 python3 scripts/check-pins.py unpack LOG DIR   the run's log into places.json, onemap.json, sites.json
 python3 scripts/check-pins.py find DIR         what disagrees, by how sure the evidence is
 python3 scripts/check-pins.py web DIR          public/open-places*.json, corrections included"""
-import base64, collections, csv, gzip, importlib.util, json, math, os, re, sys
+import base64, collections, csv, datetime, gzip, importlib.util, json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOVES = os.path.join(HERE, 'data/curated/open-moves.tsv')
+CLOSED = os.path.join(HERE, 'data/curated/open-closed.tsv')
 FIELDS = ['id', 'name', 'was_lat', 'was_lng', 'lat', 'lng', 'why', 'source', 'address', 'postal', 'metres', 'was_address']
 
 
@@ -99,8 +100,16 @@ def importer():
 
 def web(d):
     places = json.load(open(os.path.join(d, 'places.json')))
+    closed = {r['id']: r['closed'] for r in csv.DictReader(open(CLOSED, encoding='utf-8'), delimiter='\t')} if os.path.exists(CLOSED) else {}
+    shut_by = {r['id']: r['on'] for r in csv.DictReader(open(CLOSED, encoding='utf-8'), delimiter='\t') if r['on']}
+    places = [p for p in places if closed.get(p['id']) != 'closed' and shut_by.get(p['id'], '9') > str(datetime.date.today())]
+    unproven = set(json.load(open(os.path.join(HERE, 'data/curated/pins-unproven.json'))))
     to = {r['id']: r for r in csv.DictReader(open(MOVES, encoding='utf-8'), delimiter='\t')} if os.path.exists(MOVES) else {}
     for p in places:
+        p['spot_ok'] = p['id'] not in unproven
+        # One that may have closed goes with the doubtful: found when asked for, never dealt.
+        if closed.get(p['id']):
+            p['confidence'] = min(p['confidence'], 0.5)
         if m := to.get(p['id']):
             p['lat'], p['lng'], p['address'] = float(m['lat']), float(m['lng']), m['address'] or p['address']
     importer().web(places)

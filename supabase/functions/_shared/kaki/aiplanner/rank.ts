@@ -6,6 +6,8 @@
  */
 import { meets, needScore } from '../facilities.ts';
 import { GOOD_MATCH } from '../scores.ts';
+import { headFirst } from '../trust.ts';
+import { gradeFor } from './what.ts';
 import { distinct, scoresFor, type AccuracyContext } from './accuracy.ts';
 import { distanceKm } from './time.ts';
 import type { Candidate, Requirements, Slot } from './types.ts';
@@ -136,7 +138,12 @@ export function rank(
         ? meets({ ...c, free: c.cost ? c.cost.max === 0 : null }, slot.needs)
         : null;
       return {
-        candidate: { ...c, scores, ...(met ? { met } : {}) },
+        candidate: {
+          ...c,
+          scores,
+          ...(met ? { met } : {}),
+          trust: gradeFor(c, slot, req.dietary),
+        },
         score:
           scores.final +
           (met ? needScore(met) : 0) -
@@ -146,8 +153,14 @@ export function rank(
           (ctx.home ? Math.min(20, Math.max(0, distanceKm(ctx.home, c) - 4) * 1.5) : 0),
       };
     })
-    .filter((s) => s.candidate.scores!.accuracy >= GOOD_MATCH)
-    .sort((a, b) => b.score - a.score || a.candidate.id.localeCompare(b.candidate.id));
+
+    .filter((s) => !!s.candidate.similar || s.candidate.scores!.accuracy >= GOOD_MATCH)
+    .sort(
+      (a, b) =>
+        Number(!!a.candidate.similar) - Number(!!b.candidate.similar) ||
+        b.score - a.score ||
+        a.candidate.id.localeCompare(b.candidate.id),
+    );
   // "Outdoors" rules out a place known to be indoors, while anything else is left to show.
   const against = (s: Scored) =>
     !!s.candidate.met?.some((m) => m.state === 'no' && /^(?:in|out)door$/.test(m.key));
@@ -159,5 +172,11 @@ export function rank(
   const heads = new Set(first);
   // A chain's other branches come after everything else, a few of each, so they never crowd it.
   const rest = pool.filter((s) => !heads.has(s));
-  return [...(slot.cuisine?.length || slot.dish || slot.kind === 'movie' ? first : vary(first)), ...rest]; // prettier-ignore
+  const list = [...(slot.cuisine?.length || slot.dish || slot.kind === 'movie' ? first : vary(first)), ...rest]; // prettier-ignore
+  // What is only similar comes after every real one, a chain's other branches included.
+  const real = list.filter((s) => !s.candidate.similar);
+  return [
+    ...headFirst(real, (s) => s.candidate.trust ?? 0),
+    ...list.filter((s) => s.candidate.similar),
+  ];
 }

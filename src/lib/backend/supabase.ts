@@ -54,6 +54,7 @@ import { supabaseAuthStorage } from '../storage';
 import { searchLandmarks } from './landmarks';
 import {
   openToPlace,
+  hasShut,
   NAMED,
   searchWords,
   setOpenPhotos,
@@ -400,13 +401,19 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
     return false;
   }
   const OPEN_COLUMNS =
-    'id, name, category, kinds, address, lat, lng, website, confidence, checked_on, niche, pin_doubted';
+    'id, name, category, kinds, address, lat, lng, website, confidence, checked_on, niche, pin_doubted, spot_ok, closed, closed_why, closes_on';
   const openTable = () => sb.from('open_places').select(OPEN_COLUMNS);
   type OpenQuery = ReturnType<typeof openTable>;
   /** Open data, or nothing at all before migration 20270104000001 lets the app read it. */
-  async function openRows(ask: (q: OpenQuery) => PromiseLike<unknown>): Promise<OpenRow[]> {
+  async function openRows(
+    ask: (q: OpenQuery) => PromiseLike<unknown>,
+    withClosed = false,
+  ): Promise<OpenRow[]> {
     const { data, error } = (await ask(openTable())) as { data: OpenRow[] | null; error: unknown };
-    return error ? [] : (data ?? []);
+    // A closed one keeps its own page, for whoever saved a link to it, and is on no list.
+    return error
+      ? []
+      : (data ?? []).filter((r) => withClosed || (r.closed !== 'closed' && !hasShut(r)));
   }
   let photosAsked: Promise<void> | null = null;
   /** Linked photos for open places, asked for once. None, before migration 20270112000001. */
@@ -869,8 +876,19 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
       },
       async get(id) {
         const [rows] = await Promise.all([placeRows(id), openPhotosReady()]);
-        if (rows[0]) return withOpenPhoto(toPlace(rows[0]));
-        const open = await openRows((q) => q.eq('id', id).limit(1));
+        const ours = rows[0] ? withOpenPhoto(toPlace(rows[0])) : null;
+        if (ours && !ours.openData) return ours;
+        const open = await openRows((q) => q.eq('id', id).limit(1), true);
+        if (ours) {
+          // Kept from the open data: what we learnt since about where it is, or that it has gone.
+          const now = open[0] ? openToPlace(open[0]) : null;
+          return {
+            ...ours,
+            closed: now?.closed ?? null,
+            closesOn: now?.closesOn ?? null,
+            pinDoubted: now?.pinDoubted ?? false,
+          };
+        }
         return open[0] ? openToPlace(open[0]) : null;
       },
       async openIn(b) {

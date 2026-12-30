@@ -18,7 +18,6 @@ export const LANDMARKS: readonly LocationHit[] = [
     lat: 1.3331,
     lng: 103.7357,
   },
-  { name: 'Snow City', address: '21 Jurong Town Hall Road', lat: 1.3336, lng: 103.7375 },
   { name: 'West Coast Park', address: 'West Coast Ferry Road', lat: 1.2959, lng: 103.7632 },
   { name: 'Kent Ridge Park', address: 'Vigilante Drive', lat: 1.2843, lng: 103.7906 },
   { name: 'Bukit Timah Nature Reserve', address: '177 Hindhede Drive', lat: 1.3504, lng: 103.7764 },

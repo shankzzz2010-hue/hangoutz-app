@@ -6,13 +6,14 @@
  * there is a stated reason to lift them. A label needs a rule here that proves it; a reason is only
  * ever something we know. Nothing here is Google's.
  */
+import { headFirst } from './trust.ts';
 import type { CategoryKey } from './opportunities.ts';
 import type { CostBand } from './explore.ts';
 import { haversineMetres } from './geo.ts';
 import { interestStrength } from './interestPicks.ts';
 import { namedInterest } from './interests.ts';
 import { guessActivity } from './guess.ts';
-import { activityOf, isSharp, laneFor, sharpOf, type Activity } from './activities.ts';
+import { activityOf, isSharp, laneFor, mayLead, sharpOf, type Activity } from './activities.ts';
 import type { Niche } from './niches.ts';
 import { PLACE_KIND_BY_KEY } from './placeKinds.ts';
 import {
@@ -107,6 +108,8 @@ export type DiscoverCard = {
   openData?: boolean;
   /** The open data itself is not sure it is still there. */
   unsure?: boolean;
+  /** Beyond doubt: open, and where we say it is (trust.ts). */
+  sure?: boolean;
 };
 
 export type RatingSignal = { average: number; people: number };
@@ -664,6 +667,8 @@ export function closestCards<J extends Judged>(
 const sameAsKind = (j: Judged) =>
   j.reason === j.card.niche?.label ||
   j.reason === (j.card.placeKind ? PLACE_KIND_BY_KEY.get(j.card.placeKind)?.label : null);
+/** Ours were checked by somebody; the open data's must have earned it. */
+const isSure = (c: Judged['card']) => c.kind === 'event' || !c.openData || !!c.sure;
 const isOurs = (c: Judged['card']) => c.kind === 'event' || !c.openData;
 const says = (text: string, word: string) => ` ${text.replace(/[^a-z0-9]+/g, ' ')} `.includes(` ${word} `); // prettier-ignore
 /** The open data's own entry for a place we already have is a copy without a photo: leave it out. */
@@ -756,12 +761,16 @@ export function activityCards<J extends Judged>(
   const close = queue(rest.filter((h) => h.m.also));
   // The thing itself fills the first row; what is close to it joins the turns after that.
   const start = Math.ceil(4 / Math.max(1, real.length));
+  const proven = new Map(pool.flatMap((h) => (!h.m.also && h.m.strong && h.exact ? [[h.j.card.key, isSure(h.j.card) ? 2 : 1] as const] : []))); // prettier-ignore
   // Other outlets of a place already shown wait until everything new has had its turn.
-  return oneOfEach([
-    ...first,
-    ...takeTurns(real.map((q) => q.slice(0, start))),
-    ...takeTurns([...real.map((q) => q.slice(start)), ...close]),
-  ]);
+  return headFirst(
+    oneOfEach([
+      ...first,
+      ...takeTurns(real.map((q) => q.slice(0, start))),
+      ...takeTurns([...real.map((q) => q.slice(start)), ...close]),
+    ]),
+    (j) => proven.get(j.card.key) ?? 0,
+  );
 }
 const takeTurns = <J>(queues: readonly (readonly J[])[]): J[] =>
   Array.from({ length: Math.max(0, ...queues.map((q) => q.length)) }, (_, i) =>
@@ -948,7 +957,25 @@ export function sidequestSpots<J extends Judged>(
   const liked = theirs.slice(0, others.length >= 5 ? 15 : SPOTS);
   const list = oneOfEach([...liked, ...others, ...theirs.slice(liked.length)]);
   // What they named is all there and comes first; only what fills the rest is dealt.
-  return [...lead, ...mix(list.slice(0, Math.max(0, SPOTS - lead.length)))].map((judged) => ({
+  const named = new Set(direct.named.map((j) => j.card.key));
+  const proven = (j: J): 0 | 1 | 2 => {
+    const exact = wanted.length
+      ? wanted.some((a) => {
+          const m = laneFor(a, j.card);
+          return !!m && !m.also && m.strong;
+        })
+      : mayLead(j.card.name, j.card.kinds);
+    return exact ? (isSure(j.card) ? 2 : 1) : 0;
+  };
+  const dealt = [...lead, ...mix(list.slice(0, Math.max(0, SPOTS - lead.length)))];
+  // Named first, always. Near them, the nearest first matters more than anything but being right.
+  return [
+    ...dealt.filter((j) => named.has(j.card.key)),
+    ...headFirst(
+      dealt.filter((j) => !named.has(j.card.key)),
+      proven,
+    ),
+  ].map((judged) => ({
     judged,
     why: mine && judged.personal ? judged.reason : (rare.get(judged.card.key) ?? null),
   }));

@@ -36,6 +36,7 @@ const FILES = [
   'schemas.ts',
   'scores.ts',
   'scoring.ts',
+  'trust.ts',
   'types.ts',
 ];
 

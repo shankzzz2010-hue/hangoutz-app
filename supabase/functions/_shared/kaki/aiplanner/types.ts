@@ -233,6 +233,12 @@ export type Candidate = {
   tags?: string[];
   /** The source's own estimate, 0 to 1, that the place exists and is open. */
   confidence?: number;
+  /** Open data only: its record is beyond doubt (trust.ts). */
+  solid?: boolean;
+  /** For this stop. 2: exactly the thing, open, and where we say. 1: the thing itself. 0: neither. */
+  trust?: 0 | 1 | 2;
+  /** Close to what they asked for, and what it is. Offered at the end, never chosen for them. */
+  similar?: string;
   /** The search words a source answered with this venue (weaker evidence than a type or name). */
   foundFor?: string;
   /** What proved this venue is WHERE the person asked ("inside Bugis", "on Haji Lane"). */

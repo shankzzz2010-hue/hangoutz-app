@@ -5,6 +5,7 @@
  */
 import { ACTIVITY_BY_KEY, activityQuery, sharpOf } from '../activities.ts';
 import { NICHE_BY_KEY } from '../niches.ts';
+import { solid } from '../trust.ts';
 import { TYPE_CUISINE, WESTERN_FAMILY } from './google.ts';
 import type { CandidateQuery } from './retrieve.ts';
 import type { Candidate, CandidateCategory, CostInfo, Provenance } from './types.ts';
@@ -23,6 +24,8 @@ export type OpenPlaceRow = {
   website: string | null;
   confidence: number;
   checked_on: string | null;
+  spot_ok?: boolean | null;
+  closed?: 'maybe' | 'closed' | null;
 };
 
 export type OpenPlacesArgs = {
@@ -70,7 +73,7 @@ export function openPlacesArgs(q: CandidateQuery): OpenPlacesArgs[] {
     const want = activityQuery(a);
     const niches = want.niches.flatMap((k) => NICHE_BY_KEY.get(k) ?? []);
     const kinds = [...want.kinds, ...niches.flatMap((n) => n.kinds?.split('|') ?? [])];
-    const sharp = sharpOf(q.text ?? q.title ?? '');
+    const sharp = q.loose ? null : sharpOf(q.text ?? q.title ?? '');
     if (sharp)
       return [
         {
@@ -176,6 +179,7 @@ export function candidateFromOpenPlace(row: OpenPlaceRow, fetchedAt: string): Ca
     cuisine,
     tags: kinds,
     confidence: row.confidence,
+    solid: solid(row, fetchedAt),
     cuisineProv: cuisine.length ? prov : null,
     mallId: null,
     containmentProv: null,
@@ -234,6 +238,8 @@ export type OpenPlacesFile = {
       number,
       number,
       string | null,
+      /** 1: its pin is where OneMap puts its address. */
+      (0 | 1)?,
     ]
   >;
 };
@@ -247,7 +253,7 @@ export const stillThere = (r: { name: string; address: string | null }) =>
 export const rowsFromFile = (f: OpenPlacesFile): OpenPlaceRow[] =>
   f.rows
     .filter(([, name, , , address]) => stillThere({ name, address }))
-    .map(([id, name, category, kinds, address, lat, lng, confidence, checked_on]) => ({
+    .map(([id, name, category, kinds, address, lat, lng, confidence, checked_on, spot]) => ({
       id,
       name,
       category,
@@ -258,6 +264,7 @@ export const rowsFromFile = (f: OpenPlacesFile): OpenPlaceRow[] =>
       website: null,
       confidence,
       checked_on,
+      spot_ok: spot === 1,
     }));
 
 /** The open places source over a list in memory. */

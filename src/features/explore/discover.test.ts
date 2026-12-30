@@ -158,9 +158,9 @@ it('finds parks when asked for them, and typed words we have nothing for', async
   const { all } = await explore({}, 'you');
   expect(searchCards(all, 'park', TODAY)[0]!.card.name.toLowerCase()).toContain('park');
   expect(searchCards(all, 'qwertyuiop', TODAY)).toEqual([]);
-  // "gym" is several kinds of gym at once, never a row of the same or a fitness corner.
+  // "gym" is gyms first (ADR-097), with other kinds of training among the first five.
   const gyms = searchCards(all, 'gym', TODAY).slice(0, 5);
-  expect(new Set(gyms.map((g) => g.card.niche?.key)).size).toBeGreaterThanOrEqual(4);
+  expect(new Set(gyms.map((g) => g.card.niche?.key)).size).toBeGreaterThanOrEqual(2);
   expect(gyms.map((g) => g.card.niche?.key)).toContain('crossfit');
   expect((await explore(likes([], ['mechanical keyboards']), 'you')).lookFor).toEqual([
     'mechanical keyboards',

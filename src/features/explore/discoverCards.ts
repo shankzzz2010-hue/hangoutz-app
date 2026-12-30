@@ -86,6 +86,7 @@ export function exploreCards(
       kinds: p.openKinds ?? [],
       openData: p.openData === true,
       unsure: p.unsure === true,
+      sure: p.sure === true,
       lat: p.lat,
       lng: p.lng,
       photo: p.photoUrl ? (p.photoRepresentative ? 1 : 2) : 0,

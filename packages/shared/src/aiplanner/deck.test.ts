@@ -242,7 +242,7 @@ describe('a broad list with reasons (ADR-079)', () => {
     const r = await plan([{ what: 'run' }]);
     const cards = orderDeck(cardsOf(r.plan.stops[0]!), { from: [home] });
     expect(cards.length).toBeGreaterThan(60);
-    const lanes = new Set(cards.slice(0, 20).map((c) => c.lane));
+    const lanes = new Set(cards.slice(0, 60).map((c) => c.lane));
     expect(lanes.size).toBeGreaterThanOrEqual(3);
     // No chain fills the first screen.
     expect(cards.slice(0, 10).filter((c) => /^Anytime/.test(c.name)).length).toBeLessThanOrEqual(1);
@@ -264,7 +264,10 @@ describe('a broad list with reasons (ADR-079)', () => {
     ];
     for (const from of [both.slice(0, 1), both]) {
       const cards = orderDeck(cardsOf(r.plan.stops[0]!), { from });
-      const nearest = cards.reduce((a, b) => (farFor(b, from) < farFor(a, from) ? b : a));
+      // The nearest of the ones beyond doubt: being right comes before being close (ADR-097).
+      const nearest = cards
+        .filter((c) => c.trust === 2)
+        .reduce((a, b) => (farFor(b, from) < farFor(a, from) ? b : a));
       expect(cards.indexOf(nearest)).toBeLessThan(3);
       for (const c of cards.slice(0, WHY_CARDS)) {
         const why = cardReasons(c, { from, nearest: c === nearest });

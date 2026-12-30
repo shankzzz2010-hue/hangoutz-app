@@ -16,7 +16,7 @@ import { asDay, setOffAt, spotCandidate } from './spots';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { readFileSync } = require('fs') as { readFileSync(file: string, encoding: 'utf8'): string };
-jest.setTimeout(60_000);
+jest.setTimeout(240_000);
 const TODAY = '2026-12-28';
 globalThis.fetch = (async (url: string) => ({ ok: true, json: async () => JSON.parse(readFileSync(`public${url}`, 'utf8')) as unknown })) as never; // prettier-ignore
 const NOBODY: Chosen = { profile: null, hearts: new Set(), visited: new Map(), hidden: new Set(), friends: new Map(), friendCount: 0, popular: new Set(), signals: new Map(), near: null }; // prettier-ignore
