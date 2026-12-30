@@ -18,8 +18,7 @@ import { asDay, setOffAt, spotCandidate } from './spots';
 const { readFileSync } = require('fs') as { readFileSync(file: string, encoding: 'utf8'): string };
 jest.setTimeout(60_000);
 const TODAY = '2026-12-28';
-const file = JSON.parse(readFileSync('public/open-places.json', 'utf8')) as unknown;
-globalThis.fetch = (async () => ({ ok: true, json: async () => file })) as never;
+globalThis.fetch = (async (url: string) => ({ ok: true, json: async () => JSON.parse(readFileSync(`public${url}`, 'utf8')) as unknown })) as never; // prettier-ignore
 const NOBODY: Chosen = { profile: null, hearts: new Set(), visited: new Map(), hidden: new Set(), friends: new Map(), friendCount: 0, popular: new Set(), signals: new Map(), near: null }; // prettier-ignore
 const b = createDemoBackend(() => null);
 
@@ -30,13 +29,19 @@ async function deal(
 ) {
   const read = aiPlanner.readVibe(vibe);
   const wanted = read.activities.flatMap((k) => ACTIVITY_BY_KEY.get(k) ?? []);
-  const found = (await Promise.all(wanted.map((a) => b.places.searchOpen(a.label)))).flat();
+  const found = (
+    await Promise.all(
+      [aiPlanner.nameIn(vibe, read), ...wanted.map((a) => a.label)]
+        .filter(Boolean)
+        .map((q) => b.places.searchOpen(q)),
+    )
+  ).flat();
   const places = [
     ...new Map([...(await b.places.list()), ...found].map((p) => [p.id, p])).values(),
   ];
   const cards = exploreCards(places, [], await b.explore.facts(), TODAY);
   const { ctx } = exploreContext(cards, { ...NOBODY, profile: { interests, customInterests: [] } }, TODAY); // prettier-ignore
-  return sidequestSpots(cards.map((c) => judge(c, ctx)), { wanted, mine: false, cheap: read.cheap, today: TODAY, had: new Set(), near: null, random: seededRandom(1), ...over }); // prettier-ignore
+  return sidequestSpots(cards.map((c) => judge(c, ctx)), { wanted, said: aiPlanner.nameIn(vibe, read), mine: false, cheap: read.cheap, today: TODAY, had: new Set(), near: null, random: seededRandom(1), ...over }); // prettier-ignore
 }
 const keys = (s: Awaited<ReturnType<typeof deal>>) => s.map((x) => x.judged.card.key);
 
@@ -103,4 +108,37 @@ it('stays close when "Near me" is ticked, even if that means fewer', async () =>
       expect([name, vibe, far.length]).toEqual([name, vibe, 0]);
       if (name === 'Bugis' && vibe !== 'im broke') expect(s.length).toBe(SPOTS);
     }
+});
+
+/** ADR-095: what Explore finds, a sidequest shows. */
+describe('something they named', () => {
+  const at = async (name: string) => (await b.places.searchOpen(name))[0]!;
+  const names = (s: Awaited<ReturnType<typeof deal>>) => s.map((x) => x.judged.card.name);
+  it('shows every trampoline park, before anything that is only close to one', async () => {
+    const all = (await b.places.searchOpen('trampoline')).filter((p) => /trampolin|bounc|superpark/i.test(p.name)); // prettier-ignore
+    expect(all.length).toBeGreaterThan(4);
+    for (const seed of [1, 2, 3]) {
+      const got = names(await deal('trampoline', { random: seededRandom(seed), mine: true }, ['cafes', 'climbing'])); // prettier-ignore
+      for (const p of all) expect(got).toContain(p.name);
+      const last = Math.max(...all.map((p) => got.lastIndexOf(p.name)));
+      expect(got.slice(0, last).filter((n) => /boulder|climb/i.test(n))).toEqual([]);
+    }
+  });
+  it('knows a place by its name', async () => {
+    for (const said of ['amped', 'amped trampoline park', 'gardens by the bay'])
+      expect([said, names(await deal(said))[0]!.toLowerCase()]).toEqual([said, expect.stringContaining(said.split(' ')[0]!)]); // prettier-ignore
+  });
+  it('puts the nearest first near them, and says what there is when none is close', async () => {
+    const amped = await at('amped');
+    const near = await deal('trampoline', { around: amped });
+    expect(near[0]!.judged.card.name).toMatch(/amped/i);
+    const far = await deal('trampoline', { around: { lat: 1.4, lng: 103.99 } });
+    const m = far.map((x) => haversineMetres({ lat: 1.4, lng: 103.99 }, { lat: x.judged.card.lat!, lng: x.judged.card.lng! })); // prettier-ignore
+    expect(far.length).toBeGreaterThan(0);
+    expect(m.slice(0, 3)).toEqual([...m.slice(0, 3)].sort((a, c) => a - c));
+  });
+  it('never looks up a feeling, a number or words that need care', () => {
+    const name = (t: string) => aiPlanner.nameIn(t, aiPlanner.readVibe(t));
+    for (const t of ['chill', 'im bored', 'near 428769', 'i want to die', '']) expect(name(t)).toBe(''); // prettier-ignore
+  });
 });

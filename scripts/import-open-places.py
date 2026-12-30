@@ -155,11 +155,19 @@ def load(data, release):
 
 
 def web(data):
-    """A small copy for planning without signing in, and for the demo: the surest listings only."""
-    kinds, keep = {}, [d for d in data if d['confidence'] >= 0.93]
+    """Every place, for looking near someone on their own device and for planning without the server: the
+    surest first, the rest in a second file. Made from the database (scripts/check-pins.py web), so our
+    corrections are in it."""
+    for name, keep in (('open-places', [d for d in data if d['confidence'] >= 0.93]),
+                       ('open-places-rest', [d for d in data if d['confidence'] < 0.93])):
+        web_file(name, keep)
+
+
+def web_file(name, keep):
+    kinds = {}
     rows = [[d['id'], d['name'], d['category'], [kinds.setdefault(k, len(kinds)) for k in d['kinds'][-3:]],
              d['address'], round(d['lat'], 5), round(d['lng'], 5), round(d['confidence'], 2), d['checked_on']] for d in keep]
-    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'public', 'open-places.json')
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'public', f'{name}.json')
     with open(path, 'w') as f:
         json.dump({'about': 'Overture Maps places, Singapore (overturemaps.org). CDLA-Permissive-2.0; records from Foursquare Apache-2.0. '
                             'Filtered and regrouped by scripts/import-open-places.py.', 'kinds': list(kinds), 'rows': rows},

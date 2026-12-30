@@ -125,6 +125,8 @@ export type Place = PlaceSummary & {
   niche?: string | null;
   /** From Overture Maps, not checked by a person: credited on its page. */
   openData?: boolean;
+  /** The open data itself is not sure it is still there. */
+  unsure?: boolean;
   /** The open data's own type labels. */
   openKinds?: readonly string[];
 };

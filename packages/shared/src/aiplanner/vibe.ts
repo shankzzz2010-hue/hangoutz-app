@@ -103,6 +103,15 @@ function words(t: string): VibeRead {
     : NONE;
 }
 
+/**
+ * The words to look a place up by, or nothing: a feeling is not a name, and neither is anything with
+ * a postal code or phone number in it. Words that need care are never looked up anywhere.
+ */
+export const nameIn = (text: string, r: VibeRead): string => {
+  const t = clean(text);
+  return r.how === 'feeling' || needsCare(t) || t.length < 3 || t.length > 45 || /\d{4,}/.test(t) || t.split(' ').length > 5 ? '' : t; // prettier-ignore
+};
+
 /** Only wording our own lists cannot place is worth a model. */
 export const needsAi = (r: VibeRead): boolean => r.how === 'guess' || r.how === 'none';
 

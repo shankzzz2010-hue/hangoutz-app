@@ -13,7 +13,7 @@ const NOTHING: Place[] = [];
 /**
  * Every open place within walking or a short ride of a point, nearest first. Around a town's middle
  * the database is asked. Around someone's own spot it never is: that is found on the device, in the
- * list of the surest 13,000 the app downloads whole, so where they are leaves with nobody.
+ * list of all 37,000 the app downloads whole, so where they are leaves with nobody.
  */
 export function useAround(
   at: { lat: number; lng: number } | null,

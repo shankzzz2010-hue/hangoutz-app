@@ -72,7 +72,7 @@ import { PLANNING_AREAS } from '../../features/map/planningAreas';
 import { kv } from '../storage';
 import { DEMO_CODE, DEMO_TOUR_EMAIL } from './demoAccount';
 import demoContent from './demoContent.json';
-import { openToPlace, searchOpenRows, withOpenPlaces } from './openPlaces';
+import { openToPlace, searchOpenRows, SURE, withOpenPlaces } from './openPlaces';
 import { searchLandmarks } from './landmarks';
 import { toListing, type ListingRow } from './listingRows';
 import { fallbackPhotos, placeFromRow, type PlaceRow } from './placeRows';
@@ -2250,7 +2250,9 @@ export function createDemoBackend(stationName: (code: string) => string | null):
       // Browsing shows only the real snapshot, like the live app; SAMPLE places stay reachable by id.
       list: async () => {
         const real = places.filter((p) => !samplePlaceIds.has(p.id));
-        const cool = ((await loadOpenPlaces()) ?? []).filter((r) => nicheOf(r));
+        const cool = ((await loadOpenPlaces()) ?? []).filter(
+          (r) => r.confidence >= SURE && nicheOf(r),
+        );
         const all = withOpenPlaces(real, cool);
         // Known from now on, so hearts, plans and pages find them by id.
         for (const p of all) if (!placeById.has(p.id)) placeById.set(p.id, p);

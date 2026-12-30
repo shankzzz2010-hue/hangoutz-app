@@ -61,6 +61,8 @@ export function useExplore(
   filters: ExploreFilters,
   /** What they want to do inside the topics: any number of them. */
   doing: readonly string[] = [],
+  /** A place or thing named in a sidequest, looked for by name as well. */
+  named = '',
 ) {
   const { session } = useAuth();
   const profile = useTastes();
@@ -96,7 +98,9 @@ export function useExplore(
     [chosen],
   );
   const typed = filters.query.trim();
-  const asked = useDeferredValue(typed || wanted.map((a) => a.label).join('|'));
+  const asked = useDeferredValue(
+    typed || [named, ...wanted.map((a) => a.label)].filter(Boolean).join('|'),
+  );
   const more = useQuery({
     queryKey: ['open-search', asked.toLowerCase()],
     // Several at once: bowling and pool are two questions, not one.
@@ -110,6 +114,8 @@ export function useExplore(
     staleTime: 10 * 60_000,
   });
   const extra = asked.length >= 3 ? more.data : undefined;
+  // Picked by a tap or dealt in a sidequest, it is never somewhere for adults only.
+  const dealt = doing.length > 0 || !!named;
   // Someone who chose Korean food gets Korean restaurants, which only the open data lists.
   const cuisines = (profile?.interests ?? []).filter((k) => CUISINE[k]);
   const eats = useQuery({
@@ -136,10 +142,13 @@ export function useExplore(
     const ours = places.data ?? [];
     const had = new Set(ours.map((p) => p.id));
     const all = [...ours];
-    for (const p of [...(extra ?? []), ...mayShow([...(eats.data ?? []), ...(around ?? [])], ours)])
+    for (const p of [
+      ...(dealt ? mayShow(extra ?? [], ours) : (extra ?? [])),
+      ...mayShow([...(eats.data ?? []), ...(around ?? [])], ours),
+    ])
       if (!had.has(p.id) && had.add(p.id)) all.push(p);
     return exploreCards(all, listings.data ?? [], facts.data ?? new Map(), today);
-  }, [places.data, extra, eats.data, around, listings.data, facts.data, today]);
+  }, [places.data, extra, dealt, eats.data, around, listings.data, facts.data, today]);
   const shared = useMemo(() => sharedLines(cards), [cards]);
 
   const friends = useMemo(() => {

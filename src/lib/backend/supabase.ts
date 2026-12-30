@@ -903,13 +903,20 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
         if (asked) {
           // Three small questions, so one odd pattern can never lose the other answers.
           const { niches, kinds, pattern } = activityQuery(asked.activity);
-          const sure = (q: OpenQuery) =>
-            q.gte('confidence', 0.8).order('confidence', { ascending: false }).limit(400);
+          // Surest first, and none left out: a search finds here what it finds on the map (ADR-095).
+          const sure = (q: OpenQuery) => q.order('confidence', { ascending: false }).limit(400);
+          const words = searchWords(query);
           const got = await Promise.all([
             niches.length ? openRows((q) => sure(q.in('niche', niches))) : [],
             kinds.length ? openRows((q) => sure(q.overlaps('kinds', kinds))) : [],
             pattern
               ? openRows((q) => sure(q.filter('search', 'match', pattern.replace(/\\b/g, '\\y'))))
+              : [],
+            // "Amped trampoline park" is a name as well as a thing to do.
+            words.length > 1
+              ? openRows((q) =>
+                  sure(words.reduce((x, w) => x.ilike('search', `%${w}%`), q)).limit(60),
+                )
               : [],
           ]);
           const byId = new Map(got.flat().map((r) => [r.id, r]));

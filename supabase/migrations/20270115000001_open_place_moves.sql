@@ -52,7 +52,8 @@ language plpgsql security definer set search_path = public as $$
 declare m open_place_moves;
 begin
   select * into m from open_place_moves where open_place_id = new.id and undone_at is null order by id desc limit 1;
-  if found and abs(new.lat - m.was_lat) < 0.00002 and abs(new.lng - m.was_lng) < 0.00002
+  if found and ((abs(new.lat - m.was_lat) < 0.00002 and abs(new.lng - m.was_lng) < 0.00002)
+                or lower(new.address) = lower(m.was_address))
      and new.release is distinct from (case when tg_op = 'UPDATE' then old.release end) then
     new.lat := m.lat; new.lng := m.lng;
     new.address := coalesce(m.address, new.address); new.postal_code := coalesce(m.postal_code, new.postal_code);

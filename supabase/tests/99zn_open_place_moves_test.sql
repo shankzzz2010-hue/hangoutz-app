@@ -17,6 +17,8 @@ select tests.ok((select lat = 1.3039 and address = '50 East Coast Road' from pla
 select tests.eq((select count(*) from open_place_moves where was_lat = 1.2929 and was_address = '46 Kim Yam Rd'), 1, 'and the old pin is kept');
 update open_places set lat = 1.2929, lng = 103.8388, address = '46 Kim Yam Rd', release = 'r2' where id = (select id::text from o);
 select tests.ok((select lat = 1.3039 and address = '50 East Coast Road' from open_places where id = (select id::text from o)), 'the next release repeating the mistake does not bring it back');
-update open_places set lat = 1.35, lng = 103.95, release = 'r3' where id = (select id::text from o);
+update open_places set lat = 1.2931, lng = 103.8390, address = '46 kim yam rd', release = 'r2b' where id = (select id::text from o);
+select tests.ok((select lat = 1.3039 from open_places where id = (select id::text from o)), 'nor does the old address with a slightly different pin');
+update open_places set lat = 1.35, lng = 103.95, address = '1 New Road', release = 'r3' where id = (select id::text from o);
 select tests.ok((select lat = 1.35 from open_places where id = (select id::text from o)), 'a release that says something new wins');
 rollback;

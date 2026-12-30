@@ -105,6 +105,8 @@ export type DiscoverCard = {
   /** The open data's own type labels, and that this came from it. */
   kinds?: readonly string[];
   openData?: boolean;
+  /** The open data itself is not sure it is still there. */
+  unsure?: boolean;
 };
 
 export type RatingSignal = { average: number; people: number };
@@ -744,7 +746,7 @@ export function activityCards<J extends Judged>(
       .map(
         ([, q]) =>
         // Within a lane too, or a chain with ten outlets would use up its turns.
-        oneOfEach(q.sort((x, y) => x.m.at - y.m.at || Number(isOurs(y.j.card)) - Number(isOurs(x.j.card)) || byScore(x.j, y.j)).map((h) => h.j)), // prettier-ignore
+        oneOfEach(q.sort((x, y) => Number(!!x.j.card.unsure) - Number(!!y.j.card.unsure) || x.m.at - y.m.at || Number(isOurs(y.j.card)) - Number(isOurs(x.j.card)) || byScore(x.j, y.j)).map((h) => h.j)), // prettier-ignore
       );
   };
   // "Archery" means archery: those come first, all of them, then the rest of the activity.
@@ -798,6 +800,35 @@ export function surprises<J extends Judged>(
     .map(({ judged, why }) => ({ judged, why }));
 }
 
+/** Shown whole when what they named has this many answers or fewer; past that it is dealt. */
+export const ALL_OF_IT = 60;
+/**
+ * What someone named, itself: places called that, then every place that is the thing (ADR-095).
+ * Nothing that is only close to it. The same rules as Explore's search, so what is found there is
+ * found here.
+ */
+export function directAnswers<J extends Judged>(
+  all: readonly J[],
+  said: string,
+  wanted: readonly Activity[],
+  today: string,
+): { named: J[]; itself: J[] } {
+  const words = plain(said).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1); // prettier-ignore
+  if (!words.length) return { named: [], itself: [] };
+  const places = withoutCopies(all).filter((j) => !isOver(j.card, today));
+  const called = places.filter((j) => words.every((w) => says(plain(j.card.name), w)));
+  // "Coffee" is in hundreds of names, so there it is a kind of place and not one place's name.
+  const named = called.length <= 8 ? called : wanted.length ? [] : oneOfEach(called.filter((j) => plain(j.card.name).startsWith(words[0]!))).slice(0, SPOTS); // prettier-ignore
+  const had = new Set(named.map((j) => j.card.key));
+  const sharp = wanted.length === 1 ? sharpOf(said) : null;
+  const where = wanted.length === 1 ? (activityOf(said)?.where ?? null) : null;
+  const real = (sharp || where ? activityCards(places, wanted[0]!, today, where, sharp) : manyActivities(places, wanted, today)).filter((j) => !had.has(j.card.key)); // prettier-ignore
+  const lane = (j: J) => wanted.map((a) => laneFor(a, j.card)).find((m) => m && !m.also);
+  const thing = real.filter((j) => lane(j));
+  const exact = sharp ? thing.filter((j) => isSharp(j.card, lane(j)!.why, sharp)) : thing;
+  return { named, itself: exact.length ? exact : thing };
+}
+
 /** How many places each sidequest offers, and how far the next one may be from the last pick. */
 export const SPOTS = 20;
 const HOP_M = 9_000;
@@ -818,6 +849,8 @@ export function sidequestSpots<J extends Judged>(
     mine: boolean;
     /** Only what we know is free or under $10. */
     cheap?: boolean;
+    /** What they typed, when it names a thing or a place rather than a feeling. */
+    said?: string | null;
     today: string;
     /** Shown or picked already, by card key. */
     had: ReadonlySet<string>;
@@ -834,15 +867,30 @@ export function sidequestSpots<J extends Judged>(
   const answers = (js: readonly J[]) => (wanted.length ? manyActivities(js, wanted, today).length : js.length); // prettier-ignore
   const closest = every.filter((j) => !far(j, NEAR_ME_M[0]));
   const places = around && answers(closest) < SPOTS ? every.filter((j) => !far(j, NEAR_ME_M[1])) : closest; // prettier-ignore
+  const direct = opts.said ? directAnswers(every, opts.said, wanted, today) : { named: [], itself: [] }; // prettier-ignore
+  const from = around ?? opts.near;
+  const metres = (j: J) => (from ? haversineMetres(from, { lat: j.card.lat!, lng: j.card.lng! }) : 0); // prettier-ignore
+  const byNear = (js: readonly J[]) => (from ? [...js].sort((a, b) => metres(a) - metres(b)) : [...js]); // prettier-ignore
+  // Asked for the thing near them with none close by: the nearest few there are, and the page says so.
+  const inReach = direct.itself.filter((j) => !far(j, NEAR_ME_M[1]));
+  const itself = byNear(inReach.length || direct.named.length ? inReach : direct.itself).slice(0, around && !inReach.length ? 5 : undefined); // prettier-ignore
+  const few = itself.length <= ALL_OF_IT;
+  const lead = [...byNear(direct.named), ...(few ? itself : [])];
+  const led = new Set(lead.map((j) => j.card.key));
   const rare = new Map(surprises(places, { today }, new Set(), 400).map((s) => [s.judged.card.key, s.why])); // prettier-ignore
-  const about = wanted.length
-    ? manyActivities(places, wanted, today).slice(0, 400)
-    : mine
-      ? places.filter((j) => j.personal || rare.has(j.card.key))
-      : places.filter((j) => rare.has(j.card.key));
+  const about = !few
+    ? itself
+    : wanted.length
+      ? manyActivities(places, wanted, today).slice(0, 400)
+      : mine
+        ? places.filter((j) => j.personal || rare.has(j.card.key))
+        : places.filter((j) => rare.has(j.card.key));
   // Close by there may be few unusual places, so ordinary ones fill the rest, last in the order.
   if (around && !wanted.length && about.length < SPOTS)
     about.push(...places.filter((j) => !about.includes(j)));
+  // One nobody is sure of is for someone who asked for it, not for a deal at random.
+  const sure = about.filter((j) => !led.has(j.card.key) && !j.card.unsure);
+  about.splice(0, about.length, ...(sure.length + lead.length >= SPOTS ? sure : about.filter((j) => !led.has(j.card.key)))); // prettier-ignore
   const near = around ? null : opts.near;
   const close = near ? about.filter((j) => haversineMetres(near, { lat: j.card.lat!, lng: j.card.lng! }) <= HOP_M) : about; // prettier-ignore
   const pool =
@@ -885,9 +933,10 @@ export function sidequestSpots<J extends Judged>(
   });
   const others = [...early, ...ordered.filter((j) => !early.includes(j))];
   // Theirs first, but always a few they would not have thought of.
-  const lead = theirs.slice(0, others.length >= 5 ? 15 : SPOTS);
-  const list = oneOfEach([...lead, ...others, ...theirs.slice(lead.length)]);
-  return mix(list.slice(0, SPOTS)).map((judged) => ({
+  const liked = theirs.slice(0, others.length >= 5 ? 15 : SPOTS);
+  const list = oneOfEach([...liked, ...others, ...theirs.slice(liked.length)]);
+  // What they named is all there and comes first; only what fills the rest is dealt.
+  return [...lead, ...mix(list.slice(0, Math.max(0, SPOTS - lead.length)))].map((judged) => ({
     judged,
     why: mine && judged.personal ? judged.reason : (rare.get(judged.card.key) ?? null),
   }));

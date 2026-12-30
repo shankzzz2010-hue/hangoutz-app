@@ -2,7 +2,8 @@
  * The AI planner run on this device: used by demo mode, and by the live app until the
  * plan-generate function is deployed. Free sources only (the mall directory and our own places,
  * with straight-line travel estimates); Google Maps search needs the server, and the plan says so.
- * Real venues come from public/open-places.json (Overture Maps, about 13,000 of the surest listings).
+ * Real venues come from public/open-places.json (Overture Maps, about 13,000 of the surest listings) and
+ * public/open-places-rest.json (all the others).
  * Only when that file cannot load does demo mode fall back to FIXTURE restaurants, labelled as test data.
  */
 import { aiPlanner, kindLabel } from '@kaki/shared';
@@ -73,14 +74,20 @@ export function catalogueFrom(places: readonly Place[], fetchedAt: string) {
 }
 
 let openRows: Promise<aiPlanner.OpenPlaceRow[] | null> | null = null;
-/** The website's own copy of the open places, fetched once, the first time someone plans. */
+/** The website's own copy of every open place, fetched once, the first time it is needed. */
 export function loadOpenPlaces(): Promise<aiPlanner.OpenPlaceRow[] | null> {
   const base = typeof document === 'undefined' ? (process.env.EXPO_PUBLIC_WEB_URL ?? '') : '';
-  openRows ??= fetch(`${base}/open-places.json`)
-    .then(async (r) =>
-      r.ok ? aiPlanner.rowsFromFile((await r.json()) as aiPlanner.OpenPlacesFile) : null,
-    )
-    .catch(() => null)
+  const file = (name: string) =>
+    fetch(`${base}/${name}.json`)
+      .then(async (r) =>
+        r.ok ? aiPlanner.rowsFromFile((await r.json()) as aiPlanner.OpenPlacesFile) : null,
+      )
+      .catch(() => null);
+  openRows ??= Promise.all([file('open-places'), file('open-places-rest')])
+    .then(([first, rest]) => {
+      const ids = new Set(first?.map((r) => r.id));
+      return first && [...first, ...(rest ?? []).filter((r) => !ids.has(r.id))];
+    })
     .then((rows) => {
       if (!rows) openRows = null;
       return rows;

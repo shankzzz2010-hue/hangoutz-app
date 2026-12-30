@@ -132,10 +132,13 @@ export function openToPlace(r: OpenRow): Place {
     createdAt: '2026-01-01T00:00:00Z',
     niche: niche?.key ?? null,
     openData: true,
+    unsure: r.confidence < SURE,
     openKinds: r.kinds,
   });
 }
 
+/** Under this the open data itself doubts a venue is still there: last in a list, never dealt. */
+export const SURE = 0.8;
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 /** Ours first, then every venue in a niche that we do not already hold. */
@@ -179,9 +182,14 @@ export function activityRows(rows: readonly OpenRow[], a: Activity): OpenRow[] {
 
 export function searchOpenRows(rows: readonly OpenRow[], query: string): Place[] {
   const asked = activityOf(query);
-  if (asked) return activityRows(rows, asked.activity).map(openToPlace);
   const words = searchWords(query);
-  if (!words.length) return [];
+  if (asked) {
+    const byId = new Map([...activityRows(rows, asked.activity), ...(words.length > 1 ? called(rows, words) : [])].map((r) => [r.id, r])); // prettier-ignore
+    return [...byId.values()].map(openToPlace);
+  }
+  return words.length ? called(rows, words).map(openToPlace) : [];
+}
+function called(rows: readonly OpenRow[], words: readonly string[]): OpenRow[] {
   return rows
     .filter((r) => {
       if (!aiPlanner.stillThere(r)) return false;
@@ -189,6 +197,5 @@ export function searchOpenRows(rows: readonly OpenRow[], query: string): Place[]
       return words.every((w) => text.includes(w));
     })
     .sort((a, b) => Number(!!nicheOf(b)) - Number(!!nicheOf(a)) || b.confidence - a.confidence)
-    .slice(0, 60)
-    .map(openToPlace);
+    .slice(0, 60);
 }

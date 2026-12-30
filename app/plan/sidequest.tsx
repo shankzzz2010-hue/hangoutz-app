@@ -4,6 +4,7 @@ import {
   clock12,
   EMPTY_EXPLORE_FILTERS,
   kindLabel,
+  haversineMetres,
   seededRandom,
   sidequestSpots,
 } from '@kaki/shared';
@@ -300,7 +301,12 @@ function Picking({ at }: { at: number }) {
   const { date, setOff } = useDay();
   const quest = quests[at]!;
   const read = quest.read ?? aiPlanner.readVibe(quest.vibe);
-  const x = useExplore(nearMe ? 'near' : 'you', EMPTY_EXPLORE_FILTERS, read.activities);
+  const x = useExplore(
+    nearMe ? 'near' : 'you',
+    EMPTY_EXPLORE_FILTERS,
+    read.activities,
+    aiPlanner.nameIn(quest.vibe, read),
+  );
   const [seed] = useState(() => Date.now());
   const [round, setRound] = useState(0);
   const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
@@ -316,6 +322,7 @@ function Picking({ at }: { at: number }) {
             wanted: read.activities.flatMap((k) => ACTIVITY_BY_KEY.get(k) ?? []),
             mine: !blind,
             cheap: read.cheap,
+            said: aiPlanner.nameIn(quest.vibe, read),
             today: x.today,
             had: new Set([...taken, ...seen]),
             around: nearMe && x.near ? { lat: x.near.lat, lng: x.near.lng } : null,
@@ -327,6 +334,9 @@ function Picking({ at }: { at: number }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ready, round, blind],
   );
+  const named = aiPlanner.nameIn(quest.vibe, read);
+  /** The nearest thing there is, when nothing they asked for is close by. */
+  const nearest = nearMe && x.near && named ? Math.min(...spots.map(({ judged: { card } }) => haversineMetres(x.near!, { lat: card.lat!, lng: card.lng! }))) : 0; // prettier-ignore
   const mine = picks.filter((p) => p.quest === at);
   const [view, setView] = useState<'all' | 'map' | 'swipe'>('all');
   // The same twenty as stops, for the map and the cards.
@@ -408,6 +418,7 @@ function Picking({ at }: { at: number }) {
                   blind,
                   based,
                   nearMe ? (x.exact ? 'near you' : `around ${x.town}`) : '',
+                  nearest > 5000 && nearest < Infinity ? nearest : 0,
                 )}
               </Text>
               {spots.length ? (
@@ -580,11 +591,15 @@ function said(
   based: readonly string[],
   /** "near you", when they asked for that. */
   where: string,
+  /** Metres to the nearest, when none is within reach. */
+  beyond: number,
 ): string {
   if (!n)
     return where
       ? `We know nothing else like that ${where}. Try another vibe, or go back and untick “Near me”.`
       : 'You have seen everything we know for this one.';
+  if (beyond)
+    return `None within 5 km ${where}. ${n === 1 ? 'This is the nearest' : `These ${n} are the nearest`}, from ${Math.round(beyond / 1000)} km away.`;
   const count = `${n === 1 ? '1 place' : `${n} places`}${where ? ` ${where}` : ''}`;
   const about = based.length ? ` Based on what you like: ${based.slice(0, 3).join(', ')}${based.length > 3 ? ' and more' : ''}.` : blind ? ' Your interests are not used.' : ''; // prettier-ignore
   if (!vibe.trim()) return `${count}, dealt at random.${about}`;
