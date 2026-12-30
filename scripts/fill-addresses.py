@@ -1,6 +1,7 @@
 """Talks to the fill-addresses function (ADR-086). Run by the workflow of the same name.
 
-pins: every place, where OneMap puts each postal code and the address on its own site, into the log. move: sends the reviewed
+pins: every place, where OneMap puts each postal code and the address on its own site, into the log. ask: the same for
+data/curated/pins-ask.json. move: sends the reviewed
 corrections in data/curated/open-moves.tsv. look: writes addresses.json, what OneMap says is at each pin. save: sends the reviewed list."""
 import csv, json, os, sys, time, urllib.error, urllib.request
 
@@ -50,6 +51,15 @@ if sys.argv[1] == 'pins':
     pack('onemap', found)
     import own_sites
     pack('sites', own_sites.read(places))
+elif sys.argv[1] == 'ask':
+    with open('data/curated/pins-ask.json', encoding='utf-8') as f:
+        wanted, found = json.load(f), {}
+    for kind in ('codes', 'texts'):
+        for i in range(0, len(wanted[kind]), 130):
+            t = time.time()
+            found.update(call({kind: wanted[kind][i:i + 130]})['found'])
+            time.sleep(max(0, 34 - (time.time() - t)))
+    pack('asked', found)
 elif sys.argv[1] == 'move':
     with open('data/curated/open-moves.tsv', encoding='utf-8') as f:
         todo = [{'id': r['id'], 'was': [float(r['was_lat']), float(r['was_lng'])], 'to': [float(r['lat']), float(r['lng'])],

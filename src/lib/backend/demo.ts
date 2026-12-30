@@ -2267,7 +2267,7 @@ export function createDemoBackend(stationName: (code: string) => string | null):
       openIn: async (b) =>
         ((await loadOpenPlaces()) ?? [])
           .filter((r) => r.lat >= b.south && r.lat < b.north && r.lng >= b.west && r.lng < b.east)
-          .slice(0, 1000)
+          .slice(0, b.north - b.south > 0.05 ? 1000 : 8000)
           .map(openToPlace),
       openOfKinds: async (kinds, limit = 1000) =>
         ((await loadOpenPlaces()) ?? [])

@@ -34,6 +34,8 @@ const bodySchema = z.object({
     .array(z.string().regex(/^\d{6}$/))
     .max(150)
     .optional(),
+  /** The same for a block and road, for an address with no postal code we can trust. */
+  texts: z.array(z.string().min(4).max(80)).max(150).optional(),
   move: z
     .array(
       z.object({
@@ -57,7 +59,7 @@ type Row = { id: string; name: string; address: string | null; postal_code: stri
 
 Deno.serve(
   handler(async (req) => {
-    const { key, look, save, all, codes, move } = await parseBody(req, bodySchema);
+    const { key, look, save, all, codes, texts, move } = await parseBody(req, bodySchema);
     if ((await sha256Hex(key)) !== KEY_SHA256) throw new HttpError(403, 'No');
     const db = serviceClient();
     if (all) {
@@ -72,7 +74,8 @@ Deno.serve(
       if (error) throw new Error(error.message);
       return { rows: data, next: data.length === 1000 ? data.at(-1)!.id : null };
     }
-    if (codes) return { found: await where(codes) };
+    const asked = codes ?? texts;
+    if (asked) return { found: await where(asked) };
     if (move) {
       let moved = 0;
       for (const m of move) {
@@ -148,11 +151,11 @@ async function where(codes: string[]) {
     for (let c = queue.shift(); c; c = queue.shift()) {
       out[c] = null;
       for (let go = 0; go < 3 && !out[c]; go++) {
-        const r = await fetch(`https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${c}&returnGeom=Y&getAddrDetails=Y&pageNum=1`, { headers: { Authorization: token } }).catch(() => null); // prettier-ignore
+        const r = await fetch(`https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${encodeURIComponent(c)}&returnGeom=Y&getAddrDetails=Y&pageNum=1`, { headers: { Authorization: token } }).catch(() => null); // prettier-ignore
         if (r?.ok) {
           const hits = ((await r.json()) as { results?: Record<string, string>[] }).results ?? [];
           out[c] = hits
-            .filter((h) => h.POSTAL === c)
+            .filter((h) => !/^\d{6}$/.test(c) || h.POSTAL === c)
             .slice(0, 6)
             .map((h) => [
               h.BLK_NO,
@@ -160,6 +163,7 @@ async function where(codes: string[]) {
               h.BUILDING,
               Number(h.LATITUDE),
               Number(h.LONGITUDE),
+              h.POSTAL,
             ]);
         } else {
           await r?.body?.cancel();

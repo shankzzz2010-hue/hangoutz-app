@@ -10,6 +10,8 @@ export type MapPin = {
   lng: number;
   /** Friends who hearted it: drawn as a small count on the pin. */
   count: number;
+  /** How many places this one pin stands for, itself included. */
+  stack?: number;
   label: string;
   /** Listings draw as a labelled tag (`glyph`), places as a round dot. */
   kind?: 'place' | 'listing';

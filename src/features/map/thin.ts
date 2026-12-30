@@ -21,8 +21,18 @@ export function thin<T extends Spot>(
   room: { w: number; h: number },
   must: (t: T) => boolean = () => false,
 ): T[] {
-  const cells = new Map<string, { x: number; y: number }[]>();
-  const kept = new Set<T>();
+  return huddle(spots, zoom, room, must).map((h) => h.spot);
+}
+
+/** The same, and with each pin drawn the places it stands for: the ones that had no room beside it. */
+export function huddle<T extends Spot>(
+  spots: readonly T[],
+  zoom: number,
+  room: { w: number; h: number },
+  must: (t: T) => boolean = () => false,
+): { spot: T; others: T[] }[] {
+  const cells = new Map<string, { x: number; y: number; t: T }[]>();
+  const kept = new Map<T, T[]>();
   const put = (t: T, always: boolean) => {
     const p = pixelAt(t, zoom);
     const cx = Math.floor(p.x / room.w);
@@ -31,14 +41,15 @@ export function thin<T extends Spot>(
       for (let dx = -1; dx <= 1; dx++)
         for (let dy = -1; dy <= 1; dy++)
           for (const o of cells.get(`${cx + dx},${cy + dy}`) ?? [])
-            if (Math.abs(o.x - p.x) < room.w && Math.abs(o.y - p.y) < room.h) return;
+            if (Math.abs(o.x - p.x) < room.w && Math.abs(o.y - p.y) < room.h)
+              return void kept.get(o.t)!.push(t);
     const key = `${cx},${cy}`;
-    cells.set(key, [...(cells.get(key) ?? []), p]);
-    kept.add(t);
+    cells.set(key, [...(cells.get(key) ?? []), { ...p, t }]);
+    kept.set(t, []);
   };
   for (const t of spots) if (must(t)) put(t, true);
   for (const t of spots) if (!kept.has(t)) put(t, false);
-  return spots.filter((t) => kept.has(t));
+  return spots.flatMap((t) => (kept.has(t) ? [{ spot: t, others: kept.get(t)! }] : []));
 }
 
 export type Box = { south: number; west: number; north: number; east: number };
@@ -58,7 +69,11 @@ export function squares(box: Box, zoom: number): Box[] {
 export const inBox = (p: Spot, b: Box) =>
   p.lat >= b.south && p.lat < b.north && p.lng >= b.west && p.lng < b.east;
 
-/** Places in one building share a pin's place: the others go in a small ring round the first. */
+/**
+ * Places in one building share a pin's place: the others go in small rings round the first, never
+ * more than about 50 m from it, or a shop in a mall would be drawn streets away (ADR-095).
+ */
+const RINGS = 3;
 export function spread<T extends Spot>(spots: readonly T[]): T[] {
   const at = new Map<string, number>();
   return spots.map((t) => {
@@ -66,8 +81,8 @@ export function spread<T extends Spot>(spots: readonly T[]): T[] {
     const n = at.get(key) ?? 0;
     at.set(key, n + 1);
     if (!n) return t;
-    const ring = 1 + Math.floor((n - 1) / 6);
-    const turn = ((n - 1) % 6) * (Math.PI / 3) + ring * 0.4;
+    const ring = 1 + (Math.floor((n - 1) / 6) % RINGS);
+    const turn = ((n - 1) % 6) * (Math.PI / 3) + Math.floor((n - 1) / 6) * 0.4;
     return {
       ...t,
       lat: t.lat + Math.sin(turn) * 0.00016 * ring,

@@ -2,6 +2,7 @@
 #   look   asks OneMap and keeps the answers as a file to review. Changes nothing.
 #   pins   checks every place: where OneMap puts its postal code, and the address on its own website.
 #          The answers are packed into the run's log. Changes nothing.
+#   ask    asks OneMap about the few in data/curated/pins-ask.json. Changes nothing.
 #   move   corrects the pins listed in data/curated/open-moves.tsv, keeping each old one (ADR-095).
 #   save   writes data/curated/open-addresses.tsv, the reviewed answers, to the live database.
 # The function it uses is put up with a key made for this run and removed at the end. Take a backup
@@ -13,7 +14,7 @@ on:
     inputs:
       step:
         type: choice
-        options: [look, save, pins, move]
+        options: [look, save, pins, ask, move]
         default: look
 
 concurrency:

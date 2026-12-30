@@ -43,15 +43,15 @@ export const MAP_JS = `
   function icon(pin, sel){
     var listing = pin.kind === 'listing';
     var num = pin.number != null;
-    var cls = 'pin' + (sel ? ' sel' : '') + (num ? '' : listing ? ' listing' : pin.count || pin.person || pin.liked ? '' : ' dot')
+    var cls = 'pin' + (sel ? ' sel' : '') + (num ? '' : listing ? ' listing' : pin.stack || pin.count || pin.person || pin.liked ? '' : ' dot')
       + (pin.color && !pin.person ? ' own' : '') + (pin.person ? ' person' : '') + (pin.liked ? ' liked' : '') + (pin.small ? ' small' : '');
-    var text = num ? pin.number : pin.liked ? '\u2665' : listing || pin.person ? esc(pin.glyph || '') : (pin.count || '');
+    var text = num ? pin.number : pin.stack ? pin.stack : pin.liked ? '\u2665' : listing || pin.person ? esc(pin.glyph || '') : (pin.count || '');
     var paint = !pin.color ? '' : pin.person ? ' style="color:'+pin.color+';border-color:'+pin.color+'"' : sel ? '' : ' style="background:'+pin.color+'"';
     var kind = pin.person ? ' person' : sel ? ' sel' : pin.tip ? ' tip' : '';
     var says = pin.tip ? '<b>'+esc(pin.tip)+'</b>' : '';
     var name = pin.tag && (sel || !pin.tip) ? esc(pin.tag) : '';
     return L.divIcon({className:'', iconSize:[28,28], iconAnchor:[14,14],
-      html:'<div class="'+cls+'"'+paint+' role="button" aria-label="'+esc(pin.label)+'">'+text+'</div>'
+      html:'<div class="'+cls+'"'+paint+' role="button" aria-label="'+esc(pin.stack ? pin.stack+' places here, '+pin.label+' and more' : pin.label)+'">'+text+'</div>'
         + (says || name ? '<div class="tag'+kind+'" data-c="tag'+kind+'"'+(pin.person ? paint : '')+' aria-hidden="true">'+says+name+'</div>' : '')});
   }
   // Names go under their pin, above it or beside it, or are left out: never over another pin or name.

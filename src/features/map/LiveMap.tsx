@@ -8,11 +8,11 @@ import { GoogleLiveMap } from './GoogleLiveMap';
 import { LeafletMap } from './LeafletMap';
 import type { LeafletMapProps } from './LeafletMap.types';
 import type { MapPin } from './mapHtml';
-import { inBox, spread, thin, type Box } from './thin';
+import { huddle, inBox, spread, type Box } from './thin';
 
 export type LiveSpot = Omit<MapPin, 'count'>;
 
-/** From this close every place is drawn, however near its neighbours are. */
+/** From this close every place can be reached: a pin with no room beside it for others counts them. */
 const CLOSE = 18;
 
 /**
@@ -30,6 +30,8 @@ export function LiveMap({
   onView,
   waiting = null,
   says = null,
+  onPinPress,
+  onStack,
   ...map
 }: Omit<LeafletMapProps, 'pins' | 'me' | 'focus' | 'onZoom' | 'still'> & {
   /** Best first. */
@@ -44,6 +46,8 @@ export function LiveMap({
   captionTop?: number;
   /** What is on screen now, so more can be fetched for it. */
   onView?: (zoom: number, box: Box) => void;
+  /** A pin that stands for several places was pressed. Without it, only the first can be opened. */
+  onStack?: (ids: string[]) => void;
   /** Said while there is more to come: how much, or that it is loading. */
   waiting?: string | null;
   /** Said instead of how many places there are. */
@@ -56,8 +60,9 @@ export function LiveMap({
   const [box, setBox] = useState<Box | null>(null);
   const still = useReducedMotion();
   const { selected } = map;
-  const apart = useMemo(() => spread(spots), [spots]);
-  const pins = useMemo<MapPin[]>(() => {
+  // Where pins can count what they stand for, nothing is moved from where it is.
+  const apart = useMemo(() => (rest === 'hide' ? spots : spread(spots)), [spots, rest]);
+  const { pins, stacks } = useMemo(() => {
     const must = (s: LiveSpot) => !!(s.person || s.tip || s.liked || s.id === selected);
     const near = zoom >= CLOSE ? { w: 26, h: 26 } : room;
     // A page of pins either side is ready for a small move; the rest of the island can wait.
@@ -65,23 +70,33 @@ export function LiveMap({
     const x = box ? box.east - box.west : 0;
     const wide = box && zoom >= 14 && { south: box.south - y, north: box.north + y, west: box.west - x, east: box.east + x }; // prettier-ignore
     const about = wide ? apart.filter((s) => must(s) || inBox(s, wide)) : apart;
-    const kept = new Set(thin(about, zoom, near, must));
-    return about
+    const drawn = huddle(about, zoom, near, must);
+    const kept = new Set(drawn.map((h) => h.spot));
+    const close = rest === 'hide' && zoom >= CLOSE;
+    const stacks = new Map(drawn.flatMap((h) => (close && h.others.length ? [[h.spot.id, [h.spot, ...h.others].map((s) => s.id)] as const] : []))); // prettier-ignore
+    const pins: MapPin[] = about
       .filter((s) => rest !== 'hide' || kept.has(s))
       .map((s) => ({
         ...s,
         count: 0,
+        ...(stacks.has(s.id) ? { stack: stacks.get(s.id)!.length } : {}),
         ...(kept.has(s) || rest === 'same' ? {} : { small: true, tag: undefined }),
       }))
       .sort((a, b) => rank(b, selected) - rank(a, selected));
+    return { pins, stacks };
   }, [apart, zoom, box, room, rest, selected]);
   const here = (p: { lat: number; lng: number; person?: boolean }) =>
     !p.person && (!box || inBox(p, box));
   const all = apart.filter(here).length;
-  const shown = pins.filter((p) => !p.small && here(p)).length;
+  const shown = pins.filter((p) => !p.small && here(p)).reduce((n, p) => n + (p.stack ?? 1), 0);
   const props = {
     ...map,
     pins,
+    onPinPress: (id: string) => {
+      const many = stacks.get(id);
+      if (many && onStack) onStack(many);
+      else onPinPress?.(id);
+    },
     me: map.me ?? null,
     focus: map.focus ?? null,
     still,

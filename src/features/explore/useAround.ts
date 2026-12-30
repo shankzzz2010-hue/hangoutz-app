@@ -7,7 +7,7 @@ import { backend, type Place } from '@/lib/backend';
 import { openToPlace } from '@/lib/backend/openPlaces';
 
 /** Enough to look through, and light enough to sort on an old phone. */
-const MOST = 500;
+const MOST = 2000;
 const NOTHING: Place[] = [];
 
 /**
@@ -31,7 +31,7 @@ export function useAround(
               (r) => r.lat > box.south && r.lat < box.north && r.lng > box.west && r.lng < box.east,
             )
             .map(openToPlace)
-        : (await Promise.all(squares(box, 14).map((b) => backend.places.openIn(b)))).flat();
+        : (await Promise.all(squares(box, 16).map((b) => backend.places.openIn(b)))).flat();
       return all
         .map((p) => ({ p, m: haversineMetres(at!, p) }))
         .filter((x) => x.m <= NEAR_YOU_M)

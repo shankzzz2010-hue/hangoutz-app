@@ -1,4 +1,4 @@
-import { inBox, pixelAt, spread, squares, thin } from './thin';
+import { huddle, inBox, pixelAt, spread, squares, thin } from './thin';
 
 const spots = Array.from({ length: 400 }, (_, i) => ({
   id: i,
@@ -53,4 +53,18 @@ test('the squares cover the screen once, a handful at a time', () => {
     ])
       expect(all.filter((s) => inBox(p, s))).toHaveLength(1);
   }
+});
+
+test('a shop in a big mall is never drawn streets away from it', () => {
+  const mall = Array.from({ length: 300 }, (_, id) => ({ id, lat: 1.3331, lng: 103.7431 }));
+  for (const s of spread(mall))
+    expect(Math.hypot(s.lat - 1.3331, s.lng - 103.7431) * 111_000).toBeLessThan(60);
+});
+
+test('close in, every place is under some pin', () => {
+  const mall = Array.from({ length: 120 }, (_, id) => ({ id, lat: 1.3331, lng: 103.7431 }));
+  const all = [...mall, ...spots.map((s) => ({ ...s, id: s.id + 1000 }))];
+  const drawn = huddle(all, 18, { w: 26, h: 26 });
+  expect(new Set(drawn.flatMap((h) => [h.spot.id, ...h.others.map((o) => o.id)])).size).toBe(all.length); // prettier-ignore
+  expect(drawn.find((h) => h.spot.id === 0)!.others).toHaveLength(119);
 });

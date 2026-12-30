@@ -54,6 +54,7 @@ import { supabaseAuthStorage } from '../storage';
 import { searchLandmarks } from './landmarks';
 import {
   openToPlace,
+  NAMED,
   searchWords,
   setOpenPhotos,
   withOpenPhoto,
@@ -874,16 +875,23 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
       },
       async openIn(b) {
         await openPhotosReady();
-        const rows = await openRows((q) =>
-          q
-            .gte('lat', b.south)
-            .lt('lat', b.north)
-            .gte('lng', b.west)
-            .lt('lng', b.east)
-            .order('confidence', { ascending: false })
-            .order('id')
-            .limit(1000),
-        );
+        // A page is a thousand. Close in, every page of the square; far out, only what there is room for.
+        const pages = b.north - b.south > 0.05 ? 1 : 8;
+        const rows: OpenRow[] = [];
+        for (let i = 0; i < pages; i++) {
+          const page = await openRows((q) =>
+            q
+              .gte('lat', b.south)
+              .lt('lat', b.north)
+              .gte('lng', b.west)
+              .lt('lng', b.east)
+              .order('confidence', { ascending: false })
+              .order('id')
+              .range(i * 1000, i * 1000 + 999),
+          );
+          rows.push(...page);
+          if (page.length < 1000) break;
+        }
         return rows.filter(aiPlanner.stillThere).map(openToPlace);
       },
       async openOfKinds(kinds, limit = 1000) {
@@ -915,7 +923,7 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
             // "Amped trampoline park" is a name as well as a thing to do.
             words.length > 1
               ? openRows((q) =>
-                  sure(words.reduce((x, w) => x.ilike('search', `%${w}%`), q)).limit(60),
+                  sure(words.reduce((x, w) => x.ilike('search', `%${w}%`), q)).limit(NAMED),
                 )
               : [],
           ]);
@@ -929,7 +937,7 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
             .reduce((x, w) => x.ilike('search', `%${w}%`), q)
             .order('niche', { nullsFirst: false })
             .order('confidence', { ascending: false })
-            .limit(60),
+            .limit(NAMED),
         );
         return found.map(openToPlace);
       },

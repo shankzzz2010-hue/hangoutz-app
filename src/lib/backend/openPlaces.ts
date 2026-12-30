@@ -156,14 +156,21 @@ export function withOpenPlaces(ours: readonly Place[], open: readonly OpenRow[])
   ];
 }
 
-export const searchWords = (q: string) =>
-  q
+export const searchWords = (q: string): string[] => {
+  const all = q
     .toLowerCase()
     .replace(/['’]/g, '')
     .split(/[^\p{L}\p{N}]+/u)
     .filter((w) => w.length > 1)
     .map((w) => (w.length > 4 ? w.replace(/s$/, '') : w))
     .slice(0, 5);
+  // "H&M" has no word in it at all, so it is looked for as it is written.
+  const own = q
+    .toLowerCase()
+    .trim()
+    .replace(/[%_\\]/g, '');
+  return all.length || own.length < 3 ? all : [own];
+};
 
 /** Everything the open data holds for an activity (ADR-072), surest first. */
 export function activityRows(rows: readonly OpenRow[], a: Activity): OpenRow[] {
@@ -189,6 +196,8 @@ export function searchOpenRows(rows: readonly OpenRow[], query: string): Place[]
   }
   return words.length ? called(rows, words).map(openToPlace) : [];
 }
+/** More than any chain here has outlets. */
+export const NAMED = 300;
 function called(rows: readonly OpenRow[], words: readonly string[]): OpenRow[] {
   return rows
     .filter((r) => {
@@ -197,5 +206,5 @@ function called(rows: readonly OpenRow[], words: readonly string[]): OpenRow[] {
       return words.every((w) => text.includes(w));
     })
     .sort((a, b) => Number(!!nicheOf(b)) - Number(!!nicheOf(a)) || b.confidence - a.confidence)
-    .slice(0, 60);
+    .slice(0, NAMED);
 }

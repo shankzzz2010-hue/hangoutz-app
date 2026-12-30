@@ -886,6 +886,8 @@ export type LaneMatch = {
   why: string | null;
   at: number;
 };
+const EATS =
+  /noodle|fish ?ball|restaurant|eatery|bakery|kitchen|food_stand|fast_food|bubble tea|chicken rice/;
 /** Which lane of the activity a card proves it is in. */
 export function laneFor(a: Activity, c: LaneCard): LaneMatch | null {
   const text = nicheText(c.name);
@@ -904,6 +906,8 @@ export function laneFor(a: Activity, c: LaneCard): LaneMatch | null {
     if (!c.openData && c.placeKind && l.pk.has(c.placeKind)) return hit(null, 200);
     if (c.openData && CLOSED_OFF.test(text)) continue;
     if (l.k && c.kinds?.some((k) => l.k!.test(k))) return hit(null, 150);
+    // "Bounce Teochew Fishball Noodles" is not somewhere to jump.
+    if (a.topic === 'sports_fitness' && EATS.test(`${text} ${c.kinds?.join(' ') ?? ''}`)) continue;
     if (l.name?.test(text)) return hit(null, 150);
   }
   return null;

@@ -1,8 +1,8 @@
-import { EXPLORE_TOPICS, type ExploreFilters } from '@kaki/shared';
+import { EXPLORE_TOPICS, kindLabel, type ExploreFilters } from '@kaki/shared';
 import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import {
   ChevronRight,
@@ -59,6 +59,8 @@ export function ExploreMap(props: {
   const { x, filters, doing } = props;
   const theme = useTheme();
   const [picked, setPicked] = useState<string | null>(null);
+  /** Every place under one pin, to choose from. */
+  const [stack, setStack] = useState<readonly string[]>([]);
   const [first, setFirst] = useState(true);
   const [sheet, setSheet] = useState(false);
   const [f, setF] = useState<MapFilters>(NO_FILTERS);
@@ -163,6 +165,10 @@ export function ExploreMap(props: {
   );
   const what = `${filters.topics.join()}/${doing.join()}/${filters.query}/${filters.type}/${filters.budget ?? ''}/${filters.weather ?? ''}/${JSON.stringify(f)}`;
   const j = items.find((i) => i.card.key === picked) ?? null;
+  const here = useMemo(() => {
+    const ids = new Set(stack);
+    return ids.size ? items.filter((i) => ids.has(i.card.key)) : [];
+  }, [items, stack]);
   const nowhere = items.length - spots.length;
   // The first view holds everything of ours; what turns up later never moves the map.
   const fitTo = useMemo(
@@ -247,12 +253,21 @@ export function ExploreMap(props: {
         <LiveMap
           spots={pins}
           focus={focus}
-          onBlank={() => setPicked(null)}
+          onBlank={() => {
+            setPicked(null);
+            setStack([]);
+          }}
           room={ROOM}
           selected={picked}
           onPinPress={(id) => {
             if (id === 'spot') return;
             setPicked(id);
+            setStack([]);
+            setFirst(false);
+          }}
+          onStack={(ids) => {
+            setPicked(null);
+            setStack(ids);
             setFirst(false);
           }}
           // Fits again for another choice, not while you look round.
@@ -325,6 +340,45 @@ export function ExploreMap(props: {
                   onPress={() => setPicked(null)}
                 />
               </View>
+            </View>
+          ) : here.length ? (
+            <View
+              style={[
+                styles.card,
+                { backgroundColor: theme.colors.raised, borderColor: theme.colors.line },
+              ]}
+            >
+              <View style={styles.row}>
+                <Text variant="bodyStrong" style={styles.flex} accessibilityLiveRegion="polite">
+                  {`${here.length} places right here`}
+                </Text>
+                <PillButton
+                  size="sm"
+                  variant="ghost"
+                  iconLeft={X}
+                  label="Close"
+                  onPress={() => setStack([])}
+                />
+              </View>
+              <ScrollView style={styles.stack}>
+                {here.map(({ card: c, lane }) => (
+                  <PressableScale
+                    key={c.key}
+                    onPress={() => setPicked(c.key)}
+                    accessibilityRole="button"
+                    style={styles.one}
+                  >
+                    <Text variant="bodyStrong" numberOfLines={1}>
+                      {c.name}
+                    </Text>
+                    <Text variant="caption" tone="secondary" numberOfLines={1}>
+                      {[lane ?? c.niche?.label ?? kindLabel(c.placeKind), c.address]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </Text>
+                  </PressableScale>
+                ))}
+              </ScrollView>
             </View>
           ) : !x.pending && (first || !spots.length) ? (
             <View
@@ -414,6 +468,8 @@ const styles = StyleSheet.create({
     backgroundColor: palette.signalText,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  stack: { maxHeight: 240 },
+  one: { minHeight: 48, justifyContent: 'center', paddingVertical: 6 },
   bottom: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 3 },
   card: {
     width: '94%',
