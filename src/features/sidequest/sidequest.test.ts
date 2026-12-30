@@ -115,7 +115,7 @@ describe('something they named', () => {
   const at = async (name: string) => (await b.places.searchOpen(name))[0]!;
   const names = (s: Awaited<ReturnType<typeof deal>>) => s.map((x) => x.judged.card.name);
   it('shows every trampoline park, before anything that is only close to one', async () => {
-    const all = (await b.places.searchOpen('trampoline')).filter((p) => /trampolin|bounc|superpark/i.test(p.name)); // prettier-ignore
+    const all = (await b.places.searchOpen('trampoline')).filter((p) => /trampolin|bounc|superpark/i.test(p.name) && !/noodle/i.test(p.name)); // prettier-ignore
     expect(all.length).toBeGreaterThan(4);
     for (const seed of [1, 2, 3]) {
       const got = names(await deal('trampoline', { random: seededRandom(seed), mine: true }, ['cafes', 'climbing'])); // prettier-ignore

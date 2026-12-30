@@ -18,7 +18,7 @@ import { allCinemas, tenantCandidates } from './sources.ts';
 import { distanceKm } from './time.ts';
 import type { Candidate, MallRecord, Slot } from './types.ts';
 import { laneOf, MAP_WORDS, matchCuisine, matchWhat, phraseIn, words as wordsOf } from './what.ts';
-import { ACTIVITY_BY_KEY, sharpOf } from '../activities.ts';
+import { ACTIVITY_BY_KEY, activityOf, sharpOf } from '../activities.ts';
 import { searchNotes, wantsAmenities } from '../facilities.ts';
 import { guessActivity } from '../guess.ts';
 
@@ -80,7 +80,7 @@ export type Retrieved = {
   /** About events: when one runs instead, or one with no single place. */
   notes: string[];
   /** The closest thing we know, when the exact words found nothing. The stop is read this way now. */
-  reading?: Pick<Slot, 'activity' | 'search' | 'query'>;
+  reading?: Pick<Slot, 'activity' | 'search' | 'query' | 'venue' | 'title'>;
 };
 
 /** Does the candidate serve the cuisine the user asked for? Western covers its usual family. */
@@ -569,7 +569,21 @@ async function retrieveExact(
 }
 
 /** Enough to fill the screen five times over: people asked to see everything (ADR-079). */
-export const BROAD = 100;
+export const BROAD = 150;
+/** The most the database gives for one question, and how many of the list are simply the nearest. */
+const PAGE = 200;
+const NEAREST = 100;
+/** The middle of each part of Singapore, so a long list is not one neighbourhood. */
+const PARTS = [
+  { lat: 1.434, lng: 103.787 },
+  { lat: 1.381, lng: 103.893 },
+  { lat: 1.345, lng: 103.945 },
+  { lat: 1.338, lng: 103.742 },
+  { lat: 1.351, lng: 103.848 },
+  { lat: 1.29, lng: 103.848 },
+  { lat: 1.304, lng: 103.905 },
+  { lat: 1.302, lng: 103.79 },
+];
 
 /**
  * Fills the list out with every other place that answers the stop, from our own places and the open
@@ -586,15 +600,29 @@ async function broaden(
 ): Promise<Retrieved> {
   // Google may answer with nothing that fits ("run" near a stadium): then ours are all there is.
   if (!got.inside.length && !got.fromGoogle) return got;
-  if (slot.venue || got.notes.length || slot.kind === 'rest' || slot.kind === 'fixed') return got;
-  if (rc?.maybeBrands.length || needsEvent(slot) || got.inside.length >= BROAD) return got;
+  // They named the place and Google does not know it: ours may (ADR-095).
+  if (slot.venue ? got.inside.length > 0 || !!rc : false) return got;
+  if (got.notes.length || slot.kind === 'rest' || slot.kind === 'fixed') return got;
+  if (rc?.maybeBrands.length || needsEvent(slot)) return got;
+  // Our own nearest hundred and fifty are one neighbourhood: keep the nearest, then look wider.
+  if (got.inside.length >= BROAD) {
+    if (got.fromGoogle || rc) return got;
+    got = { ...got, inside: got.inside.slice(0, NEAREST) };
+  }
   const malls = rc?.malls ?? [];
   const at = rc?.malls[0] ?? rc?.points[0] ?? near;
   const words = slot.dish ?? slot.query ?? slot.title;
-  const ask = (radiusM: number): CandidateQuery => ({
-    lat: at.lat,
-    lng: at.lng,
+  const ask = (
+    radiusM: number,
+    round: { lat: number; lng: number } = at,
+    limit = PAGE,
+  ): CandidateQuery => ({
+    // prettier-ignore
+    lat: round.lat,
+    lng: round.lng,
     radiusM,
+    limit,
+    ...(slot.venue ? { venue: slot.venue } : {}),
     kind: slot.kind,
     ...(slot.cuisine ? { cuisine: slot.cuisine } : {}),
     ...(slot.title ? { title: slot.title } : {}),
@@ -606,15 +634,19 @@ async function broaden(
     ...(slot.mealType === 'dessert' ? { sweet: true } : {}),
   });
   const radii = rc ? [Math.max(400, rc.radiusM)] : [WIDER_M, ISLAND_M];
-  const found = (
-    await Promise.all(
-      radii.flatMap((m) =>
-        [src.open, src.catalogue].map(
-          (f) => f?.(ask(m)).catch(() => [] as Candidate[]) ?? Promise.resolve([] as Candidate[]),
+  const look = async (qs: CandidateQuery[]) =>
+    (
+      await Promise.all(
+        qs.flatMap((q) =>
+          [src.open, src.catalogue].map(
+            (f) => f?.(q).catch(() => [] as Candidate[]) ?? Promise.resolve([] as Candidate[]),
+          ),
         ),
-      ),
-    )
-  ).flat();
+      )
+    ).flat();
+  const found = await look(radii.map((m) => ask(m)));
+  // So many that one neighbourhood fills the page: some from every other part of Singapore as well.
+  if (!rc && found.length >= PAGE) found.push(...(await look(PARTS.map((p) => ask(5000, p, 40)))));
   const all = slot.kind === 'movie' ? [...found, ...allCinemas(src.fetchedAt)] : found;
   const same = (a: Candidate, b: Candidate) =>
     distanceKm(a, b) <= 0.3 &&
@@ -632,7 +664,14 @@ async function broaden(
         insideContainer(c, rc),
     )
     .sort((a, b) => distanceKm(a, at) - distanceKm(b, at));
-  for (const c of cards) {
+  // The nearest first, then every part in turn, so a long list is a wide one.
+  const parts = new Map<number, Candidate[]>();
+  for (const c of cards.slice(NEAREST)) {
+    const i = PARTS.reduce((best, p, n) => (distanceKm(c, p) < distanceKm(c, PARTS[best]!) ? n : best), 0); // prettier-ignore
+    parts.set(i, [...(parts.get(i) ?? []), c]);
+  }
+  const turns = Array.from({ length: Math.max(0, ...[...parts.values()].map((p) => p.length)) }, (_, i) => [...parts.values()].flatMap((p) => p[i] ?? [])).flat(); // prettier-ignore
+  for (const c of [...cards.slice(0, NEAREST), ...turns]) {
     if (got.inside.length + extra.length >= BROAD) break;
     if (got.inside.some((x) => x.id === c.id || same(x, c)) || extra.some((x) => same(x, c)))
       continue;
@@ -640,6 +679,44 @@ async function broaden(
     extra.push(m ? { ...c, lane: m.lane, ...(m.why ? { about: m.why, pick: true } : {}) } : c);
   }
   return extra.length ? { ...got, inside: [...got.inside, ...extra] } : got;
+}
+
+/**
+ * "Amped trampoline park" is one place and not a kind of park (ADR-095): when their words are a
+ * name we hold, and only one to three places have it, that is what they asked for.
+ */
+async function namedPlace(
+  slot: Slot,
+  src: RetrieveSources,
+): Promise<{ venue: string; title: string; activity: undefined } | null> {
+  const said = slot.query?.trim() ?? '';
+  const want = wordsOf(said);
+  if (slot.venue || slot.dish || slot.cuisine?.length || needsEvent(slot)) return null;
+  if ((slot.kind !== 'activity' && slot.kind !== 'meal') || said.length < 4 || want.length > 7) return null; // prettier-ignore
+  if (!src.open || activityOf(said) || (slot.activity && want.length < 2)) return null;
+  const rows = await src
+    .open({
+      lat: 1.3521,
+      lng: 103.8198,
+      radiusM: ISLAND_M,
+      kind: 'activity',
+      venue: said,
+      limit: 40,
+    }) // prettier-ignore
+    .catch(() => [] as Candidate[]);
+  const names = new Map(
+    rows
+      .filter((c) => {
+        const own = new Set(wordsOf(c.name));
+        return want.every((w) => own.has(w)) && (src.adult || !forAdults(c));
+      })
+      .map((c) => [plainName(c.name), c.name]),
+  );
+  if (!names.size || names.size > 3) return null;
+  const title = [...names.values()].sort((a, b) => a.length - b.length)[0]!.slice(0, 80);
+  // Words for a kind of thing count as a name only where a name begins with them.
+  if (slot.activity && !plainName(title).startsWith(plainName(said))) return null;
+  return { venue: title, title, activity: undefined };
 }
 
 /** What to look for when the words themselves found nothing: the closest activity we know. */
@@ -669,6 +746,11 @@ export async function retrieveForSlot(
   src: RetrieveSources,
   dietary: readonly string[] = [],
 ): Promise<Retrieved> {
+  const called = await namedPlace(slot, src);
+  if (called) {
+    const got = await retrieveForSlot({ ...slot, ...called }, rc, near, src, dietary);
+    if (got.inside.length || got.relaxed.length) return { ...got, reading: called };
+  }
   const got = await broaden(
     await retrieveExact(slot, rc, near, src, dietary),
     slot,

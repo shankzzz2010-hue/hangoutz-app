@@ -907,7 +907,11 @@ export function laneFor(a: Activity, c: LaneCard): LaneMatch | null {
     if (c.openData && CLOSED_OFF.test(text)) continue;
     if (l.k && c.kinds?.some((k) => l.k!.test(k))) return hit(null, 150);
     // "Bounce Teochew Fishball Noodles" is not somewhere to jump.
-    if (a.topic === 'sports_fitness' && EATS.test(`${text} ${c.kinds?.join(' ') ?? ''}`)) continue;
+    if (
+      (a.topic === 'sports_fitness' || a.key === 'bowling') &&
+      EATS.test(`${text} ${c.kinds?.join(' ') ?? ''}`)
+    )
+      continue;
     if (l.name?.test(text)) return hit(null, 150);
   }
   return null;

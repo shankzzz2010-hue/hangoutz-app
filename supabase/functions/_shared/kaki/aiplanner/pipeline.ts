@@ -47,6 +47,7 @@ import {
   assignmentsOf,
   EditError,
   KEPT_CHOICES,
+  MOST_CHOICES,
   reschedule,
   type EditOp,
   type Req,
@@ -1081,7 +1082,7 @@ export async function moreChoices(
     ...plan,
     stops: plan.stops.map((s) =>
       s.id === stopId
-        ? { ...s, alternatives: [...s.alternatives, ...fresh].slice(0, KEPT_CHOICES) }
+        ? { ...s, alternatives: [...s.alternatives, ...fresh].slice(0, MOST_CHOICES) }
         : s,
     ),
   };

@@ -17,7 +17,7 @@ import { allCinemas, tenantCandidates } from './sources.ts';
 import { distanceKm } from './time.ts';
 import type { Candidate, MallRecord, Slot } from './types.ts';
 import { laneOf, MAP_WORDS, matchCuisine, matchWhat, phraseIn, words as wordsOf } from './what.ts';
-import { ACTIVITY_BY_KEY, sharpOf } from '../activities.ts';
+import { ACTIVITY_BY_KEY, activityOf, sharpOf } from '../activities.ts';
 import { searchNotes, wantsAmenities } from '../facilities.ts';
 import { guessActivity } from '../guess.ts';
 
@@ -79,7 +79,7 @@ export type Retrieved = {
   /** About events: when one runs instead, or one with no single place. */
   notes: string[];
   /** The closest thing we know, when the exact words found nothing. The stop is read this way now. */
-  reading?: Pick<Slot, 'activity' | 'search' | 'query'>;
+  reading?: Pick<Slot, 'activity' | 'search' | 'query' | 'venue' | 'title'>;
 };
 
 /** Does the candidate serve the cuisine the user asked for? Western covers its usual family. */
@@ -602,7 +602,12 @@ async function broaden(
   // They named the place and Google does not know it: ours may (ADR-095).
   if (slot.venue ? got.inside.length > 0 || !!rc : false) return got;
   if (got.notes.length || slot.kind === 'rest' || slot.kind === 'fixed') return got;
-  if (rc?.maybeBrands.length || needsEvent(slot) || got.inside.length >= BROAD) return got;
+  if (rc?.maybeBrands.length || needsEvent(slot)) return got;
+  // Our own nearest hundred and fifty are one neighbourhood: keep the nearest, then look wider.
+  if (got.inside.length >= BROAD) {
+    if (got.fromGoogle || rc) return got;
+    got = { ...got, inside: got.inside.slice(0, NEAREST) };
+  }
   const malls = rc?.malls ?? [];
   const at = rc?.malls[0] ?? rc?.points[0] ?? near;
   const words = slot.dish ?? slot.query ?? slot.title;
@@ -675,6 +680,44 @@ async function broaden(
   return extra.length ? { ...got, inside: [...got.inside, ...extra] } : got;
 }
 
+/**
+ * "Amped trampoline park" is one place and not a kind of park (ADR-095): when their words are a
+ * name we hold, and only one to three places have it, that is what they asked for.
+ */
+async function namedPlace(
+  slot: Slot,
+  src: RetrieveSources,
+): Promise<{ venue: string; title: string; activity: undefined } | null> {
+  const said = slot.query?.trim() ?? '';
+  const want = wordsOf(said);
+  if (slot.venue || slot.dish || slot.cuisine?.length || needsEvent(slot)) return null;
+  if ((slot.kind !== 'activity' && slot.kind !== 'meal') || said.length < 4 || want.length > 7) return null; // prettier-ignore
+  if (!src.open || activityOf(said) || (slot.activity && want.length < 2)) return null;
+  const rows = await src
+    .open({
+      lat: 1.3521,
+      lng: 103.8198,
+      radiusM: ISLAND_M,
+      kind: 'activity',
+      venue: said,
+      limit: 40,
+    }) // prettier-ignore
+    .catch(() => [] as Candidate[]);
+  const names = new Map(
+    rows
+      .filter((c) => {
+        const own = new Set(wordsOf(c.name));
+        return want.every((w) => own.has(w)) && (src.adult || !forAdults(c));
+      })
+      .map((c) => [plainName(c.name), c.name]),
+  );
+  if (!names.size || names.size > 3) return null;
+  const title = [...names.values()].sort((a, b) => a.length - b.length)[0]!.slice(0, 80);
+  // Words for a kind of thing count as a name only where a name begins with them.
+  if (slot.activity && !plainName(title).startsWith(plainName(said))) return null;
+  return { venue: title, title, activity: undefined };
+}
+
 /** What to look for when the words themselves found nothing: the closest activity we know. */
 export function closestReading(
   slot: Slot,
@@ -702,6 +745,11 @@ export async function retrieveForSlot(
   src: RetrieveSources,
   dietary: readonly string[] = [],
 ): Promise<Retrieved> {
+  const called = await namedPlace(slot, src);
+  if (called) {
+    const got = await retrieveForSlot({ ...slot, ...called }, rc, near, src, dietary);
+    if (got.inside.length || got.relaxed.length) return { ...got, reading: called };
+  }
   const got = await broaden(
     await retrieveExact(slot, rc, near, src, dietary),
     slot,

@@ -813,12 +813,24 @@ export function directAnswers<J extends Judged>(
   wanted: readonly Activity[],
   today: string,
 ): { named: J[]; itself: J[] } {
-  const words = plain(said).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1); // prettier-ignore
+  // Whole words in any script, so 齐天宫 is a name too.
+  const split = (t: string) =>
+    plain(t)
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter(Boolean);
+  const words = split(said);
   if (!words.length) return { named: [], itself: [] };
+  const whole = words.join(' ');
   const places = withoutCopies(all).filter((j) => !isOver(j.card, today));
-  const called = places.filter((j) => words.every((w) => says(plain(j.card.name), w)));
-  // "Coffee" is in hundreds of names, so there it is a kind of place and not one place's name.
-  const named = called.length <= 8 ? called : wanted.length ? [] : oneOfEach(called.filter((j) => plain(j.card.name).startsWith(words[0]!))).slice(0, SPOTS); // prettier-ignore
+  const called = places.filter((j) => {
+    const own = new Set(split(j.card.name));
+    return words.every((w) => own.has(w));
+  });
+  // "Coffee" is in hundreds of names, so there it is a kind of place. A chain is still its own name:
+  // every Starbucks there is, not only one of them.
+  const same = called.filter((j) => split(j.card.name).join(' ') === whole);
+  const starts = called.filter((j) => split(j.card.name).join(' ').startsWith(whole) && !same.includes(j)); // prettier-ignore
+  const named = called.length <= 8 ? called : [...same, ...(wanted.length ? [] : oneOfEach(starts))].slice(0, ALL_OF_IT); // prettier-ignore
   const had = new Set(named.map((j) => j.card.key));
   const sharp = wanted.length === 1 ? sharpOf(said) : null;
   const where = wanted.length === 1 ? (activityOf(said)?.where ?? null) : null;
