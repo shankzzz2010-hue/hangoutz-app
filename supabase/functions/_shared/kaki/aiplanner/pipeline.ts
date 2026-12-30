@@ -557,7 +557,11 @@ export async function buildPlan(
       search(slot, rc, near, !!byDay || fromHome, fromHome ? HOME_M : undefined));
     got.sourcesTried.forEach((s) => tried.add(s));
     // From here on the stop is what we could read it as, so every later check agrees with it.
-    if (got.reading) Object.assign(slot, got.reading);
+    if (got.reading) {
+      Object.assign(slot, got.reading);
+      // The request the page shows is another copy of it.
+      req.slots = req.slots.map((s) => (s.id === slot.id ? { ...s, ...got.reading } : s));
+    }
     notes.push(...got.notes.slice(0, 2));
     const hard = slot.containerHardness === 'hard';
     let pool = got.inside.filter((c) => !used.has(c.id));

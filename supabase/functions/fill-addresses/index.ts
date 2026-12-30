@@ -36,6 +36,8 @@ const bodySchema = z.object({
     .optional(),
   /** The same for a block and road, for an address with no postal code we can trust. */
   texts: z.array(z.string().min(4).max(80)).max(150).optional(),
+  /** Places nothing official could settle. */
+  doubt: z.array(z.string().min(8).max(64)).max(300).optional(),
   move: z
     .array(
       z.object({
@@ -59,7 +61,7 @@ type Row = { id: string; name: string; address: string | null; postal_code: stri
 
 Deno.serve(
   handler(async (req) => {
-    const { key, look, save, all, codes, texts, move } = await parseBody(req, bodySchema);
+    const { key, look, save, all, codes, texts, move, doubt } = await parseBody(req, bodySchema);
     if ((await sha256Hex(key)) !== KEY_SHA256) throw new HttpError(403, 'No');
     const db = serviceClient();
     if (all) {
@@ -76,6 +78,11 @@ Deno.serve(
     }
     const asked = codes ?? texts;
     if (asked) return { found: await where(asked) };
+    if (doubt) {
+      const r = await db.from('open_places').update({ pin_doubted: true }).in('id', doubt);
+      if (r.error) throw new Error(r.error.message);
+      return { said: doubt.length };
+    }
     if (move) {
       let moved = 0;
       for (const m of move) {

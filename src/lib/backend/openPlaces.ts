@@ -19,7 +19,7 @@ import { placeArea } from '@/features/map/areas';
 
 import type { Place } from './types';
 
-export type OpenRow = aiPlanner.OpenPlaceRow & { niche?: string | null };
+export type OpenRow = aiPlanner.OpenPlaceRow & { niche?: string | null; pin_doubted?: boolean };
 
 const CATEGORY: Record<string, Place['category']> = {
   cafe: 'cafe',
@@ -133,13 +133,14 @@ export function openToPlace(r: OpenRow): Place {
     niche: niche?.key ?? null,
     openData: true,
     unsure: r.confidence < SURE,
+    pinDoubted: r.pin_doubted === true,
     openKinds: r.kinds,
   });
 }
 
 /** Under this the open data itself doubts a venue is still there: last in a list, never dealt. */
 export const SURE = 0.8;
-const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
 /** Ours first, then every venue in a niche that we do not already hold. */
 export function withOpenPlaces(ours: readonly Place[], open: readonly OpenRow[]): Place[] {

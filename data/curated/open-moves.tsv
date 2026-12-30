@@ -57,6 +57,7 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 0e89d366-165c-4af3-85ad-66cb58c0d4de	Saizeriya	1.332659	103.892105	1.333751875705264	103.8877459478067	onemap	onemap.gov.sg			500	601 MacPherson Road Grantral Mall #01-15/16/17, Grantral Complex, 368242
 0ea6a6ae-8184-4040-aa29-22d5060695e7	Vintage Empire	1.302036	103.908585	1.337429657533856	103.9231549151108	onemap	onemap.gov.sg			4261	715 Bedok Reservoir Road, Singapore 470715
 0f1ed610-1db4-4dbe-a075-26a3bd6b5177	Daily Fresh	1.340971	103.952461	1.342705923555769	103.9530246182335	onemap	onemap.gov.sg			203	Eastpoint Mall, 3 Simei St 6, Singapore 528833
+0f23b2ab-b14a-41d7-98fd-3ecdc692e06a	Tea Bone Zen Mind	1.303834	103.839684	1.298223977861731	103.8392291698368	website	http://teabonezenmind.com	99C Killiney Road, Singapore 239542	239542	627	98 Emerald Hill Rd, Singapore 229374
 0fadcbd7-61c0-4fd9-a975-ea6327ac6516	三虎肉脞面	1.28614	103.829483	1.283338203783131	103.8332145142406	onemap	onemap.gov.sg			519	65 Tiong Poh Rd, Singapore 160065
 0fdf7d5e-2559-4d1a-aa39-f32ff3162ea3	Tea Dojo	1.378542	103.844246	1.37165321215295	103.8462161802102	onemap	onemap.gov.sg			798	713A Ang Mo Kio Ave 6, #01-14, Singapore 561713
 0fecf24c-2978-41de-b281-84ef8352161e	O'Coffee Club	1.337433	103.98246	1.338145216338315	103.9836357081493	website	http://www.ocoffeeclub.com			153	10 Airport Boulevard Changi Airport, Departure Public Area, Terminal 4, Singapore 819665
@@ -69,6 +70,8 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 129e793b-c8f2-436d-ba39-785cb743408a	SBH- Lorong 23 Geylang	1.314336	103.880455	1.347853922313768	103.8792294263563	onemap	onemap.gov.sg			3734	23 Lor Ong Lye, Singapore 536386
 1348bc7b-93b7-48a1-9d87-47d66e460378	Music Key	1.321826	103.85463	1.323289170674457	103.8557355578414	onemap	onemap.gov.sg			204	HDB Whampoa, 87 Whampoa Dr, Singapore 320087
 1396dc25-aece-40b6-a739-8ff912bbd4e4	Prodigal Cafe	1.3322	103.886276	1.302812721790872	103.8516866083847	onemap	onemap.gov.sg			5052	Lasalle College of The Arts, 1 McNally St, Singapore 187940
+143958f0-daaa-4a1f-8db6-e772c206ba71	GuildHall	1.300791	103.84938	1.284501425767069	103.8499160018434	onemap	onemap.gov.sg	#05-00, 15 Phillip Street, Singapore 048694	048694	1814	#05-00, 15 Phillip Street, Singapore 048693
+1439caa1-12b4-49dd-9d04-8f5b1157ef0a	Spheric Human Performance	1.296278	103.855804	1.296266583450663	103.8558380163271	website	http://spherichumanperformance.com/	Evershine & Century Complex, 43C Beach Road, Singapore 189681	189681	4	Evershine & Century Complex, 45 Beach Rd, Singapore 189682
 14579ec5-e10b-49ae-a1a8-37bf023be180	Alif Rasoi	1.294259	103.804535	1.289912172475949	103.8043714544399	onemap	onemap.gov.sg			484	370E Alexandra Rd, #11-09, Singapore 159958
 15af2319-c9e7-4e81-aa77-22e7f46a7f09	8º1 Seafood 八度幺煮炒	1.428456	103.833214	1.427688476652264	103.8304254900925	onemap	onemap.gov.sg			322	Jiemin Primary School, 2 Yishun St 71, Singapore 768515
 160602ee-777d-4369-84da-722f07be6a3e	御宝粥面专家 @ Ion	1.304717	103.83149	1.297819074672552	103.8473391994898	onemap	onemap.gov.sg			1924	Orchard Road Presbyterian Church, 3 Orchard Rd, Singapore 238825
@@ -94,6 +97,7 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 1ac6e9ec-3cda-4973-982d-02adbe0baf3c	Rail Yard Eating Place	1.284933	103.812859	1.283624430093855	103.81350464348	onemap	onemap.gov.sg			162	3752 Bukit Merah Central, Singapore 159848
 1ae5e0ff-3229-441f-b92e-010773dd227f	Sakura International Buffet Restaurant	1.443856	103.781708	1.442410250660056	103.7845181429688	onemap	onemap.gov.sg			352	Admiralty Pk, 31 Riverside Rd, Singapore 739087
 1aecaee7-ec17-48f7-b2c9-0cb17fc8738d	Wings World	1.30736	103.907326	1.289292505294204	103.8441676190972	website	http://wingsbar.sg/	#01-04, Riverside Point, 30 Merchant Road, Singapore 058282	058282	7311	214 East Coast Rd, Singapore 428913
+1b336e17-6446-408c-9d0b-aa7a90351726	ORBIS	1.306548	103.834	1.302308816940969	103.8347498042439	onemap	onemap.gov.sg	391 Orchard Rd, #B2-03A, Singapore 238872	238872	479	391 Orchard Rd, #B2-03A, Singapore 238873
 1b6c0091-9101-471d-9da8-b9ced2ea5098	Chung Ling Wet Market	1.348771	103.853462	1.345482338935827	103.8551826356098	onemap	onemap.gov.sg			413	151A Bishan St 11, Singapore 571151
 1b9d3122-6578-431a-aa6e-bab5d4627473	Junior Adventures	1.366146	103.797966	1.441958447803681	103.8178939853898	onemap	onemap.gov.sg			8726	50 Gambas Crescent, Singapore 757022
 1ba5b8e6-9988-4b22-90e9-8658fe7fced5	Jewel Coffee	1.29094	103.784218	1.291934672520288	103.7856005411164	onemap	onemap.gov.sg			190	TUV SUD PSB Building, 1 Science Park Dr, Singapore 118221
@@ -156,13 +160,16 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 2b02a36d-43fb-43f7-ab3e-c225ba38f2ed	Dance Class Singapore	1.290712	103.849907	1.309878928287673	103.8630575794543	onemap	onemap.gov.sg			2587	53 Lavender St, Singapore 338711
 2b2035ba-ff85-4b7b-b43f-076c6dd97a9f	Burger King	1.293829	103.780487	1.292774327022597	103.7840840201543	website	https://www.burgerking.com.sg/Locator/Details/31			417	1 Lower Kent Ridge Road, #03-11 One@Kent Ridge, Singapore 119082
 2bdb30be-b00b-40a6-b320-44df6427aa7c	Camera Rental Centre	1.289003	103.847328	1.311587913340517	103.8633751244291	website	http://sg.camerarental.biz	#12-76, Ct Hub 2, 114 Lavender Street, Singapore 338729	338729	3084	23 New Bridge Rd, #03-01, Singapore 059389
+2c0211b2-4c39-4683-b5ed-af84dfdcc701	Tong Kee Chicken Rice	1.29978	103.797867	1.295702803225907	103.7984543843379	onemap	onemap.gov.sg	1/2/3 Commonwealth Dr, Singapore 149594	149594	459	1/2/3 Commonwealth Dr, Singapore 140001
 2c192ac8-d316-4e73-830a-5c030cf59121	Musollah@MinLaw	1.280127	103.845528	1.332025488542562	103.8483352643803	onemap	onemap.gov.sg			5786	HDB Hub East Wing, HDB Hub, 480 Lor 6 Toa Payoh, Singapore 310480
 2c2d4701-3e7a-4bbd-8089-9fa9941a2e58	Yew Kee Specialities	1.340424	103.870567	1.338694192098703	103.8717501052552	onemap	onemap.gov.sg			233	#B1-04, 11 Bidadari Park Dr, B1-04, The Woodleigh Mall, Singapore 367803
 2c7a56e6-fc68-43be-a77a-974600fa1d21	BEE HONG Hainanese Chicken Rice	1.41678	103.834236	1.391470153746278	103.876125507257	onemap	onemap.gov.sg			5447	Seletar Mall, The Seletar Mall, 33 Sengkang West Ave, Singapore 797653
 2c914295-4576-4785-9835-dfacd467523e	Woodlands Complex	1.435941	103.786301	1.435305628940769	103.7845394812036	onemap	onemap.gov.sg			208	Woods Square, 12 Woodlands Sq, Singapore 737715
+2cadc2a3-6760-4b96-a5a1-50a0b05dbdbd	Polyart Aquarium	1.313527	103.770821	1.281800622422574	103.8429081594949	onemap	onemap.gov.sg	#01-127 Blk 4 Sago Lane, Singapore 050004	050004	8766	#01-127 Blk 4 Sago Lane, Singapore 058615
 2ce3422c-2053-4782-9b0e-8259fb19435f	Swatow Restaurant	1.367222	103.86673	1.333619361518056	103.850978678264	onemap	onemap.gov.sg			4131	181 Lor 4 Toa Payoh, Singapore 310181
 2ceac2d1-ab8c-4954-9f72-cbd89bd8fa4a	Monster Curry	1.293179	103.857201	1.29485990186642	103.860333693777	website	http://www.monstercurry.com.sg			396	3 Temasek Blvd, #02-377 / 378, Singapore 038983
 2cef2a8a-46b7-425c-8508-4f9f0167cd59	Cold Storage	1.372483	103.949844	1.373824377794677	103.9487488736156	onemap	onemap.gov.sg			193	#B1-11, Pasir Ris Mall, Singapore 519612
+2d209433-5675-4c31-8895-328c11cfa08f	Jerry's Bar & Grill	1.281626	103.845589	1.397339084201293	103.8729590722523	website	http://www.jerrybbq.com/	277 Jalan Kayu, Singapore 799505	799505	13236	92 Club St, Singapore 069460
 2de0cc0a-33a1-40e2-a1bc-0292c2112c0a	Movie Replicas	1.30055	103.845154	1.292777731289308	103.854173501417	onemap	onemap.gov.sg			1325	1 Raffles Link, #B1-39 CityLink Mall, Singapore 039393
 2eb3a979-6a86-4a79-87f5-db985549dfb2	安湖熟食 an Hu Teochew Porridge	1.36082	103.853256	1.372772093027544	103.854457955288	onemap	onemap.gov.sg			1337	Cheng San Market & Cooked Food Ctr, 527 Ang Mo Kio Ave 10, Singapore 560527
 2ee60b68-8680-42be-9a68-c25b19134f25	Living Wholesome 生活天然健康素食	1.34216	103.772247	1.341251842975754	103.7750202962179	onemap	onemap.gov.sg			325	2A Jalan Seh Chuan, Singapore 599213
@@ -180,8 +187,10 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 338cb651-45cd-47be-a400-7b40648e1529	Teochew City	1.311896	103.82692	1.321714558111793	103.8752870762033	onemap	onemap.gov.sg			5493	163 Kallang Way, Singapore 349256
 33a02dfc-c14d-4174-8ae4-95b7581eae44	Tea Room by Ki-setsu	1.293542	103.856552	1.30125729409966	103.8411501445833	website	http://www.tearoom.com.sg/			1917	Orchard Plaza, 150 Orchard Rd, Singapore 238841
 33a71a55-a54f-4779-8c27-0f84808311f3	chichasanchensingapore 吃茶三千 新加坡	1.3404	103.709	1.339452004363197	103.7066850129261	onemap	onemap.gov.sg			278	Jurong Point, 1 Jurong West Central 2, Singapore 648886
+33d2cc63-770e-4962-bc34-8914a1c23c0f	Gen.k Jewellery	1.293549	103.851738	1.279502681316985	103.843112646028	website	https://www.genkjewelry.com	1B Duxton Hill, Singapore 089587	089587	1835	15 Stamford Road, Capitol Arcade #01-69, Singapore 178884
 33ea2956-8c84-4858-bf9f-2c373ace575b	Tai Sun Lim Kee Co.	1.313546	103.749657	1.312358810476006	103.7504035729084	website	http://www.taisun.com.sg			156	255 Pandan Loop, Singapore 128433
 33ed3e40-6aa4-4a27-8125-14a276755fd4	Paintballers World Pro Shop	1.410852	103.842628	1.411055347383793	103.8441861365592	website	http://www.paintballersworld.com/			175	1 Orchid Club Rd, Orchid Country Club, Singapore 769162
+33f7c778-f459-4632-8921-70484c15594b	Yez Coconut	1.34258	103.739967	1.334875261180072	103.7468947730077	onemap	onemap.gov.sg	IMM, 2 Jurong East St 21, Singapore 609601	609601	1153	IMM, 2 Jurong East St 21, Singapore 600206
 3426253c-1a8b-42b8-915e-bb7b0ada9575	Cmx International	1.341537	103.885468	1.326602096665494	103.8775100317152	website	http://www.cmxinternational.com/			1884	Sindo Building, Sindo Industrial Building, 66 Tannery Ln, Singapore 347805
 3452d349-4df0-4308-8443-1d7b8ea114b5	Ubi 33 Food House	1.332206	103.893593	1.333747935218553	103.8955243066105	onemap	onemap.gov.sg			275	8 Ubi Rd 2, Singapore 408538
 34967b31-c3d3-4aa5-8d3f-d83bcf3a18f8	Pezzo Pizza	1.391152	103.905525	1.392504109948327	103.9044836683229	onemap	onemap.gov.sg			190	11 Rivervale Crescent, Singapore 545082
@@ -189,6 +198,7 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 34fd433b-32c5-4490-aef9-62982a174310	Buey Tahan See-Food 瘦不了海鮮	1.43487	103.785942	1.438087880566356	103.8037649592718	onemap	onemap.gov.sg			2016	Admiralty Grove, 693 Woodlands Ave 6, Singapore 730693
 3564ad24-66b7-47c8-a4f3-ec42e71fdc2e	黄土地西安小吃	1.31437	103.76519	1.313991614765364	103.7670890039764	onemap	onemap.gov.sg			215	328 Clementi Ave 2 #01-220, Singapore 120328
 35cda485-b40f-4259-a141-6943dc7b1208	Food Court Marina Bay Sands Singapore	1.286143	103.860115	1.283454196908438	103.8608090489553	onemap	onemap.gov.sg			309	Marina Bay Sands Singapore, 1 Bayfront Ave, Singapore 018971, Singapore
+35f0d8f9-7e91-493b-98cd-378f4874d025	SAKAL	1.30055	103.859146	1.307383449391291	103.8563773379124	website	http://www.sakal.com.sg/	157A Jalan Besar, Singapore 208874	208874	821	19 Haji Ln, Singapore 189212
 36018691-b6d0-467d-8cf8-036d95bf2440	Yenney Restaurant at Marina One	1.300954	103.839684	1.277372350722986	103.8528448012656	onemap	onemap.gov.sg			3006	Pita Tree Kebabs - Marina One, The Heart, 5 Straits Vw, Singapore 018935
 36319336-3b37-4762-9ce8-93dbf6eb0d9e	Le Quest	1.355746	103.738297	1.355941711761134	103.7411270057638	onemap	onemap.gov.sg			316	4 Bukit Batok Street 41 #01-06, Singapore 657991
 3650e3ed-8f77-4704-b2ed-141e205fcd1c	Cafe Limonci	1.331389	103.889885	1.332232148420806	103.8922539810661	onemap	onemap.gov.sg			280	Oxley Bizhub, Oxley Bizhub 2, 62 Ubi Rd 1, Singapore 408734
@@ -215,10 +225,12 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 3adb25d3-c31f-44fe-8f7e-ca878ec43f48	Hachi Tei Japanese Food	1.280558	103.84771	1.282866362257528	103.8492892332272	onemap	onemap.gov.sg			311	51 Telok Ayer St, Singapore 048441
 3ae26ed0-b5cb-4066-8c0b-fc0d453fef35	NYP Gown Rental	1.31571	103.877754	1.316168101570984	103.8895618835578	website	http://www.glamourdollsg.com/	#03-02/03, 540 Sims Avenue, Singapore 387603	387603	1315	2 Sims Cl, Singapore 387298
 3b05c32a-320b-4dc7-8e2e-3a74458ae795	OmoOmo	1.427808	103.83606	1.429698486262892	103.8357764914675	onemap	onemap.gov.sg			213	Northpoint City (North Wing), 930 Yishun Ave 2, Singapore 769098
+3b35b522-9922-4a4b-a390-a606978d7fa6	Angelina Singapore	1.28168	103.858757	1.285976134390496	103.8491971977557	onemap	onemap.gov.sg	2 N Canal Rd, Singapore 048816	048816	1166	2 N Canal Rd, Singapore 048816
 3b8cdd25-09a1-454e-8e14-aa805a7886b7	JE Dance Academy - JEDA	1.398432	103.89225	1.307420014126264	103.9042184353152	onemap	onemap.gov.sg			10219	Joo Chiat Community Club, 405 Joo Chiat Rd, Singapore 427633
 3bcabd5c-949c-4c54-9118-875a9d7620aa	Huggs	1.288878	103.846901	1.284662216142751	103.8499765561434	onemap	onemap.gov.sg			581	Royal Group Building, 3 Phillip St, Singapore 048693
 3bd8268e-b5cd-403c-bab2-844e3535ca28	Pop Tennis	1.287186	103.844162	1.309646033299642	103.7745867614708	onemap	onemap.gov.sg			8137	1010 Dover Rd, Singapore 139658
 3bf8d357-fc16-4fd3-b49a-a22d785f0e7c	Bugis Point	1.296209	103.857231	1.298835915449366	103.8561292713536	onemap	onemap.gov.sg			317	Bugis Point, 530 North Bridge Rd, Singapore 188747
+3c157e76-f5c6-4b31-a29e-e3387ef4512a	Roia	1.322309	103.814903	1.322156642511265	103.8181858724709	onemap	onemap.gov.sg	Jacob Ballas Children's Garden, 1 Cluny Rd, Singapore 259569	259569	366	Jacob Ballas Children's Garden, 1 Cluny Rd, Singapore 259601
 3c4fc29f-e685-4363-b478-5bb75bd5a54c	The CoActive Self Defense & Fitness	1.27836	103.841766	1.314032482694883	103.8993038948248	website	https://www.thecoactive.space/	95 Joo Chiat Road, Singapore 427389	427389	7535	36 Craig Rd, Singapore 089674
 3c5ad0e8-358f-40be-8b14-2040d4c628f6	Hard Rock Cafe Singapore	1.31	103.829987	1.305723739227538	103.8281060446398	website	https://www.hardrockcafe.com/location/singapore/			520	50 Cuscaden Road, Hpl House #02-01, Singapore, 249724, SG
 3d170c06-e46e-44d0-9917-b70ea509ba6d	VS Cafe Northshore	1.419645	103.910988	1.416750875030698	103.9005409503679	onemap	onemap.gov.sg			1206	413B Northshore Drive, Singapore 822413
@@ -232,13 +244,16 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 3f8a9978-2c22-4a1e-8ad5-a4ab747a0a26	Masjid Pulau Bukom	1.226817	103.777618	1.235596153412589	103.7686452919806	onemap	onemap.gov.sg			1397	Pulau Bukom, Singapore 903808
 3fb5f893-95f1-4f13-8936-e9511bb4ea3d	Breadstick's Cafe	1.28928	103.785675	1.288743385781673	103.7828357623023	onemap	onemap.gov.sg			322	The Gemini, 41 Science Park Rd, Singapore 117610
 3fd133b2-0188-416f-8dbe-82345ddc8317	Premier Golf Coaching in Singapore - DB Golf Center	1.36542	103.802826	1.342915388825755	103.941673502492	onemap	onemap.gov.sg			15654	6 Tampines Street 92 #01-03, Singapore 528893
+3fd2ce0f-bb8f-43fd-a315-283940b03070	The Dive Company	1.303452	103.859451	1.314392644491367	103.8597317630784	website	http://www.thedivecompany.com.sg/	213A Lavender Street, Singapore 338770	338770	1218	Cidc Building, Creative Innovative Development Ctr, 90 Eu Tong Sen St, Singapore 059811
 3fda589f-fd7b-4c43-ba9b-f06dbeb307f4	Soi 19 Thai Wanton Mee	1.38385	103.838028	1.376711052714541	103.8411681906589	onemap	onemap.gov.sg			868	151 Ang Mo Kio Ave 5, Singapore 560151
 404401f0-ed7f-459f-b363-a36c7a459008	Bakery & Bar St. Marc	1.300442	103.908188	1.298925934884318	103.9067306018525	website	http://saint-marc-sg.com			234	Parkland Green, 920 East Coast Pkwy, Singapore 449875
 404daa47-687a-48ca-8345-545bdc02eeea	i.tea	1.358108	103.885414	1.359541773255625	103.8851673727259	onemap	onemap.gov.sg			162	#02-08A, 205 Hougang St 21, Heartland Mall, Singapore 530205
+4056410a-086a-43e0-995a-cb71e3e2a3cd	Absolutely Pho-bulous	1.31385	103.878166	1.300645301968062	103.8494486120047	onemap	onemap.gov.sg	Parklane Shopping Mall, 35 Selegie Rd, Singapore 188307	188307	3518	Parklane Shopping Mall, 35 Selegie Rd, Singapore 188306
 40a43045-cc28-4c2c-a404-d93d4fe38e1c	TeaLer	1.285467	103.844749	1.283653198633762	103.8433096448122	onemap	onemap.gov.sg			258	211 New Bridge Road, #01-09, Singapore 059432
 40bbad64-0e27-4287-8eb8-3135eea934ed	Over The Counter	1.291234	103.85202	1.297432294084046	103.8540713639483	onemap	onemap.gov.sg			727	100 Victoria St, Singapore 188064
 40e7af06-1c8b-4426-95ed-1ba890b73712	Temasek Polytechnic Stadium	1.34281	103.933487	1.345214445900777	103.9316390742441	onemap	onemap.gov.sg			338	29A Tampines Ave 1, Singapore 529767
 411f4217-d1f2-47ec-b71a-5fad4a3ba3b6	Singa Cafe	1.30308	103.865089	1.335356777099114	103.9638922430262	onemap	onemap.gov.sg			11568	ESR BizPark @ Changi, 6 Changi Business Park Ave 1, Singapore 486017
+41205ff2-206e-44af-931a-30c922aaa310	Body Fit Training Outram Park	1.273568	103.833366	1.2800452933183	103.8403586732533	onemap	onemap.gov.sg	331 New Bridge Road, Singapore 088764	088764	1061	331 New Bridge Road, Singapore 088763
 412f8e54-9623-445c-a331-14b45666a68d	第一食為鮮	1.375117	103.856857	1.385697007270182	103.8349576903235	onemap	onemap.gov.sg			2707	9 Lentor Central, Singapore 788891
 417496e6-8bbc-4fcc-a8a0-3222cf00b552	Kyoto Sabo Ajitei	1.303841	103.834602	1.30224168528687	103.8351819122968	onemap	onemap.gov.sg			189	Ngee Ann City, 391 Orchard Rd, Singapore 238872
 41869907-9289-4f2e-bd22-51939b0ee1a3	华仔鱼圆肉脞面	1.336189	103.744011	1.304289479304296	103.7640842854275	onemap	onemap.gov.sg			4195	727 Clementi West Street 2 #01-294, Singapore 120727
@@ -273,11 +288,13 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 49286d66-d86e-45f0-8836-5c179b8a1bb8	JATI Singapore	1.277781	103.847534	1.30408261868315	103.8500313762998	website	https://www.marriott.com/en-us/dining/restaurant-bar/sintx-varel-singapore-a-tribute-portfolio-hotel/7239807-jati.mi			2941	Selegie Centre, 189 Selegie Rd, Singapore 188332
 49c9742b-4d86-4bef-8e03-c2ca2265d746	Yoga Vihara	1.276448	103.841927	1.284018894718415	103.841554531024	website	http://www.yogavihara.com.sg/	#01-17, 195 Pearl's Hill Terrace, Singapore 168976	168976	844	15 Yan Kit Rd, Level 2, Singapore 088267
 49cd4ab8-e88c-436d-bff9-0ced8e25512f	The Humble Pie & The Ugly Cake Shop	1.30464	103.830513	1.297599594623917	103.8481244011468	onemap	onemap.gov.sg			2111	YMCA, 1 Orchard Rd, Singapore 238824
+49dcb837-d945-4e6d-a8fd-07a9a6db53a0	Within Yoga | Pilates Orchard	1.305431	103.834824	1.302424171894113	103.8346761247222	onemap	onemap.gov.sg	391A Orchard Road, B1-23/24, Singapore 238873	238873	335	391A Orchard Road, B1-23/24, Singapore 238872
 49f0ce28-305c-4672-a32b-bb94298ae6d6	Prima Déli	1.333249	103.965149	1.334083593313743	103.962946083391	onemap	onemap.gov.sg			262	#B1-05 Changi City Point, Singapore 486038
 4a1a4e1e-c062-461d-aae6-65e6ee0d8a2d	S.Park Kitchen	1.290663	103.789497	1.37138400081004	103.8373814097941	onemap	onemap.gov.sg			10447	First Coffeeshop, 107 Ang Mo Kio Ave 4, Singapore 560107
 4a809a05-7e19-46ac-8e8f-d4b60c9a1387	Sacred Grace NewLife Church 圣恩新生命教会	1.32749	103.890594	1.280966234819245	103.8493925018549	onemap	onemap.gov.sg			6917	Contactous, 101 Cecil St, Singapore 069533
 4aa34d18-7c02-4455-92c9-fa37fb0db42a	Aston Specialities	1.284827	103.845253	1.28355426127584	103.8468829085946	onemap	onemap.gov.sg			230	18 Cross Street, #01-105, Singapore 048423
 4abfc786-7174-42fc-888f-627417e1765e	Kopitiam	1.332819	103.74221	1.358317052499262	103.7495798687479	onemap	onemap.gov.sg			2955	376 Bt Batok St 31, Singapore 650376
+4ac16326-d589-43f1-9f05-d3942d28d1ee	Fo You Yuan Vegetarian Restaurant	1.31535	103.859596	1.312818772470473	103.8595939537142	website	http://www.foyouyuan.com.sg	369 Jalan Besar, Singapore 208997	208997	282	310 Lavender St, Singapore 338815
 4acfd2a3-5de1-4ef7-b8e9-a5d965d97644	Tien Kee	1.34179	103.852058	1.33538261333779	103.857003709119	onemap	onemap.gov.sg			901	Kim Keat Palm Market & Food Centre, Kim Keat Palm Market & Food Centre, 22 Lor 7 Toa Payoh, Singapore 310022
 4ad2cc29-8d4e-4352-b69d-3a66646729ab	Southern Sea	1.29306	103.855988	1.309697116172591	103.754834106309	onemap	onemap.gov.sg			11409	253 Jln Buroh, Singapore 128828
 4b20b230-dacb-4d93-b971-3d9aa6424ab1	Butter & Cream Bakery	1.371137	103.892616	1.372533156373424	103.8938834604659	onemap	onemap.gov.sg			210	90 Hougang Avenue 10, Singapore 538766
@@ -318,6 +335,7 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 54a1894c-a76c-4bb1-ab4f-b0f81cff7a06	Châteraisé	1.372543	103.949539	1.373824377794677	103.9487488736156	onemap	onemap.gov.sg			168	7 Pasir Ris Central, #B1-11, Singapore 519612
 55651dd9-1f11-47a3-b725-62ef2c50d8e4	Hei Kitchen	1.446154	103.834785	1.430535753840807	103.8276677220736	onemap	onemap.gov.sg			1911	Blk 101 Yishun Ave 5 #01-55, Singapore 760101
 565ea054-5325-4178-9630-3e2ea4515615	G-SHOCK	1.35031	103.86924	1.350675514359746	103.8718616238739	onemap	onemap.gov.sg			295	23 Serangoon Central #01-24, Nex, Singapore 556083
+5675800b-7da6-4669-9044-0769e559336e	A1 Family Ayam Goreng&Western Food 477 Tampines	1.35875	103.932076	1.360921550928939	103.9528921247961	onemap	onemap.gov.sg	477 Tampines St 43, Singapore 520477	520477	2329	477 Tampines St 43, Singapore 524494
 56f2fd1e-4ccd-485b-9c8d-a61d588da417	Sheng Hui Coffee Shop	1.317102	103.878769	1.318995905499786	103.8758874987372	onemap	onemap.gov.sg			384	150 Sims Dr, Singapore 387381
 572f5dd8-c2e9-4031-ac53-fc15f1218a5b	LEGO	1.293575	103.856766	1.29485990186642	103.860333693777	onemap	onemap.gov.sg			422	3 Temasek Blvd, #01-305, Singapore 038983
 57373cd1-f92f-45cc-9844-9dad222b7468	Ecm Global Ecommerce	1.274248	103.842201	1.278706084940881	103.8484189705508	onemap	onemap.gov.sg			852	138 Robinson Rd, #02 50, Singapore 068906
@@ -359,17 +377,20 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 6011ee9a-308a-4afa-9052-4b4de822b3e3	Cold Storage Fresh	1.389187	103.835922	1.385509070504431	103.8345699332693	onemap	onemap.gov.sg			436	1 Lentor Central, #01-01, Singapore 788887
 6063ef4f-449a-4e9f-a4f8-5972d8d54965	YesTomato - Yishun Branch	1.421779	103.845009	1.420263341745097	103.8475894074941	onemap	onemap.gov.sg			333	Vista Spring @ Yishun, 431 Yishun Ave 1, Singapore 760431
 6084b002-67c3-47a6-aec7-a4f8c4c76807	Kok Kee Turtle Soup	1.335436	103.856911	1.338601486269281	103.8579140698371	onemap	onemap.gov.sg			370	BLK 234 Lorong 8 Toa Payoh, Toa Payoh Eight, 234 Lor 8 Toa Payoh, Singapore 310234
+608560a2-2637-4493-bae9-88217193f60e	Chef Hainanese Western Food	1.299786	103.797867	1.295702803225907	103.7984543843379	onemap	onemap.gov.sg	1/2/3 Commonwealth Dr, Singapore 149594	149594	459	1/2/3 Commonwealth Dr, Singapore 140001
 60dee7a1-a325-4069-a6c8-19254397f4da	Family Photoshoot Singapore	1.360605	103.839653	1.3599455592904	103.8341661230728	website	https://familyphotoshootsg.com			615	28 Sin Ming Lane, #02-138, Midview City, Singapore 573972
 61420ce8-594b-4a4d-bb3a-acac0081698e	Kyoaji Dining	1.301717	103.839493	1.30020625685961	103.8373171327961	onemap	onemap.gov.sg			295	111 Somerset Rd, Singapore 238164
 6162077e-9c9a-4673-8880-9b4e57b4c109	海底捞	1.291022	103.856522	1.27894148629275	103.8512560399742	onemap	onemap.gov.sg			1467	Asia Square, Asia Square Tower 1, 8 Marina Vw, Singapore 018960
 61889908-fb9b-4f69-9dc0-7ed46789c860	Bagus	1.429416	103.8358	1.281379372967286	103.8450194833504	onemap	onemap.gov.sg			16511	293 South Bridge Rd, Singapore 058837
 61e187ed-66be-4b70-a0b0-4d01540edec0	Lee Do Restaurant - Est. 1964	1.331502	103.901421	1.336973991519209	103.7793165583941	website	http://www.leedorestaurant.com/			13603	9 King Albert Park, #01-23 KAP Mall, Singapore 598332
+61e1e838-6720-4f88-80c5-d3951b373ff4	The White House @ Nee Soon Camp	1.407854	103.808762	1.406225451232183	103.8165612371947	onemap	onemap.gov.sg	39 Transit Road, Singapore 778901	778901	887	39 Transit Road, Singapore 778895
 622eea59-2e0d-43ba-bd81-3f22e87ef8e4	Plantation Plaza	1.359052	103.714996	1.358954375169532	103.7357094385912	onemap	onemap.gov.sg			2305	126B Tengah Drive #01-335, Singapore 692126
 6254c547-d321-41dd-9ebf-da0d3c73c0ed	Shi Fang Xiang	1.372442	103.846603	1.375444426702402	103.8468176734129	onemap	onemap.gov.sg			335	Grandeur 8, 2 Ang Mo Kio Central 3, Singapore 567741
 629c248d-abbf-4edf-b084-25ab091d0241	luckin coffee - Suntec City	1.293357	103.857262	1.29485990186642	103.860333693777	onemap	onemap.gov.sg			381	3 Temasek Blvd, #02-375/376 Suntec City, Singapore 038983
 62d2c3d1-9be5-4eb1-bcc4-8a95cf29415e	Ecoin Hair Salon	1.332648	103.848511	1.334036238944651	103.8509777064745	onemap	onemap.gov.sg			315	600 @ Toa Payoh, 600 Lorong 4 Toa Payoh, Singapore 319515
 62fcdd87-bae7-440c-bef2-e3263f57b564	Kokoro Izakaya	1.32913	103.683395	1.325617677652046	103.6784097418965	onemap	onemap.gov.sg			679	1 Joo Koon Circle, #01-51 FairPrice Hub 1, Singapore 629117
 6313901f-574e-44a5-90d2-53026ffc36d7	Dragon Corner Watches	1.316232	103.894379	1.30828355063206	103.8945254425473	onemap	onemap.gov.sg			885	SPC-Tanjong Katong, 1 Swanage Rd, Singapore 437168
+6324c683-df4b-4680-8c55-3e5720148dfd	PARKROYAL on Beach Road	1.308069	103.861336	1.299888440746425	103.8612627184872	onemap	onemap.gov.sg	7500 Beach Road, Singapore 199590	199590	911	7500 Beach Road, Singapore 199591
 636bbead-0ae5-4dbc-906a-35c482f73b5c	Fish Soup @ Cantine	1.343519	103.700134	1.339452004363197	103.7066850129261	onemap	onemap.gov.sg			858	1 Jurong West Central 2, Singapore 648886
 638d9cfe-1b5d-400f-a0cd-f2e7d1ba265d	Victoria Peak Chinese Cuisine	1.295052	103.859688	1.293501325355585	103.8573074958241	onemap	onemap.gov.sg			316	Suntec City, 1 Raffles Blvd, Singapore 039593
 63aad7f9-3463-418f-80a3-3e4d488bc924	iORA	1.290831	103.854271	1.292777731289308	103.854173501417	onemap	onemap.gov.sg			217	1 Raffles Link, B1-26, 26A & 26B, Citylink Mall, Singapore 039393
@@ -392,6 +413,7 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 67792bd8-1024-4663-900a-9fd9a0bcf3b2	in)(between art gallery	1.281175	103.849487	1.279256176137561	103.8484117372051	onemap	onemap.gov.sg			245	Tung Ann Association Building, 141 Cecil St, Singapore 069541
 67ef113a-b526-4729-9d96-069789ea8ae1	St Andrew's Community Chapel	1.340305	103.949066	1.341733655971234	103.9488662503851	website	http://www.sacc.org.sg/			161	St Andrew's Community Hospital, 8 Simei St 3, Singapore 529895
 681d3fdd-be73-4251-a76b-faa6ce648224	Turning Point	1.284499	103.851608	1.283900064952353	103.8500059612046	onemap	onemap.gov.sg			190	86 Market Street, Singapore 048947
+6827df01-ce04-418e-8324-d06a9add1a05	Akrithi School of Arts	1.440774	103.830719	1.440184140658597	103.8305722682999	website	https://akrithischoolofarts.com/	Yishun Sapphire, 52 Canberra Drive, Singapore 768439	768439	68	Yishun Sapphire, 42 Canberra Dr, Singapore 768434
 6832c93b-c40d-420f-9475-bf9b3cd70183	Beppu Menkan Restaurant	1.286016	103.827568	1.284368000958426	103.8473637780374	website	http://www.beppu.com.sg/			2211	3 Pickering St #01-32/33 China Square Central Nankin Row, Singapore 048660
 68435862-cd7b-4e60-8c64-a6a3dd63048f	Nee Soon 100M Range I & II	1.410391	103.808884	1.406225451505915	103.8165612371947	onemap	onemap.gov.sg			972	Nee Soon Camp, 303 Transit Rd, Singapore 778895
 68e68421-bfc7-4ced-ad3e-b5b9f48d30e9	Muk-Bang Korean Restaurant	1.32363	103.922096	1.325103680633605	103.9248743107916	onemap	onemap.gov.sg			350	1 Chai Chee Ave, Singapore 469059
@@ -404,6 +426,7 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 6ac72be5-1e82-4e0a-b75e-1eb81e80684a	DPT Antwerp | Isetan Scotts	1.312228	103.829048	1.305809815805624	103.8315073656535	onemap	onemap.gov.sg			765	350 Orchard Road, #2/F Isetan Scotts, Shaw House, Singapore 238868
 6ae21537-b6aa-427b-a898-e2d9fcec3068	Ya Kun Kaya Toast	1.3	103.799988	1.297735984345437	103.804319690649	website	http://www.yakun.com			544	Skyresidence @ Dawson, 38 Margaret Dr, Singapore 141038
 6afb1ebc-d7a2-45c6-a677-6d4841a8120b	Chocolat N' Spice, Telok Blangah Mall	1.276259	103.808777	1.273387514893624	103.8089805539459	onemap	onemap.gov.sg			320	Multi Storey Car Park, 78A Telok Blangah St 32, Singapore 101078
+6b0bd88a-f1d4-4c5f-8110-6ae6720e3cdf	Changi Airport Terminal 2 Departure Transit	1.361736	103.990349	1.356626094134892	103.9865622084943	onemap	onemap.gov.sg	65 Airport Boulevard, #036-141-02, Changi Airport T2 Departure Transit Lounge Central, Singapore 819663	819663	708	65 Airport Boulevard, #036-141-02, Changi Airport T2 Departure Transit Lounge Central, Singapore 819643
 6b3508be-0639-4e14-b643-a53e721ea779	Kopitiam	1.36663	103.855034	1.368618908109829	103.8573010500033	onemap	onemap.gov.sg			336	Teck Ghee Parkview, 455 Ang Mo Kio St 44, Singapore 560455
 6bc87b79-2b20-4b2c-8eff-0d9a30d9b3f5	Christian Dior (Tangs Orchard)	1.305541	103.831543	1.30505783063002	103.8330606559494	onemap	onemap.gov.sg			177	310 Orchard Road, Singapore 238864
 6be28168-2044-42d4-8d27-b2a9cef29f03	Dustbunny Vintage	1.279302	103.84156	1.278140813115634	103.8184840193274	website	http://dustbunnyvintage.setmore.com/	6 Telok Blangah Crescent, Singapore 090006	090006	2571	2-A Keong Saik Rd., Singapore 089110
@@ -413,6 +436,7 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 6ca7e3fe-7f6a-4f76-9344-9717879548c5	Juu Don	1.299547	103.85424	1.293422726500028	103.8320221466545	onemap	onemap.gov.sg			2565	Sam Kiosk Post Box, Great World City, 1 Kim Seng Prom, Singapore 237994
 6cdf4f38-43d5-48cf-8424-9bc153cd0ed4	Push Pull Give	1.284216	103.833611	1.27708979191957	103.8365803341449	website	http://pushpullgive.com/	#01-01, 23 Kampong Bahru Road, Singapore 169349	169349	859	Eng Hoon St, #01-55, Singapore 160059
 6d11f823-621a-4eb0-ae0d-096c4e37122a	Mangoo 大芒人	1.30563	103.831665	1.30502562565777	103.8329574782082	onemap	onemap.gov.sg			159	320 Orchard Rd, Singapore 238865
+6d58a7c6-46fa-4d96-94ea-62f19536a8c9	Transview Golf | Takashimaya	1.305972	103.830055	1.302308816940969	103.8347498042439	onemap	onemap.gov.sg	391 Orchard Road, Singapore 238872	238872	663	391 Orchard Road, Singapore 238873
 6daa6a7a-63e6-475c-9026-f55df376fb12	Andes by Astons	1.336971	103.982735	1.338145216338315	103.9836357081493	onemap	onemap.gov.sg			165	10 Airport Boulevard,Changi Airport Terminal 4 #02-202, Level 2, Singapore 819665
 6dea91d9-3831-41cc-b612-efd12c94293e	45 Telok Blangah	1.271744	103.788857	1.271757070901536	103.8095604383266	onemap	onemap.gov.sg			2304	45 Telok Blangah Drive #01-163, Singapore 100045
 6df0f132-af66-43db-9c82-79651e900bf5	Yakiniku Yazawa	1.291989	103.841698	1.292605444624933	103.8597249444427	website	http://www.yazawameat.com	#01-16, Millenia Walk, 9 Raffles Boulevard, Singapore 039596	039596	2007	11 Unity St, Singapore 237995
@@ -424,8 +448,10 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 6fa29f28-4857-4f3d-9d71-c9a8792a1d18	Lagun Sari	1.309018	103.831367	1.338759307290653	103.7786000778338	onemap	onemap.gov.sg			6741	1 Jalan Anak Bukit #01-01A, Singapore 588996
 6fe0d427-157d-45b1-a2a4-a8716a5b10eb	Étude Dance Studio	1.318636	103.755806	1.342915388825755	103.941673502492	website	http://etudedancestudio.com/			20861	yo:HA Commercial Tampines, 6 Tampines St. 92, Blk 2 #03-09, Singapore 528893
 70a27093-da79-47db-9f54-e1f2402b1d5f	扑面而来 Dough Magic @ Northpoint City	1.429736	103.834846	1.427902889913047	103.8361776509722	onemap	onemap.gov.sg			252	Northpoint City #B2-128, Singapore 768019
+70ad198c-26e6-475b-bf78-f7c752c2ec87	Mr. AB Prata & Briyani	1.447069	103.828476	1.44723286455361	103.8236436544342	onemap	onemap.gov.sg	21 Canberra Link, #01-34, Singapore 756973	756973	538	21 Canberra Link, #01-34, Singapore 759762
 70ce095a-3a41-4486-96a2-e8fafa3cd313	Kwan Siang Tng Buddhist Temple	1.300869	103.852982	1.362217468754446	103.8820198982896	onemap	onemap.gov.sg			7555	70 Lowland Road, Singapore 547460
 70e35494-27bb-4daa-b884-9681e7351f9c	Siam Square Mookata-Bukit Panjang Junction 10	1.334835	103.735191	1.38033681049385	103.7601678834385	onemap	onemap.gov.sg			5778	1 Woodlands road #01-33 Junction 10, Singapore 677899
+70f3c8a0-ab56-4dfa-b433-86e22de18d6f	The Tack Shop	1.299234	103.846046	1.313496935776391	103.8680189884402	website	http://www.thetackshop.sg	#04-09, 44 Kallang Place, Singapore 339172	339172	2916	111 Somerset Road, #11-04 (Lift Lobby A), Singapore 238164
 7110e553-9213-406f-aad2-a3c8948e439e	Ride In Style	1.287401	103.803528	1.281050145306806	103.8187452273379	website	http://www.rideinstyle.sg/	#03-06, 213 Henderson Road, Singapore 159553	159553	1835	Ace-Tech Design, 19 Jalan Kilang Barat, Singapore 159361
 7124c192-1464-4d4d-807d-3efd45a47365	Foodmore Jurong	1.325564	103.725517	1.334413429073146	103.722221199754	onemap	onemap.gov.sg			1051	Taman Jurong, 101 Yung Sheng Rd, Singapore 618497
 714ab5a8-96d7-447f-95ce-d81556f5c361	Apex Veterinarian Clinic (Punggol)	1.417758	103.901237	1.293860960118608	103.8267444972563	onemap	onemap.gov.sg			16092	462 River Valley Rd, Singapore, Singapore 248347
@@ -486,11 +512,14 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 7fb57fb2-9e11-4167-86b8-bbf65062314e	AJH Catering	1.463191	103.814377	1.333911491802028	103.928158574193	website	http://ajhcatering.com/			19169	527 Bedok North St 3, Singapore 460527
 7fc29f2b-8e60-4e39-986d-47422b5cd9f0	The Upper Room (Cafe) @ NYP Library	1.379862	103.849648	1.409099581965625	103.8670144317887	onemap	onemap.gov.sg			3785	The Oval @ SAP, 4, Singapore 797862
 7fc92c8b-267d-4397-bdf3-a8d3e1e14804	Nimisski	1.29315	103.857666	1.294646369504777	103.8597243554991	onemap	onemap.gov.sg			283	Regina - Suntec City Mall, Suntec Tower Four, 6 Temasek Blvd, Singapore 038986
+7fd697f8-743d-45c2-992c-06de09528d80	Strange & Deranged	1.30665	103.829536	1.303723223688555	103.8352403119899	onemap	onemap.gov.sg	Paragon, 290 Orchard Rd, Singapore 238859	238859	714	Paragon, 290 Orchard Rd, Singapore 238857
 7fd704fc-9448-49d7-9ec4-e7698582b651	Steam Master - One Person One Fish	1.384169	103.718834	1.33068802490987	103.9019530407028	onemap	onemap.gov.sg			21231	301 Ubi Ave 1, Singapore 400301
+7ffd526d-8453-45f8-b396-6232e84de21b	BFIT SG	1.305061	103.903885	1.307356021506987	103.9066315437152	website	https://www.bfit.sg/	207 East Coast Road, Singapore 428906	428906	398	The Flow, 66 East Coast Rd, Singapore 428778
 800293dc-e435-42a1-80d2-7845eac05114	The Song of India	1.310799	103.835304	1.307972489183393	103.8507977938097	website	http://www.thesongofindia.com	38A Race Course Road, Singapore 218555	218555	1753	33 Scotts Rd, Singapore 228226
 800bf667-db95-41e2-aaac-5f0d2c9e9502	Shake Shack	1.293599	103.857697	1.29485990186642	103.860333693777	website	http://www.shakeshack.com.sg/			325	3 Temasek Boulevard #01-357, Singapore 038983
 804d677f-d8d0-438c-b714-7bf55f1ed52c	Chen's Mapo Tofu	1.348533	103.872147	1.350675514359746	103.8718616238739	onemap	onemap.gov.sg			241	Nex, 23 Serangoon Central, Singapore 556083
 80591b94-1a82-498a-9749-cacd25cae035	Lapis Place	1.301388	103.839821	1.299794699988933	103.8451170000804	onemap	onemap.gov.sg			616	68 Orchard Rd, #B1-K4, Singapore 238839
+80a82435-5efd-4109-b6f6-281906ae4758	Verticlimb	1.321125	103.746895	1.305206536173404	103.9050461102276	website	http://www.singaporerockclimbing.com/	#04-01/02, 112 East Coast Road, Singapore 428802	428802	17690	The Sports Stage, 200 Pandan Gdns, Singapore 609336
 80f27b30-618c-4c09-8c63-febe16807858	Burger King @ Tampines North CC	1.356939	103.946365	1.357116067902936	103.9491447972771	onemap	onemap.gov.sg			310	Gongshang Primary School, 1 Tampines St 42, Singapore 529176
 80fd040e-df4f-4230-8f8a-47f0bd1e322a	Kopitiam @ SGH	1.281189	103.838211	1.278580602266729	103.8361194450692	onemap	onemap.gov.sg			372	National Heart Centre Singapore, 5 Hospital Dr, Singapore 169609, Singapore
 8162afc6-254d-4741-9ffb-b84266ed380b	Candy Viet Kitchen	1.315497	103.883186	1.283624430093855	103.81350464348	onemap	onemap.gov.sg			8528	Food Court, 3752 Bukit Merah Central, Singapore 159848
@@ -515,6 +544,7 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 85e07456-34e4-4bdd-995e-281a86640b05	The Original Vadai	1.302831	103.864166	1.303978813134629	103.8615542452518	onemap	onemap.gov.sg			318	Broadway Food Centre, Textile Centre, 200 Jalan Sultan, Singapore 199018
 85ff5a2d-86c3-4534-927c-fc83589f97d5	Genki Sushi City Square	1.310972	103.856621	1.307843411059396	103.8591730601684	onemap	onemap.gov.sg			449	2 Kitchener Rd, Singapore 200002
 860d4d22-9520-49ce-8f3d-401956bd0d44	Merit Vegetarian 明德素食	1.3493	103.725739	1.351039481531351	103.723669186664	onemap	onemap.gov.sg			301	Esso Jurong West, 10 Jurong West Ave 1, Singapore 649517
+8612fed0-fbda-4b9f-aa9e-b1d756412f9c	Three Buttons	1.32524	103.891525	1.287558785796952	103.8485796582998	website	http://threebuttons.sg/	37A South Bridge Road, Singapore 058671	058671	6359	LTC Building D, 16 Arumugam Rd, Singapore 409961
 861b42b6-35cb-410c-9ef5-d446e8d1c86d	i.tea	1.321627	103.863594	1.318682622667645	103.8627028939189	onemap	onemap.gov.sg			342	Blk 25 Bendemeer Road #01-595, Singapore 330025
 8628875b-3179-40d1-bd6c-24f8b417af5f	Canopy	1.333205	103.725128	1.33812727155371	103.7281474235693	onemap	onemap.gov.sg			643	70 Yuan Ching Road #01-02, Singapore 619675
 86617cb5-1e6c-44f3-9396-45a84b605704	Tea Dojo	1.340971	103.847435	1.369321765846087	103.839630858752	onemap	onemap.gov.sg			3273	20 Ang Mo Kio Ave 3, Singapore 569920
@@ -561,6 +591,7 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 91aa2ee9-06b6-490d-ba19-f634cc7a914b	Uncle Chieng 詹爷爷	1.302879	103.835739	1.306654845431923	103.8295880451874	onemap	onemap.gov.sg			803	Palais Renaissance, 390 Orchard Rd, Singapore 238871
 91be4dde-f84e-477d-885d-b8951991721a	Breitling Boutique	1.35208	103.819839	1.303979741445055	103.832032328465	onemap	onemap.gov.sg			5524	2 ORCHARD TURN, #03-30 ION ORCHARD, 2 Orchard Turn, Singapore 238801
 91d7be09-89d3-4709-af22-1bfb02405540	Limau Thai Kitchen	1.370725	103.883057	1.371437364639038	103.8812610789201	onemap	onemap.gov.sg			215	Broadway Food Centre, 644 Hougang Ave 8, Singapore 530644
+91ddb9ee-fe5b-4530-b3de-207f19a62333	NTUC Fairprice	1.276171	103.809731	1.273387514893624	103.8089805539459	onemap	onemap.gov.sg	Blk 78A Telok Blangah St 32, Singapore 101078	101078	321	Blk 78A Telok Blangah St 32, Singapore 100078
 92334873-b3bf-45a9-bb00-498e082ab868	Ota Marketing Pte Ltd	1.364644	103.747269	1.348136252972678	103.7583141623318	onemap	onemap.gov.sg			2211	275 Bukit Batok East Avenue 4, #01-138, Singapore 650275
 92a96a02-ae05-4cbc-9d59-c2b1e1954b43	The Pilates Works - Parkway	1.282165	103.852737	1.301887320781911	103.905996468402	website	https://www.pilates.com.sg			6321	1 Marine Parade Central, #04-09, Singapore 449408
 92c00ef6-6eb2-4391-89f0-990a2fc8ef3e	Lee Kheong Roasted Delicacy	1.286432	103.843925	1.284858608026473	103.8425787710541	onemap	onemap.gov.sg			230	People's Park Complex Food Center, 32 New Market Rd, Singapore 050032
@@ -633,6 +664,7 @@ id	name	was_lat	was_lng	lat	lng	why	source	address	postal	metres	was_address
 9fe41ab8-42b6-40dd-b336-5c5f4129cb0b	Ginkyō by Kinki	1.312203	103.796715	1.311049168110653	103.7941455464709	website	http://www.ginkyo.sg/	#03-01, One Holland Village, 7 Holland Village Way, Singapore 275748	275748	313	Willyn Ville, 1 Holland Ave, Singapore 278965
 a036d876-e24a-4b6e-bff4-8008547de0f7	Burger King	1.286832	103.84481	1.285338948788384	103.8450155746204	website	https://www.burgerking.com.sg/Locator/Details/99			168	133 New Bridge Rd, Chinatown Point, #01-29/30, Singapore 059413
 a05f2097-889f-4766-b71b-245628f3f119	BFT Orchard	1.299097	103.827545	1.30152101873534	103.8364296550156	onemap	onemap.gov.sg			1025	8 Grange Road, #03-04, Singapore 239695
+a097e5e5-dc30-4cd6-a200-b580ccac3f8c	Tumbleweed Plants	1.284074	103.834335	1.330716561984798	103.9181939131603	website	http://www.tumbleweedplants.com/	514 Chai Chee Lane, Singapore 469029	469029	10680	55 Tiong Bahru Rd, #01-02, Singapore 160055
 a0c57d2a-7393-4f32-b326-55bad76a094f	Kagoshima Kitchen	1.276767	103.843636	1.274588217954257	103.84347073661	onemap	onemap.gov.sg			243	100AM, 100 Tras St, Singapore 079027
 a18da398-2924-4e45-855c-b0909e964d49	The Ring Boxing Community CCK	1.403857	103.749878	1.388578983624651	103.7472341296775	onemap	onemap.gov.sg			1726	28 Choa Chu Kang Drive, Singapore 689964
 a1add790-b6e7-481f-b21a-fc406ec43fa8	Big Gifts	1.320463	103.892715	1.318814870076511	103.8925807785135	onemap	onemap.gov.sg			184	60 Paya Lebar Road, #06-33, Singapore 409051
@@ -661,6 +693,7 @@ a6108bd4-bf4b-401f-8867-0f5ac0e2afca	Oasis - Fusion Bistro	1.331842	103.846809	1
 a62a28dc-ac9b-491f-bc16-b371f32574b5	One Munch Stand	1.3263	103.784668	1.311017689836551	103.7914519169907	onemap	onemap.gov.sg			1861	18B Holland Dr, Singapore 273018
 a67c54fd-b234-4e1d-94ad-3b6fd3387134	Extreme Fitness	1.30975	103.764168	1.316413218925108	103.7574512632992	website	http://www.extremefitness.sg/			1053	1 West Coast Dr, Singapore 128020
 a69c026f-5a19-4bee-8eeb-c183415ebce8	DTC World Corporation Pte Ltd.	1.366522	103.798599	1.444857654037945	103.8128345446269	onemap	onemap.gov.sg			8863	7 Gambas Crescent, ARK @ Gambas, #05-24, Singapore 757087
+a6b5524d-5721-4ae8-8b83-fce4d4554a59	I Run	1.40673	103.905548	1.406409648800998	103.9021303526263	onemap	onemap.gov.sg	WATERWAY POINT, 83 Punggol Central, Singapore 828761	828761	382	WATERWAY POINT, 83 Punggol Central, Singapore 822601
 a6d1a036-8e2e-452e-8bf1-8a2422284076	Fu an International	1.352809	103.951447	1.352262314253157	103.9535864913577	onemap	onemap.gov.sg			246	201D Tampines St 21, Singapore 524201
 a6f59270-ac44-4cc6-bb8f-f664bb4885b5	Chonghwa Durians 中華榴莲	1.326337	103.846954	1.305123194998625	103.8627463924796	onemap	onemap.gov.sg			2944	中華榴莲 Chong Hwa Durians 465 Crawford Lane #01-06, Singapore 190465
 a6f7645a-b7a4-4227-b956-1a67562d7f35	Stadium	1.303742	103.834396	1.30224168528687	103.8351819122968	onemap	onemap.gov.sg			189	#B2-15-23, Ngee Ann City, Singapore 238872
@@ -676,6 +709,7 @@ a91ee5f4-3d7a-48bc-84e9-03ca334ce241	TREE ART	1.36389	103.856987	1.3632460425860
 a9208776-d14d-483a-8d84-ba8f9bd06d48	BIPO Service (Singapore) Pte. Ltd.	1.29018	103.84893	1.310892088655187	103.8370874099852	onemap	onemap.gov.sg			2656	50 Scotts Road, #02-01B, Singapore 228242
 a93df788-a663-4243-aad0-99c6bb6d0f26	Rockstag Records	1.338593	103.776939	1.338305434723555	103.7558832220294	onemap	onemap.gov.sg			2344	Prestige Centre 71 Bukit Batok Crescent, Singapore 658071
 a980ebc0-1777-4477-940d-755c81490655	Philharmonic East	1.289544	103.830788	1.333358009261465	103.9268572027348	onemap	onemap.gov.sg			11752	670 Bedok North St 3, Singapore 469627
+a98367d7-d9b0-4f60-a776-f62f5a2684e6	Wingstop	1.447702	103.813568	1.443093655951142	103.8158936552585	onemap	onemap.gov.sg	2 Gambas Crescent, Singapore 757044	757044	575	2 Gambas Crescent, Singapore 757087
 a997f03d-c205-47f7-beb8-c4c6911c2ecf	ＳＰＥＣ ＤＩＶＥＲＳ ＳＩＮＧＡＰＯＲＥ	1.300986	103.839653	1.30125729409966	103.8411501445833	onemap	onemap.gov.sg			169	Orchard Plaza, 150 Orchard Rd, Singapore 238841
 a9a0c89d-80b8-42ec-9a8e-f4065404d18a	Tiny Photo	1.289667	103.850098	1.434826034527413	103.8027733606473	onemap	onemap.gov.sg			16996	Woodlands 11, 11 Woodlands Close, #10-25, Singapore 737853
 a9bcb090-5aee-483a-a5e7-03934c8a5a3d	K-Marine Engineering Pte Ltd	1.307034	103.845581	1.315909270733837	103.7345748355798	onemap	onemap.gov.sg			12393	4 Penjuru Pl, Singapore 608782
@@ -685,6 +719,7 @@ aa5a5146-6c0c-40d5-8fb5-cd25890da753	Singapura Girls	1.28482	103.849968	1.283933
 aa5ba07f-72de-4457-bb13-fa318af1f114	Vũ Hằng Nga Dầu Gội Bồ Kết Men Gạo	1.312839	103.900101	1.326275240389206	103.8961306795331	onemap	onemap.gov.sg			1560	E.Tech Design and Services, Ubi Techpark, 10 Ubi Cres, Singapore 408564
 aad0ebd2-f7d6-43eb-a49e-b4c283af8153	辣食你Mala 爽食你Lok Lok	1.354036	103.872643	1.373808515395587	103.8545941606006	onemap	onemap.gov.sg			2980	Blk 532 Ang Mo Kio Ave 10, Singapore 560532
 ac37c520-c7cb-4be3-9ddb-ec8cc119efef	Subway	1.294591	103.850143	1.29797001327877	103.8488681700975	onemap	onemap.gov.sg			402	90 Stamford Rd, Singapore 178903
+ac55d757-c51d-4a7e-ac4d-679a08a6726c	Ara Bakehouse	1.437167	103.792114	1.353758189400838	103.8343769232416	onemap	onemap.gov.sg	246F Upper Thomson Road, Singapore 574370	574370	10408	246F Upper Thomson Road, Singapore 574370
 aca0aa30-80ae-4e89-83f0-7c4ede43bb20	Bobii Frutii	1.293281	103.857208	1.29485990186642	103.860333693777	onemap	onemap.gov.sg			390	Suntec City Mall, 3 Temasek Blvd, Singapore 038983
 adbd281e-0623-44f5-9b81-5480ca25226b	PEDRO ION	1.354414	103.841743	1.303979741445055	103.832032328465	onemap	onemap.gov.sg			5717	2 Orchard Turn, B3-10 Ion Orchard, Singapore 238801
 add6015c-f8fb-4b5d-adf9-e9a32f267004	Value$ Shop	1.367124	103.873489	1.369950996858087	103.872312298412	onemap	onemap.gov.sg			341	153 Serangoon North Ave 1 #01-472, Singapore 550153
@@ -709,6 +744,7 @@ b37d6e5b-ea9a-439e-b6bf-7352e16495d6	D'Best Fishing	1.370499	103.951378	1.372148
 b37ed672-0788-4ed5-8686-758396e00c3e	Macs Cafe & Bar	1.29856	103.788879	1.299294065960365	103.7874040587835	onemap	onemap.gov.sg			183	Connexis, 1 Fusionopolis Way, Singapore 138632
 b426d328-86cb-41a9-bc81-00e3c1e1e4fe	Aqua Adventure	1.33416	103.91893	1.341596616760674	103.9193287952378	onemap	onemap.gov.sg			829	900 Bedok North Rd Singapore 479994
 b47201e7-c5d2-4733-9ff8-104c17956738	Empire Grill	1.24574	103.828735	1.246802477964103	103.8263505795039	website	https://www.raffles.com/sentosa/dining/empire-grill/			291	4 Bukit Manis Rd, Sentosa, Singapore 099947
+b48396f3-136b-4c12-aed3-c829575e7489	Nostra Cucina	1.285567	103.859505	1.282397137717063	103.8584053916593	onemap	onemap.gov.sg	Sands Expo and Convention Centre, 10 Bayfront Ave, Singapore 018956	018956	373	Sands Expo and Convention Centre, 10 Bayfront Ave, Singapore 018957
 b4d8d90e-611a-4c86-a511-f0dda07aa849	The Fashion Pulpit	1.27735	103.853806	1.31099511361163	103.8592229297898	onemap	onemap.gov.sg			3794	298 Jln Besar, #04-00, Singapore 208959
 b4f22432-bc57-42f0-8d4d-555884fb8806	菜市猪肉粥	1.331722	103.93869	1.329536804756695	103.9404065627316	onemap	onemap.gov.sg			309	82 Bedok North Rd, Singapore 460082
 b4f8256c-0027-4690-aa75-bf433c7ea6cc	Hey Me	1.284697	103.842926	1.28227496052711	103.8432385180712	onemap	onemap.gov.sg			272	Chinatown Complex, 335 Smith St, Singapore 050335
@@ -748,6 +784,7 @@ bddfd66d-1a18-448f-952c-e382c26ca419	Mr Bean	1.321174	103.844162	1.3236952821176
 be043f11-045e-4128-a485-bee2a72686f9	UOB Branch - Main Branch	1.283915	103.851379	1.28547360879559	103.8503327862117	onemap	onemap.gov.sg			209	No. 80 Raffles Place UOB Plaza 1, Singapore 048624
 be37343c-8583-47dd-aa1a-bd58e4f08215	Tongue Tip Lanzhou Beef Noodles 舌尖尖兰州牛肉面	1.429298	103.778572	1.428987657043751	103.7809169734228	onemap	onemap.gov.sg			263	30 Woodlands Ave 1 #01-09A, Singapore 739065
 be67ed01-84fe-42a9-9a33-a4142bbbd037	Paninoteca	1.278653	103.844574	1.278229499645664	103.8508125134819	onemap	onemap.gov.sg			696	12 Marina View, #01-04, Singapore 018961
+be818a58-10a1-48a5-b6c4-2593925f2e0b	De Sheng	1.277616	103.808434	1.27338251992557	103.8089348075119	onemap	onemap.gov.sg	Blk 78A Telok Blangah Street 32, Singapore 101078	101078	475	Blk 78A Telok Blangah Street 32, Singapore 100078
 beb67d6a-ee22-4353-9a6d-a341832c531e	Abundance	1.289918	103.815849	1.35236829566862	103.9438123022526	onemap	onemap.gov.sg			15847	2 Tampines Central 5, Century Square, Singapore #01-35, Singapore 529509
 becc09e9-184c-422e-b408-e23542182bb6	海南家里饭 Hainanese Curry Fun	1.32066	103.929169	1.319350263605241	103.9436323601942	onemap	onemap.gov.sg			1616	Blk 69 bedok south Ave 3, Singapore 460069
 bf2b700d-df8d-40b1-a393-6d099b9a850b	Hong Kong Wanton Noodle	1.30076	103.841385	1.30238815356357	103.8397793668498	onemap	onemap.gov.sg			255	176 Orchard Road #01-53/56, Singapore 238843
@@ -806,6 +843,7 @@ c7cac0e5-65c1-4b19-85aa-791597269ae0	Toast Box	1.281614	103.852493	1.27992126239
 c7d7f57c-5f7e-4fd8-a16f-4f3a90ba90dc	小菜一碟 . XYCD . Sichuan Cuisine, Bento, Noodles	1.27919	103.855179	1.28076943476847	103.8526585621513	onemap	onemap.gov.sg			331	The Sail at Marina Bay, 2 Marina Blvd, Singapore 018987
 c821995c-a79a-4fb6-a5ca-e36a2904dcc7	Sakura International Buffet Restaurant	1.375535	103.954376	1.376914124554336	103.9550367485487	onemap	onemap.gov.sg			170	#02-02, Downtown East, Singapore 519599
 c8468b96-d728-4195-a41c-06af0a2dbb48	NUS Stephen Riady Center	1.304295	103.762413	1.304687155913575	103.7724497401662	onemap	onemap.gov.sg			1118	2 College Avenue West #01-08, Singapore 138607
+c85cf69d-8036-4ad5-9e7f-dd4a0e438259	Kazbar	1.292309	103.80014	1.283861268999278	103.8484835856306	onemap	onemap.gov.sg	#01-03, Capital Square 3 (25 Church St.), Singapore 049482	049482	5462	#01-03, Capital Square 3 (25 Church St.), Singapore 049552
 c886d307-69b6-4a9e-bb9f-29c5d8e4bead	Itacho Sushi	1.359999	103.989746	1.329766665222335	103.8766789590961	onemap	onemap.gov.sg			13026	Jewels@Bee Private Limited, Mactech Building, 2 Kallang Pudding Rd, Singapore 349307
 c90f6f2a-f9ac-4857-9c2e-abc76e221e81	Tang Huo Kung Fu Mala Tang SG	1.292629	103.856056	1.301097154173352	103.8601747525809	onemap	onemap.gov.sg			1048	11 Bussorah St, Singapore 199432
 c956852d-15c8-4dbe-9fdb-f03427c861b1	Kian Chue Hwa (Industries) Pte Ltd	1.33249	103.953331	1.323271408974672	103.6582016157015	website	https://www.kch-ind.com/			32861	11 Tuas Drive 1, Singapore 638678
@@ -836,8 +874,10 @@ ce55cf51-feab-4481-a57c-c7565fc4a619	Ah Lim's Fishing Pond	1.442074	103.728615	1
 ce5b17be-b665-4f73-a7e9-1a69caf8aece	Tim Hortons Suntec City	1.293636	103.857368	1.29485990186642	103.860333693777	onemap	onemap.gov.sg			357	3 Temasek Boulevard, Suntec City, Mall, #01-314 Convention Centre, Singapore 038983
 ceda072d-3bfe-49c1-917a-33664b98ff82	Mr Bean	1.277311	103.845825	1.277630732608236	103.847572724879	onemap	onemap.gov.sg			198	SP Mobility, 168 Robinson Rd, Singapore 068912
 cfc622bf-4ef7-47ce-8aae-55814598164f	Canadian 2 For 1 Pizza	1.338622	103.845421	1.342314814168059	103.8465089002292	onemap	onemap.gov.sg			429	206 Toa Payoh North, #01-1207, Singapore 310206
+cfcd0f0f-1cc4-4a50-bbe3-328e1bbdaad4	Tengah Airbase Gym	1.374047	103.712372	1.3779119481437	103.7125693426117	onemap	onemap.gov.sg	750 Old Choa Chu Kang Rd, Singapore 699805	699805	431	750 Old Choa Chu Kang Rd, Singapore 699804
 d0154bcc-9a1d-4248-9e11-2235990cf091	Weng Kwang Coffee House	1.305089	103.76239	1.306289118660166	103.7615181081597	onemap	onemap.gov.sg			165	710 Clementi West St. 2, Singapore 120710
 d027eee8-acce-46a2-ba22-4eee70275b8b	Y 101 food house @ Blk 101 Chong Pang	1.431226	103.826927	1.431447751589842	103.8285376718845	onemap	onemap.gov.sg			181	Chong Pang Market Food Centre, 104 Yishun Ring Rd, Singapore 760104
+d062012e-b669-4475-9896-871fbc13ccaf	Maxi Coffee Bar	1.281441	103.845596	1.281492171865837	103.8459747981668	website	http://maxicoffeebar.com/	64 Club Street, Singapore 069438	069438	43	6 Ann Siang Hl, Singapore 069787
 d06dd317-83eb-4f1e-8e76-4199168cf254	The Cocoa Trees Warehouse Outlet	1.353766	103.891373	1.36874369807703	103.8967970556519	onemap	onemap.gov.sg			1773	BM Building, 328 Hougang Ave 5, Singapore 530328
 d0844b04-f317-49f5-9940-8585c5782016	Amore Fitness	1.299509	103.855278	1.298787525595094	103.8519670116447	onemap	onemap.gov.sg			377	261 Waterloo St, Singapore 180261
 d0d5eac7-1bbb-428a-a015-da23916273a9	Burger King	1.3376	103.964622	1.334083593313743	103.962946083391	website	https://www.burgerking.com.sg/Locator/Details/94			434	5 Changi Business Park Central 1, Changi City Point, #01-30/31, Singapore 486038
@@ -846,6 +886,7 @@ d1011afa-4d58-4f0a-a125-71acd1c59e9c	Cheng Xing Fresh Fruit	1.266923	103.818924	
 d102e662-5698-402d-aab8-b233e720d0b4	Vegetarian house	1.284972	103.842468	1.285495270212879	103.8438519972181	onemap	onemap.gov.sg			165	101, #01 Upper Cross St, #05M Peoples park center, Singapore 058357
 d1460baf-87ca-4534-9f65-5b7c05157642	Starbucks	1.455703	103.79464	1.457060924227708	103.7898516337762	onemap	onemap.gov.sg			554	1 North Coast Drive, Block 10N, Ancillary Canteen 2, Singapore 757432
 d164be4d-dd03-4134-ae94-4e3e0612b8b3	Fto Pte Ltd	1.37247	103.864288	1.442462774392104	103.7826361185394	onemap	onemap.gov.sg			11970	Progen Building, 28 Riverside Rd, Singapore 739085
+d19ae113-c854-4460-ba5d-b4ba81266701	FaMA	1.29902	103.849426	1.295077429109821	103.8294052327903	website	http://www.famafit.com	427 River Valley Road, Singapore 248326	248326	2271	30 Prinsep St, Singapore 188647
 d1a45997-d793-4259-9fed-7c5c3b7b885f	Jmg Gallery	1.291342	103.851196	1.319571910085918	103.9530833754503	onemap	onemap.gov.sg			11766	5A Jalan Haji Salam, Singapore 468746
 d1c988dd-a2aa-4b5e-921f-6e50fa8ba55e	Dr. Martens	1.293165	103.850121	1.291095310292558	103.8499247812381	onemap	onemap.gov.sg			231	Funan, 109 North Bridge Road, Singapore 179097
 d2535bc7-6995-4601-b0d0-d217ca4037e4	Ah Hwee BBQ Chicken Wing & Spring Chicken	1.38929	103.987679	1.304003424370219	103.9024166781577	onemap	onemap.gov.sg			13423	14 East Coast Rd, Singapore 428741
@@ -877,6 +918,7 @@ d6bdaaec-257e-4fcb-9431-453338ac1776	Tiger Jack Torajiro 虎次郎	1.32318	103.8
 d6c045c1-014f-420b-8b7d-72a4532a6d30	L'Rez	1.382576	103.849419	1.3803408993469	103.8480833376671	onemap	onemap.gov.sg			290	Nanyang Polytechnic (Blk A), 180 Ang Mo Kio Ave 8, Singapore 569830
 d7448c3e-7586-46e3-a4b0-93474b796d22	Paulaner Brauhaus	1.293159	103.858215	1.292605444624933	103.8597249444427	onemap	onemap.gov.sg			179	9 Raffles Boulevard, #01-01, Millenia Walk, Singapore 039596
 d7631705-ea08-436c-a7d3-3c6b4f58a5e4	Boon Cafe	1.379053	103.857338	1.377892040760762	103.8564119820286	onemap	onemap.gov.sg			165	2, Blk F Ang Mo Kio Dr, #02-11/12, Singapore 567720
+d78bad2e-f705-41ff-9b8c-1e41e5784854	BK Eating House	1.316625	103.860382	1.312640144978281	103.8724918735604	onemap	onemap.gov.sg	Block 5 Upper Boon Keng Rd, Singapore 380005	380005	1419	Block 5 Upper Boon Keng Rd, Singapore 383005
 d79a1530-d558-4070-bf80-47a99594f20e	Legacy Seafood 横行八道海鲜	1.330728	103.738174	1.35713012350106	103.743465010621	onemap	onemap.gov.sg			2997	West Plains @ Bukit Batok, 467 Bukit Batok West Ave 9, Singapore 650467
 d7e118c4-16eb-42f3-8531-f478a001075d	Enterprise Storage	1.290568	103.851471	1.312217431762622	103.8628241929609	onemap	onemap.gov.sg			2721	CT Hub Singapore, Singapore 339407
 d805fa82-fce6-471f-b02a-c780250d46be	MAX&Co.	1.292138	103.84269	1.303979741445055	103.832032328465	onemap	onemap.gov.sg			1773	2 Orchard Turn B1-28, Singapore, 238801, Singapore
@@ -890,7 +932,9 @@ d989faea-4c13-4b9a-8ef0-f5c104d5861d	Oatberry Granola Kitchen	1.27172	103.809883
 d994609b-42a1-4ff4-abc0-204ea4b8d4f6	The Providore	1.30247	103.836861	1.308902111200862	103.8766720293235	onemap	onemap.gov.sg			4488	Forte, 2 Sims Way, Singapore 397635
 d9d3e6bb-d213-4fb1-96d2-47b6f46fac30	The Arts House	1.286333	103.850609	1.288688226388733	103.8511177331937	onemap	onemap.gov.sg			268	The Arts Hse at The Old Parliament, 1 Old Parliament Ln, Singapore 179429
 da427909-5530-4ef4-b5af-5fc750cb8a1a	Welcome to the Dungeon	1.317093	103.863663	1.315509937836284	103.8609529829785	onemap	onemap.gov.sg			349	Bendemeer Light, 10 Bendemeer Rd, Singapore 330010
+da6d293a-55d9-4853-8fb3-4c7b27314135	Yew Aik - Premier Hardware Store	1.308579	103.858215	1.306588501817807	103.855218716278	onemap	onemap.gov.sg	Block 635 Veerasamy Road #01-174, Singapore 200635	200635	400	Block 635 Veerasamy Road #01-174, Singapore 200636
 dad1f3df-c32d-4bc7-89f2-b9f5adb61023	NTUC FairPrice	1.356804	103.98909	1.361291231765998	103.9906055469699	onemap	onemap.gov.sg			527	80 Airport Boulevard, Singapore 819642
+dae082fc-176f-4c2d-976c-91d7b90dddbe	Downtown Lounge 偶然间	1.2949	103.854149	1.299453744714289	103.8600702226088	onemap	onemap.gov.sg	7500A Beach Rd #B1-307, Singapore 199591	199591	831	7500A Beach Rd #B1-307, Singapore 199590
 daedc9a9-c885-4a66-91de-6daab83bf0a0	King Of Hot Pot	1.403094	103.913582	1.406728768702454	103.9055153577931	onemap	onemap.gov.sg			985	Fo Guang Shan (Singapore), 1 Punggol Pl, Singapore 828844, Singapore
 daf5ee0a-d98a-4599-8ed1-280e92d0ac83	St.Mary's Jacobite Syrian Orthodox Cathedral Singapore	1.43471	103.785995	1.438091431881193	103.8071191601408	onemap	onemap.gov.sg			2381	#08-71/72, MEGA@Woodlands ,Woodlands Close, Singapore 737856
 daf7c3cd-67b2-4281-aa73-ccac1876a68e	Charles & Sharon Dance Professionals.	1.312468	103.859886	1.321875627010114	103.8703542596577	onemap	onemap.gov.sg			1567	Jalan Besar Town Council, 70 Geylang Bahru, Singapore 330070
@@ -902,6 +946,7 @@ dbc78275-a602-409c-a408-19746ba58c3a	鑫鹏拉面小厨	1.43867	103.842018	1.436
 dc15a15e-e40a-46d7-9da2-14b1c9c950d0	Kopi Breweries	1.35191	103.724739	1.350571750877143	103.7271727655293	onemap	onemap.gov.sg			309	420 Jurong West St 42, Singapore 640420
 dc30a842-82dd-4001-9b68-c13c305a5c00	Luxehouse Singapore	1.327146	103.913994	1.306654845431923	103.8295880451874	website	http://www.luxehouze.com			9667	390 Orchard Road Palais Renaissance, Singapore 238871
 dc6b91bf-565d-4323-9a74-58c1f34a9704	Vietnamese Cooked Food	1.289096	103.822388	1.285504455674354	103.8218232560867	onemap	onemap.gov.sg			405	115 Bukit Merah View, #01-32, Singapore 151115
+dca47143-4b14-497a-bcc3-191004c16b68	golove.sg	1.333099	103.97052	1.311976251934525	103.7201516958483	website	https://golove.com.sg/	#01-11M, Jurong Logistics Hub, 31 Jurong Port Road, Singapore 619115	619115	27963	39 Changi South Ave 2, #02-01, Tampines, Singapore 486352
 dd061e40-bf6c-4dc1-b424-4d025e2061a9	PizzaExpress	1.300808	103.857735	1.299534348916636	103.8584016877393	website	https://www.pizzaexpress.sg/			160	7 Fraser St, #01-01/02, Singapore 189356
 dd9ceee8-0b91-457f-b59b-288e423ece01	Humble Origins Coffee Roasters	1.306352	103.904663	1.333299240666048	103.788798898908	website	http://www.homegroundcoffeeroasters.com	911 Bukit Timah Road, Singapore 589622	589622	13239	475 Joo Chiat Rd, #01, Singapore 427682
 ddb71e2e-2f0b-4d59-b89b-3e31b401e740	Milky Way Maternity and Nursing Wear	1.29142	103.850311	1.384405179587846	103.82673048237	onemap	onemap.gov.sg			10679	Tagore 8 421 Tagore Industrial Avenue #03-13 787805 singapore
@@ -917,30 +962,37 @@ df21c08e-8b9f-4c0b-b3e9-349f19d5a9e2	MOCA (Museum of Contemporary Arts)	1.271987
 df24e776-ee58-47d8-a013-1e16aba323ff	Mishal Jewels	1.289404	103.832588	1.288886056165288	103.8342068026973	website	http://www.mishaldiamonds.com/			189	317 Outram Road, #02-08 Holiday Inn Atrium, Singapore 169075
 df79e72d-f00d-42af-8eb9-9802ad6acb2d	Izumi Japanese Restaurant	1.328799	103.737709	1.324750866429468	103.7440889622526	onemap	onemap.gov.sg			841	Jurong Country Club, 9 Science Centre Rd, Singapore 609078
 df94d3e2-4d8b-49b1-8f64-d04fe3baece1	Kim's Curry Hainan 咖喱海南	1.335486	103.84967	1.373472520643268	103.9515713424669	onemap	onemap.gov.sg			12103	Pasir Ris Central Hawker Centre, 110, Singapore 519641
+dfd13129-d849-4ce4-befd-c9ba9b3ef12b	Flower Addict - Online Florist in Singapore | Same Day Delivery	1.280385	103.817513	1.281767347481649	103.8212018338764	onemap	onemap.gov.sg	203B Henderson Road, #09-08, Singapore 159548	159548	438	203B Henderson Road, #09-08, Singapore 159546
 dfe492d9-772e-4d42-ab26-ee6232c709b4	Tenderfresh	1.305125	103.862167	1.305773907768976	103.8603957258078	onemap	onemap.gov.sg			210	500 Jalan Sultan #01-15, Singapore 199020
 e00ba2f1-c155-4281-91f5-013f9311f32c	Jo’s Cha	1.433098	103.8433	1.433122839831811	103.8416609859896	onemap	onemap.gov.sg			182	18 Yishun Ave 9, #01-39, Singapore 768897
+e02c535f-6246-4bd1-bfad-9746b40be5b9	G.M. Store	1.274732	103.809509	1.274636588887008	103.8096328021442	website	http://www.flowersbysadha.com/	#01-222, 67 Telok Blangah Drive, Singapore 100067	100067	17	Blk 65 Telok Blangah Dr, Singapore 100065
 e105212f-dc2f-4c3e-b153-af5c59f2e17e	Nando's	1.30504	103.805084	1.306950824203536	103.7882872765609	onemap	onemap.gov.sg			1881	#B1-09 The Star Vista 1 Vista Exchange Green Singapore 138617
 e1074243-35cb-4e3e-8d6e-7d1cd8a92cb6	Adidas	1.338315	103.982018	1.338145216338315	103.9836357081493	onemap	onemap.gov.sg			181	10 Airport Boulevard Unit 02-32 -, Singapore 819665
 e1286717-9e35-4a85-9cb3-e7d0eb82fc68	Chaina Town Singapoar	1.284348	103.844681	1.281791883517945	103.8438059479807	onemap	onemap.gov.sg			301	2 Banda St, Singapore 059962
 e1374813-2ae0-4452-befa-318d2a5c14fb	Ng Seng Heng	1.28386	103.850029	1.316131280294595	103.8502329351617	onemap	onemap.gov.sg			3593	Pek Kio Market & Food Centre, 41A Cambridge Rd, Singapore 211041
 e169928a-746f-43a4-95a8-789565db7e18	Barcook Bakery	1.372064	103.949516	1.373824377794677	103.9487488736156	onemap	onemap.gov.sg			214	7 Pasir Ris Central, #01-12, Singapore 519612
+e1b39ec3-983d-4cee-8fc9-ca8f3d7568ec	Grace Bethesda Church	1.282595	103.804932	1.314699001672538	103.8856017947204	website	http://www.gracebethesda.com/	#06-01, 15 Lorong 29 Geylang, Singapore 388069	388069	9663	Emmanuel House, 10 Lorong 27A Geylang, Singapore 388107
 e24e2f21-7641-4635-875e-de18037d8b8a	Fatboy’s The Burger Bar - Prinsep Street	1.299052	103.846313	1.29953466307854	103.8497285500178	onemap	onemap.gov.sg			384	Prinsep Place, 44A Prinsep St, Singapore 188674
 e26d82fc-d77f-4b02-b158-9e1bbc228914	DC Store Ion Orchard	1.311202	103.877258	1.304097857878989	103.8322519024681	onemap	onemap.gov.sg			5071	Orchard Road, Singapore 238801
 e2c33c74-b5a2-4822-9abb-0a57f08e56e7	菩提绣庄坊	1.439491	103.843491	1.436682037487548	103.8436630412924	onemap	onemap.gov.sg			313	North View Bizhub, 6 Yishun Ind St 1, Singapore 768090
 e3029962-7b8a-4d7c-a420-cd73ab0c53f7	Mr. Holmes Bakehouse (Pacific Plaza)	1.291923	103.859108	1.306547046977021	103.8321281742146	onemap	onemap.gov.sg			3416	9 Scotts Road, Pacific Plaza 01-01/02/03, Singapore 228210
 e3044935-8729-45ad-bf37-7a8b61a9513b	Burger King	1.347812	103.947388	1.345849850368457	103.9475498098061	website	https://www.burgerking.com.sg/Locator/Details/100			219	13 Tampines St. 11, #01-04 Tampines Changkat Community Club, Singapore 529453
+e3a73474-3588-45d9-98cf-f99d44df42d4	Amped Trampoline Park	1.292187061924288	103.8392883617146	1.303938	103.904423	checked	littledayout.com, 21 Nov 2026	Roxy Square, 50 East Coast Road, #03-01, Singapore 428769	428769	7366	46 Kim Yam Rd, Singapore 239351
+e3b0d0f7-8400-4930-bbaf-b4ec77f56c83	73 Xiang Ji Chicken Rice	1.34179	103.852058	1.334320011596357	103.8517143287544	website	https://xiangji73.wixsite.com/lorong4	#01-585, 73 Lorong 4 Toa Payoh, Singapore 310073	310073	832	Beatty Secondary School, 1 Toa Payoh N, Singapore 318990
 e3f1823c-556e-47bc-b4b9-82bbcbd156d5	YeYak Korean Restaurant	1.272057	103.842041	1.279687311070052	103.8429402141127	website	http://yeyak.com.sg/	39 Neil Road, Singapore 088823	088823	855	Tanjong Pagar Complex, 7 Keppel Rd, Singapore 089053
 e448bcf8-b3f1-4a97-a41a-3416917c1db5	Mobile Fashion	1.348738	103.849586	1.35042215656701	103.8488261892686	onemap	onemap.gov.sg			206	9 Bishan Pl., #02-K2 Junction 8 Shopping Centre, Singapore 579837
 e45b305f-c48a-4e05-92e7-cb66f9789b39	Kin Tub Thai Steamboat Mookata	1.30199	103.84919	1.287007005468726	103.8492918002066	onemap	onemap.gov.sg			1668	51 Boat Quay, Singapore 049840
 e4694016-383a-4233-92fe-7e4e1e7e17fd	Feng Yun Comics (Y.Y. Comics House)	1.356749	103.872078	1.352274083301713	103.8721031995441	onemap	onemap.gov.sg			498	Block 264 Serangoon Central, #01-213, Singapore 550264
 e4c60f01-e13e-44fb-a847-478491d4c9d8	108 Hougang Ave 1	1.352862	103.869324	1.35277393315535	103.8900931770253	onemap	onemap.gov.sg			2311	108 Hougang Avenue 1, #01-1303, Singapore 530108
 e4f66727-d7b2-42a9-b26c-75d51645f919	Baltic Supermarket	1.307629	103.907166	1.3145383780762	103.8904888585123	website	https://balticsupermart.com	680 Geylang Road, Singapore 389605	389605	2009	235 East Coast Road, Singapore 428922
+e4fed473-dc10-4ea9-a430-d1fc022ff67b	Crown Sports	1.301862	103.85141	1.291119640281415	103.8498750388073	onemap	onemap.gov.sg	109 North Bridge Road #02-25, Singapore 179097	179097	1208	109 North Bridge Road #02-25, Singapore 179804
 e520afa0-6c96-4cec-8649-a26b80771916	Abandoned Remnants Of Burp Cafe	1.373922	103.894577	1.374369988219469	103.8919119303212	onemap	onemap.gov.sg			301	#02-02, Punggol Community Club, Singapore 538808
 e557af79-ea26-4a45-84fe-3916e5727cdf	Sourdough & Brew by Baking with Gina	1.289483	103.863205	1.316477524004925	103.8577508499221	onemap	onemap.gov.sg			3066	1 Tessensohn Road, #01-09, Singapore 217701
 e5b973bf-70fb-4a6b-8031-d348c9aa135a	Yuen Kee Dumpling 袁记云饺	1.293499	103.851791	1.291347596977954	103.8499897900843	onemap	onemap.gov.sg			312	107 North Bridge Rd 02-03, Singapore 179105
 e5d38fe4-d0be-4f76-9f21-acaecd0615fd	Floral Singapore Bouquets Delivery - Since 1980	1.290885	103.774025	1.299294065960365	103.7874040587835	website	http://www.arcadeflorist.co/			1759	Fusionopolis One, Connexis, 1 Fusionopolis Way, Singapore 138632
 e6d574a5-9c4a-404b-beae-9ed5f5a2892f	Axo Live House	1.32902	103.848679	1.319445483752981	103.8316105844133	onemap	onemap.gov.sg			2178	1 Goldhill Ave, Singapore 308999
 e6e13fb4-accc-49ea-8632-be89430ba00c	Blk 207 Badaling Coffeeshop	1.346078	103.749565	1.346008943443158	103.7444236163726	onemap	onemap.gov.sg			572	193 Bukit Batok West Ave 6, Singapore 650193
+e7447274-3b07-4dde-a5a6-48b50ad91e57	Toast Box	1.282581	103.857872	1.27992126239604	103.8547731476404	onemap	onemap.gov.sg	Marina Bay Link Mall, 8A Marina Boulevard, Singapore 018984	018984	455	Marina Bay Link Mall, 8A Marina Boulevard, Singapore 018960
 e7678377-a6d4-426e-8b29-db6641b12b6c	Torinosuke Singapore	1.2935	103.857178	1.292605444624933	103.8597249444427	website	https://torinosuke-ramen.jp/			300	Millenia Walk, 9 Raffles Blvd, Singapore 039596
 e7ee334e-b9bf-4065-b757-9834172758c2	Juzmusic Academy	1.290353	103.85054	1.301887320781911	103.905996468402	onemap	onemap.gov.sg			6304	1 Marine Parade Central, #09-04 Parkway Centre, Singapore 449408
 e7eff4d4-aad9-4687-8038-2007b2c065e4	Pan-West Singapore	1.302096	103.834831	1.306654845431923	103.8295880451874	onemap	onemap.gov.sg			773	Palais Renaissance, 390 Orchard Rd, Singapore 238871
@@ -950,6 +1002,7 @@ e95b36d0-0275-41be-8eff-f5b3e3102adb	Bell & Ross	1.293068	103.856003	1.302064505
 e9b30b38-1992-4bee-8cc5-17da4b7f0f61	LiXin Teochew Fishball Noodles - Orchard ION	1.29289	103.856934	1.303979741445055	103.832032328465	website	https://lixinfishball.com/			3034	2 Orchard Turn Ion Orchard B4-03/04, ION Orchard, Singapore 238801
 ea0e35ed-dbea-4e17-9897-7122778a9cab	UNO Beef House at Blk 168 Toa Payoh	1.334674	103.842537	1.341790284928019	103.8522808423451	onemap	onemap.gov.sg			1343	Beatty Secondary School, 1 Toa Payoh N, Singapore 318990
 ea3a536e-192c-40e8-b828-4a08138ad426	Na Oh	1.29087	103.852379	1.289072726634797	103.8629223070897	onemap	onemap.gov.sg			1190	Singapore Flyer, 30 Raffles Ave, Singapore 039803, Singapore
+eb048295-e245-423e-8ad9-239b98239ba6	Overrice	1.301593	103.860641	1.30153668801973	103.8605793193224	website	https://www.overricesg.com	41 Sultan Gate, Singapore 198489	198489	9	48 Arab St, Singapore 199745
 eb11c246-1e2a-48e4-b9c3-982340c3e0c6	Manam Restaurant	1.280114	103.843575	1.28862298781295	103.8479638878358	website	https://www.manam.sg			1066	15 UPPER CIRCULAR ROAD, #01-01, SINGAPORE 058413
 eb25c159-267d-49f1-8de8-5020cd902d87	Lucky Printing & Stationery	1.309197	103.913254	1.303356964015218	103.9046855040287	onemap	onemap.gov.sg			1154	50 East Coast Road #02-44 Roxy Square, Singapore 428769
 ebd10b6a-6d1b-4eca-9fd4-ff1630019909	Gelare	1.36447	103.99395	1.361291231765998	103.9906055469699	onemap	onemap.gov.sg			514	80 Airport Blvd, Singapore 819642
@@ -958,6 +1011,8 @@ ed2503f2-9d79-4b6d-8d22-64e9adee1454	Little Flower Hut - Flower Delivery Singapo
 ed874c66-b3ab-44d6-a776-98deeedd0b6d	老街坊海鲜煮炒	1.31827	103.930748	1.320625048712809	103.9347342224278	onemap	onemap.gov.sg			515	HDB-Bedok S460018, 18 Bedok South Rd
 edced168-4fb0-4ae7-9b00-890682c05156	Infiniti Jewels	1.306544	103.829056	1.303723223688555	103.8352403119899	website	http://www.infinitijewels.com.sg/			757	290 Orchard Road, Paragon Shopping Centre #14-07, Lobby F, Orchard, Singapore 238859
 edda73a1-6d6f-456f-8adf-00a551ad4db5	Mama's Bricks and Toys	1.310434	103.795547	1.345607197472332	103.8826951281084	onemap	onemap.gov.sg			10459	Kensington Square, 2 Jalan Lokam, Singapore 537846
+ee595a9d-56ad-43dc-8059-d136ed8ec920	Excel Sports & Music	1.413769	103.873703	1.413734326633118	103.8737532495057	website	http://www.excelsingapore.com/	#03–01, Excel Centre, 4 Seletar Aerospace Avenue, Singapore 797400	797400	7	4 Seletar Aerospace Ave, Singapore 347794
+eeb9de60-e869-4193-8dca-a744b8aa6d42	LifeChurch	1.333508	103.8871	1.31552818935071	103.879242371607	website	http://www.lifechurchmissions.com	#02-05, 51 Lorong 21 Geylang, Singapore 388466	388466	2184	601 MacPherson Rd, #04-22, Singapore 049710
 ef1ab69f-3c9d-434d-969d-40cd73f91c88	Restaurant Roia	1.310315	103.816856	1.316549699259947	103.8171868007538	onemap	onemap.gov.sg			695	Botanic Gdns CP, 1B Cluny Rd, Singapore 259598
 ef7538c1-4268-4e6e-83ed-92d34faaeb97	Swissbake cafe - HarbourFront Centre	1.263752	103.82222	1.263969911760048	103.8202433251803	onemap	onemap.gov.sg			221	1 Maritime Square, HarbourFront Centre #01-58/59/60, Singapore 099253
 ef8721c2-c721-490b-a216-e67b92598ce0	Din Tai Fung	1.443573	103.830627	1.291973078931137	103.7850412966949	onemap	onemap.gov.sg			17622	1B Science Park Dr, #B1-34, Singapore 119315
@@ -979,11 +1034,13 @@ f36aea61-a4ba-4676-9e18-ffc766616493	NTUC FairPrice	1.392077	103.74337	1.3869891
 f38717c3-da73-4145-be40-e1c0b1dd1354	452 Ang Mo Kio Ave 10	1.368902	103.835518	1.368897511313791	103.8562008351468	onemap	onemap.gov.sg			2302	452 Ang Mo Kio Ave 10 #01-1777, Singapore 560452
 f3f197c4-bafc-48f8-a282-7b384f97338f	Swensen's	1.29342	103.768356	1.314896196393653	103.764423054189	onemap	onemap.gov.sg			2430	The Clementi Mall, 3155 Commonwealth Ave W, Singapore 129588
 f42475c2-c4a6-4696-93c6-9b87583f2465	Soup Centre	1.29502	103.858307	1.292605444624933	103.8597249444427	onemap	onemap.gov.sg			312	9 Raffles Blvd, Singapore 039596
+f489f4c1-d7a8-40ca-8e49-d88a55bd046a	Al-Khair Mosque	1.382583	103.75013	1.382612853392652	103.7499371349685	website	https://digitalkhair.org/	1 Teck Whye Crescent, Singapore 688847	688847	22	Teck Whye Heights I, 1 Teck Whye Ave, Singapore 680001
 f583d51a-c8e3-49c4-8e37-7fa376f9b6bb	Hollin Singapore	1.33263	103.848076	1.332653953125605	103.85021164455	onemap	onemap.gov.sg			238	Toa Payoh Central, 186, Singapore 310186
 f5a342b2-31d5-4620-a344-0696c22d5383	Din Tai Fung	1.293613	103.856949	1.29485990186642	103.860333693777	onemap	onemap.gov.sg			401	3 Temasek Boulevard #02 - 302, Atrium (Convention Centre) above H&M and Uniqlo, Singapore 038983
 f5c06830-7cde-40ea-9cf8-4b42bf356d8e	TREE ART	1.30786	103.859116	1.311421031076843	103.8566240199911	onemap	onemap.gov.sg			484	City Square Mall ,180 Kitchener Road #04-18, Singapore 208539
 f75974fa-f8cd-40cb-81cf-c41bde8fc95d	Westgate Shopping Mall	1.278152	103.834015	1.334025294816948	103.7425860149433	onemap	onemap.gov.sg			11926	3 Gateway Drive Westgate, Jurong East Mrt, Singapore 608532
 f775d78e-03b4-43fd-ba48-283948020266	Space - Suntec	1.293466	103.856827	1.29485990186642	103.860333693777	onemap	onemap.gov.sg			420	Suntec City Mall, 3 Temasek Blvd, Singapore 038983
+f7d55d40-13fe-4864-af85-845bdf9ebfe0	Framelines Gallery	1.307335	103.90403	1.313461787010601	103.899296163174	website	http://www.framelines.com.sg	138 Joo Chiat Road, Singapore 427420	427420	862	364 Joo Chiat Rd, Singapore 427609
 f82b3ac1-1a30-44d1-8681-7d48b78f1122	Harvey Norman Singapore	1.29605	103.858635	1.294503466205687	103.8579852739892	onemap	onemap.gov.sg			187	MJ Multimedia Suntec Tower Five, Suntec Tower Five, 5 Temasek Blvd, Singapore 038985
 f87b0f42-47e7-4c97-bb2c-639be1beea2c	The Hour Glass Takashimaya - Official Rolex & Patek Philippe Retailer	1.293068	103.856003	1.30224168528687	103.8351819122968	website	https://www.thehourglass.com/?utm_source=bing&utm_medium=yext			2532	391 Orchard Road, #01-02 to 03 Takashimaya S. C., Ngee Ann City, Singapore 238872
 f8b6c6aa-137b-420d-8fe9-28afe1113b65	DSA Onstage	1.336691	103.949837	1.358968724482593	103.8339687195383	onemap	onemap.gov.sg			13131	Midview City, 18 Sin Ming Ln, Singapore 573960
@@ -1001,6 +1058,7 @@ faf32499-608e-4add-ad25-17bf190bf3d0	Four Seasons Ching Teng	1.372088	103.846512
 fb3870d9-d021-44cf-b4e7-38ec6ed15023	妙香炒虾面，炒粿条 Fried Prawn Mee / Fried Kway Tiao	1.349638	103.723808	1.34833335760515	103.7243073192367	onemap	onemap.gov.sg			156	Coffee United (Food Court), 498 Jurong West Street 41, Singapore 640498
 fb55eace-4d6f-46d7-8b26-8c280a8ea065	Quicksilver	1.265815	103.823448	1.264313824927611	103.8220734383498	onemap	onemap.gov.sg			227	VivoCity, 1 Harbourfront Walk, Singapore 098585
 fbca589b-acf8-4c11-8fdc-a13223e04617	Kopi House 1990 @ 728 AMK	1.372607	103.847931	1.372628416086289	103.8456829289378	onemap	onemap.gov.sg			250	Ang Mo Kio Avenue 6 #01-4200 Blk, #728, Singapore 560728
+fc27bc39-acd0-4d3a-b50f-eef2429fc71c	Starbucks Singapore	1.27527	103.843498	1.285215185089632	103.8432029111221	onemap	onemap.gov.sg	OG Building, 100 Upp Cross St, Singapore 058360	058360	1108	OG Building, 100 Upp Cross St, Singapore 058353
 fc3a7ea5-7eb9-4255-af64-36973d8d62bc	House of White Bee Hoon	1.374918	103.883064	1.35354740485205	103.9403811045466	onemap	onemap.gov.sg			6808	Our Tampines Hub, 1 Tampines Walk, Singapore 528523
 fc4cc00f-0ec1-47d7-b2de-eaf45c6ebf56	加東叻沙	1.30482	103.903389	1.307316746851792	103.9073465023438	onemap	onemap.gov.sg			521	216 East Coast Rd, Singapore 428914
 fc59cf3c-f8a2-4940-b7ce-e8e5b3adc097	Brasserie Gavroche	1.277649	103.844284	1.293398463101507	103.841142429404	onemap	onemap.gov.sg			1788	27 Mohamed Sultan Road, Singapore 238971
@@ -1016,6 +1074,7 @@ fd4ef56b-e1f8-4717-8e2a-196c6dd29101	Ministry Of Biryani	1.34027	103.746422	1.32
 fd888823-4ca1-41ae-a923-d8d2a891a973	World Christmas Market	1.281657	103.854065	1.28011452963285	103.8562863928331	onemap	onemap.gov.sg			301	The Promontory @ Marina Bay, Singapore 018940
 fdc2ed08-863a-4fdf-a70a-effe7631e2a7	Quan Ji Coffee Shop	1.352111	103.877518	1.350607956128488	103.8756800638624	onemap	onemap.gov.sg			264	BLK 1 BLK 2 Playground, 2 Lor Lew Lian, Singapore 531002
 fdfabe69-852d-4a3c-96b7-eb669e39f365	Gambateh Cafe Yishun Branch 甘巴茶一號店義順分店	1.43576	103.83976	1.435392245797119	103.835500981499	onemap	onemap.gov.sg			476	296 Yishun St 20, Singapore 760296
+fe47d414-0873-4d4c-9bea-425f9b6bc70b	Sinho Sliced Fish Soup	1.32669	103.941269	1.327062742057474	103.9332179707457	onemap	onemap.gov.sg	Market & Hawker Centre, 216 Bedok North St 1, Singapore 460216	460216	897	Market & Hawker Centre, 216 Bedok North St 1, Singapore 469661
 fead669d-f04c-4768-b844-62cd50c06baa	Food Legacy, Takashimaya Sc	1.30665	103.82959	1.302424171894113	103.8346761247222	onemap	onemap.gov.sg			736	Ngee Ann City, 391A Orchard Rd, Singapore 238873
 feb72d25-160a-4f2b-b626-5bbd6d4a2278	The Coffee Bean & Tea Leaf	1.355344	103.986237	1.362171506611738	103.990052390616	onemap	onemap.gov.sg			871	65 Airport Boulevard, Singapore Changi Airport Terminal 3, #02-K4 Departure/Transit Lounge South, Level 2 Singapore 819642
 febc7180-6aa3-423f-a217-d98d589fa992	Flower Matters	1.305654	103.904991	1.309228927618932	103.902698463399	onemap	onemap.gov.sg			473	323 Joo Chiat Rd, Singapore 427580

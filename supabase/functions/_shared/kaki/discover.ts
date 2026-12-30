@@ -409,7 +409,7 @@ const typeOf = (c: DiscoverCard) => c.niche?.key ?? c.placeKind ?? `event:${c.to
 /** "F45 Training Novena" and "F45 Training Jurong West" are one idea, not two. */
 export const brandKey = (name: string) =>
   plain(name.split(/[@(|–]| - /)[0] ?? name)
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
     .replace(/^the /, '')
     .split(' ')

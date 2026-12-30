@@ -184,7 +184,7 @@ const plainName = (n: string) =>
     .replace(/&/g, ' and ')
     .replace(/\([^)]*\)/g, ' ')
     .replace(/\b(the|singapore|pte|ltd)\b/g, ' ')
-    .replace(/[^a-z0-9]+/g, '');
+    .replace(/[^\p{L}\p{N}]+/gu, '');
 
 /**
  * One venue known to two sources becomes one candidate, under our own catalogue's id: hearts,
@@ -692,17 +692,15 @@ async function namedPlace(
   const want = wordsOf(said);
   if (slot.venue || slot.dish || slot.cuisine?.length || needsEvent(slot)) return null;
   if ((slot.kind !== 'activity' && slot.kind !== 'meal') || said.length < 4 || want.length > 7) return null; // prettier-ignore
-  if (!src.open || activityOf(said) || (slot.activity && want.length < 2)) return null;
-  const rows = await src
-    .open({
-      lat: 1.3521,
-      lng: 103.8198,
-      radiusM: ISLAND_M,
-      kind: 'activity',
-      venue: said,
-      limit: 40,
-    }) // prettier-ignore
-    .catch(() => [] as Candidate[]);
+  if (slot.activity && want.length < 2) return null;
+  const rows = (
+    await Promise.all(
+      [src.open, src.catalogue].map(
+        (f) =>
+          f?.({ lat: 1.3521, lng: 103.8198, radiusM: ISLAND_M, kind: 'activity', venue: said, text: said, title: said, limit: 40 }).catch(() => [] as Candidate[]) ?? [], // prettier-ignore
+      ),
+    )
+  ).flat();
   const names = new Map(
     rows
       .filter((c) => {
@@ -713,8 +711,10 @@ async function namedPlace(
   );
   if (!names.size || names.size > 3) return null;
   const title = [...names.values()].sort((a, b) => a.length - b.length)[0]!.slice(0, 80);
-  // Words for a kind of thing count as a name only where a name begins with them.
+  // Words for a kind of thing count as a name only where a name begins with them, and words that are
+  // an activity all by themselves only where they are the whole of it ("Night Safari").
   if (slot.activity && !plainName(title).startsWith(plainName(said))) return null;
+  if (activityOf(said) && plainName(title) !== plainName(said)) return null;
   return { venue: title, title, activity: undefined };
 }
 

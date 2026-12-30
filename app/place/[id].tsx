@@ -247,6 +247,11 @@ function PlaceBody({ place }: { place: Place }) {
         <Text variant="caption" tone="secondary">
           {place.address}
         </Text>
+        {place.pinDoubted ? (
+          <Text variant="caption" tone="secondary">
+            We could not confirm this exact spot with OneMap, so check the address before you go.
+          </Text>
+        ) : null}
         {place.website ? (
           <PillButton
             label="Official website"

@@ -127,6 +127,8 @@ export type Place = PlaceSummary & {
   openData?: boolean;
   /** The open data itself is not sure it is still there. */
   unsure?: boolean;
+  /** Nothing official could settle where exactly it is. */
+  pinDoubted?: boolean;
   /** The open data's own type labels. */
   openKinds?: readonly string[];
 };

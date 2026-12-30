@@ -67,6 +67,8 @@ elif sys.argv[1] == 'move':
                 for r in csv.DictReader(f, delimiter='\t')]
     moved = sum(call({'move': todo[i:i + 100]})['moved'] for i in range(0, len(todo), 100))
     print('reviewed', len(todo), 'moved', moved)
+    ids = json.load(open('data/curated/pins-doubted.json'))
+    print('not settled', sum(call({'doubt': ids[i:i + 100]})['said'] for i in range(0, len(ids), 100)))
 elif sys.argv[1] == 'look':
     after, rows = '', []
     while after is not None:

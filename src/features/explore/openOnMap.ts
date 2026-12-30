@@ -8,7 +8,7 @@ import { backend, type Place } from '@/lib/backend';
 /** How far in to be before the open data is asked for: further out there is no room to draw it. */
 export const OPEN_FROM = 14;
 
-const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 const GROWN_NAME = /\b(night ?club|casino|strip club|ktv lounge|hostess|vape)\b/i;
 const GROWN_KIND = /^(bar|pub|night_?club|dance_club|casino|cocktail_bar|wine_bar|lounge_bar|lounge|hookah_bar|beer_garden|beer_bar|brewery|liquor_store|vape_store|massage|adult_entertainment(_store)?|strip_club|erotic_massage)$/; // prettier-ignore
 

@@ -20,5 +20,6 @@ src/lib/backend/demoContent.json
 supabase/seed/*.sql.json
 eval/results.md
 public/open-places.json
+public/open-places-rest.json
 eval/*-results.md
 eval/*-results.json

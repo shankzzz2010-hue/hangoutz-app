@@ -98,7 +98,7 @@ export function loadOpenPlaces(): Promise<aiPlanner.OpenPlaceRow[] | null> {
 const plainName = (s: string) =>
   s
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
 export function deviceDeps(opts: {

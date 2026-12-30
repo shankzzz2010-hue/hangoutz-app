@@ -400,7 +400,7 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
     return false;
   }
   const OPEN_COLUMNS =
-    'id, name, category, kinds, address, lat, lng, website, confidence, checked_on, niche';
+    'id, name, category, kinds, address, lat, lng, website, confidence, checked_on, niche, pin_doubted';
   const openTable = () => sb.from('open_places').select(OPEN_COLUMNS);
   type OpenQuery = ReturnType<typeof openTable>;
   /** Open data, or nothing at all before migration 20270104000001 lets the app read it. */

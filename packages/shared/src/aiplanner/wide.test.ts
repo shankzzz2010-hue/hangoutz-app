@@ -16,9 +16,11 @@ const deps = (google: PlannerDeps['google']): PlannerDeps => {
   let n = 0;
   return { now: NOW, geocode: async () => [], google, catalogue: null, open: openPlacesFrom(rows, NOW.toISOString()), osm: null, router: null, llm: null, newId: () => `id${++n}` } as PlannerDeps; // prettier-ignore
 };
+const titles: unknown[] = [];
 const stop = async (what: string, google = false) => {
   const r = await generate('', deps(google ? fixtureGoogle(NOW, { places: [] }).client : null), { steps: [{ what }], date: '2026-12-30', start: null }); // prettier-ignore
   if (r.kind !== 'plan') throw new Error('expected a plan');
+  titles.push(r.requirements.slots[0]?.title);
   return cardsOf(r.plan.stops[0]!);
 };
 
@@ -38,5 +40,6 @@ describe('a wide choice', () => {
   it.each([false, true])('a place by its name, whether or not Google knows it (%s)', async (google) => {
     for (const said of ['amped trampoline park', 'amped'])
       expect((await stop(said, google))[0]!.name).toMatch(/amped/i);
+    expect(titles.slice(-2)).toEqual(['Amped Trampoline Park', 'Amped Trampoline Park']);
   }); // prettier-ignore
 });

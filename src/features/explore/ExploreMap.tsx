@@ -190,7 +190,8 @@ export function ExploreMap(props: {
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.background }]}>
       <View style={styles.top}>
-        <View style={styles.row}>
+        {/* Over the chips, or what the search finds is hidden behind them. */}
+        <View style={[styles.row, styles.over]}>
           <PressableScale
             onPress={props.onClose}
             accessibilityRole="button"
@@ -468,6 +469,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.signalText,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  over: { zIndex: 20 },
   stack: { maxHeight: 240 },
   one: { minHeight: 48, justifyContent: 'center', paddingVertical: 6 },
   bottom: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 3 },
