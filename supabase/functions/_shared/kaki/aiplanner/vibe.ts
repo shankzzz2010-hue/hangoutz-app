@@ -1,6 +1,6 @@
 // GENERATED from packages/shared/src/aiplanner/vibe.ts by scripts/sync-functions-shared.mjs. Do not edit.
 /**
- * vibe: what to do about "bored", "main character energy" or "something with my hands" (ADR-087).
+ * vibe: what to do about "bored", "touch grass" or "something with my hands" (ADR-087).
  * A sidequest is a feeling, a vibe or something broad. It becomes a handful of activities we know,
  * and the places come from those: first by the words below, then by the activities' own words, and
  * only for wording neither knows does a model choose, from our own list. It never names a place.
@@ -26,7 +26,7 @@ const FEELINGS: readonly { key: string; label: string; words: string; does: stri
   { key: 'romantic', label: 'Romantic', words: 'romantic|romance|date|date ?night|crush|anniversary|girlfriend|boyfriend|gf|bf|love|cute', does: 'sunset pottery desserts aquarium gardens boats galleries picnic' },
   { key: 'creative', label: 'Creative', words: 'creativ\\w*|arty|artsy|artistic|make something|make things|my hands|hands.?on|diy|craft\\w*|aesthetic', does: 'pottery art crafts yarn zines photography galleries murals' },
   { key: 'nostalgic', label: 'Nostalgic', words: 'nostalgi\\w*|retro|old ?school|childhood|vintage|memories|throwback|90s|80s|y2k', does: 'arcades vinyl thrifting collecting heritage bowling models hawker' },
-  { key: 'main_character', label: 'Main character', words: 'main character|cinematic|movie moment|dramatic|glow ?up|romantici[sz]e|dreamy|fancy|classy|bougie', does: 'sunset photography architecture galleries boats theatre vinyl cafes' },
+  { key: 'fancy', label: 'Fancy', words: 'cinematic|movie moment|dramatic|glow ?up|romantici[sz]e|dreamy|fancy|classy|bougie', does: 'sunset photography architecture galleries boats theatre vinyl cafes' },
   { key: 'chaotic', label: 'Chaotic', words: 'chao\\w*|unhinged|crazy|silly|goofy|funny|laugh\\w*|stupid|weird\\w*|strange|odd|niche|quirky|unusual', does: 'karaoke vr laser_tag comedy trampolines racing exploring anime' },
   { key: 'nerdy', label: 'Nerdy', words: 'nerd\\w*|geek\\w*|curious|curiosity|learn\\w*|smart|brain|think\\w*|puzzles?|intellectual', does: 'science museums board_games escape_rooms chess war_history talks trading_cards' },
   { key: 'outdoorsy', label: 'Touch grass', words: 'touch grass|outdoors?y?|nature|fresh air|sunshine|green\\w*|outside', does: 'hiking walks wildlife cycling islands gardens beach farms' },
@@ -39,7 +39,8 @@ const FEELINGS: readonly { key: string; label: string; words: string; does: stri
   { key: 'night', label: 'Late night', words: 'night|late ?night|nocturnal|midnight|can.?t sleep|insomnia', does: 'supper sunset karaoke stargazing movies live_music arcades desserts' },
   { key: 'spooky', label: 'Spooky', words: 'spooky|creepy|haunted|ghosts?|horror|dark|mysterious|mystery', does: 'escape_rooms war_history heritage exploring worship architecture' },
 ]; // prettier-ignore
-export const VIBE_CHIPS = FEELINGS.map((f) => f.label);
+/** The ones offered. "Fancy" is only understood when typed (founder, 2026-12-30). */
+export const VIBE_CHIPS = FEELINGS.filter((f) => f.key !== 'fancy').map((f) => f.label);
 
 export type VibeRead = {
   /** Activity keys, the best first. Empty: anything goes. */

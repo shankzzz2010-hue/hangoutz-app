@@ -801,6 +801,8 @@ export function surprises<J extends Judged>(
 /** How many places each sidequest offers, and how far the next one may be from the last pick. */
 export const SPOTS = 20;
 const HOP_M = 9_000;
+/** "Near me": this close, or a little further when there is too little. Never beyond. */
+const NEAR_ME_M = [NEAR_YOU_M, 5_000] as const;
 
 export type Spot<J> = { judged: J; why: string | null };
 /**
@@ -820,18 +822,28 @@ export function sidequestSpots<J extends Judged>(
     /** Shown or picked already, by card key. */
     had: ReadonlySet<string>;
     near: { lat: number; lng: number } | null;
+    /** They ticked "Near me", and this is where: nothing far is shown, even if that means fewer. */
+    around?: { lat: number; lng: number } | null;
     random: () => number;
   },
 ): Spot<J>[] {
   const { wanted, mine, today, random } = opts;
-  const places = all.filter((j) => j.card.kind === 'place' && j.card.lat != null && j.card.lng != null && !opts.had.has(j.card.key) && (!opts.cheap || j.card.costBand === 'free' || j.card.costBand === 'under_10')); // prettier-ignore
+  const every = all.filter((j) => j.card.kind === 'place' && j.card.lat != null && j.card.lng != null && !opts.had.has(j.card.key) && (!opts.cheap || j.card.costBand === 'free' || j.card.costBand === 'under_10')); // prettier-ignore
+  const { around } = opts;
+  const far = (j: J, m: number) => !!around && haversineMetres(around, { lat: j.card.lat!, lng: j.card.lng! }) > m; // prettier-ignore
+  const answers = (js: readonly J[]) => (wanted.length ? manyActivities(js, wanted, today).length : js.length); // prettier-ignore
+  const closest = every.filter((j) => !far(j, NEAR_ME_M[0]));
+  const places = around && answers(closest) < SPOTS ? every.filter((j) => !far(j, NEAR_ME_M[1])) : closest; // prettier-ignore
   const rare = new Map(surprises(places, { today }, new Set(), 400).map((s) => [s.judged.card.key, s.why])); // prettier-ignore
   const about = wanted.length
     ? manyActivities(places, wanted, today).slice(0, 400)
     : mine
       ? places.filter((j) => j.personal || rare.has(j.card.key))
       : places.filter((j) => rare.has(j.card.key));
-  const near = opts.near;
+  // Close by there may be few unusual places, so ordinary ones fill the rest, last in the order.
+  if (around && !wanted.length && about.length < SPOTS)
+    about.push(...places.filter((j) => !about.includes(j)));
+  const near = around ? null : opts.near;
   const close = near ? about.filter((j) => haversineMetres(near, { lat: j.card.lat!, lng: j.card.lng! }) <= HOP_M) : about; // prettier-ignore
   const pool =
     close.length >= SPOTS ? close : [...close, ...about.filter((j) => !close.includes(j))];
@@ -862,7 +874,7 @@ export function sidequestSpots<J extends Judged>(
   };
   // Three of a kind at most until every kind has had its turn, and an ordinary chain only at the end.
   const outlets = new Map<string, number>();
-  for (const j of places) outlets.set(brandKey(j.card.name), (outlets.get(brandKey(j.card.name)) ?? 0) + 1); // prettier-ignore
+  for (const j of every) outlets.set(brandKey(j.card.name), (outlets.get(brandKey(j.card.name)) ?? 0) + 1); // prettier-ignore
   const chain = (j: J) => !special(j) && (outlets.get(brandKey(j.card.name)) ?? 0) >= 4;
   const ordered = [...inTurn(rest.filter(special)), ...inTurn(rest.filter((j) => !special(j) && !chain(j))), ...inTurn(rest.filter(chain))]; // prettier-ignore
   const n = new Map<string, number>();

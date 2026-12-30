@@ -92,18 +92,18 @@ export default function Home() {
           </View>
           <Flow style={styles.doors}>
             <Door
-              to="/plan/ai"
-              icon={Pencil}
-              title="Describe your day"
-              body="A run, lunch, a movie: add what you want. We find real places close together and the way there for everyone."
-              go="Start"
-            />
-            <Door
               to="/plan/sidequest"
               icon={Dices}
               title="Give me a sidequest"
               body="Say a vibe, or nothing at all. Pick from 20 places for each, and we plan the rest."
               go="Go"
+            />
+            <Door
+              to="/plan/ai"
+              icon={Pencil}
+              title="Describe your day"
+              body="A run, lunch, a movie: add what you want. We find real places close together and the way there for everyone."
+              go="Start"
             />
             <WeatherCard />
           </Flow>

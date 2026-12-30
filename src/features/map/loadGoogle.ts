@@ -34,6 +34,7 @@ export type Maps = {
     StreetViewService: new () => {
       getPanorama: (o: object) => Promise<{
         data: {
+          imageDate?: string;
           location?: { pano: string; latLng?: { lat: () => number; lng: () => number } | null };
         };
       }>;

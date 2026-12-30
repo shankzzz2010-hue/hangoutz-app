@@ -70,9 +70,9 @@ export const tripUrl = (t: Pick<MapTrip, 'points' | 'by'>) => {
 export const openGoogleStop = (googleId: string, name: string) =>
   KEY ? openMap({ name, googleId }) : openExternalUrl(googlePlaceUrl(googleId, name));
 
-export type StreetSpot = { pano: string; heading: number };
+export type StreetSpot = { pano: string; heading: number; taken: string | null };
 /** Google's embedded Street View: free and without a limit (ADR-094). */
-export const streetUrl = (s: StreetSpot) =>
+export const streetUrl = (s: Pick<StreetSpot, 'pano' | 'heading'>) =>
   embed('streetview', `pano=${encodeURIComponent(s.pano)}&heading=${s.heading}&pitch=5&fov=80`);
 
 /** The compass direction from one point to another, 0 to 359. */

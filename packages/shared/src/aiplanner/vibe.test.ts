@@ -15,7 +15,8 @@ describe('reading a vibe', () => {
   });
   it('takes what people really type', () => {
     expect(readVibe('im so bored rn').took).toBe('Bored');
-    expect(readVibe('main character energy').took).toBe('Main character');
+    expect(readVibe('somewhere fancy').took).toBe('Fancy');
+    expect(VIBE_CHIPS.join()).not.toMatch(/main character|fancy/i);
     expect(readVibe('sad and hungry').took).toContain('Hungry');
     expect(readVibe('pottery').activities).toEqual(['pottery']);
     expect(readVibe('climbing or karaoke').activities).toEqual(expect.arrayContaining(['climbing', 'karaoke'])); // prettier-ignore

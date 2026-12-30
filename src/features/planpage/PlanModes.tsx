@@ -7,8 +7,8 @@ export function PlanModes({ at }: { at: 'plan' | 'sidequest' }) {
   return (
     <ChipGroup
       options={[
-        { value: 'plan', label: 'Plan my day', icon: Pencil },
         { value: 'sidequest', label: 'Give me a sidequest', icon: Dices },
+        { value: 'plan', label: 'Plan my day', icon: Pencil },
       ]}
       selected={[at]}
       multiple={false}

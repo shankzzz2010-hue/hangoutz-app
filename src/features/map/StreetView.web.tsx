@@ -11,6 +11,12 @@ import { headingTo, streetUrl, type StreetSpot } from './openMap';
 
 type At = { lat: number; lng: number };
 
+/** '2024-06' as 'June 2024'. */
+const monthOf = (d?: string) =>
+  /^\d{4}-\d{2}$/.test(d ?? '')
+    ? new Date(`${d}-15T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+    : null;
+
 /** The street nearest a place, turned to face it. Null when Google has none within 40 m. */
 async function spotFor(at: At): Promise<StreetSpot | null> {
   try {
@@ -25,14 +31,14 @@ async function spotFor(at: At): Promise<StreetSpot | null> {
     const found = data.location;
     if (!found?.pano || !found.latLng) return null;
     const from = { lat: found.latLng.lat(), lng: found.latLng.lng() };
-    return { pano: found.pano, heading: headingTo(from, at) };
+    return { pano: found.pano, heading: headingTo(from, at), taken: monthOf(data.imageDate) };
   } catch {
     // Google answers "nothing here" as an error.
     return null;
   }
 }
 
-/** The street outside a place that has no photo. Google's own viewer; nothing is kept. */
+/** The street, or the mall corridor, by a place that has no photo. Google's own viewer; nothing is kept. */
 export function StreetView({
   place,
   onShown,
@@ -54,11 +60,10 @@ export function StreetView({
   return (
     <Card variant="paper" contentStyle={styles.gap}>
       <View style={styles.frame}>
-        <MapFrame url={streetUrl(spot)} title={`Street View outside ${place.name}`} />
+        <MapFrame url={streetUrl(spot)} title={`Street View near ${place.name}`} />
       </View>
       <Text variant="caption" tone="secondary">
-        The street outside, from Google Street View. It may be a few years old, and the entrance may
-        be round a corner.
+        {`The closest view from Google Street View${spot.taken ? `, taken in ${spot.taken}` : ''}. It may show a neighbour, or how it looked back then.`}
       </Text>
     </Card>
   );

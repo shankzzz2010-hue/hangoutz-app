@@ -8,6 +8,7 @@ import { openToPlace } from '@/lib/backend/openPlaces';
 
 /** Enough to look through, and light enough to sort on an old phone. */
 const MOST = 500;
+const NOTHING: Place[] = [];
 
 /**
  * Every open place within walking or a short ride of a point, nearest first. Around a town's middle
@@ -42,5 +43,6 @@ export function useAround(
     staleTime: 30 * 60_000,
     gcTime: own ? 0 : 30 * 60_000,
   });
-  return at ? q.data : undefined;
+  // A list that did not load is an empty one, so nothing waits for it for ever.
+  return at ? (q.data ?? (q.isError ? NOTHING : undefined)) : undefined;
 }

@@ -53,6 +53,8 @@ import { Remove, Who } from '@/features/planpage/Who';
 import { SpotCard } from '@/features/sidequest/SpotCard';
 import { asDay, seedOf, setOffAt, spotCandidate } from '@/features/sidequest/spots';
 import { useSidequest, type Quest } from '@/features/sidequest/store';
+import { useNearTick } from '@/features/sidequest/useNearTick';
+import { useNearMe } from '@/features/places/nearMe';
 import { backend } from '@/lib/backend';
 import { useMyBasics } from '@/lib/queries';
 import { useNow } from '@/lib/useNow';
@@ -82,7 +84,7 @@ const useDay = () => {
 };
 
 function Asking() {
-  const { quests, blind, set } = useSidequest();
+  const { quests, blind, nearMe, set } = useSidequest();
   const { from, ask } = useDraft();
   const profile = useTastes();
   const { today, date, setOff } = useDay();
@@ -91,6 +93,8 @@ function Asking() {
   const [added, setAdded] = useState(0);
   const [all, setAll] = useState(false);
   const home = useMyBasics().data?.homeArea ?? null;
+  const me = useNearMe((s) => s.me);
+  const near = useNearTick(home);
   useEffect(() => {
     if (home && !useDraft.getState().fromTouched && !useDraft.getState().from) ask({ from: home });
   }, [home, ask]);
@@ -139,9 +143,7 @@ function Asking() {
                   label={quests.length > 1 ? `Sidequest ${i + 1}` : 'Your sidequest'}
                   value={q.vibe}
                   onChangeText={(v) => change(i, v)}
-                  placeholder={
-                    i ? 'Then what? Or leave it to us' : 'Bored, main character, something weird'
-                  }
+                  placeholder={i ? 'Then what? Or leave it to us' : 'Bored, chill, something weird'}
                   autoFocus={i > 0 && i === added}
                   maxLength={aiPlanner.MAX_VIBE}
                 />
@@ -186,6 +188,18 @@ function Asking() {
               style={styles.start}
             />
           ) : null}
+        </View>
+        <View style={styles.tight}>
+          <Checkbox checked={nearMe} onChange={(v) => void near.toggle(v)} label="Near me" />
+          <Text variant="caption" tone="secondary" accessibilityLiveRegion="polite">
+            {!nearMe
+              ? 'Tick this for places close to where you are now.'
+              : near.locating
+                ? 'Finding you…'
+                : me
+                  ? 'Only places within about 2.5 km, or 5 km if there are few. Your location stays on this device.'
+                  : `Around ${home}, measured from its middle, because we could not get your exact spot.`}
+          </Text>
         </View>
         <View style={styles.tight}>
           <Checkbox
@@ -235,7 +249,7 @@ function Asking() {
               variant="signal"
               iconLeft={Dices}
               onPress={() => void go()}
-              disabled={busy}
+              disabled={busy || near.locating}
             />
           </>
         )}
@@ -279,12 +293,12 @@ function Picking({ at }: { at: number }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const { quests, blind, picks, set } = useSidequest();
+  const { quests, blind, nearMe, picks, set } = useSidequest();
   const plan = useMakePlan();
   const { date, setOff } = useDay();
   const quest = quests[at]!;
   const read = quest.read ?? aiPlanner.readVibe(quest.vibe);
-  const x = useExplore('you', EMPTY_EXPLORE_FILTERS, read.activities);
+  const x = useExplore(nearMe ? 'near' : 'you', EMPTY_EXPLORE_FILTERS, read.activities);
   const [seed] = useState(() => Date.now());
   const [round, setRound] = useState(0);
   const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
@@ -292,7 +306,7 @@ function Picking({ at }: { at: number }) {
   const before = picks.filter((p) => p.quest < at).at(-1)?.candidate ?? null;
   // Settled for a round: a pick must not deal the cards again under someone's thumb.
   const [taken] = useState(() => picks.filter((p) => p.quest !== at).map((p) => p.key));
-  const ready = !x.pending && !x.looking;
+  const ready = !x.pending && !x.looking && !x.finding;
   const spots = useMemo(
     () =>
       ready
@@ -302,6 +316,7 @@ function Picking({ at }: { at: number }) {
             cheap: read.cheap,
             today: x.today,
             had: new Set([...taken, ...seen]),
+            around: nearMe && x.near ? { lat: x.near.lat, lng: x.near.lng } : null,
             near: before ? { lat: before.lat, lng: before.lng } : null,
             random: seededRandom(seedOf(seed, at, round)),
           })
@@ -384,7 +399,14 @@ function Picking({ at }: { at: number }) {
           ) : (
             <>
               <Text tone="secondary" accessibilityLiveRegion="polite">
-                {said(read, quest.vibe, spots.length, blind, based)}
+                {said(
+                  read,
+                  quest.vibe,
+                  spots.length,
+                  blind,
+                  based,
+                  nearMe ? (x.exact ? 'near you' : `around ${x.town}`) : '',
+                )}
               </Text>
               {spots.length ? (
                 <ChipGroup
@@ -554,9 +576,14 @@ function said(
   n: number,
   blind: boolean,
   based: readonly string[],
+  /** "near you", when they asked for that. */
+  where: string,
 ): string {
-  if (!n) return 'You have seen everything we know for this one.';
-  const count = n === 1 ? '1 place' : `${n} places`;
+  if (!n)
+    return where
+      ? `We know nothing else like that ${where}. Try another vibe, or go back and untick “Near me”.`
+      : 'You have seen everything we know for this one.';
+  const count = `${n === 1 ? '1 place' : `${n} places`}${where ? ` ${where}` : ''}`;
   const about = based.length ? ` Based on what you like: ${based.slice(0, 3).join(', ')}${based.length > 3 ? ' and more' : ''}.` : blind ? ' Your interests are not used.' : ''; // prettier-ignore
   if (!vibe.trim()) return `${count}, dealt at random.${about}`;
   if (r.how === 'none') return `We couldn’t place “${vibe.trim()}”, so here are ${count} at random.${about}`; // prettier-ignore

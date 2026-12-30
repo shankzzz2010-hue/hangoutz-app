@@ -2,6 +2,7 @@
 import {
   ACTIVITY_BY_KEY,
   aiPlanner,
+  haversineMetres,
   judge,
   seededRandom,
   sidequestSpots,
@@ -89,4 +90,17 @@ it('sets off soon today, at ten on another day', () => {
   const now = Date.parse('2026-12-28T06:03:00Z'); // 2:03 pm here
   expect(setOffAt('2026-12-28', now)).toBe('14:30');
   expect(setOffAt('2026-12-29', now)).toBe('10:00');
+});
+it('stays close when "Near me" is ticked, even if that means fewer', async () => {
+  for (const [name, at] of [
+    ['Bugis', { lat: 1.3009, lng: 103.8559 }],
+    ['Woodlands', { lat: 1.4361, lng: 103.7863 }],
+    ['Tuas', { lat: 1.3404, lng: 103.6367 }],
+  ] as const)
+    for (const vibe of ['', 'chill', 'im broke']) {
+      const s = await deal(vibe, { around: at });
+      const far = s.filter(({ judged: { card } }) => haversineMetres(at, { lat: card.lat!, lng: card.lng! }) > 5_000); // prettier-ignore
+      expect([name, vibe, far.length]).toEqual([name, vibe, 0]);
+      if (name === 'Bugis' && vibe !== 'im broke') expect(s.length).toBe(SPOTS);
+    }
 });

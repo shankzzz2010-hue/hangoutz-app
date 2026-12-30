@@ -316,6 +316,8 @@ export function useExplore(
     /** A spelling put right, to say so. */
     mended: found?.mended ?? null,
     looking: asked.length >= 3 && more.isFetching,
+    /** Still finding what is around them. */
+    finding: tab === 'near' && !!near && !around,
     need: result?.need ?? null,
     ours: !!result?.ours,
     lookFor: judged?.lookFor ?? [],
