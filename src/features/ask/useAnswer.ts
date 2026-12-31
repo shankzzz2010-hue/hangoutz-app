@@ -7,6 +7,7 @@ import {
   isOver,
   laneFor,
   moodIn,
+  neverCloses,
   sidequestDeal,
   seededRandom,
   EMPTY_EXPLORE_FILTERS,
@@ -162,7 +163,12 @@ export function useAnswer(
     if (from && from.length > 1) return Math.max(...from.map((f) => haversineMetres(f, p)));
     return at ? haversineMetres(at, p) : null;
   };
-  const spots = dealt?.spots ?? NO_SPOTS;
+  // In the small hours, what says it never shuts comes before what may have.
+  const spots = useMemo(() => {
+    const all = dealt?.spots ?? NO_SPOTS;
+    const up = (s: Spot<ExploreJudged>) => !s.similar && neverCloses(s.judged.card.name);
+    return ask.late ? [...all.filter(up), ...all.filter((s) => !up(s))] : all;
+  }, [dealt, ask.late]);
   return {
     x,
     read,
@@ -174,6 +180,8 @@ export function useAnswer(
     /** How many come at a time. */
     size: dealt?.size ?? 50,
     none: dealt?.none ?? false,
+    /** The right sort of shop, but nothing says it has the very thing. */
+    might: dealt?.might ?? false,
     /** They asked for cheap and we could tell. */
     priced: dealt?.priced ?? true,
     events,

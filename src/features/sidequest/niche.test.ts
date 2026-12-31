@@ -29,10 +29,10 @@ const NICHE: readonly (readonly [string, RegExp])[] = [
   ['skate park', /skate|trifecta/i], ['wakeboarding', /wake/i], ['kayaking', /kayak|paddle|water ?sports|sea ?sports|sup |macritchie|wake time|constant wind/i],
   ['hot spring', /hot spring/i], ['farm', /farm|native plant/i], ['gelato', /gelat|atot|scoop|ice cream|cream|frenzy|delato|creamery|lab/i], ['bingsu', /bingsu|korean dessert/i],
   ['chendol', /c?hendol|cendol/i], ['omakase', /omakase/i], ['claw machine', /claw|kiap/i], ['live jazz', /jazz|night and day/i], ['tau huay', /soya|bean ?curd|soy inc|tau hu|douhua|豆/i],
-  ['thrift shopping', /./], ['bird watching', /./], ['mahjong', /./], ['candle making', /./], ['sauna', /./], ['ice bath', /./], ['sound bath', /./],
+  ['thrift shopping', /./], ['bird watching', /./], ['mahjong', /./], ['candle making', /candle|wickka|art werkx/i], ['sauna', /./], ['ice bath', /./], ['sound bath', /./],
 ]; // prettier-ignore
 /** We hold none of these: everything shown has to say it is only similar. */
-const NONE = ['mahjong', 'candle making', 'sauna', 'ice bath', 'sound bath'];
+const NONE = ['mahjong', 'sauna', 'ice bath', 'sound bath'];
 
 it('gives the exact thing first, near the middle, for fifty niche wishes', async () => {
   expect(NICHE).toHaveLength(50);

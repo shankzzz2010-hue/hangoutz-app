@@ -204,6 +204,7 @@ export function AnswerView(props: {
                       total: a.total || real.length,
                       shown: a.spots.length,
                       none: a.none,
+                      might: a.might,
                       similar: like.length,
                       priced: a.priced,
                       nearest: near.length ? Math.min(...near) : null,

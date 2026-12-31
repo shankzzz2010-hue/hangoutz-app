@@ -20,6 +20,8 @@ export type Ask = {
   sky: 'in' | 'out' | null;
   noMall: boolean;
   reach: Reach;
+  /** Late at night: what says it never closes comes first. */
+  late?: boolean;
   days: { from: string; to: string } | null;
   /** Things with a date, not places. */
   events: boolean;
@@ -59,7 +61,7 @@ export function hear(before: Ask, text: string, today: string): Ask {
   const next: Partial<Ask> = {};
   // How far, before "near" is read as a place.
   if (take(/\b(?:any ?where in singapore|(?:i|we)(?:'d| would| can|'ll)? (?:travel|go) (?:further|far|anywhere)|any distance|distance (?:doesn'?t|does not) matter|(?:don'?t|dont) (?:mind|care) (?:the )?(?:travel(?:ling)?|distance|how far)|further(?: away)?|worth the trip)\b/)) next.reach = 'far'; // prettier-ignore
-  if (take(/\b(?:closer|nearer|not (?:so |too |that )?far|walking distance|walkable|within walking distance)\b/)) next.reach = 'close'; // prettier-ignore
+  if (take(/\b(?:closer|nearer|not (?:so |too |that )?far|walking distance|walkable|within walking distance)\b/)) Object.assign(next, { reach: 'close' as const }, before.near ? {} : { me: true }); // prettier-ignore
   if (take(/\b(?:near(?:est)?(?: to)?|close(?:st)?(?: to| by)?|around|by) (?:me|here|us|my (?:house|place|home))\b|\bnearby\b|\bnear by\b|\bnearest\b|\bclosest\b/)) Object.assign(next, { me: true, near: null }); // prettier-ignore
   // "Near Bugis", "in Tampines": the longest name that is one.
   const place = /\b(?:near(?: to)?|around|close to|in|at|by) ((?:[a-z'/-]+ ?){1,4})/.exec(q);
@@ -77,7 +79,11 @@ export function hear(before: Ask, text: string, today: string): Ask {
   if (take(/\b(?:not (?:in )?(?:a |the )?(?:shopping )?malls?|no malls?|outside (?:of )?(?:a |the )?malls?|without (?:a )?malls?)\b/)) next.noMall = true; // prettier-ignore
   if (take(/\b(?:too expensive|cheap(?:er|est)?|budget(?:-friendly)?|affordable|broke(?! up)|no money|save money|student (?:price|budget)s?|under \$?(?:5|10|15))\b/)) next.cheap = true; // prettier-ignore
   if (take(/\b(?:outdoors?|outside|open air|al ?fresco|under the sky)\b/)) next.sky = 'out';
-  const s = readSearch(q, today);
+  // A free gym is a kind of place, not a cheaper gym.
+  const freely = /\b(?:free|outdoor|public) (gyms?|air ?con|wi-?fi)\b/.exec(q);
+  if (freely) next.cheap = freely[1]!.startsWith('gym') ? false : true;
+  if (/\b(?:(?:1[12]|[1-5]) ?am|midnight|24 ?(?:h|hrs?|hours?)|late (?:at )?night|after midnight)\b/.test(q)) next.late = true; // prettier-ignore
+  const s = freely ? { ...readSearch('', today), rest: q.trim() } : readSearch(q, today);
   if (s.indoors) next.sky = 'in';
   if (take(/\b(?:sheltered|air ?con(?:ditioned)?|under a roof)\b/)) next.sky = 'in';
   if (s.free) next.cheap = true;
@@ -116,7 +122,7 @@ export const isCheap = (w: Where): boolean | null => {
   if (w.costBand) return w.costBand === 'free' || w.costBand === 'under_10';
   const k = w.kinds ?? [];
   if (
-    /sushi express|sakae sushi|genki sushi|sushiro|itacho|umi ?sushi|maki-?san|hei sushi/i.test(
+    /astons|saizeriya|sushi express|sakae sushi|genki sushi|sushiro|itacho|umi ?sushi|maki-?san|hei sushi/i.test(
       w.name,
     )
   )
@@ -127,6 +133,9 @@ export const isCheap = (w: Where): boolean | null => {
   if (k.some((x) => /^(steakhouse|french_restaurant|sushi_restaurant|spa|day_spa|jewelry_store|golf_course|seafood_restaurant|european_restaurant|bar_and_grill_restaurant)$/.test(x))) return false; // prettier-ignore
   return null;
 };
+/** Its own name says it never shuts. The only hours we can be sure of for most places. */
+export const neverCloses = (name: string): boolean =>
+  /\b24 ?-?(?:h|hrs?|hours?)\b|\b24\/7\b|\b24 ?hrs/i.test(name);
 /** Does a place fit the switches that are on? */
 export const fitsAsk = (w: Where, a: Ask): boolean =>
   (!a.noMall || !inMall(w)) &&

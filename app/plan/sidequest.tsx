@@ -413,6 +413,7 @@ function Picking({ at }: { at: number }) {
                   total: inSingapore,
                   nearest,
                   none,
+                  might: a.might,
                   real: spots.some((s) => !s.similar),
                   time: from.length ? sayMinutes(minutes) : null,
                 })}
@@ -643,6 +644,8 @@ function said(p: {
   nearest: number;
   /** They named an exact thing and we hold none. */
   none: boolean;
+  /** Likely places, and none that says it has it. */
+  might: boolean;
   /** How long they have, when travel is counted in it. */
   time: string | null;
   /** At least some of these are the very thing they said. */
@@ -659,6 +662,7 @@ function said(p: {
       ? ` We know ${p.total} of these in all of Singapore.`
       : '';
   if (p.none) return `We don’t know any place for “${vibe.trim()}” yet. These ${n} are the closest thing to it${where ? `, starting ${where}` : ''}.`; // prettier-ignore
+  if (p.might) return `We can’t tell who has “${vibe.trim()}”. These are the likeliest places${where ? `, starting ${where}` : ''}, so ring before you go.${far}`; // prettier-ignore
   if (!vibe.trim()) return `${count}.${about}`;
   if (r.how === 'feeling' && p.total) {
     const first = where ? (where === 'near you' ? ', closest first' : `, starting ${where}`) : '';

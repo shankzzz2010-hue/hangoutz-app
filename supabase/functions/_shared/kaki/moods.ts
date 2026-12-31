@@ -118,9 +118,11 @@ const KINDS = {
   landmarks: { out: true, label: 'Landmarks', name: r('esplanade theatres on the bay|merlion park|marina bay sands|victoria theatre|old supreme court|padang|raffles landing site|merdeka bridge|the interlace|pinnacle@duxton|clifford pier|custom house|national library building|dalhousie obelisk|istana park|tan kim seng fountain|tan yeok nee mansion|clock tower') }, // prettier-ignore
   c_indian: { label: 'Indian Singapore', head: true, name: r('little india|indian heritage centre|sri (\\w+ )+temple|tekka centre|sakya muni|veeramakaliamman|srinivasa perumal|mustafa centre|albert mall trishaw|indian settlers'), not: r('station|clinic|jewell\\w*') }, // prettier-ignore
   c_chinese: { label: 'Chinese Singapore', head: true, name: r('chinatown( (food street|heritage centre|complex|street market))?|buddha tooth relic.*|thian hock keng|kwan im thong.*|sun yat sen.*|chinese (garden|cultural centre|heritage centre|opera museum)|singapore chinese (cultural centre|opera museum).*|lian shan shuang lin.*|tea chapter|yixing xuan.*|fuk tak chi museum|kong meng san.*|loyang tua pek kong|yueh hai ching.*|haw par villa|maxwell food centre'), not: r('porridge|congee|beef|noodles?|food (stall|house)|station|clinic|curry|claypot|arcade') }, // prettier-ignore
-  c_malay: { label: 'Malay Singapore', head: true, name: r('kampong glam( park)?|sultan mosque|masjid sultan|malay heritage centre|geylang serai.*|haji lane|arab street|hajjah fatimah.*|wisma geylang serai|bukit timah kampong life trail|istana kampong.*|malay village.*'), not: r('station|clinic|minimart') }, // prettier-ignore
+  c_malay: { label: 'Malay Singapore', head: true, name: r('kampong glam( park)?|sultan mosque|masjid sultan|malay heritage centre|geylang serai.*|haji lane|arab street|hajjah fatimah.*|wisma geylang serai|bukit timah kampong life trail|istana kampong.*|malay village.*'), not: r('cendol|rice|nasi|padang|crafune|50 haji|laksa|store|station|clinic|minimart') }, // prettier-ignore
   c_peranakan: { label: 'Peranakan Singapore', head: true, name: r('joo chiat/katong|peranakan museum.*|katong antique house|nus baba house|the intan|peranakan (gallery|tiles gallery)|koon seng road|kim choo.*|true blue.*|emerald hill|chilli padi|straits enclave|kwong satay|328 katong laksa'), not: r('station') }, // prettier-ignore
   past: { label: 'Where history happened', head: true, name: r('national museum of singapore|asian civilisations museum|acm|peranakan museum|(malay|indian|eurasian|chinese) heritage centre|chinatown heritage centre|sun yat sen.*|(old|former) ford factory|fuk tak chi museum|singapore city gallery|national archives.*|nus baba house|the intan|images of singapore|surrender chamber|kreta ayer heritage gallery|reflections at bukit chandu|changi (chapel and )?museum|fort (siloso|canning (command centre|battlebox))|battlebox|raffles hotel( museum)?|armenian church|st\\.? andrews cathedral') }, // prettier-ignore
+  empire: { out: true, label: 'Colonial landmarks', name: r('victoria theatre.*|old supreme court|national gallery singapore|padang|raffles landing site|clifford pier|custom house|the fullerton.*|capitol theatre|chijmes|fort canning park|istana (park|heritage gallery)|former ford factory|national museum of singapore|the arts house.*|old parliament.*|raffles hotel.*|st andrew.?s cathedral|armenian church.*|dalhousie obelisk|cavenagh bridge|anderson bridge|tan kim seng fountain'), not: r('leica|store|shop|station|restaurant|cafe|exit') }, // prettier-ignore
+  oldworld: { label: 'Old cultures', head: true, name: r('asian civilisations museum|acm|peranakan museum.*|(malay|indian|eurasian|chinese) heritage centre|the intan|national museum of singapore|sun yat sen.*'), not: r('station|shop|cafe|restaurant') }, // prettier-ignore
   military: { label: 'Military museums', head: true, name: r('(republic of )?singapore (navy|air force) museum|army museum of singapore|singapore discovery centre|civil defence heritage gallery|police heritage centre') }, // prettier-ignore
   clothes: { label: 'Clothes & shoes', name: r('uniqlo|cotton on|h ?& ?m|pull ?& ?bear|zara|bershka|champion|carhartt|stussy|limited edt|foot ?locker|jd sports|converse|vans|monki|love bonito|pazzion|beyond the vines|new balance|nike|adidas|onitsuka tiger|the editors market|weekday|supreme|undefeated|sbtg|new era|dr\\.? martens|charles ?& ?keith'), not: r('bread|taiwan|xiaochi|cafe|vans? (rental|and)|nail|sushi|mini ?mart|kids|bishan sports') }, // prettier-ignore
   // Brains
@@ -183,8 +185,18 @@ const MOODS: Record<string, string> = {
   malay: 'c_malay:1',
   peranakan: 'c_peranakan:1',
   antique: 'antiques:1 thrift:.8 vinyl:.7 oldstation:.6 oldfood:.6',
-  colonial: 'landmarks:1 past:1 shrines:.6 quarters:.7',
-  ancient: 'past:.9 shrines:1 hell:1 c_chinese:.8 c_indian:.8',
+  colonial: 'empire:1 past:.95 shrines:.6 quarters:.7',
+  politics: 'empire:1 past:1 wartime:.75 military:.6',
+  indigenous: 'c_malay:1 oldworld:.85 islands:.75',
+  peoples: 'oldworld:1 heritage:.95 quarters:.85 shrines:.8 museums:.6',
+  green: 'thrift:1 farms:1 gardens:.9 wildwoods:.8 islands:.75',
+  scented: 'gardens:1 bakeries:1 tea:.95 cafes:.85 farms:.6',
+  reader: 'libraries:1 books:1 cafes:.85 tea:.85 gardens:.7',
+  noir: 'livemusic:1 films:.9 vinyl:.9 oldstation:.85 antiques:.75 books:.7 lights:.7 escape:.65 empire:.6',
+  giddy: 'thrills:1 rides:1 waterparks:.95 jump:.95 arcade:.9 minigolf:.9 karaoke:.9 skate:.9 funnies:.9 photobooth:.85 cats:.85 dessert:.65',
+  ambitious: 'climb:1 water:.9 hikes:.9 makers:.9 targets:.85 libraries:.75 science:.75',
+  lepak: 'cafes:1 water_side:1 parks:.95 beaches:.95 hawker:.9 boardgames:.85 libraries:.8 tea:.8 arcade:.75 shopping:.7 burgers:.65',
+  ancient: 'shrines:1 hell:1 oldworld:.95 c_indian:.8 c_chinese:.75',
   war: 'bunkers:1 wartime:1 military:.95 past:.6 graves:.6',
   scientific: 'science:1 stars:.8 libraries:.65 military:.6',
   fashion: 'thrift:1 clothes:.95 shopping:.9',

@@ -26,7 +26,7 @@ export const batchSize = (inSingapore: number) =>
 export type Reach = 'auto' | 'close' | 'far';
 export const patienceFor = (inSingapore: number, reach: Reach = 'auto'): number => {
   const own = Math.min(40, Math.max(3, 2.5 * Math.sqrt(730 / Math.max(1, inSingapore))));
-  return reach === 'far' ? 120 : reach === 'close' ? Math.max(1.5, own / 4) : own;
+  return reach === 'far' ? 120 : reach === 'close' ? Math.max(1, own / 8) : own;
 };
 /** Match times distance, out of 100: what decides the order. */
 export const wishScore = (match: number, km: number, patience: number) =>

@@ -19,6 +19,8 @@ export function replyTo(p: {
   total: number;
   shown: number;
   none: boolean;
+  /** Likely shops, and none that says it has it. */
+  might?: boolean;
   similar: number;
   priced: boolean;
   /** Metres to the closest of the thing itself, when we know where they are. */
@@ -43,9 +45,14 @@ export function replyTo(p: {
     return switches.length
       ? `Nothing I know is ${quoted(want)} and ${listed(switches)}. Take one of those off and I’ll look again.`
       : `I don’t know a place for ${quoted(want)} yet, and I won’t guess. Try other words, or let me look further than my own list.`;
-  const price = !p.priced ? ' I don’t have prices for these, so check before you go.' : ask.cheap ? ' These usually cost less, but I don’t have exact prices.' : ''; // prettier-ignore
+  // What nobody recorded is said, not left for them to find out at the door.
+  const hours = ask.late ? ' I don’t have opening hours for most places. Any that say 24 hours come first; check the others before you go.' : ''; // prettier-ignore
+  const halal = /\bhalal\b/i.test(want) ? ' Halal certificates run out, so check the one on the wall.' : ''; // prettier-ignore
+  const price = hours + halal + (!p.priced ? ' I don’t have prices for these, so check before you go.' : ask.cheap ? ' These usually cost less, but I don’t have exact prices.' : ''); // prettier-ignore
   if (none)
     return `I don’t know a place for ${quoted(want)} yet. The closest I have is ${kinds || 'below'}, so everything here is only similar.${price}`;
+  if (p.might)
+    return `I can’t tell who has ${quoted(want)}. These ${total} are the likeliest places, so ring before you go.${price}`;
   const close = ask.reach === 'close' ? ' Keeping it close by.' : '';
   const far = nearest != null && whom ? `${formatDistance(nearest)} from ${whom}` : null;
   if (read.how === 'ai')

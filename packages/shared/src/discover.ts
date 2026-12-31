@@ -926,8 +926,17 @@ function answers<J extends Judged>(
   }
   // Nothing says it: a fair guess at the activity may still be it, a wild one never is.
   if (!match.size && opts.how === 'ai') return null;
-  if (!match.size && !wish.known && !wish.near && !opts.loose && opts.how !== 'none') return null;
-  const near = match.size ? null : wish.near;
+  if (
+    !match.size &&
+    !wish.known &&
+    !wish.near &&
+    !opts.loose &&
+    opts.how !== 'none' &&
+    opts.how !== 'guess'
+  )
+    return null;
+  // Few say it in full: the rest of the list is at least the same sort of thing.
+  const near = match.size < 20 ? wish.near : null;
   const almost = new Set(near ? every.flatMap((j) => (mayLead(j.card.name, j.card.kinds) && near(j.card.name, j.card.kinds) >= 0.6 ? [j.card.key] : [])) : []); // prettier-ignore
   return { hits: every.filter((j) => match.has(j.card.key)), match, almost };
 }
@@ -946,6 +955,8 @@ export type Dealt<J> = {
   size: number;
   /** They named an exact thing and we hold none: everything shown is only like it. */
   none: boolean;
+  /** Shops of the right sort, but none that says it has the very thing: likely, never sure. */
+  might?: boolean;
 };
 /** "Punggol Waterway Park" pinned in Clementi: a place named after a town it is nowhere near. */
 function astray(c: DiscoverCard, sort: string): boolean {
@@ -1114,24 +1125,30 @@ export function sidequestDeal<J extends Judged>(
     const m = ms.find((x) => !x.also && x.strong) ?? ms.find((x) => !x.also) ?? ms[0];
     if (m) lanes.set(j, m);
   }
+  const certain = !!asked && [...asked.match.values()].some((m) => m >= 0.6);
   const grade = (j: J): 0 | 1 | 2 => {
     const m = lanes.get(j);
     // "Cafes" is not every kopitiam with a drinks stall in it.
     if (opts.said && saysPlainly(opts.said, j.card.name, j.card.kinds) === false) return 0;
+    // Beside places that say it, a shop that may have it is only like them.
+    if (asked && certain && (asked.match.get(j.card.key) ?? 0) < 0.6) return 0;
     if (asked) return (asked.match.get(j.card.key) ?? 0) >= 0.85 || (asked.match.has(j.card.key) && isSure(j.card)) ? 2 : asked.match.has(j.card.key) ? 1 : 0; // prettier-ignore
     if (itself.size || direct.exact) return itself.has(j.card.key) && mayLead(j.card.name, j.card.kinds) ? (isSure(j.card) && (m?.strong ?? true) ? 2 : 1) : 0; // prettier-ignore
     if (wanted.length) return !m || m.also || !m.fair ? 0 : m.strong && isSure(j.card) ? 2 : 1;
     return !mayLead(j.card.name, j.card.kinds) ? 0 : isSure(j.card) ? 2 : 1;
   };
   // Nothing in particular: what they like, the unusual, and whatever is round here.
-  const pool = every.filter((j) => {
+  const pooled = every.filter((j) => {
     if (isNamed.has(j.card.key)) return false;
     // We know nothing of the sort: say so, rather than show whatever is round the corner.
-    if (asked?.almost.size) return asked.almost.has(j.card.key);
+    if (asked?.almost.size) return asked.almost.has(j.card.key) || itself.has(j.card.key);
     if (asked && !itself.size && !wanted.length) return false;
     if (itself.size || wanted.length) return lanes.has(j) || itself.has(j.card.key);
     return !j.card.unsure && (rare.has(j.card.key) || j.tier === 0 || (mine && j.personal) || !!at);
   });
+  // What stands in for the thing itself should at least be a real one of its sort: no school halls.
+  const good = asked ? pooled.filter((j) => { const m = lanes.get(j); return itself.has(j.card.key) || !m || m.fair; }) : pooled; // prettier-ignore
+  const pool = good.length >= 12 ? good : pooled;
   const total = wanted.length || itself.size ? pool.filter((j) => grade(j) > 0).length + named.length : 0; // prettier-ignore
   // One nobody is sure of is for someone who asked for that very thing, not for a feeling.
   const sureOnly = !itself.size && pool.filter((j) => !j.card.unsure).length >= BATCH;
@@ -1175,6 +1192,7 @@ export function sidequestDeal<J extends Judged>(
     total,
     size,
     none: direct.exact && total === 0,
+    might: !!asked?.match.size && Math.max(...asked.match.values()) < 0.6,
     spots: spots.map((judged) => ({
       judged,
       similar: (itself.size > 0 || wanted.length > 0 || !!asked) && !isNamed.has(judged.card.key) && grade(judged) === 0, // prettier-ignore

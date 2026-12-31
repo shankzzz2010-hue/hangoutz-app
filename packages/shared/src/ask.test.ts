@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fitsAsk, hear, NO_ASK, type Ask } from './ask.ts';
+import { neverCloses, fitsAsk, hear, NO_ASK, type Ask } from './ask.ts';
 import { coreOf, wishOf } from './wish.ts';
 
 const TODAY = '2026-12-31';
@@ -53,4 +53,20 @@ it('does not take a break-up for being short of money', () => {
     cheap: false,
   });
   expect(hear(NO_ASK, 'im broke', '2027-01-01').cheap).toBe(true);
+});
+
+describe('what nobody recorded is said', () => {
+  it('knows the small hours, and only a name that says 24 hours never shuts', () => {
+    expect(hear(NO_ASK, 'prata at 3am', '2027-01-01').late).toBe(true);
+    expect(hear(NO_ASK, 'prata', '2027-01-01').late).toBeUndefined();
+    expect(neverCloses('Srisun Prata Shop 24 Hours')).toBe(true);
+    expect(neverCloses('Block 24 Food Centre')).toBe(false);
+  });
+  it('reads a free gym as a kind of place, and closer as near you', () => {
+    expect(hear(NO_ASK, 'free gym', '2027-01-01')).toMatchObject({ want: 'free gym', cheap: false }); // prettier-ignore
+    const steak = hear(NO_ASK, 'steak', '2027-01-01');
+    expect(hear(steak, 'closer', '2027-01-01')).toMatchObject({ want: 'steak', me: true, reach: 'close' }); // prettier-ignore
+    const bugis = hear(NO_ASK, 'steak near bugis', '2027-01-01');
+    expect(hear(bugis, 'closer', '2027-01-01')).toMatchObject({ me: false, near: { name: 'Bugis' } }); // prettier-ignore
+  });
 });

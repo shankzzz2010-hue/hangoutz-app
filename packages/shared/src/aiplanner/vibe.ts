@@ -90,8 +90,18 @@ const THEME_FEELS: readonly [string, RegExp][] = [
   ['spooky', /^(eerie|supernatural|paranormal|macabre|unsettling|urban legends|ghost stories|halloween|spooky season|gothic|witchy|occult.inspired|mystical|midnight mysteries|unsolved mysteries|true crime)$/], // prettier-ignore
   ['odd', /^(offbeat|unconventional|unusual|quirky|obscure|underrated|niche|one.of.a.kind|weird|wonderful|absurd|surreal|oddities|curiosities|hyper.specific|alternative|hidden gems|secret spots|off.the.beaten.path|hidden worlds)$/], // prettier-ignore
   ['angry', /^cathartic$/],
-  ['colonial', /^(colonial|royalty|political history|western culture)$/],
-  ['ancient', /^(ancient civilisations|mythological|southeast asian|folklore|folkloric|anthropological|indigenous|religious heritage)$/], // prettier-ignore
+  ['colonial', /^(colonial|royalty|western culture)$/],
+  ['politics', /^(political|political history)$/],
+  ['indigenous', /^indigenous$/],
+  ['peoples', /^(anthropological|cross.cultural|global culture)$/],
+  ['noir', /^noir$/],
+  ['giddy', /^giddy$/],
+  ['ambitious', /^ambitious$/],
+  [
+    'lepak',
+    /^(lepak\w*( spots?)?|(place|places|somewhere|spot) to (lepak|hang ?out)|hang ?out spots?)$/,
+  ],
+  ['ancient', /^(ancient civilisations|mythological|southeast asian|folklore|folkloric|religious heritage)$/], // prettier-ignore
   ['war', /^(military history|historical reenactment)$/],
   [
     'scientific',
@@ -163,6 +173,7 @@ function words(said: string): VibeRead {
   const t = (themeOf(said) ? said : plainly(said)) || said;
   if (!t) return NONE;
   // "Exams are over" is the opposite of exams.
+  if (/\b(finish(ed)?|done with|survived|after|no more)\b.{0,12}\b(exams?|papers|o levels?|a levels?|finals)\b/.test(t)) return feltAs(FEELINGS.filter((f) => ['chaotic', ...(/\b(eat|food|lunch|dinner|hungry|makan)\b/.test(t) ? ['hungry'] : [])].includes(f.key))); // prettier-ignore
   if (/\b(exams?|papers|school|o levels?|a levels?|work|project)\b.{0,12}\b(over|done|finished|ended)\b/.test(t)) return feltAs(FEELINGS.filter((f) => ['chaotic', 'social'].includes(f.key))); // prettier-ignore
   // "At night" is when, not what: "somewhere to run at night" is a run.
   const day = t.replace(/\b(late |at |for )?(at )?(night|tonight|midnight)\b/g, ' ').replace(/\s+/g, ' ').trim(); // prettier-ignore
@@ -170,6 +181,35 @@ function words(said: string): VibeRead {
     const r = words(day);
     if (r.how === 'activity' || r.how === 'thing' || (r.how === 'guess' && !r.loose)) return r;
   }
+  // "Free museums" is museums, for nothing. Free of company is not a price.
+  const gratis = /^free (?!time|day|evening|food|stuff|things?$|spirit)(.+)/.exec(t);
+  if (gratis) {
+    const r = words(gratis[1]!);
+    if (r.how === 'activity' || r.how === 'thing') return { ...r, cheap: true };
+  }
+  if (/\b(loud|noisy|lively|crowded)\b/.test(t) && !/\b(not|too|less|un)\b/.test(t)) return feltAs(FEELINGS.filter((f) => f.key === 'chaotic')); // prettier-ignore
+  if (/\b(rich people|expensive|luxury|high.?end|atas)\b/.test(t)) return feltAs(FEELINGS.filter((f) => f.key === 'fancy')); // prettier-ignore
+  if (/\b(\$ ?\d+|\d+ (dollars|bucks))\b.{0,8}\b(only|left)?\b|\bonly (have )?\$?\d+\b/.test(t) && !/\b(food|eat|gift|present)\b/.test(t)) return feltAs(FEELINGS.filter((f) => f.key === 'broke')); // prettier-ignore
+  if (/\b(feel|be|am) (so )?(small|tiny|insignificant)\b/.test(t)) return feltAs(FEELINGS.filter((f) => f.key === 'outdoorsy')); // prettier-ignore
+  if (/\b(smells?|smelling|scents?)\b/.test(t)) return { activities: ['gardens', 'bakeries', 'tea', 'crafts'], took: 'Things that smell good', how: 'feeling', feels: ['scented'] }; // prettier-ignore
+  if (/\b(got|getting) (my |our )?(results|grades)\b/.test(t)) return feltAs(FEELINGS.filter((f) => ['chill', 'hungry'].includes(f.key))); // prettier-ignore
+  if (/\b(no plans?|vibes only|just vibes|just vibing|see how it goes)\b/.test(t)) return feltAs(FEELINGS.filter((f) => ['chill', 'odd'].includes(f.key))); // prettier-ignore
+  if (/\b(before (ns|army|enlist\w*|uni|i leave|leaving)|one last (day|time)|bucket ?list)\b/.test(t)) return feltAs(FEELINGS.filter((f) => ['adventurous', 'odd'].includes(f.key))); // prettier-ignore
+  if (/\b(ghibli|totoro)\b.{0,8}\b(movie|film|scene|world|vibes?)\b/.test(t)) return { activities: ['hiking', 'gardens', 'islands'], took: 'Like a Ghibli film', how: 'feeling', feels: ['woods'] }; // prettier-ignore
+  if (/\b(space|planets?|universe|astronomy)\b/.test(t) && /\b(learn|about|see)\b/.test(t)) return { activities: ['stargazing', 'science'], took: 'Space', how: 'thing' }; // prettier-ignore
+  if (/\b(rejected|ghosted|failed|lost|bad day|hurt|disappointed)\b/.test(t) && /\b(i|got|just|had|my)\b/.test(t) && !/\blost (city|world|sg|singapore)\b/.test(t)) return feltAs(FEELINGS.filter((f) => f.key === 'sad')); // prettier-ignore
+  if (/\b(better person|give back|make a difference|kinder)\b/.test(t)) { const v = wishOf('volunteer')!; return { activities: [...v.like], took: v.label, how: 'thing' }; } // prettier-ignore
+  // What they want to do says more than how they feel about it.
+  if (/\b(call|talk to|facetime|think|cry|be alone|journal|pray)\b/.test(t) && /\b(quiet|place|somewhere|spot|space)\b/.test(t)) return feltAs(FEELINGS.filter((f) => f.key === 'chill')); // prettier-ignore
+  if (/\b(break|away|detox) from (my |the )?(phone|screens?|social media|tiktok|instagram)\b|\b(digital detox|off my phone|no phones?)\b/.test(t)) return feltAs(FEELINGS.filter((f) => ['chill', 'outdoorsy'].includes(f.key))); // prettier-ignore
+  if (/\b(nobody|no ?one|never|hardly anyone)\b.{0,14}\b(heard|knows?|been|seen)\b/.test(t)) return feltAs(FEELINGS.filter((f) => f.key === 'odd')); // prettier-ignore
+  if (/\b(toddler|baby|babies|kids?|children)\b/.test(t)) return feltAs(FEELINGS.filter((f) => (/\b(rain\w*|indoors?|hot)\b/.test(t) ? ['family', 'rainy'] : ['family']).includes(f.key))); // prettier-ignore
+  if (/\b(propose|proposal)\b/.test(t)) return feltAs(FEELINGS.filter((f) => f.key === 'romantic'));
+  if (/\b(miss (home|my family)|home ?sick)\b/.test(t)) return feltAs(FEELINGS.filter((f) => ['sad', 'hungry'].includes(f.key))); // prettier-ignore
+  if (/\blast day of (the )?(school )?(holidays?|break|vacation)\b|\bnothing to do\b/.test(t)) return feltAs(FEELINGS.filter((f) => f.key === 'bored')); // prettier-ignore
+  if (/\b(good for|save|help) the (earth|planet|environment)\b/.test(t)) return { activities: ['volunteering', 'farms', 'thrifting', 'gardens'], took: 'Eco-friendly', how: 'feeling', feels: ['green'] }; // prettier-ignore
+  if (/\b(somewhere|place|spot|cafe)s?\b.{0,16}\bto read\b/.test(t)) return { activities: ['reading', 'cafes'], took: 'Somewhere to read', how: 'feeling', feels: ['reader'] }; // prettier-ignore
+  if (/\b(wheelchair|step.?free|accessible|disabled)\b/.test(t) && /\bmuseums?\b/.test(t)) return { activities: ['museums'], took: 'Museums', how: 'activity' }; // prettier-ignore
   const whole = FEELINGS.find((f) => f.label.toLowerCase() === t);
   if (whole)
     return {
@@ -184,7 +224,8 @@ function words(said: string): VibeRead {
   if (/\b(run|jog|running|jogging)\b/.test(t) && !/\b(shoes?|club|errands?)\b/.test(t)) return { activities: ['running'], took: 'Running', how: 'activity' }; // prettier-ignore
   if (/\b(horror|scary) (movies?|films?|shows?)\b/.test(t)) return { activities: ['movies'], took: 'Movies', how: 'activity' }; // prettier-ignore
   if (/\bescape rooms?\b/.test(t)) return { activities: ['escape_rooms'], took: 'Escape rooms', how: 'activity' }; // prettier-ignore
-  const thing = wishOf(t);
+  const dog = /\b(my|the|our) (dog|puppy)\b/.test(t) ? wishOf('dog friendly') : null;
+  const thing = dog ?? wishOf(t);
   if (thing?.label === 'Horror') return feltAs(FEELINGS.filter((f) => f.key === 'spooky'));
   if (thing?.known) return { activities: [...thing.like], took: thing.label, how: 'thing' };
   const theme = themeOf(t);

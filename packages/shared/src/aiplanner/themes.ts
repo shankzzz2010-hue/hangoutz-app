@@ -17,8 +17,8 @@ const LINES: readonly Line[] = [
   ['war_history museums heritage', 'military history|historical reenactment'],
   ['boats museums heritage beach', 'maritime history'],
   ['katong heritage museums', 'peranakan'],
-  ['languages reading book_clubs', 'linguistic|language learning'],
-  ['reading poetry book_clubs', 'literary|bookish|classic literature|book discussions'],
+  ['languages reading', 'linguistic|language learning'],
+  ['reading', 'literary|bookish|classic literature|book discussions'],
   ['architecture civic heritage worship', 'architectural|architecture|old architecture'],
   // Art and making
   ['art galleries pottery crafts murals zines', 'artistic|creative|artsy|avant-garde|experimental|bohemian|illustrative|find inspiration|find your spark|inspirational'],
@@ -58,7 +58,7 @@ const LINES: readonly Line[] = [
   ['volunteering farms gardens thrifting', 'eco-conscious|sustainable|environmental|eco-friendly|sustainable living'],
   // Looks and atmosphere
   ['cafes galleries photography sunset gardens', 'aesthetic|dreamy|ethereal|pastel|coquette|elevated everyday|little luxuries'],
-  ['aquarium gardens theatre cat_cafes crafts', 'whimsical|magical|giddy'],
+  ['aquarium gardens theatre cat_cafes crafts', 'whimsical|magical'],
   ['worship museums tea escape_rooms', 'mystical|occult-inspired|witchy|hidden worlds'],
   ['cafes tea reading quiet board_games', 'cosy|comfort|homebody|introvert-friendly|solo|monsoon mood'],
   ['theme_parks markets shopping desserts', 'maximalist|carnival|festive|holiday|public holiday|school break|weekend|seasonal'],
@@ -67,7 +67,7 @@ const LINES: readonly Line[] = [
   ['thrifting vinyl collecting photography', 'vintage|retro|old-school|antique|analog'],
   ['vr arcades science games', 'futuristic|cyberpunk|retro-futurism|future-focused|technological|innovation'],
   ['arcades sunset markets karaoke', 'neon|neon nights|after dark'],
-  ['architecture worship museums reading', 'gothic|dark academia|noir'],
+  ['architecture worship museums reading', 'gothic|dark academia'],
   ['reading museums cafes studying', 'light academia|academic|research|productive'],
   // People
   ['karaoke bowling escape_rooms board_games laser_tag arcades', "with friends|group bonding|boys' day out|teamwork|togetherness|collaborative|interactive|interactive entertainment|reunion|celebratory|party|make memories|playful|mischievous|feel-good|happy"],
@@ -75,7 +75,7 @@ const LINES: readonly Line[] = [
   ['sunset pottery eating_out desserts gardens boats', 'date night|romantic|double date|couples'],
   ['kids wildlife aquarium museums picnic', 'family-friendly|sibling bonding'],
   ['meet_people board_games bowling', 'meet new people|social butterfly|community|reconnect|conversation starters'],
-  ['careers talks', 'networking|entrepreneurial|ambitious'],
+  ['careers talks', 'networking|entrepreneurial'],
   ['volunteering farms dogs cat_cafes', 'wholesome|heartwarming'],
   // Feelings
   ['quiet walks sunset cafes gardens', 'melancholic|bittersweet|sentimental|reflective|reflection|introspection|soul-searching|self-discovery|fearful|personal growth'],
@@ -136,6 +136,10 @@ const LINES: readonly Line[] = [
   ['sunset', 'fireworks'],
   ['galleries', 'contemporary art|classical art|gallery hopping|exhibitions|international art'],
   // How people really say it
+  ['thrills theme_parks arcades trampolines karaoke', 'giddy'],
+  ['live_music movies vinyl reading', 'noir'],
+  ['climbing hiking watersports crafts studying', 'ambitious'],
+  ['cafes walks beach hawker board_games', 'lepak|lepaking|lepak spot|lepak spots|place to lepak|places to lepak|somewhere to lepak|spot to lepak|hangout spot|hangout spots|hang out spot'],
   ['walks gardens sunset cafes', 'hot girl walk|hot girl walks|mental health walk|silly little walk'],
   ['boxing thrills karaoke targets', 'villain era|villain arc|revenge era'],
   ['sunset galleries civic photography boats', 'main character|main character energy|main character moment'],
