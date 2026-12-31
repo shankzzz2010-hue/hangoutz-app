@@ -31,6 +31,7 @@ export const MAKE: readonly Shortcut[] = [
   { label: 'Plan it myself', icon: CalendarPlus, to: '/plan/new' },
   { label: 'Post an event', icon: Pencil, to: '/listing/new' },
   { label: 'Add a place', icon: MapPin, to: '/find' },
+  { label: 'Drafts', icon: FileText, to: '/plans/drafts' },
 ];
 
 /** What holding a tab opens. The same things are on the page itself, for anyone who never holds. */

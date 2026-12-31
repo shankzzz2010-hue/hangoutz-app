@@ -20,10 +20,10 @@ describe('themes', () => {
     expect(lost).toEqual([]);
   });
   it.each([
-    ['Cryptic', 'games'],
+    ['Cryptic', 'escape_rooms'],
     ['Tea culture', 'tea'],
     ['Military history', 'war_history'],
-    ['Problem-solving', 'games'],
+    ['Problem-solving', 'escape_rooms'],
     ['Birdwatching', 'wildlife'],
     ['something gothic', 'architecture'],
     ['cyberpunk vibes', 'vr'],

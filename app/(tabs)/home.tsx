@@ -99,8 +99,8 @@ export default function Home() {
               to="/plan/sidequest"
               icon={Dices}
               title="Give me a sidequest"
-              body="Bored? Say a vibe and how long you have. You get three outings, ready to go."
-              short="Say a vibe. Get 3 outings."
+              body="Bored? Say a vibe and how long you have. Get up to 50 places that fit, on a map too."
+              short="Say a vibe. We find the places."
               go="Go"
             />
             <Door

@@ -46,3 +46,11 @@ describe('the thing itself', () => {
     expect(wishOf('pottery')).toBeNull();
   });
 });
+
+it('does not take a break-up for being short of money', () => {
+  expect(hear(NO_ASK, 'i just broke up', '2027-01-01')).toMatchObject({
+    want: 'i just broke up',
+    cheap: false,
+  });
+  expect(hear(NO_ASK, 'im broke', '2027-01-01').cheap).toBe(true);
+});

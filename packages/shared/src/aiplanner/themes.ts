@@ -8,7 +8,7 @@ type Line = readonly [does: string, said: string];
 const LINES: readonly Line[] = [
   // Culture and heritage
   ['heritage chinatown little_india kampong_gelam katong museums worship', 'cultural|multicultural|traditional|local culture|global culture|cultural exchange|cross-cultural|folklore|folkloric|anthropological|indigenous|authentic|past meets present'],
-  ['museums heritage worship galleries', 'mythological|ancient civilisations|art history|east asian|southeast asian'],
+  ['museums heritage worship galleries', 'art history'],
   ['worship heritage kampong_gelam chinatown little_india', 'religious heritage'],
   ['chinatown worship tea heritage', 'chinese culture'],
   ['kampong_gelam heritage hawker museums', 'malay culture'],
@@ -23,16 +23,16 @@ const LINES: readonly Line[] = [
   // Art and making
   ['art galleries pottery crafts murals zines', 'artistic|creative|artsy|avant-garde|experimental|bohemian|illustrative|find inspiration|find your spark|inspirational'],
   ['crafts pottery yarn zines art', 'crafty|handmade|diy|diy culture|maker culture|skill-building|workshops|masterclasses|reclaimed|restoration|learning something new'],
-  ['galleries architecture shopping cafes', 'design-led|contemporary art|classical art|gallery hopping|exhibitions|international art|curated|minimalist|monochrome'],
+  ['galleries architecture shopping cafes', 'design-led|curated|minimalist|monochrome'],
   ['pottery galleries murals', 'sculptural'],
-  ['murals galleries zines', 'street art|graffiti|subculture'],
-  ['movies theatre photography', 'film-inspired|film screenings|independent cinema|documentaries|old cinemas|cult classics|satirical'],
+  ['murals galleries zines', 'subculture'],
+  ['movies theatre photography', 'film-inspired|satirical'],
   ['sunset architecture photography boats galleries', 'cinematic|dramatic|spectacular|blue hour'],
   ['theatre comedy live_music', 'theatrical|live performances|dance performances|cultural performances|immersive theatre|spectator'],
   ['theatre live_music museums', 'golden age|timeless|classic'],
-  ['live_music play_music vinyl', 'musical|indie|jazz|street performances|underground|choir'],
-  ['poetry live_music comedy', 'poetry|poetry slam|open mic'],
-  ['shopping thrifting beauty', 'fashion-forward|fashion|streetwear|retail therapy'],
+  ['live_music play_music vinyl', 'musical|indie|jazz|street performances|underground'],
+  ['poetry live_music comedy', 'poetry'],
+  ['shopping thrifting', 'fashion-forward|fashion|streetwear|retail therapy'],
   // Adventure
   ['thrills climbing trampolines racing targets watersports', 'adventurous|thrilling|extreme|adrenaline|daring|fearless|high-energy|action-packed|wild|feel alive|stepping outside your comfort zone|challenge yourself|challenging|empowering|confidence-building|resilience|energetic|let loose'],
   ['exploring islands hiking markets murals', 'spontaneous|exploratory|expedition|uncharted|unexplored|discovery|wanderlust|globetrotter|travel-inspired|around the world|faraway feeling|exotic|backpacking|micro-adventure|try something new|fresh perspective|bucket list|first-timers|spontaneous discovery|serendipitous|surprising|unexpected|24-hour adventures|city adventures'],
@@ -40,7 +40,7 @@ const LINES: readonly Line[] = [
   ['climbing badminton bowling pool_tables laser_tag targets', 'competitive|friendly rivalry|competitive sports'],
   ['exploring thrifting markets museums vinyl zines', 'offbeat|unconventional|unusual|quirky|obscure|underrated|niche|one-of-a-kind|weird|wonderful|absurd|surreal|oddities|curiosities|unpopular interests|obsession-worthy|hyper-specific|alternative|independent|random|ironic|camp|deep dives|rabbit holes|unfiltered'],
   ['watersports swimming beach boats', 'water adventure|summer vibes'],
-  ['thrills kites transit', 'airborne'],
+  ['thrills', 'airborne'],
   ['racing thrills skating cycling', 'speed'],
   ['trampolines climbing thrills', 'obstacle course'],
   ['geocaching escape_rooms exploring', 'treasure hunt|quest'],
@@ -74,7 +74,7 @@ const LINES: readonly Line[] = [
   ['cafes crafts shopping desserts beauty', "girls' day out"],
   ['sunset pottery eating_out desserts gardens boats', 'date night|romantic|double date|couples'],
   ['kids wildlife aquarium museums picnic', 'family-friendly|sibling bonding'],
-  ['meet_people board_games volunteering', 'meet new people|social butterfly|community|reconnect|conversation starters'],
+  ['meet_people board_games bowling', 'meet new people|social butterfly|community|reconnect|conversation starters'],
   ['careers talks', 'networking|entrepreneurial|ambitious'],
   ['volunteering farms dogs cat_cafes', 'wholesome|heartwarming'],
   // Feelings
@@ -96,8 +96,8 @@ const LINES: readonly Line[] = [
   ['cafes gardens cooking', 'healthy'],
   // Games
   ['video_games arcades vr', 'gaming|competitive gaming|internet culture|meme-worthy'],
-  ['games board_games escape_rooms', 'trivia|quiz night|puzzle-solving|problem-solving|cryptic'],
-  ['escape_rooms board_games games', 'mystery|detective|suspenseful|thriller|unsolved mysteries|true crime|midnight mysteries'],
+  ['escape_rooms board_games', 'trivia|quiz night|puzzle-solving|problem-solving|cryptic'],
+  ['escape_rooms board_games', 'mystery|detective|suspenseful|thriller|unsolved mysteries|true crime|midnight mysteries'],
   ['dnd board_games trading_cards vr', 'role-playing|fantasy'],
   ['science vr models movies', 'sci-fi'],
   ['collecting anime trading_cards models vinyl', "fandom|collectors|collectors' paradise"],
@@ -110,11 +110,11 @@ const LINES: readonly Line[] = [
   // Remembering
   ['arcades thrifting heritage hawker collecting', 'nostalgic|throwback|childhood|school days|memory lane|90s|2000s|y2k'],
   ['heritage exploring war_history architecture', 'forgotten places|lost singapore|abandoned places|secret histories|urban exploration|dark tourism|forbidden'],
-  ['board_games games heritage', 'traditional games'],
+  ['board_games', 'traditional games'],
   // When
   ['supper karaoke arcades sunset', 'midnight|late night|night owl|all-nighter'],
   ['running walks brunch sunset', 'early morning'],
-  ['festivals markets live_music', 'festivals|parades|fireworks|light shows|projection art|pop-up events|global festivals|christmas|new year'],
+  ['festivals markets live_music', 'festivals|parades|light shows|projection art|pop-up events|global festivals|christmas|new year'],
   // Finding
   ['exploring murals markets heritage cafes', 'hidden gems|secret spots|off-the-beaten-path|neighbourhood|local|city break'],
   ['civic boats gardens chinatown', 'touristy|tourist in your own city'],
@@ -128,6 +128,24 @@ const LINES: readonly Line[] = [
   ['watch_sport', 'sports events'],
   // Spooky
   ['escape_rooms war_history heritage exploring', 'eerie|supernatural|paranormal|macabre|unsettling|urban legends|ghost stories|halloween|spooky season'],
+  ['museums worship heritage', 'mythological|ancient civilisations|east asian|southeast asian'],
+  ['murals', 'street art|graffiti'],
+  ['comedy live_music', 'open mic|poetry slam'],
+  ['live_music theatre', 'choir'],
+  ['movies', 'film screenings|independent cinema|documentaries|old cinemas|cult classics'],
+  ['sunset', 'fireworks'],
+  ['galleries', 'contemporary art|classical art|gallery hopping|exhibitions|international art'],
+  // How people really say it
+  ['walks gardens sunset cafes', 'hot girl walk|hot girl walks|mental health walk|silly little walk'],
+  ['boxing thrills karaoke targets', 'villain era|villain arc|revenge era'],
+  ['sunset galleries civic photography boats', 'main character|main character energy|main character moment'],
+  ['wellness gardens cafes yoga', 'clean girl|clean girl aesthetic|that girl|soft life'],
+  ['gym climbing boxing running', 'gym bro|gym bro day|gains|get shredded'],
+  ['little_india kampong_gelam chinatown gardens katong', 'overseas|feel overseas|like im overseas|another country|abroad'],
+  ['islands hiking farms', 'ulu|no one goes|nobody goes|away from people|middle of nowhere|deserted'],
+  ['arcades vr karaoke games', 'brainrot|brain rot|turn my brain off'],
+  ['hawker supper eating_out', 'shiok|shiok food|sedap'],
+  ['heritage war_history', 'old hospital|old changi hospital'],
   // Little money
   ['walks hiking heritage murals beach galleries markets', 'affordable|budget-friendly|free'],
 ]; // prettier-ignore

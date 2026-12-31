@@ -42,6 +42,7 @@ export * from './guess.ts';
 export * from './photoMatch.ts';
 export * from './samePlace.ts';
 export * from './near.ts';
+export * from './moods.ts';
 export * from './wish.ts';
 export * from './ask.ts';
 export * from './outings.ts';

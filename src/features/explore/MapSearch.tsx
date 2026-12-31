@@ -113,7 +113,7 @@ export function MapSearch({
           setTyped(t);
           setOpen(t.trim().length > 1);
         }}
-        placeholder="Search a place, address or postal code"
+        placeholder="Find a place"
         onSubmit={() => rows[0] && go(rows[0])}
       />
       {open && (rows.length || (q.length >= 3 && !far.isFetching)) ? (

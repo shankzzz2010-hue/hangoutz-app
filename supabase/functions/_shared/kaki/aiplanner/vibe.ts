@@ -19,30 +19,34 @@ export const MAX_VIBE = 80;
 
 /** Whole words, `|` between them, and the activities that answer them. */
 const FEELINGS: readonly { key: string; label: string; words: string; does: string }[] = [
-  { key: 'adventurous', label: 'Adventurous', words: 'adventur\\w*|dare ?devil|adrenaline|thrill\\w*|wild|reckless|brave|scary|fear|exciting|excited|extreme|hyper|energetic', does: 'thrills climbing racing targets watersports islands trampolines hiking' },
+  { key: 'adventurous', label: 'Adventurous', words: 'adventur\\w*|dare ?devil|adrenaline|thrill\\w*|wild|reckless|brave|exciting|excited|extreme|hyper|energetic', does: 'thrills climbing racing targets watersports islands trampolines hiking' },
   { key: 'chill', label: 'Chill', words: 'chill\\w*|relax\\w*|calm\\w*|peace\\w*|slow|cosy|cozy|unwind|rest|lazy|tired|sleepy|exhausted|drained|burn(t|ed)? ?out|low ?key|soft|gentle', does: 'quiet tea cafes gardens reading wellness sunset picnic' },
-  { key: 'bored', label: 'Bored', words: 'bored|boring|boredom|random|anything|whatever|surprise|idk|dunno|don.?t know|new|different|spontaneous|sian', does: 'exploring games vr crafts karaoke thrills markets farms islands' },
+  { key: 'bored', label: 'Bored', words: 'bored|boring|boredom|random|anything|whatever|surprise|idk|dunno|don.?t know|new|spontaneous|sian', does: 'exploring games vr crafts karaoke thrills markets farms islands' },
   { key: 'stressed', label: 'Stressed', words: 'stress\\w*|anxious|anxiety|overwhelm\\w*|exams?|overthink\\w*|frustrat\\w*|pressure', does: 'quiet meditation wellness gardens walks swimming pottery dogs' },
   { key: 'angry', label: 'Need to let it out', words: 'angry|anger|mad|rage|furious|pissed|annoyed|let it out|scream|smash', does: 'boxing thrills targets karaoke trampolines racing climbing' },
-  { key: 'sad', label: 'Need cheering up', words: 'sad|down|blue|cry\\w*|heart ?broken|break ?up|lonely|alone|moody|upset|gloomy|cheer(ing)? up|comfort\\w*', does: 'cat_cafes desserts karaoke gardens sunset bakeries movies aquarium' },
+  { key: 'sad', label: 'Need cheering up', words: 'sad|feeling down|blue|cry|crying|cried|heart ?broken|heart ?break|break ?up|broke up|dumped|feel better|lonely|alone|moody|upset|gloomy|cheer(ing)? up|comfort\\w*', does: 'cat_cafes desserts karaoke gardens sunset bakeries movies aquarium' },
   { key: 'romantic', label: 'Romantic', words: 'romantic|romance|date|date ?night|crush|anniversary|girlfriend|boyfriend|gf|bf|love|cute', does: 'sunset pottery desserts aquarium gardens boats galleries picnic' },
   { key: 'creative', label: 'Creative', words: 'creativ\\w*|arty|artsy|artistic|make something|make things|my hands|hands.?on|diy|craft\\w*|aesthetic', does: 'pottery art crafts yarn zines photography galleries murals' },
   { key: 'nostalgic', label: 'Nostalgic', words: 'nostalgi\\w*|retro|old ?school|childhood|vintage|memories|throwback|90s|80s|y2k', does: 'arcades vinyl thrifting collecting heritage bowling models hawker' },
   { key: 'fancy', label: 'Fancy', words: 'cinematic|movie moment|dramatic|glow ?up|romantici[sz]e|dreamy|fancy|classy|bougie', does: 'sunset photography architecture galleries boats theatre vinyl cafes' },
-  { key: 'chaotic', label: 'Chaotic', words: 'chao\\w*|unhinged|crazy|silly|goofy|funny|laugh\\w*|stupid|weird\\w*|strange|odd|niche|quirky|unusual', does: 'karaoke vr laser_tag comedy trampolines racing exploring anime' },
+  { key: 'chaotic', label: 'Chaotic', words: 'chao\\w*|unhinged|crazy|silly|goofy|funny|laugh\\w*|stupid', does: 'karaoke vr laser_tag comedy trampolines racing exploring anime' },
   { key: 'nerdy', label: 'Nerdy', words: 'nerd\\w*|geek\\w*|curious|curiosity|learn\\w*|smart|brain|think\\w*|puzzles?|intellectual', does: 'science museums board_games escape_rooms chess war_history talks trading_cards' },
-  { key: 'outdoorsy', label: 'Touch grass', words: 'touch grass|outdoors?y?|nature|fresh air|sunshine|green\\w*|outside', does: 'hiking walks wildlife cycling islands gardens beach farms' },
+  { key: 'outdoorsy', label: 'Touch grass', words: 'touch (some )?grass|outdoors?y?|nature|fresh air|sunshine|green\\w*|outside', does: 'hiking walks wildlife cycling islands gardens beach farms' },
   { key: 'sporty', label: 'Get moving', words: 'sporty|sports?|active|sweat\\w*|get moving|move|fit|burn calories|competitive', does: 'climbing badminton bowling skating boxing swimming table_tennis targets' },
   { key: 'hungry', label: 'Hungry', words: 'hungry|starving|food|foodie|eat|eating|makan|crav\\w*|snacks?|yummy', does: 'hawker eating_out desserts bakeries markets brunch tea supper' },
-  { key: 'broke', label: 'Broke', words: 'broke|cheap|no money|free|save money|budget|poor', does: 'walks hiking heritage beach murals galleries sunset picnic gardens' },
-  { key: 'social', label: 'With friends', words: 'friends|squad|group|hang ?out\\w*|bond\\w*|bros?|the boys|the girls|party|celebrat\\w*|birthday|fun|happy|hype', does: 'karaoke bowling escape_rooms board_games laser_tag arcades vr mini_golf' },
+  { key: 'broke', label: 'Broke', words: 'broke(?! up)|cheap|no money|free|save money|budget|poor', does: 'walks hiking heritage beach murals galleries sunset picnic gardens' },
+  { key: 'social', label: 'With friends', words: 'friends|squad|group|hang ?out\\w*|bond\\w*|the (boys|bros)|my bros|the girls|party|celebrat\\w*|birthday|fun|happy|hype', does: 'karaoke bowling escape_rooms board_games laser_tag arcades vr mini_golf' },
+  { key: 'family', label: 'Family', words: 'famil(y|ies)|parents?|mum|mom|dad|grand(ma|pa|parents|mother|father)|ah ?(ma|gong)|relatives|cousins?|(little|younger|small|baby) (brother|sister|bro|sis)|siblings?|kids?|toddlers?|nephews?|nieces?', does: 'aquarium wildlife gardens museums theme_parks picnic kids eating_out' },
   { key: 'cultural', label: 'Cultural', words: 'cultur\\w*|histor\\w*|heritage|local|tradition\\w*|old singapore|touristy?', does: 'heritage chinatown little_india kampong_gelam museums worship hawker' },
   { key: 'rainy', label: 'Rainy day', words: 'rain\\w*|indoors?|aircon|too hot|hot', does: 'museums board_games cafes movies arcades pottery reading bowling' },
   { key: 'night', label: 'Late night', words: 'night|late ?night|nocturnal|midnight|can.?t sleep|insomnia', does: 'supper sunset karaoke stargazing movies live_music arcades desserts' },
-  { key: 'spooky', label: 'Spooky', words: 'spooky|creepy|haunted|ghosts?|horror|dark|mysterious|mystery', does: 'escape_rooms war_history heritage exploring worship architecture' },
+  { key: 'spooky', label: 'Spooky', words: 'spooky|creepy|haunted|ghosts?|horror|dark|mysterious|mystery|scary|cemeter(y|ies)|graves?|graveyards?', does: 'escape_rooms war_history heritage exploring worship architecture' },
+  { key: 'odd', label: 'Something weird', words: 'weird\\w*|strange|odd|niche|quirky|unusual|hidden gems?|secret|different', does: 'exploring museums thrifting vinyl markets' },
 ]; // prettier-ignore
 /** The ones offered. "Fancy" is only understood when typed (founder, 2026-12-30). */
-export const VIBE_CHIPS = FEELINGS.filter((f) => f.key !== 'fancy').map((f) => f.label);
+export const VIBE_CHIPS = FEELINGS.filter((f) => !['fancy', 'odd', 'family'].includes(f.key)).map(
+  (f) => f.label,
+);
 
 export type VibeRead = {
   /** Activity keys, the best first. Empty: anything goes. */
@@ -51,6 +55,8 @@ export type VibeRead = {
   took: string | null;
   /** `thing`: not something to do but something to have, eat or be a fan of (ADR-100). */
   how: 'feeling' | 'activity' | 'thing' | 'ai' | 'guess' | 'none';
+  /** The feelings themselves, by key, for `moods.ts`. Only when it is a feeling. */
+  feels?: string[];
   /** The guess leaves most of their words unexplained. */
   loose?: boolean;
   /** They said money is short: only places we know are free or cheap. */
@@ -75,15 +81,121 @@ export function readVibe(text: string): VibeRead {
   const r = words(clean(text));
   return feelings(clean(text)).some((f) => f.key === 'broke') ? { ...r, cheap: true } : r;
 }
-function words(t: string): VibeRead {
+/** Activities that are a mood more than a thing to do. */
+const LOOSE = new Set(['exploring', 'quiet']);
+/** Things done by day that "creepy" turns into something else. */
+const DAYTIME = new Set(['museums', 'walks', 'heritage', 'hiking', 'worship', 'architecture', 'parks', 'war_history']); // prettier-ignore
+/** The themes that are one of our feelings by another name. */
+const THEME_FEELS: readonly [string, RegExp][] = [
+  ['forgotten', /^(forgotten places|lost singapore|abandoned places|secret histories|urban exploration|dark tourism|forbidden|old hospital|old changi hospital)$/], // prettier-ignore
+  ['spooky', /^(eerie|supernatural|paranormal|macabre|unsettling|urban legends|ghost stories|halloween|spooky season|gothic|witchy|occult.inspired|mystical|midnight mysteries|unsolved mysteries|true crime)$/], // prettier-ignore
+  ['odd', /^(offbeat|unconventional|unusual|quirky|obscure|underrated|niche|one.of.a.kind|weird|wonderful|absurd|surreal|oddities|curiosities|hyper.specific|alternative|hidden gems|secret spots|off.the.beaten.path|hidden worlds)$/], // prettier-ignore
+  ['angry', /^cathartic$/],
+  ['colonial', /^(colonial|royalty|political history|western culture)$/],
+  ['ancient', /^(ancient civilisations|mythological|southeast asian|folklore|folkloric|anthropological|indigenous|religious heritage)$/], // prettier-ignore
+  ['war', /^(military history|historical reenactment)$/],
+  [
+    'scientific',
+    /^(scientific|mathematical|engineering|experimental science|innovation|technological)$/,
+  ],
+  ['fashion', /^(fashion|fashion.forward|streetwear|retail therapy)$/],
+  ['fireworks', /^(fireworks|light shows|projection art)$/],
+  ['woods', /^(forest|jungle|mountainous|mountain escape|countryside)$/],
+  ['indian', /^indian culture$/],
+  ['chinese', /^(chinese culture|east asian)$/],
+  ['malay', /^malay culture$/],
+  ['peranakan', /^peranakan$/],
+  ['antique', /^antique$/],
+  [
+    'creative',
+    /^(artistic|creative|artsy|crafty|handmade|diy|find inspiration|find your spark|inspirational)$/,
+  ],
+  ['nostalgic', /^(nostalgic|throwback|childhood|school days|memory lane|90s|2000s|y2k|vintage|retro|old.school|analog)$/], // prettier-ignore
+  ['adventurous', /^(adventurous|thrilling|extreme|adrenaline|daring|fearless|high.energy|action.packed|wild|feel alive|adventure)$/], // prettier-ignore
+  ['romantic', /^(date night|romantic|double date|couples)$/],
+  ['social', /^(with friends|group bonding|togetherness|make memories|party|celebratory|reunion|playful|boys' day out)$/], // prettier-ignore
+  [
+    'chill',
+    /^(cosy|comfort|homebody|slow down|be present|carefree|peaceful|slow living|unwind|cozy)$/,
+  ],
+  [
+    'night',
+    /^(midnight|late night|night owl|all.nighter|24.hour adventures|after dark|neon nights)$/,
+  ],
+  ['outdoorsy', /^(nature|green|reconnect with nature|fresh air)$/],
+  ['nerdy', /^(nerdy|geeky|nerd culture|curious|curious minds)$/],
+  ['fancy', /^(elegant|luxurious|glamorous|old money|bougie|splurge|aspirational)$/],
+  ['broke', /^(affordable|budget.friendly|free)$/],
+  ['cultural', /^(cultural|multicultural|traditional|local culture)$/],
+];
+const feelsOf = (label: string): string[] =>
+  THEME_FEELS.filter(([, r]) => r.test(label.toLowerCase())).map(([k]) => k);
+/** Two moods at once take turns: "sad and hungry" is a bit of each. */
+function feltAs(moods: readonly (typeof FEELINGS)[number][]): VibeRead {
+  const own = moods.filter((f) => !COMPANY.has(f.key));
+  const few = (own.length ? own : moods).slice(0, 3);
+  const lists = few.map((f) => f.does.split(' '));
+  const both = Array.from({ length: 8 }, (_, i) => lists.flatMap((l) => l[i] ?? [])).flat();
+  return {
+    activities: [...new Set(both)].slice(0, 10),
+    took: few.map((f) => f.label).join(', '),
+    how: 'feeling',
+    feels: few.map((f) => f.key),
+  };
+}
+/** Said for the sound of it. */
+const NOISE = /\b(lol|lmao|haha\w*|bro+|leh|lah|lor|sia|sial|pls|plz|please|ngl|fr|tbh)\b/g;
+/** Who is coming says who it is for, and is the feeling only when nothing else is. */
+const COMPANY = new Set(['social', 'family']);
+/** Without the hour, the noise and the praise: "shiok prata at 3am" is prata. */
+const plainly = (s: string) =>
+  s
+    .replace(NOISE, ' ')
+    .replace(/-/g, ' ')
+    .replace(
+      /\b(at|by|around|after|before) \d{1,2}([:.]\d\d)? ?(am|pm)?\b|\b\d{1,2} ?(am|pm)\b/g,
+      ' ',
+    )
+    .replace(/\b(shiok|sedap|power|legit|damn|super|very|really) (?=\w)/g, ' ')
+    .replace(/ (late )?at night$| tonight$/, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+function words(said: string): VibeRead {
+  const t = (themeOf(said) ? said : plainly(said)) || said;
   if (!t) return NONE;
+  // "Exams are over" is the opposite of exams.
+  if (/\b(exams?|papers|school|o levels?|a levels?|work|project)\b.{0,12}\b(over|done|finished|ended)\b/.test(t)) return feltAs(FEELINGS.filter((f) => ['chaotic', 'social'].includes(f.key))); // prettier-ignore
+  // "At night" is when, not what: "somewhere to run at night" is a run.
+  const day = t.replace(/\b(late |at |for )?(at )?(night|tonight|midnight)\b/g, ' ').replace(/\s+/g, ' ').trim(); // prettier-ignore
+  if (day && day !== t && !/^(late|out|something|somewhere|a|the)$/.test(day)) {
+    const r = words(day);
+    if (r.how === 'activity' || r.how === 'thing' || (r.how === 'guess' && !r.loose)) return r;
+  }
   const whole = FEELINGS.find((f) => f.label.toLowerCase() === t);
-  if (whole) return { activities: whole.does.split(' '), took: whole.label, how: 'feeling' };
+  if (whole)
+    return {
+      activities: whole.does.split(' '),
+      took: whole.label,
+      how: 'feeling',
+      feels: [whole.key],
+    };
   // Something to buy, eat or be a fan of comes before anything its words sound like.
+  // Said with a feeling's word, but a plain thing to do.
+  if (/\b(quiet|alone|peaceful|private)\b/.test(t) && feelings(t).some((f) => f.key === 'sad')) return feltAs(FEELINGS.filter((f) => f.key === 'chill')); // prettier-ignore
+  if (/\b(run|jog|running|jogging)\b/.test(t) && !/\b(shoes?|club|errands?)\b/.test(t)) return { activities: ['running'], took: 'Running', how: 'activity' }; // prettier-ignore
+  if (/\b(horror|scary) (movies?|films?|shows?)\b/.test(t)) return { activities: ['movies'], took: 'Movies', how: 'activity' }; // prettier-ignore
+  if (/\bescape rooms?\b/.test(t)) return { activities: ['escape_rooms'], took: 'Escape rooms', how: 'activity' }; // prettier-ignore
   const thing = wishOf(t);
+  if (thing?.label === 'Horror') return feltAs(FEELINGS.filter((f) => f.key === 'spooky'));
   if (thing?.known) return { activities: [...thing.like], took: thing.label, how: 'thing' };
   const theme = themeOf(t);
-  if (theme) return { activities: [...theme.does], took: theme.label, how: 'feeling' };
+  if (theme)
+    return {
+      activities: [...theme.does],
+      took: theme.label,
+      how: 'feeling',
+      feels: feelsOf(theme.label),
+    };
   const named = [
     ...new Map(
       [t, ...t.split(/\s*(?:,|&|\+|\/|\bor\b|\band\b|\bthen\b)\s*/)]
@@ -92,7 +204,13 @@ function words(t: string): VibeRead {
     ).values(),
   ];
   const moods = feelings(t);
-  if (named.length)
+  // "Haunted places" is a feeling, though our activities have a line for wandering about.
+  const loose = named.length > 0 && named.every((a) => LOOSE.has(a.key));
+  const dark = moods.some((f) => f.key === 'spooky') && named.every((a) => LOOSE.has(a.key) || DAYTIME.has(a.key)); // prettier-ignore
+  if (dark && moods.length) return feltAs(moods.filter((f) => f.key === 'spooky'));
+  if (loose && !moods.length && named[0]!.key === 'quiet') return feltAs(FEELINGS.filter((f) => f.key === 'chill')); // prettier-ignore
+  if (loose && !moods.length && named[0]!.key === 'exploring') return feltAs(FEELINGS.filter((f) => f.key === 'odd')); // prettier-ignore
+  if (named.length && !(loose && moods.length))
     return {
       activities: named.map((a) => a.key).slice(0, 8),
       took: named.map((a) => a.label).slice(0, 3).join(', '),
@@ -100,18 +218,16 @@ function words(t: string): VibeRead {
     }; // prettier-ignore
   // "Somewhere gothic with my cousin": the theme is the point of it.
   const within = themeOf(t, true);
-  if (within) return { activities: [...within.does], took: within.label, how: 'feeling' };
-  if (moods.length) {
-    // Two moods at once take turns: "sad and hungry" is a bit of each.
-    const lists = moods.slice(0, 3).map((f) => f.does.split(' '));
-    const both = Array.from({ length: 8 }, (_, i) => lists.flatMap((l) => l[i] ?? [])).flat();
+  if (within)
     return {
-      activities: [...new Set(both)].slice(0, 10),
-      took: moods.slice(0, 3).map((f) => f.label).join(', '),
+      activities: [...within.does],
+      took: within.label,
       how: 'feeling',
-    }; // prettier-ignore
-  }
+      feels: feelsOf(within.label),
+    };
+  if (moods.length) return feltAs(moods);
   const guess = guessActivity(t);
+  if (guess?.activity.key === 'quiet') return feltAs(FEELINGS.filter((f) => f.key === 'chill'));
   return guess
     ? { activities: [guess.activity.key], took: guess.activity.label, how: guess.sure ? 'activity' : 'guess', ...(guess.loose ? { loose: true } : {}) } // prettier-ignore
     : NONE;
@@ -122,7 +238,10 @@ function words(t: string): VibeRead {
  * a postal code or phone number in it. Words that need care are never looked up anywhere.
  */
 export const nameIn = (text: string, r: VibeRead): string => {
-  const t = r.how === 'feeling' ? clean(text) : clean(coreOf(text));
+  const t = r.how === 'feeling' ? clean(text) : clean(coreOf(plainly(clean(text)) || text));
+  // Only the feeling and words like "places": "haunted places", "touch grass".
+  const bare = FEELINGS.reduce((x, f) => (x === f.label.toLowerCase() ? '' : x.replace(new RegExp(`\\b(?:${f.words})\\b`, 'g'), '')), t).replace(/\b(places?|spots?|stuff|things?|ideas?|activit(y|ies)|people|very|day|time|look\w*|vibe\w*|feel\w*|energy|era|in singapore|sg)\b/g, '').trim(); // prettier-ignore
+  if (r.how === 'feeling' && (!bare || themeOf(t))) return '';
   // "Hot spring" has a feeling's word in it and is still a thing. A feeling said as one is not.
   const thing = /^[\p{L}'’]+ [\p{L}'’ ]+$/u.test(t) && !/\b(i|im|me|my|we|us|feel\w*|need\w*|want\w*|something|anything|somewhere|so|very|super|kinda|with|today|tonight|a|the|in|for|to|and|or|mood|day|night|date|vibes?|fun|out|it)\b/.test(t); // prettier-ignore
   return (r.how === 'feeling' && !thing) || needsCare(text) || t.length < 2 || t.length > 45 || /\d{4,}/.test(t) || t.split(' ').length > 5 ? '' : t; // prettier-ignore

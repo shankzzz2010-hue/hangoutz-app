@@ -31,6 +31,14 @@ export const photoShown = (
   );
 };
 
+/**
+ * Put right here until migration 20270120000001 is applied: the address search had found the
+ * cathedral's childcare centre in Jurong West. Pin from Overture Maps, address from the cathedral.
+ */
+const MOVED: Readonly<Record<string, Partial<PlaceRow>>> = {
+  'st-andrew-s-cathedral': { lat: 1.29236, lng: 103.85223, address: '11 St Andrew’s Road Singapore 178959', area: 'Downtown Core', nearest_mrt: 'EW13', walk_minutes: 2 }, // prettier-ignore
+};
+
 export type PlaceRow = {
   id: string;
   name: string;
@@ -73,6 +81,7 @@ export function placeFromRow(
   // "Representative photo" (founder request 2026-12-18, ADR-057, reversing ADR-054's hiding).
   const shown = photoShown(r.photo_path, r.photo_representative) ? r.photo_path : null;
   const photoUrl = shown ? `${storageBase}/place-photos/${shown}` : null;
+  r = MOVED[r.slug] ? { ...r, ...MOVED[r.slug] } : r;
   return {
     id: r.id,
     name: r.name,

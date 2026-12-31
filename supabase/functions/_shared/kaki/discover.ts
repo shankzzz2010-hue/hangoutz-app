@@ -7,6 +7,8 @@
  * ever something we know. Nothing here is Google's.
  */
 import { BATCH, batchSize, nearFirst, patienceFor, type Reach } from './near.ts';
+import { MRT_STATIONS } from './mrtStations.ts';
+import { FREE_KINDS, hasMood, moodFit, moodOf, oneSpot, provenAs, type Mood } from './moods.ts';
 import { headFirst } from './trust.ts';
 import type { CategoryKey } from './opportunities.ts';
 import type { CostBand } from './explore.ts';
@@ -935,6 +937,7 @@ export type Spot<J> = {
   judged: J;
   why: string | null;
   /** Not the thing itself, only like it. */ similar: boolean;
+  /** For a feeling: what sort of place gives it. */ label?: string;
 };
 export type Dealt<J> = {
   spots: Spot<J>[];
@@ -945,6 +948,115 @@ export type Dealt<J> = {
   /** They named an exact thing and we hold none: everything shown is only like it. */
   none: boolean;
 };
+/** "Punggol Waterway Park" pinned in Clementi: a place named after a town it is nowhere near. */
+function astray(c: DiscoverCard, sort: string): boolean {
+  if (!c.openData || !oneSpot(sort) || c.lat == null || c.lng == null) return false;
+  const name = c.name.toLowerCase();
+  const town = MRT_STATIONS.filter((s) => name.startsWith(`${s.name.toLowerCase()} `)); // prettier-ignore
+  return (
+    town.length > 0 && town.every((s) => haversineMetres(s, { lat: c.lat!, lng: c.lng! }) > 4500)
+  );
+}
+
+/**
+ * A feeling (ADR-103). Only places that prove they give it are here at all. Then it is how well they
+ * do and how far they are, and every one more of the same kind has to be closer to be worth it, so
+ * the first ten are ten different sorts of thing and not ten arcades.
+ */
+function feltDeal<J extends Judged>(
+  every: readonly J[],
+  mood: Mood,
+  metres: ReadonlyMap<J, number>,
+  o: {
+    wanted: readonly Activity[];
+    mine: boolean;
+    cheap?: boolean;
+    feels?: readonly string[];
+    reach?: Reach;
+    today: string;
+    at: { lat: number; lng: number } | null;
+    batches?: number;
+    random: () => number;
+  },
+): Dealt<J> {
+  // Something we have no list for, "zines" say, is held to its own best proof.
+  const others = o.feels?.length ? [] : o.wanted.filter((a) => !hasMood(a.key));
+  const found = every.flatMap((j) => {
+    const kinds = j.card.kinds ?? (j.card.placeKind ? [j.card.placeKind] : []);
+    const m = moodFit(mood, j.card.name, kinds);
+    // A mural has no website or phone, so our data is never sure of one; its name is proof enough.
+    if (j.card.unsure && m?.kind !== 'murals') return [];
+    if (m) return o.cheap && j.card.costBand == null && !FREE_KINDS.has(m.kind) ? [] : [{ j, fit: m.fit, sort: m.kind as string, label: m.label }]; // prettier-ignore
+    for (const a of others) {
+      const l = laneFor(a, j.card);
+      if (l && !l.also && l.fair && l.strong) return [{ j, fit: 0.8, sort: a.key, label: l.label }];
+    }
+    return [];
+  });
+  const why = new Map(surprises(every, { today: o.today }, new Set(), 400).map((s) => [s.judged.card.key, s.why])); // prettier-ignore
+  const spotOf = (j: J) => ({ lat: j.card.lat!, lng: j.card.lng! });
+  // "Singapore Flyer" pinned in Toa Payoh, when we hold the real one: only ours counts.
+  const ours = found.filter((f) => isOurs(f.j.card) && oneSpot(f.sort)).map((f) => ({ name: plain(f.j.card.name), at: spotOf(f.j) })); // prettier-ignore
+  const double = (f: (typeof found)[number]) =>
+    !!f.j.card.openData && oneSpot(f.sort) && !/east coast park|ubin|corridor|ridges|connector|catchment/i.test(f.j.card.name) && // prettier-ignore
+    ours.some((o) => o.name.length > 8 && plain(f.j.card.name).startsWith(o.name) && haversineMetres(o.at, spotOf(f.j)) > 1500); // prettier-ignore
+  const here = found.filter((f) => !astray(f.j.card, f.sort) && !double(f));
+  const patience = patienceFor(Math.max(1, here.filter((f) => f.fit >= 0.9).length), o.reach);
+  let left = here
+    .map((f) => ({
+      ...f,
+      brand: brandKey(f.j.card.name),
+      // Nowhere to be near: how well it fits, ours first, and a different draw each time.
+      cost:
+        (o.at ? (metres.get(f.j)! / 1000) * (0.85 + o.random() * 0.3) : o.random() * 5 + (isOurs(f.j.card) ? 0 : 1)) + // prettier-ignore
+        patience * Math.log2(1 / f.fit) * 1.5 -
+        (o.mine && f.j.personal ? 1 : 0) -
+        (why.has(f.j.card.key) ? 0.7 : 0),
+    }))
+    .sort((a, b) => a.cost - b.cost);
+  const total = left.length;
+  const n = BATCH * (o.batches ?? 1);
+  const out: typeof left = [];
+  const sorts = new Map<string, number>();
+  const brands = new Map<string, number>();
+  const AGAIN = o.reach === 'close' ? 0.5 : 1.1;
+  while (out.length < n && left.length) {
+    let pick = left[0]!;
+    let low = Infinity;
+    for (const f of left) {
+      // They are in order of cost, so nothing after this can beat what we have.
+      if (f.cost >= low) break;
+      const c =
+        f.cost +
+        AGAIN * Math.min(5, sorts.get(f.sort) ?? 0) +
+        5 * (brands.get(f.brand) ?? 0) +
+        (out.at(-1)?.sort === f.sort ? 1.5 : 0);
+      if (c < low) [pick, low] = [f, c];
+    }
+    out.push(pick);
+    // "Hell's Museum" and "Ten Courts of Hell" are one trip, and so are two names for one arcade.
+    const word = plain(pick.j.card.name).split(' ')[0];
+    const same = (f: (typeof left)[number]) =>
+      f === pick ||
+      ((oneSpot(pick.sort) && oneSpot(f.sort) ? haversineMetres(spotOf(f.j), spotOf(pick.j)) < 220 : false) || // prettier-ignore
+        (plain(f.j.card.name).split(' ')[0] === word && haversineMetres(spotOf(f.j), spotOf(pick.j)) < 250)); // prettier-ignore
+    left = left.filter((f) => !same(f));
+    sorts.set(pick.sort, (sorts.get(pick.sort) ?? 0) + 1);
+    brands.set(pick.brand, (brands.get(pick.brand) ?? 0) + 1);
+  }
+  return {
+    total,
+    size: BATCH,
+    none: total === 0,
+    spots: out.map(({ j, label }) => ({
+      judged: j,
+      similar: false,
+      label,
+      why: o.mine && j.personal ? j.reason : (why.get(j.card.key) ?? null),
+    })),
+  };
+}
+
 /**
  * Places for one sidequest (ADR-087, ADR-098). `wanted`: what the words meant, or nothing. The thing
  * itself first and the closest first, round `at`: where they are, the middle when friends come, or
@@ -964,6 +1076,8 @@ export function sidequestDeal<J extends Judged>(
     how?: 'activity' | 'thing' | 'guess' | 'feeling' | 'none' | 'ai';
     /** The guess leaves most of their words unexplained, so it is only ever like what they want. */
     loose?: boolean;
+    /** The feelings themselves, when it was a feeling (`moods.ts`). */
+    feels?: readonly string[];
     /** How far they would go. It moves the order, and never empties the list. */
     reach?: Reach;
     /** Everyone's start. With more than one, what counts is their trips, not the point in the middle. */
@@ -977,8 +1091,11 @@ export function sidequestDeal<J extends Judged>(
   },
 ): Dealt<J> {
   const { wanted, mine, today, random, at, batches = 1 } = opts;
-  const every = withoutCopies(all).filter((j) => j.card.kind === 'place' && j.card.lat != null && j.card.lng != null && !isOver(j.card, today) && !opts.had.has(j.card.key) && !isOdd(j.card.name, j.card.kinds) && (!opts.cheap || j.card.costBand === 'free' || j.card.costBand === 'under_10')); // prettier-ignore
+  const calledThat = !!opts.said && all.some((j) => plain(j.card.name).includes(plain(opts.said!)));
+  const mood = !calledThat && (opts.how === 'feeling' || opts.how === 'ai') ? moodOf(opts.feels ?? [], wanted.map((a) => a.key)) : null; // prettier-ignore
+  const every = withoutCopies(all).filter((j) => j.card.kind === 'place' && j.card.lat != null && j.card.lng != null && !isOver(j.card, today) && !opts.had.has(j.card.key) && !isOdd(j.card.name, j.card.kinds) && (!opts.cheap || (mood && j.card.costBand == null) || j.card.costBand === 'free' || j.card.costBand === 'under_10')); // prettier-ignore
   const metres = new Map(every.map((j) => [j, fairMetres({ lat: j.card.lat!, lng: j.card.lng! }, at, opts.from)])); // prettier-ignore
+  if (mood) return feltDeal(every, mood, metres, opts);
   const asked = answers(every, opts);
   const found = asked ? { named: [], itself: asked.hits, exact: true } : opts.said ? directAnswers(every, opts.said, wanted, today, opts.how === 'ai' || opts.how === 'thing' ? 'guess' : opts.how) : { named: [], itself: [], exact: false }; // prettier-ignore
   // A name leads from any distance. "Kayaking" is not a name, so what is called that is one of them,
@@ -1031,6 +1148,7 @@ export function sidequestDeal<J extends Judged>(
   const everyday = (j: J) => (itself.size || wanted.length || special(j) ? 0 : 1.2);
   // Nowhere to be near: ours and the surest first, and never at random for a thing they named.
   const plainOrder = (j: J) => (isOurs(j.card) ? 0 : isSure(j.card) ? 0.5 : 2) + random();
+  const one = !asked && opts.how === 'activity' && wanted.length === 1 ? wanted[0]!.key : null;
   const ordered = nearFirst(list, {
     km: (j) => (at ? (metres.get(j)! / 1000) * shake.get(j)! + everyday(j) : itself.size || asked ? plainOrder(j) : random() * 10 + (special(j) ? 0 : 20)), // prettier-ignore
     grade,
@@ -1042,6 +1160,11 @@ export function sidequestDeal<J extends Judged>(
     apart: (j) => (lanes.get(j)?.lane ?? 0) * 3,
     match: (j) =>
       asked?.match.get(j.card.key) ??
+      (one &&
+      provenAs(one, j.card.name, j.card.kinds ?? (j.card.placeKind ? [j.card.placeKind] : [])) ===
+        false
+        ? 0.15
+        : null) ?? // prettier-ignore
       (opts.how === 'feeling' ? worth(j, special(j) || !!lanes.get(j)?.why) : 1),
     // A feeling is worth a short trip; a thing, as far as it is rare.
     patience: patienceFor(opts.how === 'feeling' ? 730 : itself.size || wanted.length ? Math.max(1, total) : 730, opts.reach), // prettier-ignore

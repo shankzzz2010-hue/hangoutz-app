@@ -6,6 +6,7 @@ import {
   isCheap,
   isOver,
   laneFor,
+  moodIn,
   sidequestDeal,
   seededRandom,
   EMPTY_EXPLORE_FILTERS,
@@ -17,8 +18,12 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { loadOpenPlaces } from '@/features/aiplanner/device';
 import { useExplore, type ExploreJudged } from '@/features/explore/useExplore';
 import { backend } from '@/lib/backend';
+import { openToPlace } from '@/lib/backend/openPlaces';
+
+import { moodRows } from './moodRows';
 
 const NO_SPOTS: Spot<ExploreJudged>[] = [];
 type Point = { lat: number; lng: number };
@@ -77,18 +82,36 @@ export function useAnswer(
     batches?: number;
     seed?: number;
     had?: ReadonlySet<string>;
+    /** Left out before anything is chosen: too far for the time they have. Keep it the same function. */
+    only?: (j: ExploreJudged) => boolean;
   },
 ) {
-  const { at, from, mine, batches = 6, seed = 1, had } = opts;
+  const { at, from, mine, batches = 6, seed = 1, had, only } = opts;
   const { read, care, reading } = useReading(ask.want);
   const said = aiPlanner.nameIn(ask.want, read);
   const x = useExplore('you', EMPTY_EXPLORE_FILTERS, read.activities, said, at, true);
-  const ready = !care && !reading && !x.pending && !x.looking && !x.finding;
+  // A feeling is looked for in every place on the device, not only near the activities it suggests.
+  const felt = useMemo(() => !!moodIn(read), [read]);
+  const rows = useQuery({
+    queryKey: ['open-rows'],
+    queryFn: async () => (await loadOpenPlaces()) ?? [],
+    enabled: felt,
+    staleTime: Infinity,
+  });
+  const ready = !care && !reading && !x.pending && !x.looking && !x.finding && (!felt || !rows.isPending); // prettier-ignore
+  const { alsoHere, everything: known } = x;
+  const everything = useMemo(() => {
+    if (!ready || !felt || !rows.data) return known;
+    const have = new Set(known.map((j) => j.card.key));
+    return [...known, ...alsoHere(moodRows(rows.data, read).map(openToPlace), true).filter((j) => !have.has(j.card.key))]; // prettier-ignore
+  }, [ready, felt, rows.data, read, known, alsoHere]);
   const wanted = useMemo(() => read.activities.flatMap((k) => ACTIVITY_BY_KEY.get(k) ?? []), [read]); // prettier-ignore
   const startsKey = JSON.stringify(from ?? []);
   const dealt = useMemo(() => {
     if (!ready || ask.events) return null;
-    const fit = x.everything.filter((j) => fitsAsk(whereOf(j), ask));
+    const fit = everything.filter(
+      (j) => fitsAsk(whereOf(j), ask) && (!only || j.card.lat == null || only(j)),
+    );
     // Those we know or expect to cost little, when there are any to speak of.
     const low = ask.cheap ? fit.filter((j) => isCheap(whereOf(j))) : fit;
     const deal = (all: readonly ExploreJudged[]) =>
@@ -98,6 +121,7 @@ export function useAnswer(
         said,
         how: read.how,
         loose: read.loose,
+        feels: read.feels,
         cheap: false,
         reach: ask.reach,
         from,
@@ -112,10 +136,10 @@ export function useAnswer(
     return { ...(enough ? cheap : deal(fit)), priced: !ask.cheap || !!enough };
     // A heart does not move the cards.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, ask, at, startsKey, mine, batches, seed, wanted, said]);
+  }, [ready, ask, at, startsKey, mine, batches, seed, wanted, said, only]);
   /** Things on, about the same wish. */
   const events = useMemo(() => {
-    const wish = wishOf(ask.want);
+    const wish = wishOf(said || ask.want);
     if (!ready || (!ask.want && !ask.days && !ask.events)) return [];
     return x.everything
       .filter(({ card: c }) => {
@@ -123,10 +147,14 @@ export function useAnswer(
         if (ask.days && !(c.startsOn && c.startsOn <= ask.days.to && (c.endsOn ?? c.startsOn) >= ask.days.from)) return false; // prettier-ignore
         if (!ask.want) return true;
         if (wish) return wish.fit(c.name) >= 0.85;
-        return read.how !== 'feeling' && wanted.some((a) => laneFor(a, c)?.also === false);
+        return (
+          read.how !== 'feeling' &&
+          read.how !== 'thing' &&
+          wanted.some((a) => laneFor(a, c)?.also === false)
+        );
       })
       .slice(0, 12);
-  }, [ready, ask, x.everything, x.today, wanted, read.how]);
+  }, [ready, ask, x.everything, x.today, wanted, read.how, said]);
   /** To them; for a group, the longest trip anybody has. */
   const metres = (j: ExploreJudged) => {
     if (j.card.lat == null || j.card.lng == null) return null;
@@ -143,6 +171,8 @@ export function useAnswer(
     ready,
     spots,
     total: dealt?.total ?? 0,
+    /** How many come at a time. */
+    size: dealt?.size ?? 50,
     none: dealt?.none ?? false,
     /** They asked for cheap and we could tell. */
     priced: dealt?.priced ?? true,

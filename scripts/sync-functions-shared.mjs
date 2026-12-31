@@ -39,6 +39,7 @@ const FILES = [
   'scoring.ts',
   'trust.ts',
   'types.ts',
+  'moods.ts',
   'wish.ts',
   'ask.ts',
   'outings.ts',

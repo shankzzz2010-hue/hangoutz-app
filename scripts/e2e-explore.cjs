@@ -1,5 +1,5 @@
-// Layout check for Explore (master overhaul, brief P3): equal cards, no sideways scroll and
-// aligned edges at phone, tablet, laptop and desktop widths and at browser zoom 25-125%.
+// Layout check for Explore ("ask anything"): the box in the middle of the page with its examples,
+// and no sideways scroll, at phone, tablet, laptop and desktop widths and at browser zoom 25-125%.
 //
 //   pnpm preview:build            (demo build in dist-preview/; move .env aside first, see
 //                                  docs/README.md)
@@ -63,11 +63,19 @@ function serve() {
   const page = await (
     await browser.newContext({ viewport: { width: 1366, height: 900 } })
   ).newPage();
+  // Nothing outside this build is asked for: photos and weather are not what is being checked.
+  await page.route(
+    (u) => u.hostname !== 'localhost',
+    (r) => r.abort(),
+  );
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror ${e.message}`));
   page.on(
     'console',
-    (m) => m.type() === 'error' && errors.push(`console ${m.text().slice(0, 200)}`),
+    (m) =>
+      m.type() === 'error' &&
+      !/ERR_(FAILED|TUNNEL)/.test(m.text()) &&
+      errors.push(`console ${m.text().slice(0, 200)}`),
   );
 
   await page.goto(`${base}/`);
@@ -79,59 +87,27 @@ function serve() {
     .getByRole('tab', { name: /Explore/ })
     .first()
     .click({ timeout: 30000 });
-  await page.waitForSelector('[data-testid="explore-card"]', { timeout: 30000 });
+  const box = page.getByRole('textbox', { name: 'Ask for anything' });
+  await box.waitFor({ timeout: 30000 });
 
   const failures = [];
   for (const [name, width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(1000);
-    const m = await page.evaluate(() => {
-      const doc = document.documentElement;
-      const cards = [...document.querySelectorAll('[data-testid="explore-card"]')]
-        .slice(0, 12)
-        .map((e) => e.getBoundingClientRect());
-      // The page's own edges: the title on the left, the Filters button (end of the search row)
-      // on the right. The search input itself sits inside a padded bar, so it is not an edge.
-      const title = [...document.querySelectorAll('[role="heading"]')].find(
-        (e) => e.textContent === 'Explore',
-      );
-      const filters = [...document.querySelectorAll('[role="button"],button')].find((e) =>
-        /^Filters/.test(e.textContent ?? ''),
-      );
-      const s =
-        title && filters
-          ? {
-              left: title.getBoundingClientRect().left,
-              right: filters.getBoundingClientRect().right,
-            }
-          : null;
-      return {
-        overflow: doc.scrollWidth > doc.clientWidth + 1,
-        cards: cards.length,
-        // Cards are as tall as their row's longest; across rows only the width is the same.
-        sizes: [...new Set(cards.map((r) => `${Math.round(r.width)}`))],
-        ragged: cards.some((a) =>
-          cards.some((b) => Math.abs(a.top - b.top) < 1 && Math.abs(a.height - b.height) > 1),
-        ),
-        searchLeft: s ? Math.round(s.left) : null,
-        searchRight: s ? Math.round(s.right) : null,
-        cardLeft: cards.length ? Math.round(Math.min(...cards.map((r) => r.left))) : null,
-        cardRight: cards.length ? Math.round(Math.max(...cards.map((r) => r.right))) : null,
-      };
-    });
+    const at = await box.boundingBox();
     const problems = [];
-    if (m.overflow) problems.push('page scrolls sideways');
-    if (!m.cards) problems.push('no cards');
-    if (m.sizes.length > 1) problems.push(`cards differ in width: ${m.sizes.join(', ')}`);
-    if (m.ragged) problems.push('cards in one row differ in height');
-    if (m.searchLeft === null) problems.push('no title or Filters button');
-    else if (Math.abs(m.searchLeft - m.cardLeft) > 1 || Math.abs(m.searchRight - m.cardRight) > 1)
-      problems.push(
-        `edges not aligned: title and Filters ${m.searchLeft}-${m.searchRight}, cards ${m.cardLeft}-${m.cardRight}`,
-      );
-    console.log(
-      `${problems.length ? 'FAIL' : 'ok  '} ${name}: ${m.cards} cards ${m.sizes.join(' ')}`,
-    );
+    if (
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+      )
+    )
+      problems.push('page scrolls sideways');
+    if (!at) problems.push('no box');
+    else if (Math.abs(at.x + at.width / 2 - width / 2) > 30) problems.push('box not centred');
+    for (const example of ['steak near me', 'somewhere to study', 'Pokémon', 'something spooky'])
+      if (!(await page.getByRole('button', { name: example, exact: true }).isVisible()))
+        problems.push(`example missing: ${example}`);
+    console.log(`${problems.length ? 'FAIL' : 'ok  '} ${name}`);
     for (const p of problems) failures.push(`${name}: ${p}`);
   }
   for (const e of errors) failures.push(e);

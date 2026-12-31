@@ -23,7 +23,7 @@ const NICHE: readonly (readonly [string, RegExp])[] = [
   ['art jamming', /art|paint/i], ['rage room', /fragment/i], ['ice skating', /ice world/i], ['trampoline', /trampolin|bounc|superpark/i],
   ['bouldering', /climb|boulder|vertigo|fit bloc|adventure hq|outpost|t-hall|houbii|arena|training/i], ['prawning', /prawn/i], ['go kart', /hyperdrive/i],
   ['mini golf', /golf|holey|putt/i], ['laser tag', /laser|lava/i], ['vr', /vr|virtual|hologate|zero latency/i], ['darts', /darts/i],
-  ['second hand books', /evernew|thryft|book point/i], ['comic books', /comic|otaku|read book|urban landscape/i], ['perfume making', /maison 21g/i],
+  ['second hand books', /evernew|thryft|book point|bras basah|ana book|rent n read/i], ['comic books', /comic|otaku|read book|urban landscape/i], ['perfume making', /maison 21g/i],
   ['leather craft', /leather/i], ['terrarium', /succulent/i], ['tufting', /tufting|crafune/i], ['baking class', /bak|abc cooking|sugarcraft|culinaire|palate/i],
   ['aerial yoga', /aerial/i], ['pole dancing', /pole/i], ['fencing', /fencing|blade club|hema/i], ['squash', /squash/i], ['pickleball', /pickle|padel/i],
   ['skate park', /skate|trifecta/i], ['wakeboarding', /wake/i], ['kayaking', /kayak|paddle|water ?sports|sea ?sports|sup |macritchie|wake time|constant wind/i],

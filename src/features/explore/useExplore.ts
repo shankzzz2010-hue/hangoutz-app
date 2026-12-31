@@ -4,7 +4,6 @@ import {
   manyActivities,
   activityOf,
   CUISINE,
-  discoverLayers,
   EMPTY_EXPLORE_FILTERS,
   discoverTab,
   judge,
@@ -282,24 +281,6 @@ export function useExplore(
 
   /** What a typed search has to say for itself. */
   const found = result && 'mended' in result ? (result as Found) : null;
-  const layers = useMemo(
-    () => (judged ? discoverLayers(judged.all, judged.ctx, judged) : []),
-    [judged],
-  );
-  /** Everything friends chose to share, most of them first, for the wheel. */
-  const friendPicks = useMemo(
-    () =>
-      (judged?.all ?? [])
-        .flatMap((j) => {
-          const who = friends.get(j.card.key) ?? [];
-          return who.length && !isHiddenCard(j.card, hidden.set)
-            ? [{ judged: j, friends: who }]
-            : [];
-        })
-        .sort((a, b) => b.friends.length - a.friends.length || b.judged.score - a.judged.score)
-        .slice(0, 40),
-    [judged, friends, hidden.set],
-  );
   /** What people do in the chosen topics, for the second row of chips. */
   const activities = useMemo(
     () => ACTIVITIES.filter((a) => filters.topics.includes(topicOf(a.topic))),
@@ -333,12 +314,7 @@ export function useExplore(
     browsing,
     alsoHere,
     surprises: wheel,
-    layers: layers.map((l) => ({
-      ...l,
-      items: l.items.filter((j) => !isHiddenCard(j.card, hidden.set)),
-    })),
     activities,
-    friendPicks,
     /** Said above the results when the exact thing is missing from our lists. */
     gap:
       (filters.query.trim()
@@ -357,7 +333,6 @@ export function useExplore(
     finding: (!!centre || (tab === 'near' && !!near)) && !around,
     need: result?.need ?? null,
     ours: !!result?.ours,
-    lookFor: judged?.lookFor ?? [],
     shared,
     today,
     town,

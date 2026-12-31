@@ -5,14 +5,12 @@ import {
   aiPlanner,
   clock12,
   COMMON,
-  EMPTY_EXPLORE_FILTERS,
   kindLabel,
   haversineMetres,
-  seededRandom,
-  sidequestDeal,
+  type Spot,
 } from '@kaki/shared';
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -34,6 +32,7 @@ import {
   PressableScale,
   Screen,
   ScreenHeader,
+  SlidersHorizontal,
   Text,
   TextField,
   useToast,
@@ -41,7 +40,7 @@ import {
 } from '@/components';
 import { glassStyle } from '@/components/glass';
 import { useTastes } from '@/features/auth/useTastes';
-import { useExplore, type ExploreJudged } from '@/features/explore/useExplore';
+import type { ExploreJudged } from '@/features/explore/useExplore';
 import { FLOATING_SPACE } from '@/features/nav/FloatingTabs';
 import { WithTabs } from '@/features/nav/WithTabs';
 import { useDraft } from '@/features/planpage/draftStore';
@@ -54,7 +53,9 @@ import { useMakePlan } from '@/features/planpage/useMakePlan';
 import { When } from '@/features/planpage/When';
 import { PlaceField } from '@/features/planpage/WhereField';
 import { Remove, Who } from '@/features/planpage/Who';
-import { HowFar } from '@/features/ask/Switches';
+import { HowFar, Switches } from '@/features/ask/Switches';
+import { useAnswer } from '@/features/ask/useAnswer';
+import { HowLong } from '@/features/sidequest/HowLong';
 import { Outings } from '@/features/sidequest/Outings';
 import { SpotCard } from '@/features/sidequest/SpotCard';
 import { asDay, seedOf, setOffAt, spotCandidate } from '@/features/sidequest/spots';
@@ -74,23 +75,17 @@ import { space, useTheme } from '@/theme';
 export default function SidequestScreen() {
   const at = useSidequest((s) => s.at);
   const mode = useSidequest((s) => s.mode);
-  // Several at once is a day they put together themselves.
-  const many = useSidequest((s) => s.quests.length > 1);
   return (
     <WithTabs>
-      {at === null ? (
-        <Asking />
-      ) : mode === 'pick' || many ? (
-        <Picking key={at} at={at} />
-      ) : (
-        <Outings />
-      )}
+      {at === null ? <Asking /> : mode === 'outings' ? <Outings /> : <Picking key={at} at={at} />}
     </WithTabs>
   );
 }
 
-const LONG = ['1h', '2h', '3h', 'Half day', 'Full day'].map((l) => ({ value: l, label: l }));
 const FEW = 11;
+/** Less than this at a place is not worth the trip. */
+const LEAST = 30;
+const NONE: Spot<ExploreJudged>[] = [];
 const MORE = 'more';
 
 const useDay = () => {
@@ -138,7 +133,7 @@ function Asking() {
     }));
     setBusy(false);
     const vibe = next[0]!.vibe.trim();
-    set({ quests: next, at: 0, picks: [], mode: 'outings', said: [vibe || 'Anything'], tune: { ...tune, want: vibe } }); // prettier-ignore
+    set({ quests: next, at: 0, picks: [], mode: 'pick', said: [vibe || 'Anything'], tune: { ...tune, want: vibe } }); // prettier-ignore
   }
 
   return (
@@ -152,8 +147,8 @@ function Asking() {
             What’s the vibe?
           </Text>
           <Text tone="secondary">
-            Say how you feel, not where. You get three outings ready to go: a few stops close
-            together, and somewhere to eat. Know what you want already? Ask Explore.
+            Say how you feel, not where. You get up to 50 places that really fit, as a list, on a
+            map or to swipe through. Pick the ones you like and they become your plan.
           </Text>
           {quests.map((q, i) => (
             <View key={i} style={styles.row}>
@@ -210,32 +205,12 @@ function Asking() {
         </View>
         {care ? null : (
           <View style={styles.gap}>
-            <TextField
-              label="How long do you have?"
+            <HowLong
               value={long}
-              onChangeText={(v) => set({ long: v })}
-              placeholder="Anything: 90 min, 2.5 hours, till 6pm"
-              maxLength={30}
+              onChange={(v) => set({ long: v })}
+              setOff={aiPlanner.toMin(setOff)}
+              start={from.trim()}
             />
-            <ChipGroup
-              options={LONG}
-              selected={[long]}
-              multiple={false}
-              wrap
-              accessibilityLabel="Or pick how long"
-              onChange={(v) => v[0] && set({ long: v[0] })}
-            />
-            <Text
-              variant="caption"
-              tone={badLong ? 'accent' : 'secondary'}
-              role={badLong ? 'alert' : undefined}
-            >
-              {badLong
-                ? 'I can’t read that as a time. Try “2 hours” or “till 6pm”.'
-                : from.trim()
-                  ? `${sayMinutes(minutes ?? 180)} in all, including getting there from ${/\d{6}/.test(from) ? 'your start' : from.trim()} and home again.`
-                  : `${sayMinutes(minutes ?? 180)} at the places. Travel is not counted, because you haven’t said where you’re coming from. Add it below and it will be.`}
-            </Text>
             <HowFar value={tune.reach} onChange={(reach) => set({ tune: { ...tune, reach } })} />
           </View>
         )}
@@ -302,81 +277,89 @@ function Picking({ at }: { at: number }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const { quests, blind, picks, tune, set } = useSidequest();
+  const { quests, blind, picks, tune, long, set } = useSidequest();
   const plan = useMakePlan();
   const { date, setOff } = useDay();
   const quest = quests[at]!;
-  const read = quest.read ?? aiPlanner.readVibe(quest.vibe);
   const [typing, setTyping] = useState(false);
   const { from, looking } = useStarts(null, typing);
+  const typedStart = useDraft((d) => d.from).trim();
   const before = picks.filter((p) => p.quest < at).at(-1)?.candidate ?? null;
   // The first is close to them, or to the middle of everybody. The next is close to the last pick.
   const spot = aiPlanner.centreOf({ after: before, from });
   const lat = spot?.lat ?? null;
   const lng = spot?.lng ?? null;
   const centre = useMemo(() => (lat == null || lng == null ? null : { lat, lng }), [lat, lng]);
-  const named = aiPlanner.nameIn(quest.vibe, read);
-  const x = useExplore('you', EMPTY_EXPLORE_FILTERS, read.activities, named, centre);
   const [seed] = useState(() => Date.now());
   const [batches, setBatches] = useState(1);
   const [width, setWidth] = useState(0);
   // Settled for this page: a pick must not deal the cards again under someone's thumb.
   const [taken] = useState(() => picks.filter((p) => p.quest !== at).map((p) => p.key));
-  const ready = !looking && !x.pending && !x.looking && !x.finding;
-  const {
-    spots,
-    total: inSingapore,
-    size,
-    none,
-  } = useMemo(
-    () =>
-      ready
-        ? sidequestDeal<ExploreJudged>(x.everything, {
-            wanted: read.activities.flatMap((k) => ACTIVITY_BY_KEY.get(k) ?? []),
-            mine: !blind,
-            cheap: read.cheap,
-            said: named,
-            how: read.how,
-            loose: read.loose,
-            reach: tune.reach,
-            from: before ? undefined : from,
-            today: x.today,
-            had: new Set(taken),
-            at: centre,
-            batches,
-            random: seededRandom(seedOf(seed, at)),
-          })
-        : { spots: [], total: 0, size: 50, none: false },
-    // More only adds to the end; a new start is a new list. A heart does not move the cards.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ready, batches, blind, centre],
+  const had = useMemo(() => new Set(taken), [taken]);
+  const minutes = readHowLong(long || '3h', aiPlanner.toMin(setOff)) ?? 180;
+  const starts = JSON.stringify(from);
+  // The time they have includes the way there and home, so a place that eats all of it is left out.
+  const reachable = useCallback(
+    (j: ExploreJudged) => {
+      const f = JSON.parse(starts) as { lat: number; lng: number }[];
+      const p = { lat: j.card.lat!, lng: j.card.lng! };
+      return (
+        !f.length || 2 * Math.max(...f.map((x) => aiPlanner.tripMinutes(x, p))) + LEAST <= minutes
+      );
+    },
+    [starts, minutes],
   );
+  const ask = useMemo(() => ({ ...tune, want: quest.vibe.trim() }), [tune, quest.vibe]);
+  // The same answer Explore gives, so the two never disagree about what "spooky" is (ADR-103).
+  const a = useAnswer(ask, {
+    at: centre,
+    from: before ? undefined : from,
+    mine: !blind,
+    batches,
+    seed: seedOf(seed, at),
+    had,
+    only: reachable,
+  });
+  const { x, read, none, size, total: inSingapore } = a;
+  const ready = !looking && a.ready;
+  const spots = ready ? a.spots : NONE;
   const metres = (j: ExploreJudged) =>
     centre ? haversineMetres(centre, { lat: j.card.lat!, lng: j.card.lng! }) : null;
   const nearest = centre && spots.length ? Math.min(...spots.filter((s) => !s.similar).map((s) => metres(s.judged)!)) : 0; // prettier-ignore
   const where = !centre ? '' : before ? `near ${before.name}` : from.length > 1 ? 'fair for all of you' : 'near you'; // prettier-ignore
   const mine = picks.filter((p) => p.quest === at);
+  const [narrow, setNarrow] = useState(false);
   const [view, setView] = useState<'all' | 'map' | 'swipe'>('all');
   // The same places as stops, for the map and the cards.
   const [made] = useState(() => new Date().toISOString());
   const stops = useMemo(
     () =>
-      spots.flatMap(({ judged: j, why }) => {
+      spots.flatMap(({ judged: j, why, label }) => {
         const c = j.card.item.kind === 'place' ? spotCandidate(j.card.item.place, made) : null;
-        return c ? [{ j, why, c }] : [];
+        return c ? [{ j, why, c, label }] : [];
       }),
     [spots, made],
   );
   const cards = useMemo(() => stops.map((x) => x.c), [stops]);
   const spotOf = (c: aiPlanner.Candidate) => stops.find((x) => x.c.id === c.id)!;
   const kindOf = (c: aiPlanner.Candidate) => {
-    const { j } = spotOf(c);
-    return j.lane ?? j.card.niche?.label ?? kindLabel(j.card.placeKind) ?? 'Place';
+    const { j, label } = spotOf(c);
+    return label ?? j.lane ?? j.card.niche?.label ?? kindLabel(j.card.placeKind) ?? 'Place';
   };
   /** Swiped this round, oldest first: which, and whether that swipe is what picked it. */
   const [swiped, setSwiped] = useState<readonly { key: string; picked: boolean }[]>([]);
   const left = stops.filter(({ j }) => !swiped.some((w) => w.key === j.card.key) && !mine.some((p) => p.key === j.card.key)).map((x) => x.c); // prettier-ignore
   const next = quests[at + 1];
+  // The time they have, against what they have picked: staying there, getting between, and home.
+  const chosen = picks.map((p) => p.candidate);
+  const home = from.length ? (c: aiPlanner.Candidate) => Math.max(...from.map((f) => aiPlanner.tripMinutes(f, c))) : () => 0; // prettier-ignore
+  const spent = chosen.length
+    ? asDay(chosen).stops.reduce((n, s) => n + s.minutes, 0) +
+      chosen.slice(1).reduce((n, c, i) => n + aiPlanner.tripMinutes(chosen[i]!, c), 0) +
+      home(chosen[0]!) +
+      home(chosen.at(-1)!)
+    : 0;
+  const over = spent > minutes + 10;
   const columns = width >= 1000 ? 4 : width >= 640 ? 3 : 2;
   const cardWidth = width ? Math.floor((width - space.sm * (columns - 1)) / columns) : 0;
   const based = blind ? [] : [...new Set(spots.flatMap((s) => /^Because you like (.+)$/.exec(s.why ?? '')?.[1] ?? []))]; // prettier-ignore
@@ -430,20 +413,52 @@ function Picking({ at }: { at: number }) {
                   total: inSingapore,
                   nearest,
                   none,
+                  real: spots.some((s) => !s.similar),
+                  time: from.length ? sayMinutes(minutes) : null,
                 })}
               </Text>
-              {spots.length ? (
-                <ChipGroup
-                  options={[
-                    { value: 'all', label: 'See them all', icon: LayoutGrid },
-                    { value: 'map', label: 'Map', icon: MapIcon },
-                    { value: 'swipe', label: 'Swipe', icon: Heart },
-                  ]}
-                  selected={[view]}
-                  multiple={false}
-                  accessibilityLabel="How to look through them"
-                  onChange={(v) => v[0] && setView(v[0] as typeof view)}
-                />
+              {spots.length || narrow ? (
+                <View style={styles.wrap}>
+                  <ChipGroup
+                    options={[
+                      { value: 'all', label: 'See them all', icon: LayoutGrid },
+                      { value: 'map', label: 'Map', icon: MapIcon },
+                      { value: 'swipe', label: 'Swipe', icon: Heart },
+                    ]}
+                    selected={[view]}
+                    multiple={false}
+                    accessibilityLabel="How to look through them"
+                    onChange={(v) => v[0] && setView(v[0] as typeof view)}
+                  />
+                  <PillButton
+                    size="sm"
+                    variant="ghost"
+                    iconLeft={SlidersHorizontal}
+                    label={narrow ? 'Done' : 'Narrow it down'}
+                    onPress={() => setNarrow(!narrow)}
+                  />
+                </View>
+              ) : null}
+              {narrow ? (
+                <>
+                  <HowLong
+                    value={long}
+                    onChange={(v) => {
+                      setBatches(1);
+                      set({ long: v });
+                    }}
+                    setOff={aiPlanner.toMin(setOff)}
+                    start={typedStart}
+                  />
+                  <Switches
+                    ask={tune}
+                    onChange={(p) => {
+                      setBatches(1);
+                      setSwiped([]);
+                      set({ tune: { ...tune, ...p } });
+                    }}
+                  />
+                </>
               ) : null}
               {view === 'map' && cards.length ? (
                 <MeetMap
@@ -508,12 +523,13 @@ function Picking({ at }: { at: number }) {
               ) : (
                 <View style={styles.grid} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
                   {cardWidth
-                    ? spots.map(({ judged, why, similar }) => (
+                    ? spots.map(({ judged, why, similar, label }) => (
                         <SpotCard
                           key={judged.card.key}
                           judged={judged}
                           why={why}
                           similar={similar}
+                          label={label}
                           far={metres(judged)}
                           of={before ? null : from.length > 1 ? 'the middle' : 'you'}
                           shared={x.shared}
@@ -535,6 +551,20 @@ function Picking({ at }: { at: number }) {
                   variant="ghost"
                   iconLeft={Plus}
                   onPress={() => setBatches(batches + 1)}
+                  style={styles.start}
+                />
+              ) : null}
+              {over ? (
+                <Text variant="caption" tone="secondary">
+                  {`That’s more than ${sayMinutes(minutes)}${from.length ? ', travel included' : ', and travel to the first one is not counted'}. Take one off, or keep it if you don’t mind.`}
+                </Text>
+              ) : null}
+              {spots.length && quests.length === 1 ? (
+                <PillButton
+                  label="Can’t decide? Pick for me"
+                  variant="ghost"
+                  iconLeft={Dices}
+                  onPress={() => set({ mode: 'outings', said: [quest.vibe.trim() || 'Anything'], tune: { ...tune, want: quest.vibe.trim() } })} // prettier-ignore
                   style={styles.start}
                 />
               ) : null}
@@ -563,19 +593,26 @@ function Picking({ at }: { at: number }) {
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel={at ? 'Back to the sidequest before' : 'Change what I asked'}
-            onPress={() => (at || quests.length > 1 ? set({ at: at ? at - 1 : null }) : set({ mode: 'outings', picks: [] }))} // prettier-ignore
+            onPress={() => set({ at: at ? at - 1 : null })}
             disabled={plan.busy}
             style={styles.prev}
           >
             <ArrowLeft size={22} color={theme.colors.onBackground} />
           </PressableScale>
-          <Text
-            variant="bodyStrong"
-            style={[styles.flex, { color: theme.colors.onBackground }]}
-            numberOfLines={1}
-          >
-            {mine.length ? `${mine.length} picked` : 'Pick what you like'}
-          </Text>
+          <View style={styles.flex}>
+            <Text
+              variant="bodyStrong"
+              style={{ color: theme.colors.onBackground }}
+              numberOfLines={1}
+            >
+              {mine.length ? `${mine.length} picked` : 'Pick what you like'}
+            </Text>
+            <Text variant="caption" tone={over ? 'accent' : 'secondary'} numberOfLines={1}>
+              {spent
+                ? `${sayMinutes(Math.round(spent / 5) * 5)} of ${sayMinutes(minutes)}`
+                : `You have ${sayMinutes(minutes)}`}
+            </Text>
+          </View>
           <PillButton
             variant={mine.length || (!next && picks.length) ? 'signal' : 'ink'}
             iconRight={next ? ArrowRight : undefined}
@@ -606,16 +643,28 @@ function said(p: {
   nearest: number;
   /** They named an exact thing and we hold none. */
   none: boolean;
+  /** How long they have, when travel is counted in it. */
+  time: string | null;
+  /** At least some of these are the very thing they said. */
+  real: boolean;
 }): string {
   const { read: r, vibe, n, based, where } = p;
+  if (!n && p.time) return `Nothing fits in ${p.time} once you count getting there and home. Give it longer under “Narrow it down”, or try other words.`; // prettier-ignore
   if (!n) return 'We know nothing like that. Try other words.';
   const count = `${n === 1 ? '1 place' : `${n} places`}${where ? `, starting ${where}` : ''}`;
   const about = based.length ? ` Based on what you like: ${based.slice(0, 3).join(', ')}${based.length > 3 ? ' and more' : ''}.` : p.blind ? ' Your interests are not used.' : ''; // prettier-ignore
   const far = where && p.nearest > 3000 && p.nearest < Infinity ? ` The closest is ${Math.round(p.nearest / 1000)} km away.` : ''; // prettier-ignore
   const few =
-    p.total && p.total < COMMON ? ` We know ${p.total} of these in all of Singapore.` : '';
+    r.how !== 'feeling' && p.total && p.total < COMMON
+      ? ` We know ${p.total} of these in all of Singapore.`
+      : '';
   if (p.none) return `We don’t know any place for “${vibe.trim()}” yet. These ${n} are the closest thing to it${where ? `, starting ${where}` : ''}.`; // prettier-ignore
   if (!vibe.trim()) return `${count}.${about}`;
+  if (r.how === 'feeling' && p.total) {
+    const first = where ? (where === 'near you' ? ', closest first' : `, starting ${where}`) : '';
+    return `${p.total <= n ? `All ${n} places` : `${n} of the ${p.total} places`} we know that fit${p.time ? ` in ${p.time}, travel included` : ''}${first}.${far}${about}`; // prettier-ignore
+  }
+  if (r.how === 'thing' || ((r.how === 'guess' || r.how === 'none') && p.real)) return `${n} places for “${vibe.trim()}”${where === 'near you' ? ', closest first' : where ? `, starting ${where}` : ''}.${far}${few}${about}`; // prettier-ignore
   if (r.how === 'ai' || r.how === 'guess') {
     const kinds = r.activities.slice(0, 4).flatMap((k) => ACTIVITY_BY_KEY.get(k)?.label.toLowerCase() ?? []); // prettier-ignore
     return `We took that as ${kinds.join(', ')}. ${count}.${far}${about}`;

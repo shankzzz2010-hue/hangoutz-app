@@ -21,7 +21,7 @@ type Asked = {
   /** The switches, and what they said after the vibe. */
   tune: Ask;
   said: string[];
-  /** Ready-made outings, or choosing every place themselves. */
+  /** Choosing from the places, or one outing decided for them. */
   mode: 'outings' | 'pick';
 };
 type State = Asked & { set: (patch: Partial<Asked>) => void; clear: () => void };
@@ -34,7 +34,7 @@ const BLANK: Asked = {
   long: '3h',
   tune: NO_ASK,
   said: [],
-  mode: 'outings',
+  mode: 'pick',
 };
 /** In memory only: how somebody feels today is never written anywhere. */
 export const useSidequest = create<State>((set) => ({

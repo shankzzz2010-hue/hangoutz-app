@@ -1,4 +1,4 @@
-import { aiPlanner, kindOf as cardKind, type Ask } from '@kaki/shared';
+import { aiPlanner, dayMonthOf, kindOf as cardKind, type Ask } from '@kaki/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -44,6 +44,13 @@ const BEST = 3;
 const MORE = 20;
 /** A day out, not a list. */
 const MOST_STOPS = 6;
+
+/** "17 Dec to 31 Jan", not the way a database writes it. */
+const whenOf = ({ card: c }: ExploreJudged) => {
+  if (!c.startsOn) return c.whenText ?? null;
+  const from = dayMonthOf(c.startsOn);
+  return c.endsOn && c.endsOn !== c.startsOn ? `${from} to ${dayMonthOf(c.endsOn)}` : from;
+};
 
 /** Where "near me" is: their own spot on this device, or the middle of their town if that is off. */
 export function useHere(on: boolean) {
@@ -141,6 +148,7 @@ export function AnswerView(props: {
         judged={j}
         why={i == null ? s.why : reason(j, s.why, i)}
         similar={s.similar}
+        label={s.label}
         far={a.metres(j)}
         of={whom}
         shared={a.x.shared}
@@ -190,6 +198,7 @@ export function AnswerView(props: {
                     ? `${a.events.length === 1 ? 'One thing is' : `${a.events.length} things are`} on that I know of.`
                     : 'I don’t know of anything on then.'
                   : replyTo({
+                      sorts: [...new Set(a.spots.flatMap((x) => x.label ?? []))],
                       ask,
                       read: a.read,
                       total: a.total || real.length,
@@ -267,7 +276,7 @@ export function AnswerView(props: {
                 >
                   <Text variant="bodyStrong">{j.card.name}</Text>
                   <Text variant="caption" tone="secondary">
-                    {[j.card.startsOn ?? j.card.whenText, j.card.area].filter(Boolean).join(' · ')}
+                    {[whenOf(j), j.card.area].filter(Boolean).join(' · ')}
                   </Text>
                 </PressableScale>
               ))}

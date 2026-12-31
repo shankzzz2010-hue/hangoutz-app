@@ -21,7 +21,7 @@ describe('reading a vibe', () => {
     expect(readVibe('pottery').activities).toEqual(['pottery']);
     expect(readVibe('climbing or karaoke').activities).toEqual(expect.arrayContaining(['climbing', 'karaoke'])); // prettier-ignore
     expect(readVibe('   ')).toEqual({ activities: [], took: null, how: 'none' });
-    expect(needsAi(readVibe('villain era'))).toBe(true);
+    expect(needsAi(readVibe('npc energy'))).toBe(true);
     expect(needsAi(readVibe('chill'))).toBe(false);
   });
   it('keeps only activities on our list from a model, and says null when it gives none', async () => {

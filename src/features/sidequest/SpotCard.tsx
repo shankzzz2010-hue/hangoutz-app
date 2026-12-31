@@ -21,6 +21,8 @@ export function SpotCard(props: {
   far: number | null;
   of: string | null;
   shared: ReadonlySet<string>;
+  /** What sort of place gives the feeling: "Bunkers & forts". */
+  label?: string;
   width: number;
   on: boolean;
   onPick: () => void;
@@ -38,7 +40,7 @@ export function SpotCard(props: {
   const photo = place && !place.photoRepresentative ? (place.photoThumbUrl ?? place.photoUrl) : null; // prettier-ignore
   // What it says it is, before the broad shelf we keep it on: a steakhouse is no "cafes & bakeries".
   const own = card.openData ? card.kinds?.at(-1)?.replace(/_/g, ' ') : null;
-  const kind = judged.lane ?? card.niche?.label ?? (own ? own.charAt(0).toUpperCase() + own.slice(1) : null) ?? kindLabel(card.placeKind) ?? 'Place'; // prettier-ignore
+  const kind = props.label ?? judged.lane ?? card.niche?.label ?? (own ? own.charAt(0).toUpperCase() + own.slice(1) : null) ?? kindLabel(card.placeKind) ?? 'Place'; // prettier-ignore
   const line = worthLine(card, props.shared);
   const height = Math.min(props.find && !photo ? 96 : 190, Math.round(width * 0.52));
   return (

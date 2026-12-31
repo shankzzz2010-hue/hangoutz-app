@@ -1,0 +1,59 @@
+import { readHowLong, sayMinutes } from '@kaki/shared';
+import { StyleSheet, View } from 'react-native';
+
+import { ChipGroup, Text, TextField } from '@/components';
+import { space } from '@/theme';
+
+const QUICK = ['1h', '2h', '3h', 'Half day', 'Full day'].map((l) => ({ value: l, label: l }));
+
+/**
+ * "How long do you have?": one tap for the usual lengths, or any time typed (ADR-102). It counts the
+ * way there and home when we know where they start, and says so when we don't.
+ */
+export function HowLong(props: {
+  value: string;
+  onChange: (long: string) => void;
+  /** Minutes after midnight they set off, for "till 6pm". */
+  setOff: number;
+  /** Where they start, as they would say it. Empty: not said. */
+  start: string;
+}) {
+  const { value, onChange, start } = props;
+  const quick = QUICK.some((q) => q.value === value);
+  const minutes = readHowLong(value || '3h', props.setOff);
+  return (
+    <View style={styles.box}>
+      <Text variant="h2" accessibilityRole="header">
+        How long do you have?
+      </Text>
+      <ChipGroup
+        options={QUICK}
+        selected={quick ? [value] : []}
+        multiple={false}
+        wrap
+        accessibilityLabel="How long do you have?"
+        onChange={(v) => v[0] && onChange(v[0])}
+      />
+      <TextField
+        label="Or type any time"
+        value={quick ? '' : value}
+        onChangeText={(v) => onChange(v || '3h')}
+        placeholder="90 min, 2.5 hours, till 6pm"
+        maxLength={30}
+      />
+      <Text
+        variant="caption"
+        tone={minutes == null ? 'accent' : 'secondary'}
+        role={minutes == null ? 'alert' : undefined}
+      >
+        {minutes == null
+          ? 'I can’t read that as a time. Try “2 hours” or “till 6pm”.'
+          : start
+            ? `${sayMinutes(minutes)} in all, travel included: getting there from ${/\d{6}/.test(start) ? 'your start' : start} and home again.`
+            : `${sayMinutes(minutes)}. Say where you set off from and travel is counted in it too.`}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({ box: { gap: space.sm } });

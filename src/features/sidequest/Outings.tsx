@@ -55,11 +55,11 @@ import { useSidequest } from './store';
 
 type Mine = Outing<ExploreJudged>;
 const NONE: ReadonlySet<string> = new Set();
-const spell = (n: number) => ['', 'One idea', 'Two ideas', 'Three ideas'][n] ?? `${n} ideas`;
+const spell = (n: number) => (n === 1 ? 'One idea' : `${n} ideas`);
 
 /**
- * Three outings, ready to go (ADR-100). Explore answers "where is there"; this answers "just tell me
- * what to do". Any stop can be swapped, another three dealt, or every place chosen by hand.
+ * One outing, decided for them (ADR-103): behind "Pick for me", never in the way of the places. Any
+ * stop can be swapped, another one dealt, or every place chosen by hand.
  */
 export function Outings() {
   const { quests, blind, long, tune, said, set } = useSidequest();
@@ -114,6 +114,7 @@ export function Outings() {
       today: a.x.today,
       had,
       random: seededRandom(seed),
+      count: 1,
       fits: (j) => fitsAsk(whereOf(j), tune),
       around: (j) => {
         const key = j.card.key;
@@ -172,9 +173,9 @@ export function Outings() {
       <PageContainer padded={false} style={styles.page}>
         <View style={styles.head}>
           <PressableScale
-            onPress={() => set({ at: null })}
+            onPress={() => set({ mode: 'pick', at: 0, quests: [{ vibe: tune.want, read: null }] })}
             accessibilityRole="button"
-            accessibilityLabel="Change what I asked"
+            accessibilityLabel="Back to all the places"
             style={styles.back}
           >
             <ArrowLeft size={22} color={theme.colors.onBackground} />
@@ -201,7 +202,7 @@ export function Outings() {
             <Reply>
               <Text>
                 {!ready
-                  ? 'Putting some ideas together…'
+                  ? 'Putting one together…'
                   : outings.length
                     ? `${spell(outings.length)} for ${sayMinutes(minutes)}${trip ? ', travel included' : ', not counting travel'}${vibe && took ? `. I took “${vibe}” as ${took}` : ''}. Swap any stop you don’t like.`
                     : had.size
@@ -248,13 +249,18 @@ export function Outings() {
             {ready ? (
               <View style={styles.wrap}>
                 {outings.length ? (
-                  <PillButton label="Three more" iconLeft={Dices} variant="ghost" onPress={again} />
+                  <PillButton
+                    label="Another one"
+                    iconLeft={Dices}
+                    variant="ghost"
+                    onPress={again}
+                  />
                 ) : null}
                 <PillButton
-                  label="Pick my own places"
+                  label="See all the places"
                   iconLeft={LayoutGrid}
                   variant="ghost"
-                  onPress={() => set({ mode: 'pick', at: 0, picks: [], quests: [{ vibe: tune.want, read: a.read }] })} // prettier-ignore
+                  onPress={() => set({ mode: 'pick', at: 0, picks: [], quests: [{ vibe: tune.want, read: null }] })} // prettier-ignore
                 />
               </View>
             ) : null}

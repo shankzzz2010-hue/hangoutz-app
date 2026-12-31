@@ -74,7 +74,7 @@ export function hear(before: Ask, text: string, today: string): Ask {
     }
   }
   if (take(/\b(?:not (?:in )?(?:a |the )?(?:shopping )?malls?|no malls?|outside (?:of )?(?:a |the )?malls?|without (?:a )?malls?)\b/)) next.noMall = true; // prettier-ignore
-  if (take(/\b(?:too expensive|cheap(?:er|est)?|budget(?:-friendly)?|affordable|broke|no money|save money|student (?:price|budget)s?|under \$?(?:5|10|15))\b/)) next.cheap = true; // prettier-ignore
+  if (take(/\b(?:too expensive|cheap(?:er|est)?|budget(?:-friendly)?|affordable|broke(?! up)|no money|save money|student (?:price|budget)s?|under \$?(?:5|10|15))\b/)) next.cheap = true; // prettier-ignore
   if (take(/\b(?:outdoors?|outside|open air|al ?fresco|under the sky)\b/)) next.sky = 'out';
   const s = readSearch(q, today);
   if (s.indoors) next.sky = 'in';
@@ -114,6 +114,12 @@ export const openAir = (w: Where) =>
 export const isCheap = (w: Where): boolean | null => {
   if (w.costBand) return w.costBand === 'free' || w.costBand === 'under_10';
   const k = w.kinds ?? [];
+  if (
+    /sushi express|sakae sushi|genki sushi|sushiro|itacho|umi ?sushi|maki-?san|hei sushi/i.test(
+      w.name,
+    )
+  )
+    return true;
   if (/hawker|food (?:cent|court)|kopitiam|coffee ?shop|eating house|koufu|market/i.test(w.name))
     return true;
   if (k.some((x) => /^(food_court|cafeteria|fast_food_restaurant|bakery|donut_shop|bubble_tea_shop|smoothie_juice_bar|sandwich_shop|library|park|beach|playground|garden|hiking_trail|thrift|second_hand_store|second_hand_clothing_store|flea_market|market)$/.test(x))) return true; // prettier-ignore
