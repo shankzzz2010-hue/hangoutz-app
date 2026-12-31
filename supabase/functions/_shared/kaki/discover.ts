@@ -20,6 +20,7 @@ import {
   laneFor,
   type LaneMatch,
   mayLead,
+  saysPlainly,
   sharpOf,
   type Activity,
 } from './activities.ts';
@@ -941,6 +942,8 @@ export function sidequestDeal<J extends Judged>(
   }
   const grade = (j: J): 0 | 1 | 2 => {
     const m = lanes.get(j);
+    // "Cafes" is not every kopitiam with a drinks stall in it.
+    if (opts.said && saysPlainly(opts.said, j.card.name, j.card.kinds) === false) return 0;
     if (itself.size || direct.exact) return itself.has(j.card.key) && mayLead(j.card.name, j.card.kinds) ? (isSure(j.card) && (m?.strong ?? true) ? 2 : 1) : 0; // prettier-ignore
     if (wanted.length) return !m || m.also || !m.fair ? 0 : m.strong && isSure(j.card) ? 2 : 1;
     return !mayLead(j.card.name, j.card.kinds) ? 0 : isSure(j.card) ? 2 : 1;

@@ -933,8 +933,13 @@ export const mayLead = (name: string, kinds: readonly string[] = []): boolean =>
 const PLAINLY: readonly (readonly [said: RegExp, must: RegExp, not?: RegExp])[] = [
   [/\blibrar/, /librar/, /coffee|tea|caf[eé]|restaurant|bar\b|cooking|toy/],
   [
-    /^(cafes?|coffee ?shops?)$/,
+    /^(cafes?|cafe ?hopping)$/,
     /^[^|]*(caf[eé]|coffee|roaster|espresso)|\|.*\bcafe\b/,
+    /^[^|]*(coffee ?shop|coffee stall|eating house|food ?(court|city|loft|cent)|claypot|roast (meat|duck|goose)|noodle|chicken rice|kopitiam)|restaurant|gaming|play nation|cold drinks|bakery$|ice cream|书法/,
+  ],
+  [
+    /^coffee ?shops?$/,
+    /^[^|]*(caf[eé]|coffee|roaster|espresso|kopitiam|eating house)|\|.*\b(cafe|coffee shop)\b/,
     /restaurant|gaming|play nation|cold drinks|bakery$|ice cream|书法/,
   ],
   [

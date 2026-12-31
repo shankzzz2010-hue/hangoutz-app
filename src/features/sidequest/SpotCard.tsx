@@ -68,7 +68,7 @@ export function SpotCard(props: {
           ) : (
             <KindArt icon={art.icon} hue={art.hue} size={28} style={StyleSheet.absoluteFill} />
           )}
-          <View style={[styles.tick, on && styles.ticked]}>
+          <View style={[styles.tick, !dark && styles.light, on && styles.ticked]}>
             {on ? <Check size={16} color={palette.white} strokeWidth={3} /> : null}
           </View>
         </View>
@@ -132,7 +132,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ticked: { backgroundColor: palette.signal },
+  light: { borderColor: palette.signalText, backgroundColor: 'rgba(255,250,250,0.92)' },
+  ticked: { borderColor: palette.white, backgroundColor: palette.signal },
   details: {
     minHeight: 44,
     alignItems: 'center',

@@ -107,21 +107,26 @@ export function useExplore(
   const asked = useDeferredValue(
     typed || [named, ...wanted.map((a) => a.label)].filter(Boolean).join('|'),
   );
+  const lat = centre?.lat;
+  const lng = centre?.lng;
   const more = useQuery({
-    queryKey: ['open-search', !!centre, asked.toLowerCase()],
+    // Where they are stays in memory for this page and is never part of a request.
+    queryKey: ['open-search', lat ?? null, lng ?? null, asked.toLowerCase()],
     // Several at once: bowling and pool are two questions, not one.
     queryFn: async () => {
       const qs = typed ? [asked] : asked.split('|');
       // The database hands over the surest few hundred, which are mostly in town. The device has all.
       const all = centre ? await loadOpenPlaces() : null;
-      if (all) return qs.flatMap((q) => searchOpenRows(all, q));
+      if (all && centre)
+        return qs.flatMap((q) =>
+          searchOpenRows(all, q, { ...centre, most: qs.length > 3 ? 400 : 1200 }),
+        );
       return (await Promise.all(qs.map((q) => backend.places.searchOpen(q)))).flat();
     },
     enabled: asked.length >= 3,
     staleTime: 10 * 60_000,
+    ...(centre ? { gcTime: 0 } : {}),
   });
-  const lat = centre?.lat;
-  const lng = centre?.lng;
   const extra = useMemo(() => {
     const got = asked.length >= 3 ? more.data : undefined;
     // Thousands of cafes are too many to judge on an old phone: the closest are what is asked for.

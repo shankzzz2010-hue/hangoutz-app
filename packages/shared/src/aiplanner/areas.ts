@@ -88,6 +88,20 @@ const rowsFor = (name: string): ReadonlyArray<readonly string[]> => {
   return row ? [row] : [];
 };
 
+/** The rectangle round an outline, in degrees: most points are ruled out by it alone. */
+const boxes = new WeakMap<Outline, [number, number, number, number]>();
+function outside(p: Pt, ring: Outline, marginM: number): boolean {
+  let b = boxes.get(ring);
+  if (!b) {
+    b = [90, -90, 180, -180];
+    for (const q of ring) b = [Math.min(b[0], q.lat), Math.max(b[1], q.lat), Math.min(b[2], q.lng), Math.max(b[3], q.lng)]; // prettier-ignore
+    boxes.set(ring, b);
+  }
+  // 100 km to a degree is a little short of the truth here, so the margin is never too small.
+  const m = Math.max(0, marginM) / 100_000;
+  return p.lat < b[0] - m || p.lat > b[1] + m || p.lng < b[2] - m || p.lng > b[3] + m;
+}
+
 const cache = new Map<string, Outline[]>();
 /** Official outlines for a name, or [] when it is not an official or everyday area name. */
 export function outlinesOf(name: string): Outline[] {
@@ -104,11 +118,18 @@ export function outlinesOf(name: string): Outline[] {
   return out;
 }
 
-export function stationNamed(name: string): { name: string; lat: number; lng: number } | null {
+type Stop = { name: string; lat: number; lng: number };
+const stops = new Map<string, Stop | null>();
+export function stationNamed(name: string): Stop | null {
+  const had = stops.get(name);
+  if (had !== undefined) return had;
   const n = plainPlace(name)
     .replace(/\s+(mrt|lrt)(\s+station)?$/, '')
     .replace(/\s+station$/, '');
-  return MRT_STATIONS.find((s) => plainPlace(s.name) === n) ?? null;
+  const found = MRT_STATIONS.find((s) => plainPlace(s.name) === n) ?? null;
+  // Names of areas repeat; what people type does not, so this never grows without end.
+  if (stops.size < 2000) stops.set(name, found);
+  return found;
 }
 
 /** "Bugis" is an area. "Bugis+" is a mall: no area is written with a plus. */
@@ -148,7 +169,7 @@ function edgeMetres(p: Pt, ring: Outline): number {
 }
 
 export const inOutlines = (p: Pt, outlines: Outline[], marginM = EDGE_M) =>
-  outlines.some((r) => inRing(p, r) || edgeMetres(p, r) <= marginM);
+  outlines.some((r) => !outside(p, r, marginM) && (inRing(p, r) || edgeMetres(p, r) <= marginM));
 
 /** Is this point in the named area (official outline, or the walk around the station of that name)? */
 export function inArea(p: Pt, name: string, marginM = EDGE_M): boolean {

@@ -14,6 +14,8 @@ import {
   nicheText,
   solid,
   type Activity,
+  haversineMetres,
+  sharpOf,
 } from '@kaki/shared';
 
 import { placeArea } from '@/features/map/areas';
@@ -206,14 +208,19 @@ export function activityRows(rows: readonly OpenRow[], a: Activity): OpenRow[] {
   );
 }
 
-export function searchOpenRows(rows: readonly OpenRow[], query: string): Place[] {
+export function searchOpenRows(
+  rows: readonly OpenRow[],
+  query: string,
+  /** Only the closest of them, chosen before the slow part: a whole page for each is not free. */
+  near?: { lat: number; lng: number; most: number },
+): Place[] {
   const asked = activityOf(query);
   const words = searchWords(query);
   if (asked) {
     const byId = new Map([...activityRows(rows, asked.activity), ...(words.length > 1 ? called(rows, words) : [])].map((r) => [r.id, r])); // prettier-ignore
-    return [...byId.values()].map(openToPlace);
+    return closest([...byId.values()], near, sharpOf(query)).map(openToPlace);
   }
-  return words.length ? called(rows, words).map(openToPlace) : [];
+  return words.length ? closest(called(rows, words), near).map(openToPlace) : [];
 }
 /** More than any chain here has outlets. */
 export const NAMED = 300;
@@ -226,4 +233,19 @@ function called(rows: readonly OpenRow[], words: readonly string[]): OpenRow[] {
     })
     .sort((a, b) => Number(!!nicheOf(b)) - Number(!!nicheOf(a)) || b.confidence - a.confidence)
     .slice(0, NAMED);
+}
+
+/** The closest, and every one that is just what was typed however far: matcha among the tea shops. */
+function closest(
+  rows: readonly OpenRow[],
+  near?: { lat: number; lng: number; most: number },
+  sharp: RegExp | null = null,
+) {
+  if (!near || rows.length <= near.most) return rows;
+  const exact = (r: OpenRow) => !!sharp && (sharp.test(nicheText(r.name)) || r.kinds.some((k) => sharp.test(k.replace(/_/g, ' ')))); // prettier-ignore
+  return rows
+    .map((r) => ({ r, far: exact(r) ? 0 : 1 + haversineMetres(near, r) }))
+    .sort((a, b) => a.far - b.far)
+    .slice(0, near.most)
+    .map((x) => x.r);
 }

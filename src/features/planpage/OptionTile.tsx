@@ -97,8 +97,12 @@ export function OptionTile({
             {c.rating ? (
               <RatingPill value={c.rating} from="on Google Maps" style={styles.rated} />
             ) : null}
-            <View style={[styles.heart, on && styles.heartOn]}>
-              <Heart size={18} color={palette.white} fill={on ? palette.white : 'transparent'} />
+            <View style={[styles.heart, !theme.dark && styles.heartLight, on && styles.heartOn]}>
+              <Heart
+                size={18}
+                color={on || theme.dark ? palette.white : palette.signalText}
+                fill={on ? palette.white : 'transparent'}
+              />
             </View>
           </View>
           <View style={styles.body}>
@@ -230,6 +234,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(19,18,17,0.55)',
   },
+  heartLight: { backgroundColor: 'rgba(255,250,250,0.92)' },
   heartOn: { backgroundColor: palette.signal },
   final: {
     flexDirection: 'row',
