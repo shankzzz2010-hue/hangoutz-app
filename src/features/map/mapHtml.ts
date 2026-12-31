@@ -116,6 +116,14 @@ export const PIN_EXTRAS = `
 .tag.midname{margin-top:12px;background:#fff;color:${palette.ink};max-width:190px}
 `;
 
+/** On the light map people are white pins in their own colour, and the middle is a red ring (ADR-099). */
+export const PIN_LIGHT = `
+.pin.person{background:#fff!important;color:${palette.ink}!important;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.tag.person{background:#fff;color:${palette.ink}!important}
+.pin.mid{border-color:${palette.signalDeep};box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff,0 0 12px rgba(158,10,30,.5)}
+.pin.mid::after{background:${palette.signalDeep}}
+`;
+
 /** Singapore, centred on the West (the launch region). */
 const CENTER = { lat: 1.3405, lng: 103.745 };
 
@@ -178,7 +186,7 @@ html,body,#map{margin:0;height:100%;background:${sea};}
 .tag.right{top:4px;left:34px;transform:none}
 .tag.left{top:4px;left:auto;right:34px;transform:none}
 .tag.off{visibility:hidden}
-${PIN_EXTRAS}
+${PIN_EXTRAS}${dark ? '' : PIN_LIGHT}
 .me{width:16px;height:16px;border-radius:8px;background:#fff;border:3px solid ${p.ink};
  box-shadow:0 0 0 2px #fff}
 </style></head><body><div id="map" role="application" aria-label="Map of places"></div>

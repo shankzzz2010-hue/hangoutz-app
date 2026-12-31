@@ -267,7 +267,7 @@ export function MeetMap(props: {
             ? `Near ${after.name} this time, so the day flows.`
             : from.length > 1
               ? meet
-                ? `White ring: your exact middle${meet.near ? `, near ${meet.near}` : ''}.`
+                ? `${theme.dark ? 'White' : 'Red'} ring: your exact middle${meet.near ? `, near ${meet.near}` : ''}.`
                 : 'Everyone starts close together.'
               : 'Say where your friends set off from and the map finds the middle.'}
         </Text>
@@ -311,7 +311,7 @@ export function MeetMap(props: {
             rest="same"
             what={cards.length === 1 ? 'place' : 'places'}
             google={google}
-            night
+            night={theme.dark}
             selected={at?.id ?? null}
             onPinPress={(id) =>
               id.startsWith('from-')

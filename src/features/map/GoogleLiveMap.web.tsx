@@ -6,7 +6,7 @@ import { palette, space } from '@/theme';
 
 import type { LeafletMapProps } from './LeafletMap.types';
 import { loadMaps } from './loadGoogle';
-import { PIN_EXTRAS, type MapMeet, type MapPath, type MapPin } from './mapHtml';
+import { PIN_EXTRAS, PIN_LIGHT, type MapMeet, type MapPath, type MapPin } from './mapHtml';
 
 /** The few parts of Google's map used here. */
 type LatLng = { lat: number; lng: number };
@@ -50,6 +50,8 @@ const CSS = `
 .hz .tag.left{top:4px;left:auto;right:34px;transform:none}
 .hz .tag.off{visibility:hidden}
 ${PIN_EXTRAS.replace(/^\.(pin|tag)/gm, '.hz .$1')}
+:root[data-scheme="light"] .hz .tag:not(.tip):not(.best){background:#fff;color:${palette.ink}}
+${PIN_LIGHT.replace(/^\.(pin|tag)/gm, ':root[data-scheme="light"] .hz .$1')}
 `;
 
 function pinEl(pin: MapPin, sel: boolean): HTMLElement {
