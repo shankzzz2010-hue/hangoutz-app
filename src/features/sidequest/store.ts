@@ -1,4 +1,4 @@
-import type { aiPlanner } from '@kaki/shared';
+import { NO_ASK, type aiPlanner, type Ask } from '@kaki/shared';
 import { create } from 'zustand';
 
 export type Quest = {
@@ -16,6 +16,13 @@ type Asked = {
   /** Which sidequest is being chosen for; null while they are still typing. */
   at: number | null;
   picks: Pick[];
+  /** How long they have. */
+  hours: number;
+  /** The switches, and what they said after the vibe. */
+  tune: Ask;
+  said: string[];
+  /** Ready-made outings, or choosing every place themselves. */
+  mode: 'outings' | 'pick';
 };
 type State = Asked & { set: (patch: Partial<Asked>) => void; clear: () => void };
 
@@ -24,6 +31,10 @@ const BLANK: Asked = {
   blind: false,
   at: null,
   picks: [],
+  hours: 3,
+  tune: NO_ASK,
+  said: [],
+  mode: 'outings',
 };
 /** In memory only: how somebody feels today is never written anywhere. */
 export const useSidequest = create<State>((set) => ({

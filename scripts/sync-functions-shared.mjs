@@ -39,6 +39,10 @@ const FILES = [
   'scoring.ts',
   'trust.ts',
   'types.ts',
+  'wish.ts',
+  'ask.ts',
+  'outings.ts',
+  'searchWords.ts',
 ];
 
 rmSync(to, { recursive: true, force: true });

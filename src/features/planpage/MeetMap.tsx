@@ -119,8 +119,6 @@ export function MeetMap(props: {
 
   const tags = useMemo(() => aiPlanner.meetTags(cards, from, after), [cards, from, after]);
   const tapped = looking?.stop === stopId ? cards.find((c) => c.id === looking.id) : undefined;
-  // Nothing is chosen until they choose it, so every pin starts out the same.
-  const at = tapped ?? null;
   const look = (id: string | null) => setLooking(id ? { stop: stopId, id } : null);
   /** Who travels: everybody from home to the first place, then all together from the last one. */
   const legsFrom = useMemo<readonly (Starter & { color: string })[]>(
@@ -150,11 +148,13 @@ export function MeetMap(props: {
     };
   }, [from, after]);
 
-  // Opening the map shows only the people first, their lines coming together in the middle. It plays
-  // once, then every place is back. Tapping one, or a map that never answers, ends it early.
+  // Opening the map shows only the people first, their lines coming together in the middle. It always
+  // plays to the end: something tapped meanwhile opens when it is over, never on top of it (ADR-100).
   const google = cards.some((c) => c.provider === 'google_places');
   const [met, setMet] = useState<string | null>(null);
-  const meeting = !!meet && met !== starts && !at && (!google || GOOGLE_MAP_READY);
+  const meeting = !!meet && met !== starts && !asking && (!google || GOOGLE_MAP_READY);
+  // Nothing is chosen until they choose it, so every pin starts out the same.
+  const at = meeting ? null : (tapped ?? null);
   useEffect(() => {
     if (!meeting) return;
     const t = setTimeout(() => setMet(starts), 9000);
@@ -314,7 +314,7 @@ export function MeetMap(props: {
             night={theme.dark}
             selected={at?.id ?? null}
             onPinPress={(id) =>
-              id.startsWith('from-')
+              id.startsWith('from-') && !meeting
                 ? ask(true)
                 : id.startsWith('done-')
                   ? undefined

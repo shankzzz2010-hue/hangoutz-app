@@ -19,11 +19,29 @@ const BEYOND_DOUBT = 0.2;
 export const batchSize = (inSingapore: number) =>
   inSingapore > 0 && inSingapore < COMMON ? SMALL_BATCH : BATCH;
 
+/**
+ * How far something is worth going for, in the kilometres that halve its score (ADR-100). It follows
+ * from how far apart they are in Singapore: a cafe is on every corner, and nobody minds crossing the
+ * island for the one shop that has it. People can say otherwise, and nothing is ever turned away.
+ */
+export type Reach = 'auto' | 'close' | 'far';
+export const patienceFor = (inSingapore: number, reach: Reach = 'auto'): number => {
+  const own = Math.min(40, Math.max(3, 2.5 * Math.sqrt(730 / Math.max(1, inSingapore))));
+  return reach === 'far' ? 120 : reach === 'close' ? Math.max(1.5, own / 4) : own;
+};
+/** Match times distance, out of 100: what decides the order. */
+export const wishScore = (match: number, km: number, patience: number) =>
+  100 * match * 0.5 ** (km / patience);
+
 export type NearRules<T> = {
   /** Kilometres from where they are, or from the middle. */
   km: (t: T) => number;
   /** 2 the thing itself beyond doubt, 1 the thing itself, 0 only like it. */
   grade: (t: T) => 0 | 1 | 2;
+  /** How well it answers what was asked, up to 1. Half as good is as bad as one `patience` further. */
+  match?: (t: T) => number;
+  /** Kilometres that halve a score: `patienceFor()`. */
+  patience?: number;
   /** What sort of thing it is, so a broad wish gets some of each. */
   sort: (t: T) => string;
   /** A chain's outlets are one name. */
@@ -43,8 +61,10 @@ export type NearRules<T> = {
 export function nearFirst<T>(all: readonly T[], r: NearRules<T>): T[] {
   const km = new Map(all.map((t) => [t, r.km(t)]));
   const grade = new Map(all.map((t) => [t, r.grade(t)]));
-  // A weaker record waits behind a sure one about this much further away.
-  const cost = (t: T) => km.get(t)! + (grade.get(t) === 2 ? 0 : 0.7);
+  // The order of `wishScore()`, in kilometres: a weaker match waits as if it were further away.
+  const patience = r.patience ?? 3;
+  const less = (t: T) => patience * Math.log2(1 / Math.max(0.02, r.match?.(t) ?? 1));
+  const cost = (t: T) => km.get(t)! + less(t) + (grade.get(t) === 2 ? 0 : 0.7);
   const by = (f: (t: T) => number) => (a: T, b: T) => f(a) - f(b);
   let left = all.filter((t) => grade.get(t)! > 0).sort(by(cost));
   const like = all
@@ -100,7 +120,7 @@ export function nearFirst<T>(all: readonly T[], r: NearRules<T>): T[] {
       wide.push(t);
     }
     const doubtless = Math.ceil(size * BEYOND_DOUBT);
-    const sure = first.filter((t) => grade.get(t) === 2 && km.get(t)! <= worth).sort(by((t) => km.get(t)!)).slice(0, doubtless); // prettier-ignore
+    const sure = first.filter((t) => grade.get(t) === 2 && km.get(t)! <= worth).sort(by(cost)).slice(0, doubtless); // prettier-ignore
     out.push(
       ...sure,
       ...first.filter((t) => !sure.includes(t)).sort(by(cost)),

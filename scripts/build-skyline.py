@@ -130,3 +130,37 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserve
 <g mask="url(#end)">{city}{"".join(water)}{near}</g></svg>'''
 open("assets/images/skyline.svg", "w").write(svg)
 print(len(svg) // 1024, "KB")
+
+# The same bay after dark, for dark mode (ADR-100): every pink steps down to a deep red, the bay
+# melts into the near-black page, and the lights come on.
+import colorsys, re
+
+NIGHT = "#000000"
+
+
+def night(m):
+    h = m.group(0)
+    if h.upper() == "#FCE4E5":
+        return NIGHT
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    hue, l, sat = colorsys.rgb_to_hls(r, g, b)
+    # Pale things were far away or sky: at night those are the darkest.
+    l2 = 0.17 + (0.9 - l) * 0.12 if l > 0.72 else l * 0.62
+    r, g, b = colorsys.hls_to_rgb(hue, l2, min(sat, 0.62 if l > 0.72 else 0.78))
+    return "#%02X%02X%02X" % tuple(round(x * 255) for x in (r, g, b))
+
+
+dark = re.sub(r"#[0-9A-Fa-f]{6}", night, svg).replace('stroke="#fff"', 'stroke="#FFD9A0"')
+random.seed(21)
+lights = []
+for x0, x1, top in ((560, 780, 150), (742, 900, 200), (20, 520, 262), (1090, 1590, 262)):
+    for _ in range(46):
+        x, y = random.randint(x0, x1), random.randint(top, SHORE - 10)
+        lights.append(f'<rect x="{x}" y="{y}" width="2.4" height="2.4" fill="#FFC878" opacity="{f(0.35 + random.random() * 0.5)}"/>')
+stars = [f'<circle cx="{random.randint(0, W)}" cy="{random.randint(4, 120)}" r="{f(0.5 + random.random() * 0.9)}" fill="#fff" opacity="{f(0.2 + random.random() * 0.5)}"/>' for _ in range(90)]
+rim = "".join(f'<circle cx="{f(cx + (r + 6) * math.cos(i / 28 * 2 * math.pi))}" cy="{f(cy + (r + 6) * math.sin(i / 28 * 2 * math.pi))}" r="2" fill="#FFD9A0"/>' for i in range(28))
+deck = "".join(f'<circle cx="{560 + i * 12}" cy="{f(140 - 0.022 * i * 12)}" r="1.5" fill="#FFD9A0"/>' for i in range(20))
+dark = dark.replace('<g mask="url(#end)">', '<g mask="url(#end)">' + "".join(stars), 1)
+i = dark.index('<rect x="0" y="330" width="1600"')
+dark = dark[:i] + "".join(lights) + rim + deck + dark[i:]
+open("assets/images/skyline-night.svg", "w").write(dark)

@@ -4,16 +4,17 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useTheme } from '@/theme';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const ART = require('../../../assets/images/skyline.svg') as number;
+const DAY = require('../../../assets/images/skyline.svg') as number;
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const NIGHT = require('../../../assets/images/skyline-night.svg') as number;
 
 /**
  * Marina Bay along the foot of Home's first screen (ADR-099). Our own drawing, made by
- * scripts/build-skyline.py. Light mode only: the dark page keeps its quiet.
+ * scripts/build-skyline.py: by day in light mode, with the lights on in dark (ADR-100).
  */
 export function Skyline() {
   const { dark } = useTheme();
   const { width } = useWindowDimensions();
-  if (dark) return null;
   return (
     <View
       style={[styles.box, { height: Math.min(520, Math.max(300, width * 0.27)) }]}
@@ -21,7 +22,7 @@ export function Skyline() {
       aria-hidden
     >
       <Image
-        source={ART}
+        source={dark ? NIGHT : DAY}
         style={StyleSheet.absoluteFill}
         contentFit="cover"
         contentPosition="bottom"

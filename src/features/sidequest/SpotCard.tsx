@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Check, KindArt, kindIcon, PressableScale, Text } from '@/components';
+import { Check, HeartButton, KindArt, kindIcon, Plus, PressableScale, Text } from '@/components';
 import { lift, surfaceStyle } from '@/components/glass';
 import { worthLine } from '@/features/explore/discoverCards';
 import { formatDistance } from '@/features/places/nearMe';
@@ -25,6 +25,8 @@ export function SpotCard(props: {
   on: boolean;
   onPick: () => void;
   onOpen: () => void;
+  /** In Explore a card opens, and its foot has a heart and the plan. */
+  find?: { hearted: boolean; onHeart: (on: boolean) => Promise<unknown> | void };
 }) {
   const { judged, why, on, width } = props;
   const { card } = judged;
@@ -34,9 +36,11 @@ export function SpotCard(props: {
   const art = kindIcon(card.niche?.key, card.placeKind, card.kinds) ?? { icon: look.icon, hue: look.tint[0] }; // prettier-ignore
   const place = card.item.kind === 'place' ? card.item.place : null;
   const photo = place && !place.photoRepresentative ? (place.photoThumbUrl ?? place.photoUrl) : null; // prettier-ignore
-  const kind = judged.lane ?? card.niche?.label ?? kindLabel(card.placeKind) ?? 'Place';
+  // What it says it is, before the broad shelf we keep it on: a steakhouse is no "cafes & bakeries".
+  const own = card.openData ? card.kinds?.at(-1)?.replace(/_/g, ' ') : null;
+  const kind = judged.lane ?? card.niche?.label ?? (own ? own.charAt(0).toUpperCase() + own.slice(1) : null) ?? kindLabel(card.placeKind) ?? 'Place'; // prettier-ignore
   const line = worthLine(card, props.shared);
-  const height = Math.round(width * 0.52);
+  const height = Math.min(props.find && !photo ? 96 : 190, Math.round(width * 0.52));
   return (
     <View
       {...lift}
@@ -48,10 +52,14 @@ export function SpotCard(props: {
       ]}
     >
       <PressableScale
-        onPress={props.onPick}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: on }}
-        aria-checked={on}
+        onPress={props.find ? props.onOpen : props.onPick}
+        {...(props.find
+          ? { accessibilityRole: 'button' as const, accessibilityHint: 'Opens the place' }
+          : {
+              accessibilityRole: 'checkbox' as const,
+              accessibilityState: { checked: on },
+              'aria-checked': on,
+            })}
         style={styles.open}
       >
         <View style={{ height }}>
@@ -68,9 +76,11 @@ export function SpotCard(props: {
           ) : (
             <KindArt icon={art.icon} hue={art.hue} size={28} style={StyleSheet.absoluteFill} />
           )}
-          <View style={[styles.tick, !dark && styles.light, on && styles.ticked]}>
-            {on ? <Check size={16} color={palette.white} strokeWidth={3} /> : null}
-          </View>
+          {props.find ? null : (
+            <View style={[styles.tick, !dark && styles.light, on && styles.ticked]}>
+              {on ? <Check size={16} color={palette.white} strokeWidth={3} /> : null}
+            </View>
+          )}
         </View>
         <View style={styles.body}>
           {why ? (
@@ -100,16 +110,44 @@ export function SpotCard(props: {
           </Text>
         </View>
       </PressableScale>
-      <PressableScale
-        onPress={props.onOpen}
-        accessibilityRole="button"
-        accessibilityLabel={`Details of ${card.name}`}
-        style={[styles.details, { borderTopColor: colors.line }]}
-      >
-        <Text variant="caption" style={styles.bold}>
-          Details
-        </Text>
-      </PressableScale>
+      {props.find ? (
+        <View style={[styles.foot, { borderTopColor: colors.line }]}>
+          <HeartButton
+            hearted={props.find.hearted}
+            onToggle={props.find.onHeart}
+            subject={card.name}
+            size={20}
+          />
+          <PressableScale
+            onPress={props.onPick}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: on }}
+            aria-checked={on}
+            accessibilityLabel={`Plan with ${card.name}`}
+            style={styles.plan}
+          >
+            {on ? (
+              <Check size={16} color={palette.signal} strokeWidth={3} />
+            ) : (
+              <Plus size={16} color={colors.onBackground} />
+            )}
+            <Text variant="caption" tone={on ? 'accent' : 'primary'} style={styles.bold}>
+              {on ? 'In your plan' : 'Plan'}
+            </Text>
+          </PressableScale>
+        </View>
+      ) : (
+        <PressableScale
+          onPress={props.onOpen}
+          accessibilityRole="button"
+          accessibilityLabel={`Details of ${card.name}`}
+          style={[styles.details, { borderTopColor: colors.line }]}
+        >
+          <Text variant="caption" style={styles.bold}>
+            Details
+          </Text>
+        </PressableScale>
+      )}
     </View>
   );
 }
@@ -134,6 +172,20 @@ const styles = StyleSheet.create({
   },
   light: { borderColor: palette.signalText, backgroundColor: 'rgba(255,250,250,0.92)' },
   ticked: { borderColor: palette.white, backgroundColor: palette.signal },
+  foot: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingRight: space.sm,
+  },
+  plan: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: 44,
+    paddingHorizontal: space.xs,
+  },
   details: {
     minHeight: 44,
     alignItems: 'center',

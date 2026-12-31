@@ -1,5 +1,5 @@
 import { aiPlanner } from '@kaki/shared';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -27,7 +27,6 @@ import { moved, Mover } from '@/features/planpage/Reorder';
 import { useStartNearMe } from '@/features/planpage/startNearMe';
 import { Unfinished } from '@/features/planpage/Unfinished';
 import { useMakePlan } from '@/features/planpage/useMakePlan';
-import { PlanModes } from '@/features/planpage/PlanModes';
 import { When } from '@/features/planpage/When';
 import { PlaceField } from '@/features/planpage/WhereField';
 import { Remove, Who } from '@/features/planpage/Who';
@@ -154,7 +153,14 @@ export default function AskScreen() {
             />
           ) : (
             <View key={back} style={styles.form}>
-              <PlanModes at="plan" />
+              <PillButton
+                size="sm"
+                variant="ghost"
+                iconLeft={Compass}
+                label="Not sure yet? Get a sidequest"
+                onPress={() => router.push('/plan/sidequest')}
+                style={{ alignSelf: 'flex-start' }}
+              />
               <Unfinished limit={1} />
               <Rows />
               <When date={date} today={today} />

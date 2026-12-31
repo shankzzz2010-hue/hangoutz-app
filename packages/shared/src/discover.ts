@@ -5,7 +5,7 @@
  * there is a stated reason to lift them. A label needs a rule here that proves it; a reason is only
  * ever something we know. Nothing here is Google's.
  */
-import { BATCH, batchSize, nearFirst } from './near.ts';
+import { BATCH, batchSize, nearFirst, patienceFor, type Reach } from './near.ts';
 import { headFirst } from './trust.ts';
 import type { CategoryKey } from './opportunities.ts';
 import type { CostBand } from './explore.ts';
@@ -13,6 +13,7 @@ import { haversineMetres } from './geo.ts';
 import { interestStrength } from './interestPicks.ts';
 import { namedInterest } from './interests.ts';
 import { guessActivity } from './guess.ts';
+import { isOdd, literal, wishOf } from './wish.ts';
 import {
   activityOf,
   isSharp,
@@ -879,6 +880,56 @@ export function directAnswers<J extends Judged>(
   return { named, itself: exact, exact: !!sharp };
 }
 
+/** Metres to it: a person's own trip, or for a group the usual trip and the longest one, half each. */
+export function fairMetres(
+  to: { lat: number; lng: number },
+  at: { lat: number; lng: number } | null,
+  from: readonly { lat: number; lng: number }[] = [],
+): number {
+  if (from.length < 2) return at ? haversineMetres(at, to) : 0;
+  const each = from.map((p) => haversineMetres(p, to));
+  return (each.reduce((a, b) => a + b, 0) / each.length + Math.max(...each)) / 2;
+}
+
+/** For a feeling: a place worth telling somebody about, then one of ours, then whatever is there. */
+const worth = (j: Judged, special: boolean) =>
+  special
+    ? 1
+    : j.card.placeKind === 'allotment'
+      ? 0.1
+      : isCommon(j.card) ||
+          (isOurs(j.card) &&
+            /^(park|garden)$/.test(j.card.placeKind ?? '') &&
+            /town garden|neighbourhood|allotment|fitness corner/i.test(j.card.name))
+        ? 0.4
+        : isOurs(j.card)
+          ? 0.8
+          : isSure(j.card)
+            ? 0.35
+            : 0.2;
+
+/** The very thing they typed, each with how well it answers. Null when they named no such thing. */
+function answers<J extends Judged>(
+  every: readonly J[],
+  opts: { said?: string | null; how?: string; loose?: boolean },
+): { hits: J[]; match: Map<string, number>; almost: Set<string> } | null {
+  if (!opts.said || opts.how === 'feeling') return null;
+  const known = wishOf(opts.said);
+  const wish = opts.how === 'activity' && !known?.known ? null : (known ?? literal(opts.said));
+  if (!wish) return null;
+  const match = new Map<string, number>();
+  for (const j of every) {
+    const m = j.card.kind === 'place' && mayLead(j.card.name, j.card.kinds) ? wish.fit(j.card.name, j.card.kinds) : 0; // prettier-ignore
+    if (m > 0) match.set(j.card.key, m);
+  }
+  // Nothing says it: a fair guess at the activity may still be it, a wild one never is.
+  if (!match.size && opts.how === 'ai') return null;
+  if (!match.size && !wish.known && !wish.near && !opts.loose && opts.how !== 'none') return null;
+  const near = match.size ? null : wish.near;
+  const almost = new Set(near ? every.flatMap((j) => (mayLead(j.card.name, j.card.kinds) && near(j.card.name, j.card.kinds) >= 0.6 ? [j.card.key] : [])) : []); // prettier-ignore
+  return { hits: every.filter((j) => match.has(j.card.key)), match, almost };
+}
+
 export type Spot<J> = {
   judged: J;
   why: string | null;
@@ -909,7 +960,13 @@ export function sidequestDeal<J extends Judged>(
     cheap?: boolean;
     /** What they typed, when it names a thing or a place rather than a feeling. */
     said?: string | null;
-    how?: 'activity' | 'guess' | 'feeling' | 'none' | 'ai';
+    how?: 'activity' | 'thing' | 'guess' | 'feeling' | 'none' | 'ai';
+    /** The guess leaves most of their words unexplained, so it is only ever like what they want. */
+    loose?: boolean;
+    /** How far they would go. It moves the order, and never empties the list. */
+    reach?: Reach;
+    /** Everyone's start. With more than one, what counts is their trips, not the point in the middle. */
+    from?: readonly { lat: number; lng: number }[];
     today: string;
     /** Picked already for another sidequest, by card key. */
     had: ReadonlySet<string>;
@@ -919,15 +976,16 @@ export function sidequestDeal<J extends Judged>(
   },
 ): Dealt<J> {
   const { wanted, mine, today, random, at, batches = 1 } = opts;
-  const every = withoutCopies(all).filter((j) => j.card.kind === 'place' && j.card.lat != null && j.card.lng != null && !isOver(j.card, today) && !opts.had.has(j.card.key) && (!opts.cheap || j.card.costBand === 'free' || j.card.costBand === 'under_10')); // prettier-ignore
-  const metres = new Map(every.map((j) => [j, at ? haversineMetres(at, { lat: j.card.lat!, lng: j.card.lng! }) : 0])); // prettier-ignore
-  const found = opts.said ? directAnswers(every, opts.said, wanted, today, opts.how === 'ai' ? 'guess' : opts.how) : { named: [], itself: [], exact: false }; // prettier-ignore
+  const every = withoutCopies(all).filter((j) => j.card.kind === 'place' && j.card.lat != null && j.card.lng != null && !isOver(j.card, today) && !opts.had.has(j.card.key) && !isOdd(j.card.name, j.card.kinds) && (!opts.cheap || j.card.costBand === 'free' || j.card.costBand === 'under_10')); // prettier-ignore
+  const metres = new Map(every.map((j) => [j, fairMetres({ lat: j.card.lat!, lng: j.card.lng! }, at, opts.from)])); // prettier-ignore
+  const asked = answers(every, opts);
+  const found = asked ? { named: [], itself: asked.hits, exact: true } : opts.said ? directAnswers(every, opts.said, wanted, today, opts.how === 'ai' || opts.how === 'thing' ? 'guess' : opts.how) : { named: [], itself: [], exact: false }; // prettier-ignore
   // A name leads from any distance. "Kayaking" is not a name, so what is called that is one of them,
   // and the closest still comes first. Exactly the words typed is a name: "Bird Paradise".
   const typed = plain(opts.said ?? '');
   const isName = (j: J) => plain(j.card.name) === typed || (typed.split(' ').length > 2 && plain(j.card.name).startsWith(typed)); // prettier-ignore
   const thing = found.exact || found.itself.length > 0;
-  const direct = !thing || opts.how !== 'activity' ? found : { ...found, named: found.named.filter(isName), itself: [...found.named.filter((j) => !isName(j)), ...found.itself] }; // prettier-ignore
+  const direct = asked ? { ...found, named: asked.hits.length < 8 ? asked.hits.filter((j) => plain(j.card.name) === typed) : [] } : !thing || opts.how !== 'activity' ? found : { ...found, named: found.named.filter(isName), itself: [...found.named.filter((j) => !isName(j)), ...found.itself] }; // prettier-ignore
   // By key: sorting an activity makes copies of the cards.
   const itself = new Set(direct.itself.map((j) => j.card.key));
   const rare = new Map(surprises(every, { today }, new Set(), 400).map((s) => [s.judged.card.key, s.why])); // prettier-ignore
@@ -943,6 +1001,7 @@ export function sidequestDeal<J extends Judged>(
     const m = lanes.get(j);
     // "Cafes" is not every kopitiam with a drinks stall in it.
     if (opts.said && saysPlainly(opts.said, j.card.name, j.card.kinds) === false) return 0;
+    if (asked) return (asked.match.get(j.card.key) ?? 0) >= 0.85 || (asked.match.has(j.card.key) && isSure(j.card)) ? 2 : asked.match.has(j.card.key) ? 1 : 0; // prettier-ignore
     if (itself.size || direct.exact) return itself.has(j.card.key) && mayLead(j.card.name, j.card.kinds) ? (isSure(j.card) && (m?.strong ?? true) ? 2 : 1) : 0; // prettier-ignore
     if (wanted.length) return !m || m.also || !m.fair ? 0 : m.strong && isSure(j.card) ? 2 : 1;
     return !mayLead(j.card.name, j.card.kinds) ? 0 : isSure(j.card) ? 2 : 1;
@@ -950,6 +1009,9 @@ export function sidequestDeal<J extends Judged>(
   // Nothing in particular: what they like, the unusual, and whatever is round here.
   const pool = every.filter((j) => {
     if (isNamed.has(j.card.key)) return false;
+    // We know nothing of the sort: say so, rather than show whatever is round the corner.
+    if (asked?.almost.size) return asked.almost.has(j.card.key);
+    if (asked && !itself.size && !wanted.length) return false;
     if (itself.size || wanted.length) return lanes.has(j) || itself.has(j.card.key);
     return !j.card.unsure && (rare.has(j.card.key) || j.tier === 0 || (mine && j.personal) || !!at);
   });
@@ -966,8 +1028,10 @@ export function sidequestDeal<J extends Judged>(
   // No two people get the same page for the same feeling; for a thing they named, nearest is nearest.
   const shake = new Map(list.map((j) => [j, itself.size ? 1 : 0.75 + random() * 0.5]));
   const everyday = (j: J) => (itself.size || wanted.length || special(j) ? 0 : 1.2);
+  // Nowhere to be near: ours and the surest first, and never at random for a thing they named.
+  const plainOrder = (j: J) => (isOurs(j.card) ? 0 : isSure(j.card) ? 0.5 : 2) + random();
   const ordered = nearFirst(list, {
-    km: (j) => (at ? (metres.get(j)! / 1000) * shake.get(j)! + everyday(j) : random() * 10 + (special(j) ? 0 : 20)), // prettier-ignore
+    km: (j) => (at ? (metres.get(j)! / 1000) * shake.get(j)! + everyday(j) : itself.size || asked ? plainOrder(j) : random() * 10 + (special(j) ? 0 : 20)), // prettier-ignore
     grade,
     sort: (j) => (itself.size ? '' : (lanes.get(j)?.label ?? j.card.niche?.key ?? j.card.placeKind ?? j.card.topic ?? '')), // prettier-ignore
     brand: (j) => brandKey(j.card.name),
@@ -975,6 +1039,11 @@ export function sidequestDeal<J extends Judged>(
     ...(taste ? { share: 0.4 } : {}),
     // Bookshops before tea houses, when it was second-hand books they wanted.
     apart: (j) => (lanes.get(j)?.lane ?? 0) * 3,
+    match: (j) =>
+      asked?.match.get(j.card.key) ??
+      (opts.how === 'feeling' ? worth(j, special(j) || !!lanes.get(j)?.why) : 1),
+    // A feeling is worth a short trip; a thing, as far as it is rare.
+    patience: patienceFor(opts.how === 'feeling' ? 730 : itself.size || wanted.length ? Math.max(1, total) : 730, opts.reach), // prettier-ignore
     size: Math.max(1, size),
     batches,
   });
@@ -985,8 +1054,12 @@ export function sidequestDeal<J extends Judged>(
     none: direct.exact && total === 0,
     spots: spots.map((judged) => ({
       judged,
-      similar: (itself.size > 0 || wanted.length > 0) && !isNamed.has(judged.card.key) && grade(judged) === 0, // prettier-ignore
-      why: mine && judged.personal ? judged.reason : (rare.get(judged.card.key) ?? null),
+      similar: (itself.size > 0 || wanted.length > 0 || !!asked) && !isNamed.has(judged.card.key) && grade(judged) === 0, // prettier-ignore
+      // Their interests are a reason only where the place is also what they asked for.
+      why:
+        mine && judged.personal && !(asked && grade(judged) === 0)
+          ? judged.reason
+          : (rare.get(judged.card.key) ?? null),
     })),
   };
 }

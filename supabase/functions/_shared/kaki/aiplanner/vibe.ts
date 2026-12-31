@@ -9,6 +9,7 @@ import { z } from 'zod';
 
 import { ACTIVITIES, ACTIVITY_BY_KEY, activityOf } from '../activities.ts';
 import { guessActivity } from '../guess.ts';
+import { coreOf, wishOf } from '../wish.ts';
 import { generateStructured, type LlmProvider } from './llm.ts';
 import { scrub } from './read.ts';
 
@@ -47,7 +48,10 @@ export type VibeRead = {
   activities: string[];
   /** How we took it, to say on the page: "Chill", "Pottery". Null when we could not tell. */
   took: string | null;
-  how: 'feeling' | 'activity' | 'ai' | 'guess' | 'none';
+  /** `thing`: not something to do but something to have, eat or be a fan of (ADR-100). */
+  how: 'feeling' | 'activity' | 'thing' | 'ai' | 'guess' | 'none';
+  /** The guess leaves most of their words unexplained. */
+  loose?: boolean;
   /** They said money is short: only places we know are free or cheap. */
   cheap?: boolean;
 };
@@ -74,6 +78,9 @@ function words(t: string): VibeRead {
   if (!t) return NONE;
   const whole = FEELINGS.find((f) => f.label.toLowerCase() === t);
   if (whole) return { activities: whole.does.split(' '), took: whole.label, how: 'feeling' };
+  // Something to buy, eat or be a fan of comes before anything its words sound like.
+  const thing = wishOf(t);
+  if (thing?.known) return { activities: [...thing.like], took: thing.label, how: 'thing' };
   const named = [
     ...new Map(
       [t, ...t.split(/\s*(?:,|&|\+|\/|\bor\b|\band\b|\bthen\b)\s*/)]
@@ -100,7 +107,7 @@ function words(t: string): VibeRead {
   }
   const guess = guessActivity(t);
   return guess
-    ? { activities: [guess.activity.key], took: guess.activity.label, how: guess.sure ? 'activity' : 'guess' } // prettier-ignore
+    ? { activities: [guess.activity.key], took: guess.activity.label, how: guess.sure ? 'activity' : 'guess', ...(guess.loose ? { loose: true } : {}) } // prettier-ignore
     : NONE;
 }
 
@@ -109,10 +116,10 @@ function words(t: string): VibeRead {
  * a postal code or phone number in it. Words that need care are never looked up anywhere.
  */
 export const nameIn = (text: string, r: VibeRead): string => {
-  const t = clean(text);
+  const t = r.how === 'feeling' ? clean(text) : clean(coreOf(text));
   // "Hot spring" has a feeling's word in it and is still a thing. A feeling said as one is not.
   const thing = /^[\p{L}'’]+ [\p{L}'’ ]+$/u.test(t) && !/\b(i|im|me|my|we|us|feel\w*|need\w*|want\w*|something|anything|somewhere|so|very|super|kinda|with|today|tonight|a|the|in|for|to|and|or|mood|day|night|date|vibes?|fun|out|it)\b/.test(t); // prettier-ignore
-  return (r.how === 'feeling' && !thing) || needsCare(t) || t.length < 2 || t.length > 45 || /\d{4,}/.test(t) || t.split(' ').length > 5 ? '' : t; // prettier-ignore
+  return (r.how === 'feeling' && !thing) || needsCare(text) || t.length < 2 || t.length > 45 || /\d{4,}/.test(t) || t.split(' ').length > 5 ? '' : t; // prettier-ignore
 };
 
 /** Only wording our own lists cannot place is worth a model. */

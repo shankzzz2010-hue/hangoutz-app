@@ -16,6 +16,7 @@ import {
   type Activity,
   haversineMetres,
   sharpOf,
+  wishOf,
 } from '@kaki/shared';
 
 import { placeArea } from '@/features/map/areas';
@@ -214,6 +215,14 @@ export function searchOpenRows(
   /** Only the closest of them, chosen before the slow part: a whole page for each is not free. */
   near?: { lat: number; lng: number; most: number },
 ): Place[] {
+  // Something to buy, eat or be a fan of has its own words: "football jersey" is in no shop's name.
+  const wish = wishOf(query);
+  if (wish) {
+    const fits = rows.filter((r) => aiPlanner.stillThere(r) && wish.fit(r.name, r.kinds) > 0);
+    const like = fits.length ? null : wish.near;
+    if (like) fits.push(...rows.filter((r) => aiPlanner.stillThere(r) && like(r.name, r.kinds) >= 0.6)); // prettier-ignore
+    if (fits.length || wish.known) return closest(fits, near).slice(0, near ? near.most : 600).map(openToPlace); // prettier-ignore
+  }
   const asked = activityOf(query);
   const words = searchWords(query);
   if (asked) {

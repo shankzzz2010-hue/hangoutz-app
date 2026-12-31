@@ -3,7 +3,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 
 import { fonts, palette, space } from '@/theme';
 
-import { Search, X } from './icons';
+import { Search, Send, X } from './icons';
 import { PressableScale } from './primitives/PressableScale';
 import { isDarkSurface, useSurface } from './primitives/Surface';
 
@@ -14,6 +14,8 @@ type Props = {
   /** Screen-reader label; defaults to the placeholder. */
   label?: string;
   onSubmit?: () => void;
+  /** Something to say, not a filter: a red button sends it (ADR-100). */
+  send?: boolean;
   autoFocus?: boolean;
   inputRef?: Ref<ComponentRef<typeof TextInput>>;
 };
@@ -25,6 +27,7 @@ export function SearchBar({
   placeholder = 'Search',
   label,
   onSubmit,
+  send = false,
   autoFocus,
   inputRef,
 }: Props) {
@@ -55,7 +58,7 @@ export function SearchBar({
         placeholder={placeholder}
         placeholderTextColor={dark ? palette.muted : palette.mutedInk}
         accessibilityLabel={label ?? placeholder}
-        returnKeyType="search"
+        returnKeyType={send ? 'send' : 'search'}
         onSubmitEditing={onSubmit}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
@@ -74,11 +77,30 @@ export function SearchBar({
           <X size={16} color={fg} />
         </PressableScale>
       ) : null}
+      {send && value.trim() ? (
+        <PressableScale
+          onPress={onSubmit}
+          accessibilityRole="button"
+          accessibilityLabel="Ask"
+          hitSlop={6}
+          style={styles.send}
+        >
+          <Send size={16} color={palette.white} />
+        </PressableScale>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  send: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: palette.signal,
+  },
   box: {
     flexDirection: 'row',
     alignItems: 'center',

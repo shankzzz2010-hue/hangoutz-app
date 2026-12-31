@@ -14,6 +14,8 @@ export type Guess = {
   sure: boolean;
   /** The part of what they said that decided it. */
   heard: string;
+  /** Most of what they said is not explained by it: "studio ghibli" is not a music studio. */
+  loose?: boolean;
   /** The word they were spelling, when it was a slip: "badmintn" is badminton. */
   meant?: string;
 };
@@ -254,6 +256,15 @@ function slips(a: string, b: string): number {
   return d[a.length]![b.length]!;
 }
 
+const LITTLE =
+  /^(a|an|the|some|any|my|our|to|in|at|on|of|for|with|and|or|by|near|from|i|we|me|us|it|is|be|do|go|get|see|try|play|learn|make|take|have|find|visit|watch|build|join|ride|want|good|nice|cool|fun|best|new|old|place|places|class|classes|lesson|lessons|friends?|day|night|singapore|spots?|shops?|stores?|things?|something|somewhere)$/;
+/** Words of theirs that say something and have nothing to do with the guess. */
+function isLoose(q: string, heard: string): boolean {
+  const had = new Set(heard.split(' '));
+  const over = q.split(' ').filter((w) => w.length > 2 && !had.has(w) && !LITTLE.test(w) && !WORDS.has(w)); // prettier-ignore
+  return over.join('').length > 0 && over.join('').length >= heard.replace(/ /g, '').length * 0.75;
+}
+
 /** Only a verb or a filler stands between the words and an activity we list. */
 function withoutVerb(text: string): Guess | null {
   let q = PLAIN(text);
@@ -299,7 +310,8 @@ export function guessActivity(text: string): Guess | null {
       if (!best || sum > best.score) best = { a, score: sum, heard };
     }
   }
-  if (best && best.score >= 1) return { activity: best.a, sure: false, heard: best.heard };
+  if (best && best.score >= 1)
+    return { activity: best.a, sure: false, heard: best.heard, loose: isLoose(q, best.heard) };
 
   // Spelled a little wrong.
   let near: { key: string; off: number; heard: string; meant: string } | null = null;
@@ -313,5 +325,8 @@ export function guessActivity(text: string): Guess | null {
     }
   }
   const a = near && ACTIVITY_BY_KEY.get(near.key);
-  return a ? { activity: a, sure: near!.off === 1, heard: near!.heard, meant: near!.meant } : null;
+  // "Potter" is one letter from "pottery", and Harry is nobody's typo: only a slip on its own, or among
+  // words we know, is put right without asking.
+  const loose = near ? isLoose(q, near.heard) : false;
+  return a ? { activity: a, sure: near!.off === 1 && !loose, heard: near!.heard, meant: near!.meant, loose } : null; // prettier-ignore
 }

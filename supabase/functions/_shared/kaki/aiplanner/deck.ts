@@ -155,20 +155,23 @@ export function orderDeck(cards: readonly Candidate[], ctx: DeckContext): Candid
       return [c.id, s] as const;
     }),
   );
+  // With friends, what counts is everybody's trip, not the point in the middle (ADR-100).
+  const group = !ctx.after && ctx.from && ctx.from.length > 1 ? ctx.from : null;
+  const km = (c: Candidate) => (group ? farFor(c, group) / 2 : distanceKm(at!, c));
   const like = cards.filter((c) => c.similar);
   const real = cards.filter((c) => !c.similar);
   if (at)
     return [
       ...nearFirst(real, {
         // Three points are worth a kilometre.
-        km: (c) => distanceKm(at, c) - score.get(c.id)! / 3,
+        km: (c) => km(c) - score.get(c.id)! / 3,
         // A name nobody could find, or a place that is hardly the thing, waits for all the others.
         grade: (c) => c.trust ?? 1,
         sort: (c) => String(c.lane ?? c.cuisine[0] ?? c.category),
         brand: brandOf,
         size: pageOf(cards),
       }),
-      ...like.sort((a, b) => distanceKm(at, a) - distanceKm(at, b)),
+      ...like.sort((a, b) => km(a) - km(b)),
     ];
   const out = real.sort((a, b) => score.get(b.id)! - score.get(a.id)! || a.id.localeCompare(b.id));
   // The first fifth beyond doubt, and what is only similar at the very end (ADR-097).

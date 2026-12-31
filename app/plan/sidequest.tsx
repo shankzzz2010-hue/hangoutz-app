@@ -44,7 +44,6 @@ import { FLOATING_SPACE } from '@/features/nav/FloatingTabs';
 import { WithTabs } from '@/features/nav/WithTabs';
 import { useDraft } from '@/features/planpage/draftStore';
 import { MeetMap } from '@/features/planpage/MeetMap';
-import { PlanModes } from '@/features/planpage/PlanModes';
 import { Unfinished } from '@/features/planpage/Unfinished';
 import { SwipeDeck } from '@/features/planpage/SwipeDeck';
 import { useStartNearMe } from '@/features/planpage/startNearMe';
@@ -53,10 +52,13 @@ import { useMakePlan } from '@/features/planpage/useMakePlan';
 import { When } from '@/features/planpage/When';
 import { PlaceField } from '@/features/planpage/WhereField';
 import { Remove, Who } from '@/features/planpage/Who';
+import { HowFar } from '@/features/ask/Switches';
+import { Outings } from '@/features/sidequest/Outings';
 import { SpotCard } from '@/features/sidequest/SpotCard';
 import { asDay, seedOf, setOffAt, spotCandidate } from '@/features/sidequest/spots';
 import { useSidequest, type Quest } from '@/features/sidequest/store';
 import { useNearMe } from '@/features/places/nearMe';
+import { Care } from '@/features/ask/Care';
 import { backend } from '@/lib/backend';
 import { useMyBasics } from '@/lib/queries';
 import { useNow } from '@/lib/useNow';
@@ -69,9 +71,27 @@ import { space, useTheme } from '@/theme';
  */
 export default function SidequestScreen() {
   const at = useSidequest((s) => s.at);
-  return <WithTabs>{at === null ? <Asking /> : <Picking key={at} at={at} />}</WithTabs>;
+  const mode = useSidequest((s) => s.mode);
+  // Several at once is a day they put together themselves.
+  const many = useSidequest((s) => s.quests.length > 1);
+  return (
+    <WithTabs>
+      {at === null ? (
+        <Asking />
+      ) : mode === 'pick' || many ? (
+        <Picking key={at} at={at} />
+      ) : (
+        <Outings />
+      )}
+    </WithTabs>
+  );
 }
 
+const LONG = [
+  { value: '2', label: '2 hours' },
+  { value: '3', label: '3 hours' },
+  { value: '5', label: 'Half a day' },
+];
 const FEW = 11;
 const MORE = 'more';
 
@@ -86,7 +106,7 @@ const useDay = () => {
 };
 
 function Asking() {
-  const { quests, blind, set } = useSidequest();
+  const { quests, blind, hours, tune, set } = useSidequest();
   const { from, ask } = useDraft();
   const profile = useTastes();
   const { today, date, setOff } = useDay();
@@ -122,14 +142,14 @@ function Asking() {
       read: ask[i] && ai[i]?.length ? { activities: ai[i]!, took: q.vibe.trim(), how: 'ai' } : reads[i]!, // prettier-ignore
     }));
     setBusy(false);
-    set({ quests: next, at: 0, picks: [] });
+    const vibe = next[0]!.vibe.trim();
+    set({ quests: next, at: 0, picks: [], mode: 'outings', said: [vibe || 'Anything'], tune: { ...tune, want: vibe } }); // prettier-ignore
   }
 
   return (
     <Screen>
       <PageContainer padded={false} style={styles.page}>
-        <ScreenHeader inline title="Plan your day" fallback="/home" />
-        <PlanModes at="sidequest" />
+        <ScreenHeader inline title="Give me a sidequest" fallback="/home" />
         {/* Also opens the list a finished sidequest is kept in. */}
         <Unfinished limit={1} />
         <View style={styles.gap}>
@@ -137,9 +157,8 @@ function Asking() {
             What’s the vibe?
           </Text>
           <Text tone="secondary">
-            A feeling, a mood or something broad. Leave it empty and we surprise you. You pick from
-            50 places at a time, all starting close to you, or close to the middle if friends are
-            coming.
+            Say how you feel, not where. You get three outings ready to go: a few stops close
+            together, and somewhere to eat. Know what you want already? Ask Explore.
           </Text>
           {quests.map((q, i) => (
             <View key={i} style={styles.row}>
@@ -194,6 +213,24 @@ function Asking() {
             />
           ) : null}
         </View>
+        {care ? null : (
+          <View style={styles.gap}>
+            <View style={styles.wrap}>
+              <Text variant="caption" tone="secondary">
+                How long?
+              </Text>
+              <ChipGroup
+                options={LONG}
+                selected={[String(hours)]}
+                multiple={false}
+                wrap
+                accessibilityLabel="How long do you have?"
+                onChange={(v) => v[0] && set({ hours: Number(v[0]) })}
+              />
+            </View>
+            <HowFar value={tune.reach} onChange={(reach) => set({ tune: { ...tune, reach } })} />
+          </View>
+        )}
         <View style={styles.gap}>
           <Checkbox
             checked={blind}
@@ -260,42 +297,11 @@ function Asking() {
   );
 }
 
-/** Somebody who writes this needs a person, not a day out. */
-function Care() {
-  return (
-    <Card variant="paper" contentStyle={styles.gap}>
-      <Text variant="h3" role="alert">
-        That sounds really heavy. You don’t have to carry it alone.
-      </Text>
-      <Text>
-        If you might hurt yourself or are in danger now, call 995. To talk to someone at any hour,
-        free, call Samaritans of Singapore on 1767, or the national mindline on 1771. Telling
-        someone you trust today helps too.
-      </Text>
-      <View style={styles.wrap}>
-        <PillButton
-          label="Call 1767"
-          variant="signal"
-          onPress={() => void Linking.openURL('tel:1767')}
-        />
-        <PillButton
-          label="Call 1771"
-          variant="ink"
-          onPress={() => void Linking.openURL('tel:1771')}
-        />
-      </View>
-      <Text variant="caption" tone="secondary">
-        What you wrote stays on this page. We don’t save it or send it anywhere.
-      </Text>
-    </Card>
-  );
-}
-
 function Picking({ at }: { at: number }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const { quests, blind, picks, set } = useSidequest();
+  const { quests, blind, picks, tune, set } = useSidequest();
   const plan = useMakePlan();
   const { date, setOff } = useDay();
   const quest = quests[at]!;
@@ -330,6 +336,9 @@ function Picking({ at }: { at: number }) {
             cheap: read.cheap,
             said: named,
             how: read.how,
+            loose: read.loose,
+            reach: tune.reach,
+            from: before ? undefined : from,
             today: x.today,
             had: new Set(taken),
             at: centre,
@@ -344,7 +353,7 @@ function Picking({ at }: { at: number }) {
   const metres = (j: ExploreJudged) =>
     centre ? haversineMetres(centre, { lat: j.card.lat!, lng: j.card.lng! }) : null;
   const nearest = centre && spots.length ? Math.min(...spots.filter((s) => !s.similar).map((s) => metres(s.judged)!)) : 0; // prettier-ignore
-  const where = !centre ? '' : before ? `near ${before.name}` : from.length > 1 ? 'near the middle of everybody' : 'near you'; // prettier-ignore
+  const where = !centre ? '' : before ? `near ${before.name}` : from.length > 1 ? 'fair for all of you' : 'near you'; // prettier-ignore
   const mine = picks.filter((p) => p.quest === at);
   const [view, setView] = useState<'all' | 'map' | 'swipe'>('all');
   // The same places as stops, for the map and the cards.
@@ -553,7 +562,7 @@ function Picking({ at }: { at: number }) {
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel={at ? 'Back to the sidequest before' : 'Change what I asked'}
-            onPress={() => set({ at: at ? at - 1 : null })}
+            onPress={() => (at || quests.length > 1 ? set({ at: at ? at - 1 : null }) : set({ mode: 'outings', picks: [] }))} // prettier-ignore
             disabled={plan.busy}
             style={styles.prev}
           >
@@ -606,7 +615,6 @@ function said(p: {
     p.total && p.total < COMMON ? ` We know ${p.total} of these in all of Singapore.` : '';
   if (p.none) return `We don’t know any place for “${vibe.trim()}” yet. These ${n} are the closest thing to it${where ? `, starting ${where}` : ''}.`; // prettier-ignore
   if (!vibe.trim()) return `${count}.${about}`;
-  if (r.how === 'none') return `We couldn’t place “${vibe.trim()}”, so here are ${count}.${about}`;
   if (r.how === 'ai' || r.how === 'guess') {
     const kinds = r.activities.slice(0, 4).flatMap((k) => ACTIVITY_BY_KEY.get(k)?.label.toLowerCase() ?? []); // prettier-ignore
     return `We took that as ${kinds.join(', ')}. ${count}.${far}${about}`;
@@ -623,7 +631,7 @@ const styles = StyleSheet.create({
   deck: { width: '100%', maxWidth: 520, alignSelf: 'center', gap: space.sm },
   flex: { flex: 1, minWidth: 0 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xs },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   start: { alignSelf: 'flex-start' },
   centre: { alignSelf: 'center' },

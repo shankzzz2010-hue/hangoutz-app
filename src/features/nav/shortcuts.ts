@@ -12,6 +12,7 @@ import {
   MapPin,
   MessageCircle,
   Pencil,
+  Dices,
   Search,
   Shield,
   Sparkles,
@@ -24,6 +25,7 @@ export type Shortcut = { label: string; icon: LucideIcon; to: Href };
 
 /** What the red button opens: everything people make here. */
 export const MAKE: readonly Shortcut[] = [
+  { label: 'Give me a sidequest', icon: Dices, to: '/plan/sidequest' },
   { label: 'Describe your day', icon: WandSparkles, to: '/plan/ai' },
   { label: 'Surprise me', icon: Sparkles, to: '/surprise' },
   { label: 'Plan it myself', icon: CalendarPlus, to: '/plan/new' },

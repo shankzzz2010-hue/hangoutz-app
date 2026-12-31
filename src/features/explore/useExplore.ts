@@ -58,6 +58,8 @@ export type { ExploreJudged };
 const NONE: ReadonlySet<string> = new Set();
 const MOST = 2500;
 const NOTHING: readonly ExploreJudged[] = [];
+/** The middle of the island, only to cut a list of thousands down. Never said to be near anyone. */
+const MIDDLE = { lat: 1.3521, lng: 103.8198 };
 
 /** Everything Explore shows, worked out on this device: only cuisines you chose are asked for by name. */
 export function useExplore(
@@ -69,6 +71,8 @@ export function useExplore(
   named = '',
   /** For a sidequest: where to be close to. All 37,000 are looked through on the device, so where that is leaves with nobody. */
   centre: { lat: number; lng: number } | null = null,
+  /** Look through all 37,000 on the device even with nowhere to be near: a question deserves the lot. */
+  whole = false,
 ) {
   const { session } = useAuth();
   const profile = useTastes();
@@ -111,15 +115,16 @@ export function useExplore(
   const lng = centre?.lng;
   const more = useQuery({
     // Where they are stays in memory for this page and is never part of a request.
-    queryKey: ['open-search', lat ?? null, lng ?? null, asked.toLowerCase()],
+    queryKey: ['open-search', whole, lat ?? null, lng ?? null, asked.toLowerCase()],
     // Several at once: bowling and pool are two questions, not one.
     queryFn: async () => {
       const qs = typed ? [asked] : asked.split('|');
       // The database hands over the surest few hundred, which are mostly in town. The device has all.
-      const all = centre ? await loadOpenPlaces() : null;
-      if (all && centre)
+      const all = centre || whole ? await loadOpenPlaces() : null;
+      const spot = centre ?? MIDDLE;
+      if (all)
         return qs.flatMap((q) =>
-          searchOpenRows(all, q, { ...centre, most: qs.length > 3 ? 400 : 1200 }),
+          searchOpenRows(all, q, { ...spot, most: qs.length > 3 ? 400 : 1200 }),
         );
       return (await Promise.all(qs.map((q) => backend.places.searchOpen(q)))).flat();
     },
@@ -138,7 +143,7 @@ export function useExplore(
       .map(([, p]) => p);
   }, [asked, more.data, lat, lng]);
   // Picked by a tap or dealt in a sidequest, it is never somewhere for adults only.
-  const dealt = doing.length > 0 || !!named;
+  const dealt = doing.length > 0 || !!named || whole;
   // Someone who chose Korean food gets Korean restaurants, which only the open data lists.
   const cuisines = (profile?.interests ?? []).filter((k) => CUISINE[k]);
   const eats = useQuery({
