@@ -1,4 +1,4 @@
-import type { Ask } from '@kaki/shared';
+import { aiPlanner, kindOf as cardKind, type Ask } from '@kaki/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -13,6 +13,7 @@ import {
   PressableScale,
   Skeleton,
   Text,
+  Users,
   useToast,
   WandSparkles,
 } from '@/components';
@@ -21,7 +22,9 @@ import { FilmsRow } from '@/features/explore/FilmsRow';
 import { townPoint } from '@/features/explore/discoverCards';
 import type { ExploreJudged } from '@/features/explore/useExplore';
 import { useNoteMissing } from '@/features/finds/useNoteMissing';
-import { LiveMap, type LiveSpot } from '@/features/map/LiveMap';
+import { MeetMap, type Starter } from '@/features/planpage/MeetMap';
+import { PeopleSheet } from '@/features/planpage/PeopleSheet';
+import { useStarts } from '@/features/planpage/useFrom';
 import { useNearMe } from '@/features/places/nearMe';
 import { useMakePlan } from '@/features/planpage/useMakePlan';
 import { SpotCard } from '@/features/sidequest/SpotCard';
@@ -35,6 +38,8 @@ import { replyTo } from './reply';
 import { Switches } from './Switches';
 import { useAnswer } from './useAnswer';
 
+const NOBODY: Starter[] = [];
+const NO_STOPS: [] = [];
 const BEST = 3;
 const MORE = 20;
 /** A day out, not a list. */
@@ -67,9 +72,17 @@ export function AnswerView(props: {
   const { guard, signedIn } = useRequireSignIn();
   const toggleHeart = useToggleHeart();
   const { here, exact, town, locating } = useHere(ask.me);
-  const at = here ?? ask.near;
-  const whom = here ? (exact ? 'you' : (town?.name ?? 'you')) : (ask.near?.name ?? null);
-  const a = useAnswer(ask, { at, mine: true });
+  const [asking, setAsking] = useState(false);
+  const [onMap, setAskingOnMap] = useState(false);
+  const [made] = useState(() => new Date().toISOString());
+  // Everyone's start. With people coming, their trips decide, not one spot (ADR-101).
+  const { from: starts, looking } = useStarts(here && exact ? here : null, asking || onMap);
+  const from = starts.length > 1 ? starts : NOBODY;
+  const group = from.length > 1;
+  const middle = group ? aiPlanner.middleOf(from) : null;
+  const at = middle ?? here ?? ask.near;
+  const whom = group ? 'whoever is furthest' : here ? (exact ? 'you' : (town?.name ?? 'you')) : (ask.near?.name ?? null); // prettier-ignore
+  const a = useAnswer(ask, { at, from, mine: true });
   const [more, setMore] = useState({ of: ask, n: 1 });
   const pages = more.of === ask ? more.n : 1;
   const [view, setView] = useState<'list' | 'map'>('list');
@@ -115,7 +128,8 @@ export function AnswerView(props: {
     if (friends.length) return `${friends[0]!.displayName.split(' ')[0]}${friends.length > 1 ? ` and ${friends.length - 1} more like` : ' likes'} this`; // prettier-ignore
     if (real.length === 1) return 'The only one we know in Singapore';
     const m = a.metres(j);
-    if (m != null && m === Math.min(...near)) return `Closest to ${whom}`;
+    if (m != null && m === Math.min(...near))
+      return group ? 'Fairest for all of you' : `Closest to ${whom}`;
     return why ?? (i === 0 && real.length ? 'Best match' : null);
   };
   const card = (s: (typeof a.spots)[number], w: number, i: number | null) => {
@@ -153,7 +167,10 @@ export function AnswerView(props: {
     );
   };
   const pins = [...best, ...shown, ...alike];
-  const spots = pins.map<LiveSpot>(({ judged: { card: c } }) => ({ id: c.key, lat: c.lat!, lng: c.lng!, label: c.name, tag: c.name })); // prettier-ignore
+  const cards = pins.flatMap(({ judged: j }) => {
+    const c = j.card.item.kind === 'place' ? spotCandidate(j.card.item.place, made) : null;
+    return c ? [{ j, c }] : [];
+  });
 
   return (
     <View style={styles.box}>
@@ -204,6 +221,31 @@ export function AnswerView(props: {
             onNearMe={props.onNearMe}
             locating={locating}
           />
+          <View style={styles.people}>
+            <PillButton
+              size="sm"
+              variant={group ? 'signal' : 'ghost'}
+              iconLeft={Users}
+              label={
+                looking
+                  ? 'Finding everyone…'
+                  : group
+                    ? `${from.length} people coming`
+                    : 'Add people'
+              }
+              onPress={() => setAsking(true)}
+            />
+            <Text variant="caption" tone="secondary" style={styles.flex}>
+              {group
+                ? 'Ranked by everybody’s trip, not only yours.'
+                : 'Say where friends set off from, and I’ll find somewhere fair.'}
+            </Text>
+          </View>
+          <PeopleSheet
+            visible={asking}
+            onClose={() => setAsking(false)}
+            ownKnown={!!here && exact}
+          />
           {!a.ready ? (
             <View style={styles.grid}>
               {[0, 1, 2].map((i) => (
@@ -234,7 +276,7 @@ export function AnswerView(props: {
           {a.ready ? <FilmsRow query={ask.want} /> : null}
           {a.ready && best.length ? (
             <>
-              {spots.length > 1 ? (
+              {cards.length ? (
                 <ChipGroup
                   options={[
                     { value: 'list', label: 'List', icon: LayoutGrid },
@@ -247,22 +289,23 @@ export function AnswerView(props: {
                 />
               ) : null}
               {view === 'map' ? (
-                <View style={styles.map}>
-                  <LiveMap
-                    spots={spots}
-                    room={{ w: 34, h: 34 }}
-                    rest="dots"
-                    selected={null}
-                    night={theme.dark}
-                    what={spots.length === 1 ? 'place' : 'places'}
-                    onPinPress={(id) => {
-                      const s = pins.find((p) => p.judged.card.key === id);
-                      if (s) open(s.judged);
-                    }}
-                    fitKey={spots.map((s) => s.id).join()}
-                    fitTo={spots}
-                  />
-                </View>
+                <MeetMap
+                  stopId="explore"
+                  cards={cards.map((c) => c.c)}
+                  from={starts}
+                  after={null}
+                  before={NO_STOPS}
+                  liked={picks.map(
+                    (p) => cards.find((c) => c.j.card.key === p.card.key)?.c.id ?? '',
+                  )}
+                  onToggle={(c) => pick(cards.find((x) => x.c.id === c.id)!.j)}
+                  onOpen={(c) => open(cards.find((x) => x.c.id === c.id)!.j)}
+                  typeOf={(c) => cardKind(cards.find((x) => x.c.id === c.id)!.j)}
+                  date={a.x.today}
+                  leaveAt={null}
+                  ownKnown={!!here && exact}
+                  onAsking={setAskingOnMap}
+                />
               ) : (
                 <>
                   <Text variant="h2" accessibilityRole="header">
@@ -356,7 +399,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   start: { alignSelf: 'flex-start' },
   flex: { flex: 1, minWidth: 0 },
-  map: { height: 520, borderRadius: radius.card, overflow: 'hidden' },
+  people: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   event: { borderWidth: 1, borderRadius: radius.sm, padding: space.sm, gap: 2, minHeight: 44 },
   plan: {
     flexDirection: 'row',

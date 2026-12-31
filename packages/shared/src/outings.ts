@@ -21,7 +21,52 @@ export type OutingStop<J> = {
   /** Others that would do as well here, best first. */
   others: { judged: J; what: string }[];
 };
-export type Outing<J> = { key: string; stops: OutingStop<J>[] };
+export type Outing<J> = {
+  key: string;
+  stops: OutingStop<J>[];
+  /** Minutes to the first stop and home from the last. Null when nobody said where they set off. */
+  there: number | null;
+  back: number | null;
+};
+
+/**
+ * "1h", "90 min", "2 and a half hours", "half day", "till 6pm": minutes, or null. `from` is when they
+ * set off, in minutes past midnight, for "till".
+ */
+export function readHowLong(text: string, from: number): number | null {
+  const t = text.toLowerCase().replace(/[’']/g, '').replace(/,/g, '.').replace(/\s+/g, ' ').trim();
+  const cap = (n: number) => (n >= 20 && n <= 16 * 60 ? Math.round(n) : null);
+  if (/^(?:a |the )?(?:full|whole|entire|all) ?day$|^all day( long)?$|^a day$/.test(t)) return 480;
+  if (/half (?:a |of the )?day|^(?:an? |the )?(?:morning|afternoon|evening)$/.test(t)) return 300;
+  const till =
+    /^(?:un)?till? (\d{1,2})(?:[:.]?(\d{2}))? ?(am|pm)?$|^(?:un)?till? (noon|midnight)$/.exec(t);
+  if (till) {
+    let h = till[4] ? (till[4] === 'noon' ? 12 : 24) : Number(till[1]);
+    if (till[3] === 'pm' && h < 12) h += 12;
+    if (till[3] === 'am' && h === 12) h = 24;
+    let end = h * 60 + Number(till[2] ?? 0);
+    // "Till 6" said at 2pm is 6pm; "till 1am" is tonight.
+    if (!till[3] && !till[4] && end <= from && end + 720 > from) end += 720;
+    if (end <= from) end += 1440;
+    return cap(end - from);
+  }
+  const WORDS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 }; // prettier-ignore
+  if (/^half an? (?:hour|hr)$/.test(t)) return 30;
+  const m = /^(?:about |around |like |maybe |~ ?)?(\d+(?:\.\d+)?|an?|one|two|three|four|five|six|seven|eight) ?(?:h|hrs?|hours?)?( and a half| half)?(?: ?(?:h|hrs?|hours?))?(?: ?(?:and )?(\d{1,2}) ?(?:m|mins?|minutes?)?)?$/.exec(t); // prettier-ignore
+  const mins = /^(?:about |around |like |maybe |~ ?)?(\d{2,3}) ?(?:m|mins?|minutes?)$/.exec(t);
+  if (mins) return cap(Number(mins[1]));
+  if (!m) return null;
+  const n = WORDS[m[1]!] ?? Number(m[1]);
+  // A bare number is hours up to a day of them, and minutes past that.
+  if (n > 16) return /h/.test(t) ? null : cap(n);
+  return cap((n + (m[2] ? 0.5 : 0)) * 60 + Number(m[3] ?? 0));
+}
+/** "1 hour", "2 h 30 min". */
+export const sayMinutes = (n: number): string => {
+  const h = Math.floor(n / 60);
+  const m = Math.round(n % 60);
+  return !h ? `${m} min` : !m ? `${h} ${h === 1 ? 'hour' : 'hours'}` : `${h} h ${m} min`;
+};
 
 const of = (keys: string) => keys.split(' ').flatMap((k) => ACTIVITY_BY_KEY.get(k) ?? []);
 /** Something to do between: short, walk in, no booking. */
@@ -38,8 +83,10 @@ const CHAINS =
   /\b(starbucks|toast ?box|ya ?kun|mc ?donald|mccafe|kfc|burger king|subway|breadtalk|old chang kee|coffee bean|7.?eleven|cheers|fairprice|mr ?bean|jollibean|popeyes|texas chicken|pizza hut|domino|gong cha|koi|liho|each a cup|mos burger|yoshinoya|kopitiam|koufu|toastbox|lego|toys.?r.?us|daiso|miniso|popular bookstore|times bookstores?|smiggle|typo|challenger|cash converters)\b/;
 
 export type OutingRules<J> = {
-  /** How long they have. */
-  hours: number;
+  /** How long they have, door to door when we know their door. */
+  minutes: number;
+  /** The trip to or from a place for whoever has the longest one, or null when nobody said. */
+  trip: ((j: J) => number) | null;
   wanted: readonly Activity[];
   /** What is round a place, from everything we hold. */
   around: (j: J) => readonly J[];
@@ -51,7 +98,11 @@ export type OutingRules<J> = {
   random: () => number;
   count?: number;
 };
-export const stopsFor = (hours: number) => (hours < 3 ? 2 : hours < 5 ? 3 : 4);
+/** How many stops fit in the time that is left after the travelling. */
+export const stopsFor = (minutes: number) =>
+  minutes < 75 ? 1 : minutes < 165 ? 2 : minutes < 285 ? 3 : minutes < 420 ? 4 : 5;
+/** Less than this at the place is not worth the trip. */
+const LEAST = 30;
 /** As far as anyone walks between two stops, and as far as we look when there is nothing closer. */
 const WALK = 900;
 const FURTHER = 1500;
@@ -74,7 +125,7 @@ export function makeOutings<J extends Judged>(
 ): Outing<J>[] {
   const count = r.count ?? 3;
   const real = spots.filter((s) => !s.similar);
-  const pool = (real.length ? real : spots).filter((s) => !r.had.has(s.judged.card.key) && s.judged.card.lat != null).slice(0, 24); // prettier-ignore
+  const pool = (real.length ? real : spots).filter((s) => !r.had.has(s.judged.card.key) && s.judged.card.lat != null && leftFor(s.judged, r) >= LEAST).slice(0, 24); // prettier-ignore
   const out: Outing<J>[] = [];
   const used = new Set<string>(r.had);
   const brands = new Set<string>();
@@ -82,7 +133,6 @@ export function makeOutings<J extends Judged>(
   const sortOf = (j: J) => r.wanted.map((a) => laneFor(a, j.card)).find((m) => m && !m.also)?.label ?? kindOf(j); // prettier-ignore
   // One of each sort first; when there is one sort, simply the best three.
   // And whole days before thin ones, as long as there are enough of them.
-  const need = stopsFor(r.hours);
   for (const [strict, full] of [
     [true, true],
     [false, true],
@@ -96,7 +146,7 @@ export function makeOutings<J extends Judged>(
       if (j.card.openData && WALK_IN_NOT.test(j.card.name.toLowerCase()) && r.wanted.length > 3) continue;
       if (used.has(j.card.key) || brands.has(b) || (strict && sorts.has(sortOf(j)))) continue;
       const o = outing(j, sortOf(j), r, used, brands);
-      if (!o || (full && o.stops.length < need)) continue;
+      if (!o || (full && o.stops.length < stopsFor(leftFor(j, r)))) continue;
       out.push(o);
       sorts.add(sortOf(j));
       for (const s of o.stops) {
@@ -115,8 +165,10 @@ function outing<J extends Judged>(
   brands: ReadonlySet<string>,
 ): Outing<J> | null {
   const food = isFood(main, r.wanted);
-  const n = stopsFor(r.hours);
-  const roles: Role[] = food ? (['then', 'sweet', 'then'] as Role[]).slice(0, n - 1) : [...Array<Role>(n - 2).fill('then'), 'bite']; // prettier-ignore
+  const left = leftFor(main, r);
+  if (left < LEAST) return null;
+  const n = stopsFor(left);
+  const roles: Role[] = food ? (['then', 'sweet', 'then', 'then'] as Role[]).slice(0, n - 1) : n < 2 ? [] : [...Array<Role>(n - 2).fill('then'), 'bite']; // prettier-ignore
   const near = r.around(main).flatMap((j) => {
     const c = j.card;
     if (c.kind !== 'place' || c.lat == null || c.lng == null || used.has(c.key) || c.key === main.card.key) return []; // prettier-ignore
@@ -166,21 +218,28 @@ function outing<J extends Judged>(
     lanes.add(first.lane);
   }
   // On its own it is a place, not an outing: Explore is for those.
-  if (stops.length < 2) return null;
-  return { key: main.card.key, stops: timed(stops, r.hours) };
+  if (stops.length < 2 && n > 1) return null;
+  return settle({ key: main.card.key, stops, there: null, back: null }, r);
+}
+type Times<J> = Pick<OutingRules<J>, 'minutes' | 'trip'>;
+const leftFor = <J extends Judged>(j: J, r: Times<J>) => r.minutes - (r.trip ? 2 * r.trip(j) : 0);
+function settle<J extends Judged>(o: Outing<J>, r: Times<J>): Outing<J> {
+  const there = r.trip ? r.trip(o.stops[0]!.judged) : null;
+  const back = r.trip ? r.trip(o.stops.at(-1)!.judged) : null;
+  return { ...o, there, back, stops: timed(o.stops, r.minutes - (there ?? 0) - (back ?? 0)) };
 }
 
 /** The time they have, shared out: most of it for the reason they came, less the walking. */
-export function timed<J>(stops: OutingStop<J>[], hours: number): OutingStop<J>[] {
+export function timed<J>(stops: OutingStop<J>[], minutes: number): OutingStop<J>[] {
   const walking = stops.reduce((n, s) => n + s.walk / 70, 0);
-  const left = Math.max(stops.length * 30, hours * 60 - walking);
+  const left = Math.max(stops.length * 25, minutes - walking);
   const share = (s: OutingStop<J>) => (s.role === 'main' ? 1.5 : 1);
   const all = stops.reduce((n, s) => n + share(s), 0);
-  return stops.map((s) => ({ ...s, minutes: Math.min(s.role === 'main' ? 120 : 75, Math.max(30, Math.round((left * share(s)) / all / 5) * 5)) })); // prettier-ignore
+  return stops.map((s) => ({ ...s, minutes: Math.min(s.role === 'main' ? 150 : 90, Math.max(20, Math.round((left * share(s)) / all / 5) * 5)) })); // prettier-ignore
 }
 
 /** Another one in its place, the one it had going to the back of the line. */
-export function swapStop<J extends Judged>(o: Outing<J>, at: number, hours: number): Outing<J> {
+export function swapStop<J extends Judged>(o: Outing<J>, at: number, r: Times<J>): Outing<J> {
   const s = o.stops[at];
   const next = s?.others[0];
   if (!s || !next) return o;
@@ -189,5 +248,5 @@ export function swapStop<J extends Judged>(o: Outing<J>, at: number, hours: numb
     i === at ? { ...x, judged: next.judged, what: next.what, others: [...x.others.slice(1), { judged: x.judged, what: x.what }] } : x, // prettier-ignore
   );
   const walked = stops.map((x, i) => (i ? { ...x, walk: Math.round(haversineMetres(point(stops[i - 1]!.judged), point(x.judged))) } : x)); // prettier-ignore
-  return { ...o, stops: timed(walked, hours) };
+  return settle({ ...o, stops: walked }, r);
 }

@@ -127,10 +127,13 @@ export function useAnswer(
       })
       .slice(0, 12);
   }, [ready, ask, x.everything, x.today, wanted, read.how]);
-  const metres = (j: ExploreJudged) =>
-    at && j.card.lat != null && j.card.lng != null
-      ? haversineMetres(at, { lat: j.card.lat, lng: j.card.lng })
-      : null;
+  /** To them; for a group, the longest trip anybody has. */
+  const metres = (j: ExploreJudged) => {
+    if (j.card.lat == null || j.card.lng == null) return null;
+    const p = { lat: j.card.lat, lng: j.card.lng };
+    if (from && from.length > 1) return Math.max(...from.map((f) => haversineMetres(f, p)));
+    return at ? haversineMetres(at, p) : null;
+  };
   const spots = dealt?.spots ?? NO_SPOTS;
   return {
     x,

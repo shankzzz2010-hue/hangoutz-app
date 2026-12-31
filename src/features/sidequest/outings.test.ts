@@ -45,7 +45,8 @@ it('makes three outings for twenty vibes, close together and never two of a kind
     const deal = sidequestDeal(js, { wanted, said, how: read.how, loose: read.loose, cheap: read.cheap, mine: false, today: TODAY, had: new Set<string>(), at, random: seededRandom(1) }); // prettier-ignore
     const hours = [2, 3, 5][i % 3]!;
     const made = makeOutings(deal.spots, {
-      hours,
+      minutes: hours * 60,
+      trip: null,
       wanted,
       today: TODAY,
       had: new Set(),
@@ -62,14 +63,32 @@ it('makes three outings for twenty vibes, close together and never two of a kind
     const names = made.flatMap((o) => o.stops.map((s) => brandKey(s.judged.card.name)));
     if (new Set(names).size !== names.length) wrong.push(`${vibe}: one twice`);
     for (const o of made) {
-      if (o.stops.length < 2 || o.stops.length > stopsFor(hours)) wrong.push(`${vibe}: ${o.stops.length} stops`); // prettier-ignore
+      if (o.stops.length < 2 || o.stops.length > stopsFor(hours * 60)) wrong.push(`${vibe}: ${o.stops.length} stops`); // prettier-ignore
       if (o.stops.some((s) => s.walk > 3000)) wrong.push(`${vibe}: too far apart`);
       const total = o.stops.reduce((n, s) => n + s.minutes + s.walk / 70, 0);
       if (total > hours * 60 + 45) wrong.push(`${vibe}: ${total} minutes for ${hours} hours`);
       const at2 = o.stops.findIndex((s) => s.others.length);
-      if (at2 > 0 && swapStop(o, at2, hours).stops[at2]!.judged === o.stops[at2]!.judged) wrong.push(`${vibe}: swap does nothing`); // prettier-ignore
+      if (at2 > 0 && swapStop(o, at2, { minutes: hours * 60, trip: null }).stops[at2]!.judged === o.stops[at2]!.judged) wrong.push(`${vibe}: swap does nothing`); // prettier-ignore
     }
   }
   if (process.env.WHY) console.warn(out.join('\n'));
   expect(wrong).toEqual([]);
+});
+
+it('counts the way there and home when it knows where they set off', async () => {
+  const b = createDemoBackend(() => null);
+  const own = await b.places.list();
+  const cards = exploreCards(own, [], await b.explore.facts(), TODAY);
+  const { ctx } = exploreContext(cards, NOBODY, TODAY);
+  const js = cards.map((c) => judge<ExploreCardData>(c, ctx));
+  const home = { lat: 1.4361, lng: 103.7863 }; // Woodlands
+  const trip = (j: (typeof js)[number]) => aiPlanner.tripMinutes(home, { lat: j.card.lat!, lng: j.card.lng! }); // prettier-ignore
+  for (const minutes of [60, 120, 180, 300, 480]) {
+    const made = makeOutings(js.map((judged) => ({ judged, why: null, similar: false })).sort((x, y) => trip(x.judged) - trip(y.judged)), { minutes, trip, wanted: [], today: TODAY, had: new Set(), random: seededRandom(3), fits: () => true, around: () => js }); // prettier-ignore
+    expect([minutes, made.length > 0]).toEqual([minutes, true]);
+    for (const o of made) {
+      const total = o.there! + o.back! + o.stops.reduce((n, s) => n + s.minutes + s.walk / 70, 0);
+      expect(total).toBeLessThanOrEqual(minutes + 20);
+    }
+  }
 });

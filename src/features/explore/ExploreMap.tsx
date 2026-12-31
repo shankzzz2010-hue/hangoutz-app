@@ -12,6 +12,7 @@ import {
   PillButton,
   PressableScale,
   SlidersHorizontal,
+  UserPlus,
   Text,
   X,
 } from '@/components';
@@ -19,6 +20,10 @@ import { useNav } from '@/components/navScroll';
 import { LiveMap, type LiveSpot } from '@/features/map/LiveMap';
 import { formatDistance } from '@/features/places/nearMe';
 import { backend, type LocationHit, type Place } from '@/lib/backend';
+import type { MapPath } from '@/features/map/mapHtml';
+import { PeopleSheet } from '@/features/planpage/PeopleSheet';
+import { useStarts } from '@/features/planpage/useFrom';
+import { usePeopleOnMap } from '@/features/planpage/usePeopleOnMap';
 import { palette, radius, space, useTheme } from '@/theme';
 
 import { worthLine } from './discoverCards';
@@ -31,6 +36,7 @@ import type { useExplore } from './useExplore';
 
 /** Enough round each pin for its name, so a name is never on top of another. */
 const ROOM = { w: 104, h: 54 };
+const NO_PATHS: MapPath[] = [];
 const PAD = { top: 56, right: 48, bottom: 180, left: 32 };
 
 /**
@@ -68,6 +74,8 @@ export function ExploreMap(props: {
   const [spot, setSpot] = useState<LocationHit | null>(null);
   const [sought, setSought] = useState<Place[]>([]);
   const ours = x.items;
+  const [asking, setAsking] = useState(false);
+  const { from } = useStarts(props.me, asking);
   const open = useOpenOnMap(x.browsing);
   const { alsoHere } = x;
   // Asked for by kind, they come from all over Singapore, however far out the map is.
@@ -125,9 +133,22 @@ export function ExploreMap(props: {
     setPicked(g.key);
     if (c?.lat != null && c.lng != null) setFocus({ lat: c.lat, lng: c.lng, zoom: 17 });
   };
+  const seen = items.find((i) => i.card.key === picked)?.card;
+  const people = usePeopleOnMap(
+    from,
+    seen?.lat != null && seen.lng != null ? { id: seen.key, lat: seen.lat, lng: seen.lng } : null,
+    asking,
+  );
+  const { group, fair } = people;
+  // With people coming, the fairest places keep their pins first, and the best of them says so.
+  const placed = useMemo(() => {
+    if (!group) return items;
+    const far = new Map(items.map((i) => [i, i.card.lat == null || i.card.lng == null ? Infinity : fair({ lat: i.card.lat, lng: i.card.lng })])); // prettier-ignore
+    return [...items].sort((a, b) => far.get(a)! - far.get(b)!);
+  }, [items, group, fair]);
   const spots = useMemo<LiveSpot[]>(
     () =>
-      items.flatMap(({ card: c }) =>
+      placed.flatMap(({ card: c }, i) =>
         c.lat == null || c.lng == null
           ? []
           : [
@@ -138,33 +159,38 @@ export function ExploreMap(props: {
                 label: c.name,
                 tag: c.name,
                 color: topicLook(c.topic).tint[0],
+                ...(group && i === 0 ? { tip: 'Fairest for all of you' } : {}),
                 ...(c.kind === 'event' ? { kind: 'listing' as const, glyph: '\u2605' } : {}),
               },
             ],
       ),
-    [items],
+    [placed, group],
   );
   const pins = useMemo<LiveSpot[]>(
     () =>
-      spot
-        ? [
-            {
-              id: 'spot',
-              lat: spot.lat,
-              lng: spot.lng,
-              label: spot.name,
-              tag: spot.name,
-              person: true,
-              glyph: '\u2316',
-              color: palette.gold,
-            },
-            ...spots,
-          ]
-        : spots,
-    [spot, spots],
+      people.meeting
+        ? people.pins
+        : spot
+          ? [
+              ...people.pins,
+              {
+                id: 'spot',
+                lat: spot.lat,
+                lng: spot.lng,
+                label: spot.name,
+                tag: spot.name,
+                person: true,
+                glyph: '\u2316',
+                color: palette.gold,
+              },
+              ...spots,
+            ]
+          : [...people.pins, ...spots],
+    [spot, spots, people.pins, people.meeting],
   );
   const what = `${filters.topics.join()}/${doing.join()}/${filters.query}/${filters.type}/${filters.budget ?? ''}/${filters.weather ?? ''}/${JSON.stringify(f)}`;
-  const j = items.find((i) => i.card.key === picked) ?? null;
+  // The lines meet first; a place tapped meanwhile opens after.
+  const j = people.meeting ? null : (items.find((i) => i.card.key === picked) ?? null);
   const here = useMemo(() => {
     const ids = new Set(stack);
     return ids.size ? items.filter((i) => ids.has(i.card.key)) : [];
@@ -172,8 +198,13 @@ export function ExploreMap(props: {
   const nowhere = items.length - spots.length;
   // The first view holds everything of ours; what turns up later never moves the map.
   const fitTo = useMemo(
-    () => (narrowed ? spots : spots.slice(0, ours.length)),
-    [spots, ours.length, narrowed],
+    () =>
+      people.pins.length > 1
+        ? [...people.pins, ...(people.meeting ? [] : spots.slice(0, 12))]
+        : narrowed
+          ? spots
+          : spots.slice(0, ours.length),
+    [spots, ours.length, narrowed, people.pins, people.meeting],
   );
   // Escape, or tapping Explore again, closes the map too.
   const close = useEffectEvent(props.onClose);
@@ -206,6 +237,27 @@ export function ExploreMap(props: {
           <View style={styles.search}>
             <MapSearch items={all} onGo={go} />
           </View>
+          <PressableScale
+            onPress={() => setAsking(true)}
+            accessibilityRole="button"
+            accessibilityLabel={group ? `Who’s coming, ${from.length} people` : 'Add people'}
+            style={[
+              styles.round,
+              {
+                backgroundColor: theme.colors.raised,
+                borderColor: group ? palette.signal : theme.colors.line,
+              },
+            ]}
+          >
+            <UserPlus size={20} color={theme.colors.onBackground} />
+            {group ? (
+              <View style={styles.count}>
+                <Text variant="caption" tone="white">
+                  {String(from.length)}
+                </Text>
+              </View>
+            ) : null}
+          </PressableScale>
           <PressableScale
             onPress={() => setSheet(true)}
             accessibilityRole="button"
@@ -259,9 +311,14 @@ export function ExploreMap(props: {
             setStack([]);
           }}
           room={ROOM}
-          selected={picked}
+          selected={j ? picked : null}
+          meet={people.meet}
+          paths={j ? people.paths : NO_PATHS}
+          onMet={people.onMet}
+          says={people.meeting ? 'Finding your middle' : null}
           onPinPress={(id) => {
-            if (id === 'spot') return;
+            if (id === 'spot' || people.meeting) return;
+            if (id.startsWith('from-')) return setAsking(true);
             setPicked(id);
             setStack([]);
             setFirst(false);
@@ -272,7 +329,11 @@ export function ExploreMap(props: {
             setFirst(false);
           }}
           // Fits again for another choice, not while you look round.
-          fitKey={spots.length ? what : undefined}
+          fitKey={
+            spots.length
+              ? `${what}/${people.pins.map((p) => `${p.lat},${p.lng}`).join()}/${people.meeting}`
+              : undefined
+          }
           fitTo={fitTo}
           onView={open.onView}
           waiting={
@@ -325,6 +386,23 @@ export function ExploreMap(props: {
                 </View>
                 <ChevronRight size={20} color={theme.colors.onBackgroundMuted} />
               </PressableScale>
+              {group ? (
+                <View style={styles.trips}>
+                  {people.trips.map((t, i) => (
+                    <View key={i} style={styles.trip}>
+                      <View style={[styles.dot, { backgroundColor: t.color }]} />
+                      <Text variant="caption">
+                        {`${t.name}: ${t.real ? '' : 'about '}${t.minutes} min`}
+                      </Text>
+                    </View>
+                  ))}
+                  {people.trips.some((t) => !t.real) && !people.finding ? (
+                    <Text variant="caption" tone="secondary">
+                      Dotted lines are straight, not routes.
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
               <View style={styles.row}>
                 <PillButton
                   size="sm"
@@ -391,7 +469,9 @@ export function ExploreMap(props: {
             >
               <Text variant="caption">
                 {spots.length
-                  ? `Tap a pin to see it.${nowhere ? ` ${nowhere} more ${nowhere === 1 ? 'has' : 'have'} no fixed place, so ${nowhere === 1 ? 'it is' : 'they are'} only in the list.` : ''}`
+                  ? people.meeting
+                    ? 'Finding a fair place for everyone.'
+                    : `Tap a pin to see it.${group ? ' The fairest for all of you is marked.' : ' Add people to find somewhere fair for everyone.'}${nowhere ? ` ${nowhere} more ${nowhere === 1 ? 'has' : 'have'} no fixed place, so ${nowhere === 1 ? 'it is' : 'they are'} only in the list.` : ''}`
                   : narrowed
                     ? 'Nothing fits all of those yet. Zoom in, or take a filter off.'
                     : 'Nothing here has a place on the map. Try another category.'}
@@ -400,6 +480,7 @@ export function ExploreMap(props: {
           ) : null}
         </View>
       </View>
+      <PeopleSheet visible={asking} onClose={() => setAsking(false)} ownKnown={!!props.me} />
       <MapFilterSheet
         visible={sheet}
         value={f}
@@ -470,6 +551,9 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   over: { zIndex: 20 },
+  trips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: 2 },
+  trip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dot: { width: 10, height: 10, borderRadius: 5 },
   stack: { maxHeight: 240 },
   one: { minHeight: 48, justifyContent: 'center', paddingVertical: 6 },
   bottom: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 3 },

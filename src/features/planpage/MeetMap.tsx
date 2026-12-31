@@ -98,6 +98,8 @@ export function MeetMap(props: {
   /** Their own start came with the plan, so only friends are asked about here. */
   ownKnown: boolean;
   onAsking: (open: boolean) => void;
+  /** Opens the place's own page. */
+  onOpen?: (c: Candidate) => void;
 }) {
   const { stopId, date } = props;
   const liked = useSame(props.liked, props.liked.join());
@@ -412,6 +414,15 @@ export function MeetMap(props: {
                   accessibilityLabel={on ? `Stop liking ${at.name}` : `Like ${at.name}`}
                   onPress={() => props.onToggle(at)}
                 />
+                {props.onOpen ? (
+                  <PillButton
+                    size="sm"
+                    variant="ghost"
+                    label="Details"
+                    accessibilityLabel={`Details of ${at.name}`}
+                    onPress={() => props.onOpen!(at)}
+                  />
+                ) : null}
                 <PillButton
                   size="sm"
                   variant="ghost"

@@ -17,7 +17,7 @@ type Asked = {
   at: number | null;
   picks: Pick[];
   /** How long they have. */
-  hours: number;
+  long: string;
   /** The switches, and what they said after the vibe. */
   tune: Ask;
   said: string[];
@@ -31,7 +31,7 @@ const BLANK: Asked = {
   blind: false,
   at: null,
   picks: [],
-  hours: 3,
+  long: '3h',
   tune: NO_ASK,
   said: [],
   mode: 'outings',

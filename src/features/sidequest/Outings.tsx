@@ -1,4 +1,6 @@
 import {
+  readHowLong,
+  sayMinutes,
   aiPlanner,
   haversineMetres,
   hear,
@@ -60,7 +62,7 @@ const spell = (n: number) => ['', 'One idea', 'Two ideas', 'Three ideas'][n] ?? 
  * what to do". Any stop can be swapped, another three dealt, or every place chosen by hand.
  */
 export function Outings() {
-  const { quests, blind, hours, tune, said, set } = useSidequest();
+  const { quests, blind, long, tune, said, set } = useSidequest();
   const theme = useTheme();
   const plan = useMakePlan();
   const now = useNow();
@@ -71,6 +73,14 @@ export function Outings() {
   const day = date ?? (late ? aiPlanner.addDays(today, 1) : today);
   const setOff = startTime ?? setOffAt(day, now);
   const { from, looking } = useStarts(null, false);
+  const minutes = readHowLong(long || '3h', aiPlanner.toMin(setOff)) ?? 180;
+  // Door to door for whoever has the longest way, or only the time out when nobody said.
+  const trip = from.length
+    ? (j: ExploreJudged) =>
+        Math.max(
+          ...from.map((f) => aiPlanner.tripMinutes(f, { lat: j.card.lat!, lng: j.card.lng! })),
+        )
+    : null;
   const spot = aiPlanner.centreOf({ after: null, from });
   const lat = tune.near?.lat ?? spot?.lat ?? null;
   const lng = tune.near?.lng ?? spot?.lng ?? null;
@@ -98,7 +108,8 @@ export function Outings() {
     const ours = everything.filter((j) => j.card.kind === 'place' && !j.card.openData && j.card.lat != null); // prettier-ignore
     const seen = new Map<string, readonly ExploreJudged[]>();
     return makeOutings(a.spots, {
-      hours,
+      minutes,
+      trip,
       wanted: a.wanted,
       today: a.x.today,
       had,
@@ -115,7 +126,7 @@ export function Outings() {
     });
     // Dealt once for these answers: a heart or a clock tick does not change what is on the table.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, a.spots, hours, had, seed]);
+  }, [ready, a.spots, minutes, from.length, had, seed]);
   const [edits, setEdits] = useState<Record<string, Mine>>({});
   const outings = dealt.map((o) => edits[o.key] ?? o);
 
@@ -192,12 +203,14 @@ export function Outings() {
                 {!ready
                   ? 'Putting some ideas together…'
                   : outings.length
-                    ? `${spell(outings.length)} for about ${hours} hours${vibe && took ? `. I took “${vibe}” as ${took}` : ''}. Swap any stop you don’t like.`
+                    ? `${spell(outings.length)} for ${sayMinutes(minutes)}${trip ? ', travel included' : ', not counting travel'}${vibe && took ? `. I took “${vibe}” as ${took}` : ''}. Swap any stop you don’t like.`
                     : had.size
                       ? 'That’s all I have for this one. Try another vibe, or go further.'
                       : a.none || !a.spots.length
                         ? `I don’t know what to do with “${vibe}” yet, and I won’t guess. Try a feeling like bored, chill or something weird.`
-                        : 'Nothing near these goes together well enough. Try going further, or pick the places yourself.'}
+                        : trip
+                          ? `Nothing fits in ${sayMinutes(minutes)} once you count getting there and back. Give it longer, or keep it close.`
+                          : 'Nothing near these goes together well enough. Try going further, or pick the places yourself.'}
               </Text>
               {ready && a.none && outings.length ? (
                 <Text variant="caption" tone="secondary">
@@ -222,9 +235,8 @@ export function Outings() {
                 key={o.key}
                 outing={o}
                 far={far(o)}
-                hours={hours}
                 busy={plan.busy}
-                onSwap={(i) => setEdits({ ...edits, [o.key]: swapStop(o, i, hours) })}
+                onSwap={(i) => setEdits({ ...edits, [o.key]: swapStop(o, i, { minutes, trip }) })}
                 onGo={() => go(o)}
               />
             ))}
@@ -259,7 +271,6 @@ export function Outings() {
 function OutingCard(props: {
   outing: Mine;
   far: string | null;
-  hours: number;
   busy: boolean;
   onSwap: (i: number) => void;
   onGo: () => void;
@@ -267,7 +278,6 @@ function OutingCard(props: {
   const { outing: o, far } = props;
   const { dark, colors } = useTheme();
   const total = o.stops.reduce((n, s) => n + s.minutes + s.walk / 70, 0);
-  const long = Math.round(total / 30) / 2;
   const area = o.stops[0]!.judged.card.area;
   return (
     <View {...lift} testID="outing" style={[styles.card, surfaceStyle(dark)]}>
@@ -278,7 +288,15 @@ function OutingCard(props: {
             .join(', then ')}
         </Text>
         <Text variant="caption" tone="secondary">
-          {[area, `${long} ${long === 1 ? 'hour' : 'hours'}`, far].filter(Boolean).join(' · ')}
+          {[
+            area,
+            o.there == null
+              ? `${sayMinutes(Math.round(total / 5) * 5)} out`
+              : `about ${o.there} min there, ${sayMinutes(Math.round(total / 5) * 5)} out, ${o.back} min home`,
+            far,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </Text>
       </View>
       {o.stops.map((s, i) => {

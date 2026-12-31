@@ -1,4 +1,6 @@
 import {
+  readHowLong,
+  sayMinutes,
   ACTIVITY_BY_KEY,
   aiPlanner,
   clock12,
@@ -87,11 +89,7 @@ export default function SidequestScreen() {
   );
 }
 
-const LONG = [
-  { value: '2', label: '2 hours' },
-  { value: '3', label: '3 hours' },
-  { value: '5', label: 'Half a day' },
-];
+const LONG = ['1h', '2h', '3h', 'Half day', 'Full day'].map((l) => ({ value: l, label: l }));
 const FEW = 11;
 const MORE = 'more';
 
@@ -106,12 +104,11 @@ const useDay = () => {
 };
 
 function Asking() {
-  const { quests, blind, hours, tune, set } = useSidequest();
+  const { quests, blind, long, tune, set } = useSidequest();
   const { from, ask } = useDraft();
   const profile = useTastes();
   const { today, date, setOff } = useDay();
   const [busy, setBusy] = useState(false);
-  const [noStart, setNoStart] = useState(false);
   const [added, setAdded] = useState(0);
   const [all, setAll] = useState(false);
   const home = useMyBasics().data?.homeArea ?? null;
@@ -126,13 +123,11 @@ function Asking() {
   const last = quests.length - 1;
   const likes = profile ? profile.interests.length + profile.customInterests.length : 0;
 
+  const minutes = readHowLong(long || '3h', aiPlanner.toMin(setOff));
+  const badLong = minutes == null;
+
   async function go() {
-    // No start said: ask where they are, once. Everything after this is close to it.
-    if (!from.trim()) await findMe(false);
-    if (!useDraft.getState().from.trim()) {
-      setNoStart(true);
-      return;
-    }
+    if (badLong) return;
     setBusy(true);
     const reads = quests.map((q) => aiPlanner.readVibe(q.vibe));
     const ask = quests.map((q, i) => (q.vibe.trim() && aiPlanner.needsAi(reads[i]!) ? q.vibe.trim().slice(0, aiPlanner.MAX_VIBE) : '')); // prettier-ignore
@@ -215,19 +210,32 @@ function Asking() {
         </View>
         {care ? null : (
           <View style={styles.gap}>
-            <View style={styles.wrap}>
-              <Text variant="caption" tone="secondary">
-                How long?
-              </Text>
-              <ChipGroup
-                options={LONG}
-                selected={[String(hours)]}
-                multiple={false}
-                wrap
-                accessibilityLabel="How long do you have?"
-                onChange={(v) => v[0] && set({ hours: Number(v[0]) })}
-              />
-            </View>
+            <TextField
+              label="How long do you have?"
+              value={long}
+              onChangeText={(v) => set({ long: v })}
+              placeholder="Anything: 90 min, 2.5 hours, till 6pm"
+              maxLength={30}
+            />
+            <ChipGroup
+              options={LONG}
+              selected={[long]}
+              multiple={false}
+              wrap
+              accessibilityLabel="Or pick how long"
+              onChange={(v) => v[0] && set({ long: v[0] })}
+            />
+            <Text
+              variant="caption"
+              tone={badLong ? 'accent' : 'secondary'}
+              role={badLong ? 'alert' : undefined}
+            >
+              {badLong
+                ? 'I can’t read that as a time. Try “2 hours” or “till 6pm”.'
+                : from.trim()
+                  ? `${sayMinutes(minutes ?? 180)} in all, including getting there from ${/\d{6}/.test(from) ? 'your start' : from.trim()} and home again.`
+                  : `${sayMinutes(minutes ?? 180)} at the places. Travel is not counted, because you haven’t said where you’re coming from. Add it below and it will be.`}
+            </Text>
             <HowFar value={tune.reach} onChange={(reach) => set({ tune: { ...tune, reach } })} />
           </View>
         )}
@@ -250,10 +258,9 @@ function Asking() {
             <When date={date} today={today} finish={false} starts={clock12(setOff)} />
             <View style={styles.tight}>
               <PlaceField
-                label="Set off from, and come home to"
+                label="Set off from, and come home to (optional)"
                 value={from}
                 onChange={(v) => {
-                  setNoStart(false);
                   ask({ from: v, fromTouched: true });
                 }}
                 placeholder="Address, postal code or station"
@@ -268,12 +275,6 @@ function Asking() {
                 disabled={locating}
                 style={styles.start}
               />
-              {noStart ? (
-                <Text variant="caption" tone="accent" role="alert">
-                  Say where you set off from, so the way there and back home is in the plan. A town
-                  is enough.
-                </Text>
-              ) : null}
             </View>
             <Who own={false} />
             <PillButton
@@ -288,7 +289,7 @@ function Asking() {
               variant="signal"
               iconLeft={Dices}
               onPress={() => void go()}
-              disabled={busy || locating}
+              disabled={busy || locating || badLong}
             />
           </>
         )}

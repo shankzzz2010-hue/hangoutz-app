@@ -41,6 +41,6 @@ export function replyTo(p: {
     return `I know only one place in Singapore for ${quoted(want)}${far ? `, ${far}` : ''}. If you really want it, that’s the trip.${similar ? ' The rest are only similar.' : ''}${price}`;
   if (total <= 6)
     return `Only ${total} places in Singapore that I know of for ${quoted(want)}${far ? `. The closest is ${far}` : ''}, so it can be worth the trip.${similar ? ' After those, similar ones.' : ''}${price}`;
-  const how = whom ? `The best match closest to ${whom} comes first.` : 'Tick “Near me” and I’ll put the closest first.'; // prettier-ignore
+  const how = whom === 'whoever is furthest' ? 'The fairest trip for all of you comes first.' : whom ? `The best match closest to ${whom} comes first.` : 'Tick “Near me” and I’ll put the closest first.'; // prettier-ignore
   return `I know ${total} places for ${quoted(want)}. ${how}${nearest != null && nearest > 4000 && far ? ` The closest is ${far}.` : ''}${price}`;
 }

@@ -11,6 +11,7 @@ import { guessActivity } from '../guess.ts';
 import { coreOf, wishOf } from '../wish.ts';
 import { generateStructured, type LlmProvider } from './llm.ts';
 import { scrub } from './read.ts';
+import { themeOf } from './themes.ts';
 
 export const MAX_QUESTS = 6;
 export const MAX_VIBE = 80;
@@ -80,6 +81,8 @@ function words(t: string): VibeRead {
   // Something to buy, eat or be a fan of comes before anything its words sound like.
   const thing = wishOf(t);
   if (thing?.known) return { activities: [...thing.like], took: thing.label, how: 'thing' };
+  const theme = themeOf(t);
+  if (theme) return { activities: [...theme.does], took: theme.label, how: 'feeling' };
   const named = [
     ...new Map(
       [t, ...t.split(/\s*(?:,|&|\+|\/|\bor\b|\band\b|\bthen\b)\s*/)]
@@ -94,6 +97,9 @@ function words(t: string): VibeRead {
       took: named.map((a) => a.label).slice(0, 3).join(', '),
       how: 'activity',
     }; // prettier-ignore
+  // "Somewhere gothic with my cousin": the theme is the point of it.
+  const within = themeOf(t, true);
+  if (within) return { activities: [...within.does], took: within.label, how: 'feeling' };
   if (moods.length) {
     // Two moods at once take turns: "sad and hungry" is a bit of each.
     const lists = moods.slice(0, 3).map((f) => f.does.split(' '));

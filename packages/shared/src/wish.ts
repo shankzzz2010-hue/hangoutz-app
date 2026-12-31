@@ -71,6 +71,21 @@ const THINGS: readonly Thing[] = [
   { said: 'pokemon( ?(cards?|tcg|go|cent(re|er)|gym|stuff|merch|plush(ies)?))?|pikachu', label: 'Pokémon', like: 'trading_cards', is: 'pokemon' },
   // To eat, when nobody files it
   { said: 'moon ?cakes?|pineapple tarts?|bak ?kwa|love letters|cny (goodies|snacks|cookies)', label: 'Festive bakes', like: 'bakeries', is: 'moon ?cake|pineapple tart|bak ?kwa|bee cheng hiang|lim chee guan|traditional (cakes?|biscuits?|pastr)' },
+  // Food by where it is from, or what is in it: our lists know the kind of restaurant
+  { said: 'european( food)?', label: 'European food', like: 'eating_out', is: 'european|french|italian|german|spanish|greek|swiss|british|portuguese' },
+  { said: 'asian( food)?', label: 'Asian food', like: 'eating_out hawker', is: 'japanese|korean|thai|vietnamese|chinese|indonesian|taiwanese|filipino|burmese', may: 'asian' },
+  { said: 'african( food)?', label: 'African food', like: 'eating_out', is: 'african|moroccan|ethiopian' },
+  { said: 'middle eastern( food)?', label: 'Middle Eastern food', like: 'eating_out kampong_gelam', is: 'middle eastern|lebanese|turkish|persian|arabian|syrian|afghan' },
+  { said: 'latin american( food)?', label: 'Latin American food', like: 'eating_out', is: 'latin american|mexican|brazilian|peruvian|argentin|cuban|colombian|chilean' },
+  { said: '(nordic|scandinavian)( food)?', label: 'Nordic food', like: 'cafes', is: 'scandinavian|nordic|swedish|danish|norw|finnish' },
+  { said: 'mediterranean( food)?', label: 'Mediterranean food', like: 'eating_out', is: 'greek|turkish|lebanese|spanish|moroccan', may: 'mediterranean' },
+  { said: 'japanese( ?-?inspired| culture)', label: 'Japanese things', like: 'anime', is: 'japan|donki|daiso|muji|izakaya|matcha', may: 'japanese' },
+  { said: 'korean( ?-?inspired| culture)', label: 'Korean things', like: 'kpop', is: 'korea|k-?pop', may: 'korean' },
+  { said: 'fusion( food)?', label: 'Fusion food', like: 'eating_out', is: 'fusion' },
+  { said: 'spicy( food)?', label: 'Spicy food', like: 'eating_out hawker', is: 'mala\\b|spicy|sichuan|szechuan|hunan|tom yum|chilli', may: 'thai|korean' },
+  { said: 'vegetarian( food)?', label: 'Vegetarian food', like: 'eating_out', is: 'vegetarian|vegan|素' },
+  { said: 'vegan( food)?', label: 'Vegan food', like: 'eating_out', is: 'vegan' },
+  { said: 'sea ?food', label: 'Seafood', like: 'hawker', is: 'seafood|crab|oyster|prawn' },
   // To do or sit in
   { said: '((quiet |nice |good |free )?(places?|spots?|cafes?|somewhere) to (study|work|mug|revise)( in)?|mugging spots?|(work|study)(-| )friendly.*)', label: 'Places to study', like: 'studying quiet', is: '\\blibrar(y|ies)\\b|library@|study (space|lounge|room|area|cafe|nook)|co-?working', not: 'toy|music library|bar|restaurant' },
   { said: '(horror|haunted|ghost)( houses?| tours?| stuff)?', label: 'Horror', like: 'escape_rooms war_history', is: 'haunted|horror|ghost', not: 'restaurant' },
