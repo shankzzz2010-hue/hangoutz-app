@@ -108,9 +108,8 @@ export function useExplore(
     [chosen],
   );
   const typed = filters.query.trim();
-  const asked = useDeferredValue(
-    typed || [named, ...wanted.map((a) => a.label)].filter(Boolean).join('|'),
-  );
+  const words = typed || [named, ...wanted.map((a) => a.label)].filter(Boolean).join('|');
+  const asked = useDeferredValue(words);
   const lat = centre?.lat;
   const lng = centre?.lng;
   const more = useQuery({
@@ -352,7 +351,8 @@ export function useExplore(
     closest: found?.closest ? { label: found.closest, exact: found.exact ?? 0 } : null,
     /** A spelling put right, to say so. */
     mended: found?.mended ?? null,
-    looking: asked.length >= 3 && more.isFetching,
+    /** Also while the words are still on their way: an answer to the last question is no answer. */
+    looking: words !== asked || (asked.length >= 3 && more.isFetching),
     /** Still finding what is around them. */
     finding: (!!centre || (tab === 'near' && !!near)) && !around,
     need: result?.need ?? null,
