@@ -10,6 +10,8 @@ import {
 import { AppState, Platform } from 'react-native';
 
 import {
+  chainKey,
+  chainName,
   applicationSchema,
   createPlanSchema,
   listingSubmissionSchema,
@@ -192,6 +194,8 @@ type PersonRow = Pick<ProfileRow, 'id' | 'username' | 'display_name' | 'avatar_u
 const PLACE_COLUMNS =
   'id, name, slug, category, description, address, area, lat, lng, nearest_mrt, walk_minutes, price_band, tags, indoor, opening_hours, photo_path, photo_credit, photo_source_url, photo_representative, created_at';
 // Added by migration 20261223000003; the app falls back without them until it is applied.
+const NOT_OWN =
+  /(facebook|instagram|linktr|tiktok|twitter|youtube|google|goo\.gl|bit\.ly|tripadvisor|foursquare|grab|foodpanda|deliveroo|chope|quandoo|sevenrooms|klook|burpple|hungrygowhere|wa\.me|whatsapp)/i;
 const PLACE_EXTRA_COLUMNS = ', kind, website';
 const PERSON_COLUMNS = 'id, username, display_name, avatar_url';
 
@@ -1017,6 +1021,37 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
       async googleHours(placeId) {
         const { data, error } = await sb.functions.invoke('place-hours', { body: { id: placeId } });
         return error ? null : (data as { hours: GoogleHours | null }).hours;
+      },
+      async siteOf({ id, name }) {
+        const own = (await this.get(id))?.website;
+        if (own) return own;
+        const key = chainKey(name);
+        const said = chainName(name).replace(/[%_\\]/g, '');
+        if (said.length < 3) return null;
+        const { data } = await sb
+          .from('open_places')
+          .select('name, website')
+          .ilike('name', `${said}%`)
+          .not('website', 'is', null)
+          .limit(60);
+        const votes = new Map<string, number>();
+        for (const r of (data ?? []) as { name: string; website: string }[]) {
+          if (key ? chainKey(r.name) !== key : r.name.toLowerCase() !== name.toLowerCase()) continue;
+          try {
+            const u = new URL(r.website);
+            // A page somebody else runs for one branch is not the business's own site.
+            if (!NOT_OWN.test(u.hostname)) votes.set(u.origin, (votes.get(u.origin) ?? 0) + 1);
+          } catch {
+            // Not an address.
+          }
+        }
+        return [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+      },
+      async googleSite(placeId) {
+        const { data, error } = await sb.functions.invoke('place-hours', {
+          body: { id: placeId, site: true },
+        });
+        return error ? null : ((data as { site?: string | null }).site ?? null);
       },
       async myPhotos(placeId) {
         const { data, error } = await sb.rpc('my_place_photos', { p_place: placeId });

@@ -1,4 +1,6 @@
 import {
+  chainKey,
+  oneEach,
   readHowLong,
   sayMinutes,
   ACTIVITY_BY_KEY,
@@ -40,6 +42,8 @@ import {
 } from '@/components';
 import { glassStyle } from '@/components/glass';
 import { useTastes } from '@/features/auth/useTastes';
+import { openChain } from '@/features/chains/openChain';
+import { nameOf, useAllBranches } from '@/features/chains/useAllBranches';
 import type { ExploreJudged } from '@/features/explore/useExplore';
 import { FLOATING_SPACE } from '@/features/nav/FloatingTabs';
 import { WithTabs } from '@/features/nav/WithTabs';
@@ -330,18 +334,30 @@ function Picking({ at }: { at: number }) {
     centre ? haversineMetres(centre, { lat: j.card.lat!, lng: j.card.lng! }) : null;
   const nearest = centre && spots.length ? Math.min(...spots.filter((s) => !s.similar).map((s) => metres(s.judged)!)) : 0; // prettier-ignore
   const where = !centre ? '' : before ? `near ${before.name}` : from.length > 1 ? 'fair for all of you' : 'near you'; // prettier-ignore
+  // One card for each business, its closest branch, under everything there is only one of (ADR-111).
+  const groups = useMemo(
+    () => oneEach(spots, { name: (s) => nameOf(s.judged), metres: (s) => (centre ? haversineMetres(centre, { lat: s.judged.card.lat!, lng: s.judged.card.lng! }) : null), said: quest.vibe }), // prettier-ignore
+    [spots, centre, quest.vibe],
+  );
   const mine = picks.filter((p) => p.quest === at);
   const [narrow, setNarrow] = useState(false);
   const [view, setView] = useState<'all' | 'map' | 'swipe'>('all');
   // The same places as stops, for the map and the cards.
   const [made] = useState(() => new Date().toISOString());
+  const every = useAllBranches(groups.flatMap((g) => g.key ?? []), centre, view === 'map', x.everything, x.alsoHere); // prettier-ignore
   const stops = useMemo(
     () =>
-      spots.flatMap(({ judged: j, why, label }) => {
+      [
+        ...groups
+          .filter((g) => view !== 'map' || !g.key || !every.length)
+          .map((g) => ({ ...g.item, branches: g.branches })),
+        // On the map every branch is where it is; in the list and the cards there is one of each.
+        ...(view === 'map' ? every.map((judged) => ({ judged, why: null, label: undefined, branches: 1 })) : []), // prettier-ignore
+      ].flatMap(({ judged: j, why, label, branches }) => {
         const c = j.card.item.kind === 'place' ? spotCandidate(j.card.item.place, made) : null;
-        return c ? [{ j, why, c, label }] : [];
+        return c ? [{ j, why, c, label, branches }] : [];
       }),
-    [spots, made],
+    [groups, every, view, made],
   );
   const cards = useMemo(() => stops.map((x) => x.c), [stops]);
   const spotOf = (c: aiPlanner.Candidate) => stops.find((x) => x.c.id === c.id)!;
@@ -351,7 +367,13 @@ function Picking({ at }: { at: number }) {
   };
   /** Swiped this round, oldest first: which, and whether that swipe is what picked it. */
   const [swiped, setSwiped] = useState<readonly { key: string; picked: boolean }[]>([]);
-  const left = stops.filter(({ j }) => !swiped.some((w) => w.key === j.card.key) && !mine.some((p) => p.key === j.card.key)).map((x) => x.c); // prettier-ignore
+  const left = stops
+    .filter(
+      ({ j, branches }) =>
+        !swiped.some((w) => w.key === j.card.key) &&
+        !mine.some((p) => p.key === j.card.key || (branches > 1 && chainKey(p.candidate.name) === chainKey(j.card.name))), // prettier-ignore
+    )
+    .map((x) => x.c);
   const next = quests[at + 1];
   // The time they have, against what they have picked: staying there, getting between, and home.
   const chosen = picks.map((p) => p.candidate);
@@ -383,6 +405,31 @@ function Picking({ at }: { at: number }) {
       set({ picks: [...picks, { quest: at, key, candidate }].sort((a, b) => a.quest - b.quest) });
     return !!candidate;
   };
+  const whom = where === 'fair for all of you' ? 'all of you' : where.replace(/^near /, '') || null;
+  const branchesOfIt = (j: ExploreJudged) =>
+    openChain(j.card.name, {
+      at: lat == null || lng == null ? null : { lat, lng },
+      of: whom,
+      pick: {
+        on: picks.map((p) => p.key.slice(6)),
+        toggle: (p, on) => {
+          // Read fresh: several can be picked before they come back here.
+          const had = useSidequest.getState().picks;
+          const key = `place:${p.id}`;
+          if (!on) return (set({ picks: had.filter((q) => q.key !== key) }), true);
+          if (had.length >= aiPlanner.MAX_SHARED) {
+            toast(`${aiPlanner.MAX_SHARED} stops is a full day. Take one off first.`);
+            return false;
+          }
+          const candidate = spotCandidate(p, new Date().toISOString());
+          if (candidate) set({ picks: [...had, { quest: at, key, candidate }].sort((m, n) => m.quest - n.quest) }); // prettier-ignore
+          return !!candidate;
+        },
+      },
+    });
+  /** Any branch of it picked counts as the card being picked. */
+  const inPlan = (j: ExploreJudged, key: string | null) =>
+    picks.some((p) => p.key === j.card.key || (!!key && chainKey(p.candidate.name) === key));
   const go = () => {
     if (next) set({ at: at + 1 });
     else void plan.make({ shared: asDay(picks.map((p) => p.candidate)), date, begins: setOff });
@@ -409,7 +456,7 @@ function Picking({ at }: { at: number }) {
                 {said({
                   read,
                   vibe: quest.vibe,
-                  n: spots.length,
+                  n: groups.length,
                   blind,
                   based,
                   where,
@@ -503,6 +550,10 @@ function Picking({ at }: { at: number }) {
                             ]
                           : [],
                         forWhom: null,
+                        branches:
+                          spotOf(c).branches > 1
+                            ? { n: spotOf(c).branches, onAll: () => branchesOfIt(spotOf(c).j) }
+                            : null,
                       })}
                       onSwipe={(c, yes) => {
                         const { j } = spotOf(c);
@@ -534,8 +585,9 @@ function Picking({ at }: { at: number }) {
               ) : (
                 <View style={styles.grid} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
                   {cardWidth
-                    ? spots.map(({ judged, why, similar, label }) => (
+                    ? groups.map(({ item: { judged, why, similar, label }, key, branches }) => (
                         <SpotCard
+                          {...(key ? { branches, onBranches: () => branchesOfIt(judged) } : {})}
                           key={judged.card.key}
                           judged={judged}
                           why={why}
@@ -545,7 +597,7 @@ function Picking({ at }: { at: number }) {
                           of={before ? null : from.length > 1 ? 'the middle' : 'you'}
                           shared={x.shared}
                           width={cardWidth}
-                          on={picks.some((p) => p.key === judged.card.key)}
+                          on={inPlan(judged, key)}
                           onPick={() => pick(judged)}
                           onOpen={() => {
                             if (judged.card.item.kind === 'place')

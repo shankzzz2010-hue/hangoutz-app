@@ -10,10 +10,17 @@ import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { MapPin, PillButton, PressableScale, Text, X } from '@/components';
+import { WebsiteButton, type HasSite } from '@/features/site/WebsiteButton';
 import { worthLine, type ExploreCardData } from '@/features/explore/discoverCards';
 import { space, useTheme } from '@/theme';
 
-export type About = { text: string | null; facts: string[]; address: string | null };
+export type About = {
+  text: string | null;
+  facts: string[];
+  address: string | null;
+  /** For its website. */
+  place?: HasSite | null;
+};
 
 const SORTS = /^(?:establishment|point_of_interest|specialty_store|retail|restaurant|activity)$/;
 const said = (k: string) => k.replace(/_/g, ' ');
@@ -42,6 +49,7 @@ export function aboutPlace(
       card.costBand ? COST_BAND_LABELS[card.costBand as CostBand] : null,
       place && !card.openData ? (place.indoor ? 'Indoors' : 'Outdoors') : null,
     ].filter((f): f is string => !!f),
+    place,
     // Only a real address: the area is said already.
     address: card.address && card.address !== card.area ? card.address : null,
   };
@@ -129,6 +137,7 @@ export function AboutPlace(props: {
       {way ? props.way : null}
       <View style={styles.wrap}>
         {props.buttons}
+        {about.place ? <WebsiteButton place={about.place} /> : null}
         {props.way ? (
           <PillButton
             size="sm"

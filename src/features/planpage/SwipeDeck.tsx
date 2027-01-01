@@ -48,6 +48,7 @@ export function SwipeDeck({
   }, [id, busy]);
 
   if (!top) return null;
+  const facts = factsOf(top);
   return (
     <>
       <View>
@@ -62,7 +63,7 @@ export function SwipeDeck({
         <SwipeCard
           key={top.id}
           c={top}
-          facts={factsOf(top)}
+          facts={facts}
           flying={flying}
           onSwipe={(yes) => {
             setFlight(null);
@@ -96,6 +97,15 @@ export function SwipeDeck({
           onPress={() => fly('no')}
         />
       </View>
+      {facts.branches ? (
+        <PillButton
+          size="sm"
+          variant="signal"
+          label={`See all ${facts.branches.n} branches`}
+          onPress={facts.branches.onAll}
+          style={styles.centre}
+        />
+      ) : null}
       <PillButton
         size="sm"
         variant="ghost"

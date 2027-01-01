@@ -1,4 +1,5 @@
 import {
+  chainName,
   COST_BAND_LABELS,
   goodNow,
   kindLabel,
@@ -53,6 +54,8 @@ type Props = {
   onHide: () => void;
   onAdd: () => void;
   onPress: () => void;
+  /** It stands for this many branches, and opens all of them (ADR-111). */
+  branches?: number;
 };
 
 function shortDate(iso: string): string {
@@ -83,6 +86,7 @@ export function ExploreCard(props: Props) {
   const [failures, setFailures] = useState<{ src: string | null; n: number }>({ src: null, n: 0 });
   const n = failures.src === photo ? failures.n : 0;
   const src = n === 0 ? photo : n === 1 ? full : null;
+  const many = (props.branches ?? 1) > 1 ? props.branches! : 0;
   const similar =
     item.kind === 'place' ? item.place.photoRepresentative : item.listing.imageRepresentative;
   const imageHeight = Math.round(width * CARD_IMAGE_RATIO);
@@ -110,7 +114,9 @@ export function ExploreCard(props: Props) {
   const cost = card.costBand && !labels.some((l) => l.key === 'free' || l.key === 'under20') ? COST_BAND_LABELS[card.costBand as CostBand] : null; // prettier-ignore
   const what = kindLabel(card.placeKind) ?? (item.kind === 'event' ? 'Event' : null);
   const facts = [
-    props.distance && metres != null ? formatDistance(metres) : null,
+    many ? `${many} branches` : null,
+    many && metres != null ? `closest is ${formatDistance(metres)}` : null,
+    !many && props.distance && metres != null ? formatDistance(metres) : null,
     card.area ?? (item.kind === 'event' ? item.listing.locationName : null),
     cost,
   ].filter(Boolean);
@@ -178,7 +184,7 @@ export function ExploreCard(props: Props) {
             </Text>
           ) : null}
           <Text variant="h3" numberOfLines={3} style={styles.title}>
-            {card.name}
+            {many ? chainName(card.name) : card.name}
           </Text>
           {worth && worth !== reason ? (
             <Text variant="caption" numberOfLines={3}>

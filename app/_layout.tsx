@@ -111,6 +111,7 @@ function RootStack() {
           <Stack.Screen name="organisations/index" />
           <Stack.Screen name="organisations/clubs/index" />
           <Stack.Screen name="organisations/clubs/[area]" />
+          <Stack.Screen name="chain/[key]" />
           <Stack.Screen name="plan/generate" />
           <Stack.Screen name="plan/ai" />
           <Stack.Screen name="plan/sidequest" />

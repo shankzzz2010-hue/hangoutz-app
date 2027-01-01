@@ -8,6 +8,7 @@
  * The score is their geometric mean: full marks for one cannot make up for nothing on the other.
  */
 import { haversineMetres } from './geo.ts';
+import { branchCount } from './chains.ts';
 import { brandKey, type DiscoverContext, type Judged } from './discover.ts';
 
 /** Everybody has been, or has at least driven past. */
@@ -116,7 +117,7 @@ export function nicheOnes<J extends Judged>(
   const outlets = new Map<string, number>();
   for (const { card: c } of all)
     if (c.kind === 'place') outlets.set(brandKey(c.name), (outlets.get(brandKey(c.name)) ?? 0) + 1);
-  const score = new Map(all.map((j) => [j.card.key, nichenessOf(j, ctx, outlets.get(brandKey(j.card.name)) ?? 1).total])); // prettier-ignore
+  const score = new Map(all.map((j) => [j.card.key, nichenessOf(j, ctx, Math.max(outlets.get(brandKey(j.card.name)) ?? 1, j.card.kind === 'place' ? branchCount(j.card.name) : 1)).total])); // prettier-ignore
   // "Laser Quest" and "HomeTeamNS Laser Quest" are one door: the better of the two.
   const kept: J[] = [];
   const good = all.filter((j) => score.get(j.card.key)! >= NICHE_ENOUGH);

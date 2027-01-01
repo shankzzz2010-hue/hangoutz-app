@@ -12,7 +12,9 @@ import {
   NICHE_ENOUGH,
   nicheOnes,
   QUIET_BEAUTY,
+  oneEach,
   oneOfEach,
+  type Grouped,
   EMPTY_EXPLORE_FILTERS,
   discoverTab,
   judge,
@@ -29,6 +31,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useBranches } from '@/features/chains/chainIndex';
+import { nameOf } from '@/features/chains/useAllBranches';
 import { useTastes } from '@/features/auth/useTastes';
 import { loadOpenPlaces } from '@/features/aiplanner/device';
 import { useNearMe } from '@/features/places/nearMe';
@@ -357,13 +361,53 @@ export function useExplore(
         .slice(0, 40),
     [judged, friends, hidden.set],
   );
+  /**
+   * One card for a business with branches: its closest, after everything there is only one of
+   * (ADR-111). An answer does this itself, from every branch there is.
+   */
+  const onePage = !centre && !whole && tab !== 'friends';
+  const at = near ?? null;
+  const metresTo = useCallback(
+    (j: ExploreJudged) => (at && j.card.lat != null && j.card.lng != null ? haversineMetres(at, { lat: j.card.lat, lng: j.card.lng }) : null), // prettier-ignore
+    [at],
+  );
+  const grouped = useMemo(() => {
+    const visible = (js: readonly ExploreJudged[]) => js.filter((j) => !isHiddenCard(j.card, hidden.set)); // prettier-ignore
+    const one = (js: readonly ExploreJudged[]) =>
+      oneEach(visible(js), { name: nameOf, metres: metresTo, said: filters.query });
+    return {
+      items: one(onePage ? (result?.items ?? NOTHING) : NOTHING),
+      layers: layers.map((l) => one(l.items)),
+      themes: themes.map((t) => one(t.items)),
+    };
+  }, [onePage, result, layers, themes, hidden.set, metresTo, filters.query]);
+  const chainKeys = useMemo(
+    () => [...new Set([grouped.items, ...grouped.layers, ...grouped.themes].flat().flatMap((g) => g.key ?? []))], // prettier-ignore
+    [grouped],
+  );
+  const { branches } = useBranches(chainKeys, at, onePage && !!at);
+  /** The branch closest to them, even when the list only held one further away. */
+  const closest = useMemo(() => {
+    const out = new Map<string, ExploreJudged>();
+    for (const g of [grouped.items, ...grouped.layers, ...grouped.themes].flat()) {
+      const first = g.key ? branches.get(g.key)?.[0] : undefined;
+      if (!g.key || !first || out.has(g.key)) continue;
+      const key = `place:${first.id}`;
+      const j = g.item.card.key === key ? g.item : (judged?.all.find((x) => x.card.key === key) ?? alsoHere([first], true)[0]); // prettier-ignore
+      if (j) out.set(g.key, j);
+    }
+    return out;
+  }, [grouped, branches, judged, alsoHere]);
+  const shownOf = (gs: readonly Grouped<ExploreJudged>[]) =>
+    gs.map((g) => (g.key ? (closest.get(g.key) ?? g.item) : g.item));
+
   /** What people do in the chosen topics, for the second row of chips. */
   const activities = useMemo(
     () => ACTIVITIES.filter((a) => filters.topics.includes(topicOf(a.topic))),
     [filters.topics],
   );
 
-  const items = useMemo(
+  const spread = useMemo(
     () => (result?.items ?? []).filter((j) => !isHiddenCard(j.card, hidden.set)),
     [result, hidden.set],
   );
@@ -384,19 +428,18 @@ export function useExplore(
     [judged, hidden.set],
   );
   return {
-    items,
+    items: onePage ? shownOf(grouped.items) : spread,
+    /** With every branch on its own, for the map. */
+    spread,
     /** Everything there is to choose from, judged for this person, for a sidequest (ADR-087). */
     everything,
     browsing,
     alsoHere,
     surprises: wheel,
-    layers: layers.map((l) => ({
-      ...l,
-      items: l.items.filter((j) => !isHiddenCard(j.card, hidden.set)),
-    })),
+    layers: layers.map((l, i) => ({ ...l, items: shownOf(grouped.layers[i] ?? []) })),
     activities,
     friendPicks,
-    themes,
+    themes: themes.map((t, i) => ({ ...t, items: shownOf(grouped.themes[i] ?? []) })),
     /** Said above the results when the exact thing is missing from our lists. */
     gap:
       (filters.query.trim()

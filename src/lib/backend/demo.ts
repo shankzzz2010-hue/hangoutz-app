@@ -2285,6 +2285,8 @@ export function createDemoBackend(stationName: (code: string) => string | null):
         ]),
       googlePhoto: () => Promise.resolve(null),
       googleHours: () => Promise.resolve(null),
+      siteOf: () => Promise.resolve(null),
+      googleSite: () => Promise.resolve(null),
       myPhotos: (id) =>
         run(() => new Set(addedPhotos.filter((p) => p.placeId === id).map((p) => p.id))),
       addPhoto: (placeId, photo) =>

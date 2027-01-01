@@ -9,7 +9,7 @@ import { clientIp, handler, parseBody, serviceClient, sha256Hex } from '../_shar
 import { allowDaily, knownHours, plannerCache } from '../_shared/planner.ts';
 import { guestOrUser } from '../_shared/planner_http.ts';
 
-const bodySchema = z.object({ id: z.string().min(1).max(80).regex(/^[\w-]+$/) }); // prettier-ignore
+const bodySchema = z.object({ id: z.string().min(1).max(80).regex(/^[\w-]+$/), site: z.boolean().optional() }); // prettier-ignore
 const API = 'https://places.googleapis.com/v1';
 const DAY = 86_400;
 
@@ -18,6 +18,7 @@ type Details = {
   displayName?: { text: string };
   location?: { latitude: number; longitude: number };
   googleMapsUri?: string;
+  websiteUri?: string;
   currentOpeningHours?: { openNow?: boolean; weekdayDescriptions?: string[] };
   regularOpeningHours?: { openNow?: boolean; weekdayDescriptions?: string[] };
 };
@@ -25,12 +26,12 @@ type Details = {
 Deno.serve(
   handler(async (req) => {
     const { userId } = await guestOrUser(req);
-    const { id } = await parseBody(req, bodySchema);
-    const none = { hours: null };
+    const { id, site } = await parseBody(req, bodySchema);
+    const none = { hours: null, site: null };
     const key = Deno.env.get('GOOGLE_PLACES_KEY');
     if (!key || Deno.env.get('GOOGLE_HOURS') === 'off') return none;
     // Ours come first, and cost nothing.
-    if ((await knownHours()).has(id)) return none;
+    if (!site && (await knownHours()).has(id)) return none;
     const svc = serviceClient();
     const now = new Date();
 
@@ -94,11 +95,13 @@ Deno.serve(
       return none; // prettier-ignore
     const d = await ask<Details>(
       `${API}/places/${encodeURIComponent(googleId)}`,
-      'id,displayName,location,googleMapsUri,currentOpeningHours,regularOpeningHours',
+      // The website is the same kind of question as the hours, and costs no more.
+      `id,displayName,location,googleMapsUri,${site ? 'websiteUri' : 'currentOpeningHours,regularOpeningHours'}`,
     );
     if (!d) return none;
     const same = d.location && samePlace(at, { name: d.displayName?.text ?? '', lat: d.location.latitude, lng: d.location.longitude }); // prettier-ignore
     if (!known) await cache.set(slot, { placeId: same ? googleId : null }, 30 * DAY);
+    if (site) return { ...none, site: same && /^https?:\/\//.test(d.websiteUri ?? '') ? d.websiteUri : null }; // prettier-ignore
     const h = d.currentOpeningHours ?? d.regularOpeningHours;
     const lines = h?.weekdayDescriptions ?? [];
     if (!same || !lines.length) return none;

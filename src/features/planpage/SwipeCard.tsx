@@ -1,4 +1,4 @@
-import { aiPlanner, clock12 } from '@kaki/shared';
+import { chainName, aiPlanner, clock12 } from '@kaki/shared';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useState } from 'react';
@@ -28,6 +28,8 @@ export type CardFacts = {
   why: readonly aiPlanner.Why[];
   /** Who said they like this kind of thing. */
   forWhom: string | null;
+  /** One card for a business with several branches: how many, and opening them all (ADR-111). */
+  branches?: { n: number; onAll: () => void } | null;
 };
 
 /** Past this many pixels, letting go decides. */
@@ -141,10 +143,16 @@ export function SwipeCard({
       </LinearGradient>
       <View style={styles.body}>
         <Text variant="caption" tone="secondary">
-          {[facts.type, cost].filter(Boolean).join(' · ')}
+          {[
+            facts.type,
+            cost,
+            facts.branches ? `${facts.branches.n} branches, this is the closest` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </Text>
         <Text variant="h2" accessibilityRole="header">
-          {c.name}
+          {facts.branches ? chainName(c.name) : c.name}
         </Text>
         {about && about.length <= 140 && !facts.why.some((w) => w.key === 'known') ? (
           <Text>{about}</Text>

@@ -245,9 +245,11 @@ export function MeetMap(props: {
     ],
     [from, before, cards, tags, liked, meeting],
   );
+  const some = cards.length > 50 ? cards.slice(0, 50) : cards;
   const fitTo = useMemo(
     // Later on the day is in one part of town: homes stay marked, but need not all be in view.
-    () => (after ? [after, ...cards] : meeting ? from : [...from, ...cards]),
+    () => (after ? [after, ...some] : meeting ? from : [...from, ...some]),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [from, cards, after, meeting],
   );
   const on = !!at && liked.includes(at.id);
@@ -305,7 +307,8 @@ export function MeetMap(props: {
           <LiveMap
             spots={spots}
             room={ROOM}
-            rest="same"
+            // Every branch of every business is a lot of pins: those with no room yet are dots.
+            rest={cards.length > 80 ? 'dots' : 'same'}
             what={cards.length === 1 ? 'place' : 'places'}
             google={google}
             night={theme.dark}
@@ -365,6 +368,7 @@ export function MeetMap(props: {
                     text: at.about ?? null,
                     facts: [costOf(at.cost)].filter((f): f is string => !!f),
                     address: aiPlanner.whereSaid(at),
+                    place: at.provider === 'google_places' ? null : { id: at.providerId, name: at.name, address: at.address, lat: at.lat, lng: at.lng }, // prettier-ignore
                   }
                 }
                 onClose={() => look(null)}

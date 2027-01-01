@@ -1,4 +1,13 @@
-import { aiPlanner, dayMonthOf, kindOf as cardKind, type Ask } from '@kaki/shared';
+import {
+  aiPlanner,
+  dayMonthOf,
+  kindOf as cardKind,
+  oneEach,
+  typedChain,
+  type Ask,
+  type Grouped,
+  type Spot,
+} from '@kaki/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -20,7 +29,10 @@ import {
 import { SignInNeeded, useRequireSignIn } from '@/features/auth/useRequireSignIn';
 import { FilmsRow } from '@/features/explore/FilmsRow';
 import { townPoint } from '@/features/explore/discoverCards';
+import type { Place } from '@/lib/backend';
 import { aboutPlace } from '@/features/map/AboutPlace';
+import { openChain } from '@/features/chains/openChain';
+import { nameOf, useAllBranches } from '@/features/chains/useAllBranches';
 import type { ExploreJudged } from '@/features/explore/useExplore';
 import { useNoteMissing } from '@/features/finds/useNoteMissing';
 import { MeetMap, type Starter } from '@/features/planpage/MeetMap';
@@ -43,6 +55,8 @@ const NOBODY: Starter[] = [];
 const NO_STOPS: [] = [];
 const BEST = 3;
 const MORE = 20;
+/** More than this on one map helps nobody, and an old phone cannot draw it. */
+const MOST_PINS = 1200;
 /** A day out, not a list. */
 const MOST_STOPS = 6;
 
@@ -101,12 +115,20 @@ export function AnswerView(props: {
 
   const real = a.spots.filter((s) => !s.similar);
   const like = a.spots.filter((s) => s.similar);
-  const best = (real.length ? real : like).slice(0, BEST);
-  const rest = real.slice(BEST);
-  const others = real.length ? like : like.slice(BEST);
-  const shown = rest.slice(0, pages * MORE);
+  // One card for each business, its closest branch, under everything there is only one of (ADR-111).
+  const gather = (js: readonly Spot<ExploreJudged>[], stay = false) =>
+    oneEach(js, { name: (s) => nameOf(s.judged), metres: (s) => a.metres(s.judged), said: ask.want, stay }); // prettier-ignore
+  const looked = real.slice(0, BEST + pages * MORE);
+  const sorted = gather(looked);
+  const alone = sorted.filter((g) => !g.key || typedChain(ask.want, g.key));
+  const many = sorted.filter((g) => !alone.includes(g));
+  const taken = new Set(sorted.flatMap((g) => g.key ?? []));
+  const akin = gather(like, true).filter((g) => !g.key || !taken.has(g.key));
+  const best = (real.length ? alone : akin).slice(0, BEST);
+  const others = real.length ? akin : akin.slice(BEST);
+  const shown = real.length ? alone.slice(BEST) : [];
   // Only similar ones join once everything real has been seen, and never a wall of them.
-  const alike = shown.length === rest.length ? others.slice(0, Math.max(9, pages * MORE - shown.length)) : []; // prettier-ignore
+  const alike = looked.length === real.length ? others.slice(0, Math.max(9, pages * MORE - looked.length)) : []; // prettier-ignore
   const near = real.map((s) => a.metres(s.judged)).filter((m) => m != null);
   useNoteMissing(
     signedIn &&
@@ -143,7 +165,22 @@ export function AnswerView(props: {
       return group ? 'Fairest for all of you' : `Closest to ${whom}`;
     return why ?? (i === 0 && real.length ? 'Best match' : null);
   };
-  const card = (s: (typeof a.spots)[number], w: number, i: number | null) => {
+  const pickBranch = (p: Place, on: boolean) => {
+    const key = `place:${p.id}`;
+    const j = a.spots.find((s) => s.judged.card.key === key)?.judged ?? a.x.alsoHere([p], true)[0];
+    if (!j || (on && picks.length >= MOST_STOPS)) {
+      if (j) toast(`${MOST_STOPS} stops is a full day.`);
+      return false;
+    }
+    setPicks((had) => (on ? [...had.filter((x) => x.card.key !== key), j] : had.filter((x) => x.card.key !== key))); // prettier-ignore
+    return true;
+  };
+  const card = (
+    { item: s, key, branches }: Grouped<Spot<ExploreJudged>>,
+    w: number,
+    i: number | null,
+  ) => {
+    // prettier-ignore
     const { judged: j } = s;
     const id = j.card.item.kind === 'place' ? j.card.item.place.id : null;
     return (
@@ -160,6 +197,18 @@ export function AnswerView(props: {
         on={picks.some((p) => p.card.key === j.card.key)}
         onPick={() => pick(j)}
         onOpen={() => open(j)}
+        {...(key
+          ? {
+              branches,
+              onBranches: () =>
+                openChain(j.card.name, {
+                  tab: 'ideas',
+                  at,
+                  of: group ? 'all of you' : whom,
+                  pick: { on: picks.map((p) => p.card.key.slice(6)), toggle: pickBranch },
+                }),
+            }
+          : {})}
         find={{
           hearted: !!id && a.x.hearts.has(id),
           onHeart: async (on) => {
@@ -178,8 +227,14 @@ export function AnswerView(props: {
       />
     );
   };
-  const pins = [...best, ...shown, ...alike];
-  const cards = pins.flatMap(({ judged: j }) => {
+  const listed = [...best, ...shown, ...many, ...alike];
+  // The map has every branch of them, each where it is.
+  const every = useAllBranches(listed.flatMap((g) => g.key ?? []), at, view === 'map', a.x.everything, a.x.alsoHere); // prettier-ignore
+  const pins = [
+    ...listed.filter((g) => !g.key || !every.length).map((g) => g.item.judged),
+    ...every,
+  ].slice(0, MOST_PINS);
+  const cards = pins.flatMap((j) => {
     const c = j.card.item.kind === 'place' ? spotCandidate(j.card.item.place, made) : null;
     return c ? [{ j, c }] : [];
   });
@@ -291,7 +346,7 @@ export function AnswerView(props: {
             </View>
           ) : null}
           {a.ready ? <FilmsRow query={ask.want} /> : null}
-          {a.ready && best.length ? (
+          {a.ready && listed.length ? (
             <>
               {cards.length ? (
                 <ChipGroup
@@ -328,15 +383,17 @@ export function AnswerView(props: {
                 />
               ) : (
                 <>
-                  <Text variant="h2" accessibilityRole="header">
-                    {!real.length
-                      ? 'Not it, but similar'
-                      : real.length > BEST
-                        ? 'Start with these'
-                        : real.length === 1
-                          ? 'The only one'
-                          : 'All there is'}
-                  </Text>
+                  {best.length ? (
+                    <Text variant="h2" accessibilityRole="header">
+                      {!real.length
+                        ? 'Not it, but similar'
+                        : real.length > BEST
+                          ? 'Start with these'
+                          : real.length === 1
+                            ? 'The only one'
+                            : 'All there is'}
+                    </Text>
+                  ) : null}
                   <View style={styles.grid}>{best.map((s, i) => card(s, bestWidth, i))}</View>
                   {shown.length ? (
                     <>
@@ -344,6 +401,19 @@ export function AnswerView(props: {
                         More that match
                       </Text>
                       <View style={styles.grid}>{shown.map((s) => card(s, cardWidth, null))}</View>
+                    </>
+                  ) : null}
+                  {many.length ? (
+                    <>
+                      <Text variant="h2" accessibilityRole="header">
+                        More than one branch
+                      </Text>
+                      <Text variant="caption" tone="secondary">
+                        {at
+                          ? `One of each: the branch ${group ? 'fairest for all of you' : `closest to ${whom}`}. Tap it for all of them.`
+                          : 'One of each. Tap it for all of them.'}
+                      </Text>
+                      <View style={styles.grid}>{many.map((s) => card(s, cardWidth, null))}</View>
                     </>
                   ) : null}
                   {alike.length ? (
@@ -356,7 +426,7 @@ export function AnswerView(props: {
                   ) : null}
                 </>
               )}
-              {shown.length < rest.length || alike.length < others.length ? (
+              {looked.length < real.length || alike.length < others.length ? (
                 <PillButton
                   label={`Show ${MORE} more`}
                   variant="ghost"

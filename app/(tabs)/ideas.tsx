@@ -1,4 +1,5 @@
 import {
+  branchCount,
   ACTIVITIES,
   COST_BAND_LABELS,
   EMPTY_EXPLORE_FILTERS,
@@ -62,6 +63,7 @@ import { DemoBanner } from '@/features/auth/DemoBanner';
 import { SignInNeeded, useRequireSignIn } from '@/features/auth/useRequireSignIn';
 import { useAddToPlan } from '@/features/drafts/AddToPlanSheet';
 import { AnswerView, useHere } from '@/features/ask/AnswerView';
+import { openChain } from '@/features/chains/openChain';
 import { ChangeLocation } from '@/features/explore/ChangeLocation';
 import { inTheme, THEMES, themeOf, type ThemeKey } from '@/features/explore/ExploreThemes';
 import { CommunityStrip } from '@/features/explore/CommunityStrip';
@@ -287,8 +289,10 @@ export default function Explore() {
         : { pathname: '/listing/[id]', params: { id } },
     );
   };
-  const card = (j: ExploreJudged, w = cardWidth) => {
+  const card = (j: ExploreJudged, w = cardWidth, alone = tab === 'friends') => {
     const { item, key, name } = j.card;
+    // A business with branches is one card, and opens all of them (ADR-111).
+    const branches = item.kind === 'place' && !alone ? branchCount(name) : 0;
     const id = item.kind === 'place' ? item.place.id : item.listing.id;
     const h = heart(j);
     return (
@@ -314,7 +318,8 @@ export default function Explore() {
         }}
         onHide={guard('hide things', () => notForMe({ type: item.kind, id }, name))}
         onAdd={() => plan.add({ kind: item.kind, id }, name)}
-        onPress={() => open(key)}
+        branches={branches}
+        onPress={() => (branches > 1 ? openChain(name, { tab: 'ideas', at: x.near, of: x.exact ? 'you' : x.town }) : open(key))} // prettier-ignore
       />
     );
   };
@@ -322,12 +327,12 @@ export default function Explore() {
   const wheel =
     width > 0 ? (
       <FriendWheel picks={x.friendPicks}>
-        {(p) => card(p.judged, Math.min(columns > 2 ? 280 : 220, Math.floor(width * 0.52)))}
+        {(p) => card(p.judged, Math.min(columns > 2 ? 280 : 220, Math.floor(width * 0.52)), true)}
       </FriendWheel>
     ) : null;
-  const rail = (js: readonly ExploreJudged[]) => (
+  const rail = (js: readonly ExploreJudged[], alone = false) => (
     <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={styles.rail}>
-      {js.map((j) => card(j, railWidth))}
+      {js.map((j) => card(j, railWidth, alone))}
     </ScrollView>
   );
   const addFriends = (
@@ -583,7 +588,10 @@ export default function Explore() {
                       {x.friendPicks.length > 2
                         ? wheel
                         : x.friendPicks.length
-                          ? rail(x.friendPicks.map((p) => p.judged))
+                          ? rail(
+                              x.friendPicks.map((p) => p.judged),
+                              true,
+                            )
                           : addFriends}
                     </LayerRow>
                   </>

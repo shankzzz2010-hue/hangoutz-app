@@ -1,4 +1,4 @@
-import type { aiPlanner } from '@kaki/shared';
+import { chainName, type aiPlanner } from '@kaki/shared';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -60,6 +60,7 @@ export function OptionTile({
   why = [],
   on,
   basis,
+  branches = 1,
   onPress,
 }: {
   c: aiPlanner.Candidate;
@@ -69,6 +70,8 @@ export function OptionTile({
   why?: readonly aiPlanner.Why[];
   on: boolean;
   basis: `${number}%`;
+  /** It stands for this many branches, and opens them (ADR-111). */
+  branches?: number;
   onPress: () => void;
 }) {
   const theme = useTheme();
@@ -86,9 +89,16 @@ export function OptionTile({
       >
         <PressableScale
           onPress={onPress}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: on }}
-          aria-checked={on}
+          {...(branches > 1
+            ? {
+                accessibilityRole: 'button' as const,
+                accessibilityHint: `Opens all ${branches} branches`,
+              }
+            : {
+                accessibilityRole: 'checkbox' as const,
+                accessibilityState: { checked: on },
+                'aria-checked': on,
+              })}
           accessibilityLabel={`${c.name}. ${[type, cost, ...(why.length ? why.map((w) => w.text) : [near])].filter(Boolean).join(', ')}`}
           style={styles.grow}
         >
@@ -107,8 +117,13 @@ export function OptionTile({
           </View>
           <View style={styles.body}>
             <Text variant="bodyStrong" numberOfLines={2}>
-              {c.name}
+              {branches > 1 ? chainName(c.name) : c.name}
             </Text>
+            {branches > 1 ? (
+              <Text variant="caption" tone="accent" style={styles.bold}>
+                {`${branches} branches. Tap to choose one`}
+              </Text>
+            ) : null}
             <Text variant="caption" tone="secondary">
               {[type, cost].filter(Boolean).join(' · ')}
             </Text>
@@ -217,6 +232,7 @@ export function FinalRow({
 }
 
 const styles = StyleSheet.create({
+  bold: { fontWeight: '700' },
   flex: { flex: 1, minWidth: 0, gap: 2 },
   grow: { flexGrow: 1 },
   card: { flexGrow: 1, borderRadius: radius.card, borderWidth: 2, overflow: 'hidden' },

@@ -165,7 +165,8 @@ export function openToPlace(r: OpenRow): Place {
     photoSourceUrl: null,
     photoRepresentative: false,
     kind: niche?.kind ?? KIND[r.category] ?? null,
-    website: r.website?.startsWith('https://') ? r.website : null,
+    // Saved as http by some: still their site, and opened as https wherever that works.
+    website: /^https?:\/\//i.test(r.website ?? '') ? r.website! : null,
     weather: null,
     // Only used to sort "newest": being in the data is not news.
     createdAt: '2026-01-01T00:00:00Z',

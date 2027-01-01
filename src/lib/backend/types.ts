@@ -964,6 +964,10 @@ export interface Backend {
     googlePhoto(placeId: string): Promise<GooglePhoto | null>;
     /** Google's hours for a place we have none for. Live only: never kept (ADR-106). */
     googleHours(placeId: string): Promise<GoogleHours | null>;
+    /** A place's own website, or the one its business has at another branch (ADR-111). */
+    siteOf(place: { id: string; name: string }): Promise<string | null>;
+    /** The website Google knows for it. Live only: never kept. */
+    googleSite(placeId: string): Promise<string | null>;
     /** Which of a place's photos are mine. */
     myPhotos(placeId: string): Promise<Set<string>>;
     /** `doubt`: the check on this device was not sure, so it stays hidden until an admin looks. */

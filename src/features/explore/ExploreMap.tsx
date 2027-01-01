@@ -70,7 +70,8 @@ export function ExploreMap(props: {
   const [focus, setFocus] = useState<{ lat: number; lng: number; zoom: number } | null>(null);
   const [spot, setSpot] = useState<LocationHit | null>(null);
   const [sought, setSought] = useState<Place[]>([]);
-  const ours = x.items;
+  // Every branch has its own pin here, though the list shows one of each.
+  const ours = x.spread;
   const [asking, setAsking] = useState(false);
   const { from } = useStarts(props.me, asking);
   const open = useOpenOnMap(x.browsing);

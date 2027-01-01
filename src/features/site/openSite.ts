@@ -14,7 +14,7 @@ export const closeSite = () => useSiteSheet.setState({ site: null });
  */
 export function openSite(url: string, title: string): void {
   if (Platform.OS !== 'web') void WebBrowser.openBrowserAsync(url).catch(() => undefined);
-  else if (/^https:\/\//i.test(url)) useSiteSheet.setState({ site: { url, title } });
+  else if (/^https?:\/\//i.test(url)) useSiteSheet.setState({ site: { url, title } });
   else openExternalUrl(url);
 }
 

@@ -27,9 +27,11 @@ export function SiteSheet() {
 function Page({ site }: { site: Site }) {
   const height = useWindowDimensions().height * 0.62;
   const host = hostOf(site.url);
+  // Shown here only as https; opened by themselves, exactly as the place wrote it.
+  const safe = site.url.replace(/^http:/i, 'https:');
   const ask = useQuery({
-    queryKey: ['can-show', site.url],
-    queryFn: () => canShow(site.url),
+    queryKey: ['can-show', safe],
+    queryFn: () => canShow(safe),
     staleTime: Infinity,
     retry: false,
   });
@@ -44,7 +46,7 @@ function Page({ site }: { site: Site }) {
         <View style={[styles.frame, { height }]}>
           {/* No allow-top-navigation: the site can never move Hangoutz itself somewhere else. */}
           <iframe
-            src={site.url}
+            src={safe}
             title={`${site.title}, ${host}`}
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
             referrerPolicy="no-referrer"

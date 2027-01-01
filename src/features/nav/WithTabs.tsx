@@ -15,17 +15,25 @@ const TO: Record<string, Href> = {
   community: '/community',
   profile: '/profile',
 };
-const STATE = {
-  index: 2,
-  routes: Object.keys(TO).map((name) => ({ key: name, name })),
-} as unknown as Bar['state'];
+const state = (index: number) =>
+  ({
+    index,
+    routes: Object.keys(TO).map((name) => ({ key: name, name })),
+  }) as unknown as Bar['state'];
+const STATE = { ideas: state(1), plans: state(2) };
 const EMITTER = { emit: () => ({ defaultPrevented: false }) } as unknown as Bar['emitter'];
 
 /**
  * The tab bar on the planning pages, which sit above the tabs (ADR-078): making a plan is never a
  * room without a door. Nothing is lost by leaving: an unfinished plan waits under Plans.
  */
-export function WithTabs({ children }: { children: ReactNode }) {
+export function WithTabs({
+  children,
+  at = 'plans',
+}: {
+  children: ReactNode;
+  at?: keyof typeof STATE;
+}) {
   const insets = useSafeAreaInsets();
   return (
     <TabBarSpace value={FLOATING_SPACE + insets.bottom}>
@@ -33,7 +41,7 @@ export function WithTabs({ children }: { children: ReactNode }) {
         {children}
         <FloatingTabs
           above
-          state={STATE}
+          state={STATE[at]}
           emitter={EMITTER}
           navigateToTab={(name) => router.dismissTo(TO[name]!)}
         />

@@ -1,4 +1,11 @@
-import { COST_BAND_LABELS, hoursNow, kindLabel, neverCloses, type CostBand } from '@kaki/shared';
+import {
+  chainName,
+  COST_BAND_LABELS,
+  hoursNow,
+  kindLabel,
+  neverCloses,
+  type CostBand,
+} from '@kaki/shared';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -27,11 +34,16 @@ export function SpotCard(props: {
   on: boolean;
   onPick: () => void;
   onOpen: () => void;
+  /** It stands for this many branches: tapping it opens all of them (ADR-111). */
+  branches?: number;
+  onBranches?: () => void;
   /** In Explore a card opens, and its foot has a heart and the plan. */
   find?: { hearted: boolean; onHeart: (on: boolean) => Promise<unknown> | void };
 }) {
   const { judged, why, on, width } = props;
   const { card } = judged;
+  const many = (props.branches ?? 1) > 1 && props.onBranches ? props.branches! : 0;
+  const name = many ? chainName(card.name) : card.name;
   const { colors, dark } = useTheme();
   const [broken, setBroken] = useState(false);
   const [now] = useState(() => new Date());
@@ -55,14 +67,19 @@ export function SpotCard(props: {
       ]}
     >
       <PressableScale
-        onPress={props.find ? props.onOpen : props.onPick}
-        {...(props.find
-          ? { accessibilityRole: 'button' as const, accessibilityHint: 'Opens the place' }
-          : {
-              accessibilityRole: 'checkbox' as const,
-              accessibilityState: { checked: on },
-              'aria-checked': on,
-            })}
+        onPress={many ? props.onBranches : props.find ? props.onOpen : props.onPick}
+        {...(many
+          ? {
+              accessibilityRole: 'button' as const,
+              accessibilityHint: `Opens all ${many} branches`,
+            }
+          : props.find
+            ? { accessibilityRole: 'button' as const, accessibilityHint: 'Opens the place' }
+            : {
+                accessibilityRole: 'checkbox' as const,
+                accessibilityState: { checked: on },
+                'aria-checked': on,
+              })}
         style={styles.open}
       >
         <View style={{ height }}>
@@ -79,7 +96,14 @@ export function SpotCard(props: {
           ) : (
             <KindArt icon={art.icon} hue={art.hue} size={28} style={StyleSheet.absoluteFill} />
           )}
-          {props.find ? null : (
+          {many ? (
+            <View style={styles.many}>
+              <Text variant="caption" tone="white" style={styles.bold}>
+                {`${many} branches`}
+              </Text>
+            </View>
+          ) : null}
+          {props.find || (many && !on) ? null : (
             <View style={[styles.tick, !dark && styles.light, on && styles.ticked]}>
               {on ? <Check size={16} color={palette.white} strokeWidth={3} /> : null}
             </View>
@@ -92,7 +116,7 @@ export function SpotCard(props: {
             </Text>
           ) : null}
           <Text variant="h3" numberOfLines={3}>
-            {card.name}
+            {name}
           </Text>
           {line && line !== why ? (
             <Text variant="caption" numberOfLines={3}>
@@ -103,7 +127,7 @@ export function SpotCard(props: {
             {[
               props.far == null
                 ? null
-                : `${formatDistance(props.far)}${props.of ? ` from ${props.of}` : ''}`,
+                : `${many ? 'Closest is ' : ''}${formatDistance(props.far)}${props.of ? ` from ${props.of}` : ''}`,
               props.similar ? `Similar: ${kind.toLowerCase()}` : kind,
               card.area,
               card.costBand ? COST_BAND_LABELS[card.costBand as CostBand] : null,
@@ -143,13 +167,13 @@ export function SpotCard(props: {
         </View>
       ) : (
         <PressableScale
-          onPress={props.onOpen}
+          onPress={many ? props.onBranches : props.onOpen}
           accessibilityRole="button"
-          accessibilityLabel={`Details of ${card.name}`}
+          accessibilityLabel={many ? `All ${many} branches of ${name}` : `Details of ${card.name}`}
           style={[styles.details, { borderTopColor: colors.line }]}
         >
           <Text variant="caption" style={styles.bold}>
-            Details
+            {many ? 'Choose a branch' : 'Details'}
           </Text>
         </PressableScale>
       )}
@@ -174,6 +198,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(17,18,20,0.6)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  many: {
+    position: 'absolute',
+    left: space.xs,
+    top: space.xs,
+    backgroundColor: palette.signalDeep,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.sm,
+    paddingVertical: 3,
   },
   light: { borderColor: palette.signalText, backgroundColor: 'rgba(255,250,250,0.92)' },
   ticked: { borderColor: palette.white, backgroundColor: palette.signal },

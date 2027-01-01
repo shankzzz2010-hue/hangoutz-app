@@ -20,7 +20,6 @@ import {
   CalendarPlus,
   Card,
   Checkbox,
-  ExternalLink,
   EyeOff,
   CATEGORY_LABEL,
   ChipGroup,
@@ -77,6 +76,7 @@ import {
 } from '@/lib/queries';
 import { openMap } from '@/features/map/openMap';
 import { openSite } from '@/features/site/openSite';
+import { WebsiteButton } from '@/features/site/WebsiteButton';
 import { placeLink } from '@/lib/share';
 import { palette, space } from '@/theme';
 
@@ -275,16 +275,9 @@ function PlaceBody({ place }: { place: Place }) {
             We could not confirm this exact spot with OneMap, so check the address before you go.
           </Text>
         ) : null}
-        {place.website ? (
-          <PillButton
-            label="Official website"
-            size="sm"
-            variant="ghost"
-            iconLeft={ExternalLink}
-            onPress={() => openSite(place.website!, place.name)}
-            style={styles.start}
-          />
-        ) : null}
+        <View style={styles.start}>
+          <WebsiteButton place={place} />
+        </View>
         {friends.length ? (
           <FriendStack friends={friends.slice(0, 3)} total={friends.length} />
         ) : signedIn ? (

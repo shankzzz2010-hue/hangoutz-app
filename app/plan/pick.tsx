@@ -1,4 +1,4 @@
-import { aiPlanner, needLabel } from '@kaki/shared';
+import { chainKey, chainName, oneEach, type Grouped, aiPlanner, needLabel } from '@kaki/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -89,6 +89,8 @@ function Pick({ draft }: { draft: AiDraft }) {
   const [view, setView] = useState<'all' | 'swipe' | 'map'>('all');
   const [shown, setShown] = useState<Record<string, number>>({});
   const [ordering, setOrdering] = useState(false);
+  /** The business whose branches are open. */
+  const [chain, setChain] = useState<{ stop: string; key: string } | null>(null);
   const nearMe = useStartNearMe();
 
   const byId = useMemo(
@@ -203,7 +205,36 @@ function Pick({ draft }: { draft: AiDraft }) {
   // The deck: what has not been swiped yet.
   const gone = new Set(swipes.filter((x) => x.stopId === stop?.id).map((x) => x.candidateId));
   const deck = stop ? deckFor(stop, view === 'swipe') : null;
-  const left = deck?.cards.filter((c) => !gone.has(c.id)) ?? [];
+  // One card for each business, its closest branch, under everything there is only one of (ADR-111).
+  // Opened, its branches have the page to themselves until they go back.
+  const near = deck?.ctx.after ?? (from.length ? aiPlanner.centreOf({ after: null, from }) : null);
+  const inChain = (c: Candidate, key: string) => chainKey(c.name) === key;
+  const single = !!deck?.cards.length && deck.cards.every((c) => chainKey(c.name) && inChain(c, chainKey(deck.cards[0]!.name))); // prettier-ignore
+  const opened = chain && chain.stop === stop?.id ? chain.key : null;
+  const closer = (a: Candidate, b: Candidate) => near ? aiPlanner.distanceKm(near, a) - aiPlanner.distanceKm(near, b) : 0; // prettier-ignore
+  const groups: Grouped<Candidate>[] =
+    opened || single
+      ? (deck?.cards ?? [])
+          .filter((c) => !opened || inChain(c, opened))
+          .sort(opened ? closer : () => 0)
+          .map((item) => ({ item, key: null, branches: 1 }))
+      : oneEach(deck?.cards ?? [], {
+          name: (c) => c.name,
+          metres: (c) => (near ? aiPlanner.distanceKm(near, c) * 1000 : null),
+          said: deck && stop ? (slotOf(stop)?.venue ?? slotOf(stop)?.title ?? '') : '',
+        }).map((g) => {
+          // How many of them this plan can offer, not how many there are in Singapore.
+          const n = g.key ? deck!.cards.filter((c) => inChain(c, g.key!)).length : 1;
+          return n > 1 ? { ...g, branches: n } : { ...g, key: null, branches: 1 };
+        });
+  const isGone = (g: Grouped<Candidate>) =>
+    gone.has(g.item.id) || (!!g.key && !!deck?.cards.some((c) => gone.has(c.id) && inChain(c, g.key!))); // prettier-ignore
+  const left = groups.filter((g) => !isGone(g)).map((g) => g.item);
+  const groupOf = (c: Candidate) => groups.find((g) => g.item.id === c.id);
+  const openIt = (key: string) => {
+    setChain({ stop: stop!.id, key });
+    setView('all');
+  };
   const undo = () => {
     const i = swipes.findLastIndex((x) => x.stopId === stop?.id);
     if (i >= 0) st.swipe(swipes.filter((_, n) => n !== i));
@@ -279,9 +310,9 @@ function Pick({ draft }: { draft: AiDraft }) {
   const count = stop ? liked(stop.id).length : 0;
   const slot = stop ? slotOf(stop) : null;
   // Fifty at a time, or twenty of something rare; more only ever adds (ADR-098).
-  const page = aiPlanner.pageOf(deck?.cards ?? []);
+  const page = aiPlanner.pageOf(groups.map((g) => g.item));
   const many = stop ? (shown[stop.id] ?? page) : page;
-  const rest = Math.max(0, (deck?.cards.length ?? 0) - many);
+  const rest = Math.max(0, groups.length - many);
   const nextStop = open[step + 1];
   const showMore = stop ? (
     <PillButton
@@ -347,9 +378,11 @@ function Pick({ draft }: { draft: AiDraft }) {
                 </Text>
                 {view === 'map' ? null : (
                   <Text tone="secondary">
-                    {view === 'all'
-                      ? `${deck.cards.length === 1 ? 'One place fits' : `${deck.cards.length} places that fit, best first`}. Tap every one you like. You choose the best one at the end.${asksDiet}`
-                      : 'Swipe left if you like it, right if you don’t.'}
+                    {opened
+                      ? `${groups.length} branches of ${chainName(groups[0]?.item.name ?? '')}${near ? ', closest first' : ''}. Tap the ones you like.`
+                      : view === 'all'
+                        ? `${groups.length === 1 ? 'One place fits' : `${groups.length} places that fit, best first`}. Tap every one you like. You choose the best one at the end.${asksDiet}`
+                        : 'Swipe left if you like it, right if you don’t.'}
                   </Text>
                 )}
                 <NoteLine slot={slot} />
@@ -364,6 +397,16 @@ function Pick({ draft }: { draft: AiDraft }) {
                   />
                 )}
               </View>
+              {opened ? (
+                <PillButton
+                  size="sm"
+                  variant="ghost"
+                  iconLeft={ArrowLeft}
+                  label="Back to all places"
+                  onPress={() => setChain(null)}
+                  style={styles.start}
+                />
+              ) : null}
               <View style={styles.head}>
                 <ChipGroup
                   options={[
@@ -398,9 +441,10 @@ function Pick({ draft }: { draft: AiDraft }) {
               {view === 'all' ? (
                 <>
                   <View style={styles.grid}>
-                    {deck.cards.slice(0, many).map((c, i) => (
+                    {groups.slice(0, many).map(({ item: c, key, branches }, i) => (
                       <OptionTile
                         key={c.id}
+                        branches={branches}
                         c={c}
                         type={said({ ...stop, candidate: c })}
                         near={deck.ctx.after ? nearLine(deck.ctx.after as Candidate, c) : null}
@@ -410,10 +454,13 @@ function Pick({ draft }: { draft: AiDraft }) {
                             : []
                         }
                         on={swipes.some(
-                          (x) => x.stopId === stop.id && x.candidateId === c.id && x.yes,
+                          (x) =>
+                            x.stopId === stop.id &&
+                            x.yes &&
+                            (x.candidateId === c.id || (!!key && inChain(byId.get(x.candidateId) ?? c, key))), // prettier-ignore
                         )}
                         basis={wide ? '33.33%' : '50%'}
-                        onPress={() => toggle(stop, c)}
+                        onPress={() => (key ? openIt(key) : toggle(stop, c))}
                       />
                     ))}
                   </View>
@@ -423,7 +470,8 @@ function Pick({ draft }: { draft: AiDraft }) {
                 <>
                   <MeetMap
                     stopId={stop.id}
-                    cards={deck.cards.slice(0, many)}
+                    // Every branch has its own pin, though the list shows one of each.
+                    cards={groups.slice(0, many).flatMap((g) => (g.key ? deck.cards.filter((c) => inChain(c, g.key!)) : [g.item]))} // prettier-ignore
                     from={from}
                     after={deck.ctx.after as Candidate | null}
                     before={stops.slice(0, stops.indexOf(stop)).map((_, i) => placeBefore(i + 1)!)}
@@ -449,6 +497,8 @@ function Pick({ draft }: { draft: AiDraft }) {
                     type: said({ ...stop, candidate: c }),
                     near: deck.ctx.after ? nearLine(deck.ctx.after as Candidate, c) : null,
                     why: reasonsFor(stop, c, deck.ctx.after as Candidate | null, deck.cards),
+                    branches: ((g) =>
+                      g?.key ? { n: g.branches, onAll: () => openIt(g.key!) } : null)(groupOf(c)),
                     forWhom: ((who) =>
                       who.length ? `Suits ${who.map((i) => people[i]!.name).join(' and ')}` : null)(
                       aiPlanner.suits(c, people),

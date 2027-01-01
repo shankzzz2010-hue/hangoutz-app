@@ -24,3 +24,4 @@ public/open-places-rest.json
 eval/*-results.md
 eval/*-results.json
 public/open-hours.json
+packages/shared/src/chains.json
