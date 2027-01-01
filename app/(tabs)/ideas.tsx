@@ -1,54 +1,103 @@
 import {
   ACTIVITIES,
+  COST_BAND_LABELS,
   DISCOVER_TABS,
   EMPTY_EXPLORE_FILTERS,
+  EXPLORE_TOPICS,
+  WEATHER_LABELS,
   hear,
+  heartTap,
   NO_ASK,
-  type Ask,
   sheetFilterCount,
   topicOf,
+  type Ask,
   type DiscoverTab,
   type ExploreFilters,
 } from '@kaki/shared';
+import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, StyleSheet, type TextInput, View, type LayoutChangeEvent } from 'react-native';
+import {
+  Fragment,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  type TextInput,
+  View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 
 import {
-  Checkbox,
+  ChipGroup,
+  EmptyState,
+  ErrorState,
+  FadeUp,
+  LocateFixed,
   MapIcon,
   PageContainer,
   PillButton,
+  Plus,
+  PressableScale,
   Screen,
   SearchBar,
+  Skeleton,
+  SlidersHorizontal,
+  Sparkles,
   Text,
+  X,
+  errorMessage,
   useToast,
 } from '@/components';
 import { CollapsingBar } from '@/components/CollapsingBar';
 import { useNavScroll, useTabBarSpace } from '@/components/navScroll';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { useTastes } from '@/features/auth/useTastes';
 import { DemoBanner } from '@/features/auth/DemoBanner';
+import { SignInNeeded, useRequireSignIn } from '@/features/auth/useRequireSignIn';
 import { useAddToPlan } from '@/features/drafts/AddToPlanSheet';
 import { AnswerView, useHere } from '@/features/ask/AnswerView';
+import { CommunityStrip } from '@/features/explore/CommunityStrip';
+import { CARD_IMAGE_RATIO, ExploreCard } from '@/features/explore/ExploreCard';
 import { ExploreMap } from '@/features/explore/ExploreMap';
+import { FoundSomething } from '@/features/finds/FoundSomething';
+import { FriendWheel } from '@/features/explore/FriendWheel';
+import { TopicPosters } from '@/features/explore/TopicPosters';
+import { FilmsRow } from '@/features/explore/FilmsRow';
 import { ExploreFilterSheet } from '@/features/explore/ExploreFilterSheet';
-import { useExplore } from '@/features/explore/useExplore';
+import { useExplore, type ExploreJudged } from '@/features/explore/useExplore';
+import { useNotForMe } from '@/features/explore/useNotForMe';
 import { useNearMe } from '@/features/places/nearMe';
-import { space } from '@/theme';
+import { InviteCard } from '@/features/social/InviteCard';
+import { backend } from '@/lib/backend';
+import { useForecast, useMyActivity, useToggleHeart, useTracker } from '@/lib/queries';
+import { useNow } from '@/lib/useNow';
+import { palette, radius, space, useTheme } from '@/theme';
 
-/** A few things to tap, for anyone facing an empty box. */
-const EXAMPLES = ['steak near me', 'somewhere to study', 'Pokémon', 'something spooky'];
-/** What other pages can ask for on somebody's behalf (the weather on Home). */
-const ASKED: Record<string, string> = {
-  indoor: 'somewhere indoors',
-  outdoor: 'somewhere outdoors',
-};
+const PAGE = 24;
+const GAP = space.sm;
+const STRIP_AFTER = 6;
+const FIND_AFTER = 4;
+
+/** Columns for the card grid: two on phones, more as the page widens. */
+export function exploreColumns(width: number): number {
+  return width < 560 ? 2 : width < 900 ? 3 : 4;
+}
 
 /**
- * Explore: ask anything. One box, and a conversation once something is asked (ADR-100). The map keeps
- * every place and event, with its own chips and filters (ADR-080).
+ * Explore (v4 section 3, ADR-066): search, then the five main tabs, then our categories as a second
+ * row inside whichever tab is open, then the cards. Which cards, in which order and why is worked
+ * out on this device from the places and events it already has.
  */
 export default function Explore() {
-  // What the map shows; the page itself only ever asks.
+  // The front page is four short rows; a tab is one of them in full.
   const [view, setView] = useState<View_>('home');
   const tab: DiscoverTab = view === 'home' ? 'you' : view;
   // From the tab itself: tapped again, or a shortcut held open.
@@ -56,15 +105,9 @@ export default function Explore() {
   const searchBox = useRef<ComponentRef<typeof TextInput>>(null);
   const [onMap, setOnMap] = useState(false);
   const [filters, setFilters] = useState<ExploreFilters>(EMPTY_EXPLORE_FILTERS);
-  const [picked, setDoing] = useState<string[]>([]);
-  // One whose topic is no longer chosen has no chip to turn it off, so it never counts.
-  const doing = picked.filter((k) => ACTIVITIES.some((a) => a.key === k && filters.topics.includes(topicOf(a.topic)))); // prettier-ignore
-  const [sheet, setSheet] = useState(false);
-  const [width, setWidth] = useState(0);
-  const x = useExplore(tab, filters, doing);
   /**
-   * The conversation (ADR-100): what was said, and the few switches it moved. In this page's memory
-   * only. While there is one, the answer has the page to itself.
+   * What was asked, and the few switches it moved (ADR-100). In this page's memory only. While there is
+   * an answer it has the page under the box; closing it brings Explore back as it was.
    */
   const [typed, setTyped] = useState('');
   const [talk, setTalk] = useState<{ said: string[]; ask: Ask }>({ said: [], ask: NO_ASK });
@@ -72,54 +115,75 @@ export default function Explore() {
   const [went, setWent] = useState<string | undefined>(undefined);
   if (go !== went) {
     setWent(go);
+    if (go === 'friends' || go === 'near') setView(go);
     if (go === 'map') setOnMap(true);
-    if (go === 'friends') {
-      setView('friends');
-      setOnMap(true);
-    }
-    // Explore tapped again, or "near you": the plain page, the second with the box ticked.
-    if (go === 'search' || go === 'near') {
+    // Explore tapped again while on the map.
+    if (go === 'search') {
       setOnMap(false);
-      setTalk({ said: [], ask: { ...NO_ASK, me: go === 'near' } });
+      setTalk({ said: [], ask: NO_ASK });
     }
-    const q = go ? ASKED[go] : undefined;
-    if (q) {
+    if (go === 'indoor' || go === 'outdoor') {
       setOnMap(false);
-      setTalk({ said: [q], ask: hear(NO_ASK, q, x.today) });
+      setView('you');
+      setFilters({ ...EMPTY_EXPLORE_FILTERS, weather: go });
     }
   }
-  const { ref: scroller, y: scrolled, onScroll } = useNavScroll();
+  const { ref: scroller, y: scrolled, onScroll: noteScroll } = useNavScroll();
   const under = useTabBarSpace();
-  const near = useNearMe();
-  const plan = useAddToPlan();
-  const toast = useToast();
-  const here = useHere(false);
-  /** Ticked: their spot, kept on this device. Refused, their town if we know it, and never pretended. */
-  const nearMe = async (on: boolean) => {
-    if (on && !near.me) {
-      const r = await near.locate();
-      if (r !== 'ok' && !here.town) {
-        toast(r === 'denied' ? 'Location is off. Say a place instead, like “near Bishan”.' : 'Could not find you'); // prettier-ignore
-        return setTalk((t) => ({ ...t, ask: { ...t.ask, me: false } }));
-      }
-    }
-    setTalk((t) => ({ ...t, ask: { ...t.ask, me: on, near: null } }));
-  };
   const follow = useEffectEvent((to: string) => {
     if (to === 'search') {
       scroller.current?.scrollTo({ y: 0, animated: true });
       searchBox.current?.focus();
     }
-    // Refused, and no town to fall back on: the tick comes off again.
-    if (to === 'near')
-      void near.locate().then((r) => {
-        if (r !== 'ok' && !here.town) setTalk((t) => ({ ...t, ask: { ...t.ask, me: false } }));
-      });
     router.setParams({ go: undefined });
   });
   useEffect(() => {
     if (go) follow(go);
   }, [go]);
+  const [picked, setDoing] = useState<string[]>([]);
+  // One whose topic is no longer chosen has no chip to turn it off, so it never counts.
+  const doing = picked.filter((k) => ACTIVITIES.some((a) => a.key === k && filters.topics.includes(topicOf(a.topic)))); // prettier-ignore
+  const [sheet, setSheet] = useState(false);
+  const [count, setCount] = useState(PAGE);
+  const [width, setWidth] = useState(0);
+  const x = useExplore(tab, filters, doing);
+  const { profile, status } = useAuth();
+  const guest = status === 'guest';
+  const tastes = useTastes();
+  const { guard, signedIn } = useRequireSignIn();
+  const toast = useToast();
+  const { colors } = useTheme();
+  const activity = useMyActivity();
+  const tracker = useTracker();
+  const toggleHeart = useToggleHeart();
+  const near = useNearMe();
+  const notForMe = useNotForMe();
+  const plan = useAddToPlan();
+  const forecast = useForecast(x.today).data ?? null;
+  const clock = useNow(5 * 60_000);
+  const now = useMemo(() => new Date(clock), [clock]);
+  const community = useQuery({
+    queryKey: ['community-events'],
+    queryFn: () => backend.explore.communityEvents(),
+    staleTime: 10 * 60_000,
+  });
+
+  const columns = exploreColumns(width);
+  const cardWidth = width > 0 ? Math.floor((width - GAP * (columns - 1)) / columns) : 0;
+  const railWidth = Math.min(width - space.xl, columns > 2 ? 250 : 200);
+  const hasLikes = !!tastes && tastes.interests.length + tastes.customInterests.length > 0;
+  const here = useHere(false);
+  /** Ticked: their spot, kept on this device. Refused, their town if we know it, and never pretended. */
+  const nearMe = async (on: boolean) => {
+    if (on && !near.me) {
+      const got = await near.locate();
+      if (got !== 'ok' && !here.town) {
+        toast(got === 'denied' ? 'Location is off. Say a place instead, like “near Bishan”.' : 'I can’t tell where you are closely enough. Say a place, like “near Bishan”.'); // prettier-ignore
+        return setTalk((t) => ({ ...t, ask: { ...t.ask, me: false } }));
+      }
+    }
+    setTalk((t) => ({ ...t, ask: { ...t.ask, me: on, near: null } }));
+  };
   const say = (text = typed) => {
     const t = text.trim();
     if (!t) return;
@@ -135,7 +199,11 @@ export default function Explore() {
     scroller.current?.scrollTo({ y: 0, animated: false });
     if (next.me && !near.me) void nearMe(true);
   };
+  const found = (
+    <FoundSomething onPress={guard('tell us about places', () => router.push('/find'))} />
+  );
   const set = (patch: Partial<ExploreFilters>) => {
+    setCount(PAGE);
     // Taking a topic off takes its activities with it; the others stay.
     const kept = patch.topics;
     if (kept)
@@ -144,16 +212,72 @@ export default function Explore() {
       );
     setFilters((f) => ({ ...f, ...patch }));
   };
-  // Choosing a topic leaves the front view for good: taking it off again shows everything, here.
+  // Choosing a topic leaves the front page for good: taking it off again shows everything, here.
   const setTopics = (topics: ExploreFilters['topics']) => {
     if (view === 'home') setView('you');
     set({ topics });
   };
   const show = (v: View_) => {
     if (v === 'home') set({ topics: [] });
+    setCount(PAGE);
     setView(v);
   };
   const sheetCount = sheetFilterCount(filters) + Number(filters.type !== 'all');
+  const narrowed = sheetCount > 0 || filters.topics.length > 0;
+  const clearAll = () => {
+    setCount(PAGE);
+    setFilters(EMPTY_EXPLORE_FILTERS);
+    setDoing([]);
+  };
+  const layered = view === 'home' && !narrowed;
+  const pickInterests = () =>
+    router.push({ pathname: '/onboarding/interests', params: { edit: '1' } });
+
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    noteScroll(e);
+    const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
+    if (
+      count < x.items.length &&
+      layoutMeasurement.height + contentOffset.y > contentSize.height - 900
+    )
+      setCount(count + PAGE);
+  };
+
+  // Chips for what is on in the sheet, each removable.
+  const activeChips: { key: string; label: string; clear: () => void }[] = [
+    ...(filters.type !== 'all'
+      ? [
+          {
+            key: 't',
+            label: filters.type === 'place' ? 'Places' : 'Events',
+            clear: () => set({ type: 'all' }),
+          },
+        ]
+      : []),
+    ...(filters.weather
+      ? [{ key: 'w', label: WEATHER_LABELS[filters.weather], clear: () => set({ weather: null }) }]
+      : []),
+    ...(filters.budget
+      ? [{ key: 'b', label: COST_BAND_LABELS[filters.budget], clear: () => set({ budget: null }) }]
+      : []),
+  ];
+
+  const heart = (j: ExploreJudged) => {
+    const { item } = j.card;
+    const state = item.kind === 'event' ? (activity.data?.get(item.listing.id)?.state ?? null) : null; // prettier-ignore
+    return {
+      on: item.kind === 'place' ? x.hearts.has(item.place.id) : state === 'interested',
+      set: (on: boolean) => {
+        if (!signedIn) {
+          guard('heart places and events', () => undefined)();
+          throw new SignInNeeded();
+        }
+        if (item.kind === 'place') return toggleHeart(item.place.id, on);
+        const next = heartTap(state, on);
+        return next === 'keep' ? undefined : tracker.setState(item.listing.id, next);
+      },
+    };
+  };
 
   const open = (key: string) => {
     const [kind, id] = split(key);
@@ -163,6 +287,60 @@ export default function Explore() {
         : { pathname: '/listing/[id]', params: { id } },
     );
   };
+  const card = (j: ExploreJudged, w = cardWidth) => {
+    const { item, key, name } = j.card;
+    const id = item.kind === 'place' ? item.place.id : item.listing.id;
+    const h = heart(j);
+    return (
+      <ExploreCard
+        key={key}
+        judged={j}
+        width={w}
+        today={x.today}
+        now={now}
+        forecast={forecast}
+        shared={x.shared}
+        friends={x.friends.get(key) ?? []}
+        rating={x.ratings?.get(key)?.average ?? null}
+        distance={tab === 'near'}
+        hearted={h.on}
+        onHeart={async (on) => {
+          try {
+            await h.set(on);
+          } catch (e) {
+            if (!(e instanceof SignInNeeded)) toast(errorMessage(e));
+            throw e;
+          }
+        }}
+        onHide={guard('hide things', () => notForMe({ type: item.kind, id }, name))}
+        onAdd={() => plan.add({ kind: item.kind, id }, name)}
+        onPress={() => open(key)}
+      />
+    );
+  };
+
+  const wheel =
+    width > 0 ? (
+      <FriendWheel picks={x.friendPicks}>
+        {(p) => card(p.judged, Math.min(columns > 2 ? 280 : 220, Math.floor(width * 0.52)))}
+      </FriendWheel>
+    ) : null;
+  const wheeled = tab === 'friends' && !narrowed && x.friendPicks.length > 2;
+  const items = x.items.slice(0, count);
+  const showStrip = tab === 'you' && !narrowed && !!community.data?.length;
+  const blocks: { key: string; node: React.ReactNode }[] = [];
+  if (tab === 'new' && items.length) blocks.push({ key: 'find', node: found });
+  for (let i = 0; i < items.length; i += columns) {
+    const row = items.slice(i, i + columns);
+    blocks.push({
+      key: row[0]!.card.key,
+      node: <View style={styles.row}>{row.map((j) => card(j))}</View>,
+    });
+    if (tab !== 'new' && i < FIND_AFTER && i + columns >= FIND_AFTER)
+      blocks.push({ key: 'find', node: found });
+    if (showStrip && i < STRIP_AFTER && i + columns >= STRIP_AFTER)
+      blocks.push({ key: 'strip', node: <CommunityStrip events={community.data ?? []} /> });
+  }
 
   return (
     <Screen scroll={false} bleed>
@@ -171,60 +349,243 @@ export default function Explore() {
         onScroll={onScroll}
         scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.scroll, { paddingBottom: under + space.md }]}
+        contentContainerStyle={{ paddingBottom: under + space.md }}
       >
-        <PageContainer style={[styles.page, !asking && styles.fill]}>
+        <PageContainer style={styles.page}>
+          <View style={styles.header}>
+            <Text variant="h1" accessibilityRole="header">
+              Explore
+            </Text>
+            <View style={styles.chips}>
+              <PillButton
+                label="Surprise me"
+                iconLeft={Sparkles}
+                size="sm"
+                variant="ghost"
+                onPress={() => router.push('/surprise')}
+              />
+              {signedIn && width > 420 ? (
+                <PillButton
+                  label="Drafts"
+                  size="sm"
+                  variant="ghost"
+                  onPress={() => router.push('/plans/drafts')}
+                />
+              ) : null}
+              <PillButton
+                label="Post"
+                iconLeft={Plus}
+                size="sm"
+                variant="signal"
+                onPress={() => router.push('/listing/new')}
+                accessibilityLabel="Post a community event"
+              />
+            </View>
+          </View>
           <DemoBanner compact />
+          <View style={styles.searchRow}>
+            <View style={styles.flex}>
+              <SearchBar
+                inputRef={searchBox}
+                value={typed}
+                onChangeText={setTyped}
+                onSubmit={() => say()}
+                send
+                placeholder={
+                  asking ? 'Cheaper, closer, or something new?' : 'Search, or ask for anything'
+                }
+                label={asking ? 'Reply' : 'Search, or ask for anything'}
+              />
+            </View>
+            {asking ? null : (
+              <PressableScale
+                onPress={() => setSheet(true)}
+                accessibilityRole="button"
+                accessibilityLabel={sheetCount ? `Filters, ${sheetCount} on` : 'Filters'}
+                style={[
+                  styles.filterBtn,
+                  {
+                    backgroundColor: colors.raised,
+                    borderColor: sheetCount ? palette.signal : colors.line,
+                  },
+                ]}
+              >
+                <SlidersHorizontal size={18} color={colors.onBackground} />
+                <Text variant="caption" style={styles.bold}>
+                  Filters{sheetCount ? ` · ${sheetCount}` : ''}
+                </Text>
+              </PressableScale>
+            )}
+          </View>
           <View
             style={styles.ruler}
             onLayout={(e: LayoutChangeEvent) => setWidth(Math.floor(e.nativeEvent.layout.width))}
           />
-          <View style={asking ? styles.talking : styles.front}>
-            <Text variant="h1" accessibilityRole="header" style={!asking && styles.centred}>
-              Explore
-            </Text>
-            <SearchBar
-              inputRef={searchBox}
-              value={typed}
-              onChangeText={setTyped}
-              onSubmit={() => say()}
-              send
-              placeholder={asking ? 'Cheaper, closer, or new?' : 'Ask for anything'}
-              label={asking ? 'Reply' : 'Ask for anything'}
-            />
-            {asking ? null : (
-              <>
-                <View style={styles.row}>
-                  <Checkbox
-                    checked={talk.ask.me}
-                    onChange={(on) => void nearMe(on)}
-                    label={near.locating ? 'Finding you…' : 'Near me'}
-                  />
-                </View>
-                <View style={styles.row}>
-                  {EXAMPLES.map((e) => (
-                    <PillButton
-                      key={e}
-                      label={e}
-                      size="sm"
-                      variant="ghost"
-                      onPress={() => say(e)}
-                    />
-                  ))}
-                </View>
-              </>
-            )}
-          </View>
           {asking ? (
             <AnswerView
               ask={talk.ask}
               said={talk.said}
               onAsk={(patch) => setTalk({ ...talk, ask: { ...talk.ask, ...patch } })}
               onNearMe={(on) => void nearMe(on)}
-              onOver={() => setTalk({ said: [], ask: { ...NO_ASK, me: talk.ask.me } })}
+              onOver={() => setTalk({ said: [], ask: NO_ASK })}
               width={width}
             />
-          ) : null}
+          ) : (
+            <>
+              <Tabs value={view} onChange={show} />
+              {layered ? (
+                <TopicPosters onPick={(key) => setTopics([key])} />
+              ) : (
+                <ChipGroup
+                  options={EXPLORE_TOPICS.map((t) => ({ value: t.key, label: t.label }))}
+                  selected={filters.topics}
+                  onChange={setTopics}
+                  accessibilityLabel="Categories"
+                />
+              )}
+              {x.activities.length > 1 ? (
+                <ChipGroup
+                  options={x.activities.map((n) => ({ value: n.key, label: n.label }))}
+                  selected={doing}
+                  onChange={(v) => {
+                    setCount(PAGE);
+                    setDoing(v);
+                  }}
+                  accessibilityLabel="What do you want to do?"
+                />
+              ) : null}
+              {activeChips.length ? (
+                <View style={styles.chips}>
+                  {activeChips.map((c) => (
+                    <PressableScale
+                      key={c.key}
+                      onPress={c.clear}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Remove ${c.label}`}
+                      style={[styles.chip, { borderColor: palette.signal }]}
+                    >
+                      <Text variant="caption">{c.label}</Text>
+                      <X size={12} color={colors.onBackground} />
+                    </PressableScale>
+                  ))}
+                </View>
+              ) : null}
+
+              {layered || doing.length ? null : (
+                <TabIntro tab={tab} x={x} narrowed={narrowed} onInterests={pickInterests} />
+              )}
+              {x.gap ? <Text tone="secondary">{x.gap}</Text> : null}
+              {filters.topics.includes('arts_culture') ? <FilmsRow query={filters.query} /> : null}
+              {tab === 'you' && !narrowed ? <LookFurther words={x.lookFor} /> : null}
+
+              <View style={styles.grid}>
+                {x.error && !items.length ? (
+                  <ErrorState error={x.error} onRetry={x.retry} />
+                ) : x.pending ? (
+                  <View style={styles.row}>
+                    {Array.from({ length: columns }, (_, i) => (
+                      <View key={i} style={styles.ghost}>
+                        <Skeleton
+                          height={Math.max(110, cardWidth * CARD_IMAGE_RATIO)}
+                          radius={radius.card}
+                        />
+                        <Skeleton width="80%" />
+                        <Skeleton width="55%" height={12} />
+                      </View>
+                    ))}
+                  </View>
+                ) : layered ? (
+                  x.layers.map((l, i) => (
+                    <FadeUp key={l.tab} index={i}>
+                      <LayerRow
+                        title={
+                          l.tab === 'you' && !hasLikes
+                            ? 'Worth a look today'
+                            : l.tab === 'near' && x.town && !x.exact
+                              ? `Near ${x.town}`
+                              : l.tab === 'popular' && l.ours
+                                ? 'Our picks'
+                                : (LAYER_TITLES[l.tab] ?? '')
+                        }
+                        onAll={l.items.length ? () => setView(l.tab) : undefined}
+                      >
+                        {l.items.length ? (
+                          <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator
+                            contentContainerStyle={styles.rail}
+                          >
+                            {l.items.map((j) => card(j, railWidth))}
+                          </ScrollView>
+                        ) : (
+                          <TabIntro
+                            tab={l.tab}
+                            x={x}
+                            narrowed={false}
+                            onInterests={pickInterests}
+                          />
+                        )}
+                        {l.tab === 'you' && (!hasLikes || l.need === 'interest') ? (
+                          <PillButton
+                            label={hasLikes ? 'Add more interests' : 'Pick your interests'}
+                            size="sm"
+                            variant="ghost"
+                            style={styles.start}
+                            onPress={guest ? pickInterests : guard('pick interests', pickInterests)}
+                          />
+                        ) : null}
+                      </LayerRow>
+                      {l.tab === 'you' && x.friendPicks.length > 2 ? (
+                        <LayerRow title="Your friends like" onAll={() => setView('friends')}>
+                          {wheel}
+                        </LayerRow>
+                      ) : null}
+                    </FadeUp>
+                  ))
+                ) : wheeled ? (
+                  wheel
+                ) : items.length === 0 ? (
+                  narrowed ? (
+                    <EmptyState
+                      headline="Nothing matches yet"
+                      body="Try fewer filters, or another category."
+                      actionLabel="Clear filters"
+                      onAction={clearAll}
+                    />
+                  ) : tab === 'friends' && profile ? (
+                    <InviteCard username={profile.username} />
+                  ) : tab === 'new' ? (
+                    <Text tone="secondary">Nothing new that we have checked. Look again soon.</Text>
+                  ) : null
+                ) : width > 0 ? (
+                  // A new tab or category slides in; more of the same does not move what is there.
+                  <FadeUp
+                    key={`${view}/${filters.topics.join()}/${doing.join()}`}
+                    style={styles.grid}
+                  >
+                    {blocks.map((b) => (
+                      <Fragment key={b.key}>{b.node}</Fragment>
+                    ))}
+                  </FadeUp>
+                ) : null}
+                {/* Once a page: between the cards when there are enough of them, otherwise here. */}
+                {!x.pending &&
+                !x.error &&
+                width > 0 &&
+                (layered || !blocks.some((b) => b.key === 'find'))
+                  ? found
+                  : null}
+                {!layered && !wheeled && count < x.items.length ? (
+                  <PillButton
+                    label="Load more"
+                    variant="ghost"
+                    onPress={() => setCount(count + PAGE)}
+                    accessibilityLabel="Load more results"
+                  />
+                ) : null}
+              </View>
+            </>
+          )}
         </PageContainer>
       </ScrollView>
       <CollapsingBar title="Explore" y={scrolled} />
@@ -249,7 +610,7 @@ export default function Explore() {
           me={x.exact ? near.me : null}
           under={under}
         />
-      ) : !asking && x.everything.length && !x.pending ? (
+      ) : !asking && x.items.length && !x.pending ? (
         <View pointerEvents="box-none" style={[styles.mapPill, { bottom: under + space.xs }]}>
           <PillButton
             variant="signal"
@@ -278,31 +639,237 @@ const split = (key: string) => {
   const i = key.indexOf(':');
   return [key.slice(0, i) as 'place' | 'event', key.slice(i + 1)] as const;
 };
+const lookFor = (idea: string) => router.push({ pathname: '/plan/ai', params: { idea } });
 
 type View_ = 'home' | DiscoverTab;
 const VIEWS: readonly { key: View_; label: string }[] = [
   { key: 'home', label: 'Discover' },
   ...DISCOVER_TABS,
 ];
+const LAYER_TITLES: Partial<Record<DiscoverTab, string>> = {
+  you: 'Based on what you like',
+  new: 'New, or ending soon',
+  popular: 'Popular',
+  near: 'Near you',
+};
+
+function LayerRow(props: { title: string; onAll?: () => void; children: React.ReactNode }) {
+  return (
+    <View style={styles.layer}>
+      <View style={styles.header}>
+        <Text variant="h2" accessibilityRole="header" style={styles.flex}>
+          {props.title}
+        </Text>
+        {props.onAll ? (
+          <PillButton
+            label="See all"
+            accessibilityLabel={`See all: ${props.title}`}
+            size="sm"
+            variant="ghost"
+            onPress={props.onAll}
+          />
+        ) : null}
+      </View>
+      {props.children}
+    </View>
+  );
+}
+
+function Tabs({ value, onChange }: { value: View_; onChange: (t: View_) => void }) {
+  const { colors } = useTheme();
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={[styles.tabs, { borderColor: colors.line }]}
+      accessibilityRole="tablist"
+    >
+      {VIEWS.map((t) => {
+        const on = t.key === value;
+        return (
+          <PressableScale
+            key={t.key}
+            onPress={() => onChange(t.key)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            aria-selected={on}
+            style={[styles.tab, on && { borderBottomColor: palette.signal }]}
+          >
+            <Text variant="bodyStrong" tone={on ? 'primary' : 'secondary'}>
+              {t.label}
+            </Text>
+          </PressableScale>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+/** One line on what this tab is, and the one thing to give it when it has too little to go on. */
+function TabIntro({
+  tab,
+  x,
+  narrowed,
+  onInterests,
+}: {
+  tab: DiscoverTab;
+  x: ReturnType<typeof useExplore>;
+  narrowed: boolean;
+  onInterests: () => void;
+}) {
+  const toast = useToast();
+  const { session, status } = useAuth();
+  const profile = useTastes();
+  const { guard } = useRequireSignIn();
+  const { locate, locating, forget } = useNearMe();
+  if (x.pending) return null;
+  const likes = profile ? profile.interests.length + profile.customInterests.length : 0;
+  if (tab === 'you')
+    return (
+      <View style={styles.intro}>
+        <Text tone="secondary" style={styles.flex}>
+          {likes
+            ? 'Based on your interests. Each card says why.'
+            : 'Worth a look today. Tell us what you like and this becomes yours.'}
+        </Text>
+        <PillButton
+          label={!likes ? 'Pick interests' : x.need === 'interest' && !narrowed ? 'Add one more interest' : 'Change'} // prettier-ignore
+          accessibilityLabel={likes && x.need !== 'interest' ? 'Change your interests' : undefined}
+          size="sm"
+          variant="ghost"
+          onPress={
+            session || status === 'guest' ? onInterests : guard('pick interests', () => undefined)
+          }
+        />
+      </View>
+    );
+  if (tab === 'near')
+    return (
+      <View style={styles.stack}>
+        <Text tone="secondary">
+          {x.exact
+            ? 'Closest to you first. Your location stays on this device and is never sent.'
+            : x.town
+              ? `Around ${x.town}, measured from its middle.`
+              : 'Tell us your town, or use your location just for now.'}
+        </Text>
+        <View style={styles.chips}>
+          <PillButton
+            label={x.exact ? 'Stop using my location' : locating ? 'Finding you…' : 'Use my exact location'} // prettier-ignore
+            iconLeft={LocateFixed}
+            size="sm"
+            variant="ghost"
+            disabled={locating}
+            onPress={() =>
+              x.exact
+                ? forget()
+                : void locate().then(
+                    (r) =>
+                      r !== 'ok' &&
+                      toast(r === 'denied' ? 'Location is off for Hangoutz' : 'Could not find you'),
+                  )
+            }
+          />
+          {x.exact ? null : (
+            <PillButton
+              label={x.town ? 'Change town' : 'Add my town'}
+              size="sm"
+              variant="ghost"
+              onPress={guard('save your town', () => router.push('/settings/details'))}
+            />
+          )}
+        </View>
+      </View>
+    );
+  if (tab === 'popular' && x.ours)
+    return (
+      <View style={styles.stack}>
+        <Text variant="h2" accessibilityRole="header">
+          Our picks
+        </Text>
+        <Text tone="secondary">
+          Nothing is popular until three different people heart or save it in a month. Until then,
+          these are ours.
+        </Text>
+      </View>
+    );
+  return (
+    <Text tone="secondary">
+      {tab === 'new'
+        ? 'Just opened, about to start, or ending soon.'
+        : tab === 'friends'
+          ? 'Hearts, saves and ratings your friends chose to share.'
+          : 'Hearted or saved by at least three different people this month.'}
+    </Text>
+  );
+}
+
+/** Interests nothing of ours is about: say so, and offer to look further. */
+function LookFurther({ words }: { words: readonly string[] }) {
+  if (!words.length) return null;
+  return (
+    <View style={styles.stack}>
+      <Text variant="caption" tone="secondary">
+        Not in our own list yet. We can look further:
+      </Text>
+      <View style={styles.chips}>
+        {words.map((w) => (
+          <PillButton
+            key={w}
+            label={`Find places for ${w}`}
+            size="sm"
+            variant="ghost"
+            onPress={() => lookFor(w)}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1 },
   page: { gap: space.md, paddingTop: space.md },
-  fill: { flex: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  searchRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
+  flex: { flex: 1 },
   /** Only measures the page. */
   ruler: { height: 0, marginBottom: -space.md },
-  talking: { gap: space.md },
-  /** The box in the middle of an empty page, a touch above centre. */
-  front: {
-    flex: 1,
-    justifyContent: 'center',
-    gap: space.md,
-    width: '100%',
-    maxWidth: 560,
-    alignSelf: 'center',
-    paddingBottom: space.xxl,
+  filterBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
+    borderWidth: 1,
   },
+  bold: { fontWeight: '700' },
+  tabs: { borderBottomWidth: StyleSheet.hairlineWidth, flexGrow: 0 },
+  tab: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: space.sm,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+  },
+  intro: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  stack: { gap: space.xs },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.sm,
+    paddingVertical: 4,
+  },
+  grid: { gap: GAP, width: '100%' },
+  layer: { gap: space.xs, marginBottom: space.md },
+  rail: { gap: GAP, paddingBottom: space.sm, alignItems: 'stretch' },
+  start: { alignSelf: 'flex-start' },
+  row: { flexDirection: 'row', gap: GAP, alignItems: 'stretch' },
   centred: { alignSelf: 'center' },
-  row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.xs },
   mapPill: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  ghost: { flex: 1, gap: space.xs },
 });
