@@ -5,6 +5,12 @@ name: Read opening hours
 
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: What to read
+        type: choice
+        options: [hours, paths]
+        default: hours
 
 concurrency:
   group: open-hours
@@ -18,4 +24,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/open-hours.py
+      - if: inputs.what != 'paths'
+        run: python3 scripts/open-hours.py
+      - if: inputs.what == 'paths'
+        run: python3 scripts/park-connectors.py
