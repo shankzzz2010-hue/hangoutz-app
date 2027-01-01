@@ -55,6 +55,7 @@ import { PlaceField } from '@/features/planpage/WhereField';
 import { Remove, Who } from '@/features/planpage/Who';
 import { HowFar, Switches } from '@/features/ask/Switches';
 import { useAnswer } from '@/features/ask/useAnswer';
+import { aboutPlace } from '@/features/map/AboutPlace';
 import { HowLong } from '@/features/sidequest/HowLong';
 import { Outings } from '@/features/sidequest/Outings';
 import { SpotCard } from '@/features/sidequest/SpotCard';
@@ -474,6 +475,12 @@ function Picking({ at }: { at: number }) {
                   liked={mine.map((p) => p.candidate.id)}
                   onToggle={(c) => pick(spotOf(c).j)}
                   typeOf={kindOf}
+                  aboutOf={(c) => aboutPlace(spotOf(c).j.card, x.shared, new Date())}
+                  onOpen={(c) => {
+                    const { item } = spotOf(c).j.card;
+                    if (item.kind === 'place')
+                      router.push({ pathname: '/place/[id]', params: { id: item.place.id } });
+                  }}
                   date={date}
                   leaveAt={setOff}
                   ownKnown

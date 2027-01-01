@@ -5,6 +5,10 @@ import { ChipGroup, Text, TextField } from '@/components';
 import { space } from '@/theme';
 
 const QUICK = ['1h', '2h', '3h', 'Half day', 'Full day'].map((l) => ({ value: l, label: l }));
+const FLEXIBLE = 'flexible';
+const OPTIONS = [{ value: FLEXIBLE, label: 'Flexible' }, ...QUICK];
+/** "flexible", "any time", "no rush" typed out is the same as tapping it. */
+const SAYS_FLEXIBLE = /^(?:i(?:'|’)?m |im )?(?:flexi(?:ble)?|any ?time|whenever|whatever|no (?:rush|limit)|free all day)$/i; // prettier-ignore
 
 /**
  * "How long do you have?": one tap for the usual lengths, or any time typed (ADR-102). It counts the
@@ -27,18 +31,18 @@ export function HowLong(props: {
         How long do you have?
       </Text>
       <ChipGroup
-        options={QUICK}
-        selected={quick ? [value] : []}
+        options={OPTIONS}
+        selected={!value ? [FLEXIBLE] : quick ? [value] : []}
         multiple={false}
         wrap
         accessibilityLabel="How long do you have?"
-        // Tapped again, it is off.
-        onChange={(v) => onChange(v[0] ?? '')}
+        // Tapped again, it is flexible.
+        onChange={(v) => onChange(!v[0] || v[0] === FLEXIBLE ? '' : v[0])}
       />
       <TextField
         label="Or type any time (optional)"
         value={quick ? '' : value}
-        onChangeText={onChange}
+        onChangeText={(t) => onChange(SAYS_FLEXIBLE.test(t.trim()) ? '' : t)}
         placeholder="90 min, 2.5 hours, till 6pm"
         maxLength={30}
       />
@@ -48,7 +52,7 @@ export function HowLong(props: {
         role={minutes == null ? 'alert' : undefined}
       >
         {!value
-          ? 'No limit. Say how long and I’ll count the trip there and home in it.'
+          ? 'Flexible: no limit, stay as long as you like. Say how long and I’ll count the trip there and home in it.'
           : minutes == null
             ? 'I can’t read that as a time. Try “2 hours” or “till 6pm”.'
             : start

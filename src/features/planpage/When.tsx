@@ -7,6 +7,7 @@ import {
   CalendarGrid,
   calendarLimits,
   ChipGroup,
+  Clock,
   Text,
   TextField,
 } from '@/components';
@@ -36,6 +37,8 @@ export function When({
   const ask = useDraft((s) => s.ask);
   const week = useWeek();
   const [choosing, setChoosing] = useState(false);
+  const [setting, setTimed] = useState(false);
+  const timed = setting || !!startTime || !!endTime;
   const tomorrow = aiPlanner.addDays(today, 1);
   const other = date !== today && date !== tomorrow;
   const label = `${DAY[aiPlanner.weekday(date)]} ${Number(date.slice(8))} ${MONTH[Number(date.slice(5, 7)) - 1]}`;
@@ -85,22 +88,51 @@ export function When({
           </Text>
         ) : null}
       </View>
-      <View style={styles.pair}>
-        <TimeBox
-          label={finish ? 'Start (optional)' : 'Set off at'}
-          value={startTime}
-          onChange={(v) => ask({ startTime: v })}
-          placeholder={starts}
+      <View style={styles.tight}>
+        <Text variant="overline" tone="secondary">
+          What time
+        </Text>
+        <ChipGroup
+          options={[
+            { value: 'flexible', label: 'Flexible' },
+            { value: 'set', label: finish ? 'Set the times' : 'Set a time', icon: Clock },
+          ]}
+          selected={[timed ? 'set' : 'flexible']}
+          multiple={false}
+          wrap
+          accessibilityLabel="What time"
+          onChange={(v) => {
+            if (!v[0]) return;
+            setTimed(v[0] === 'set');
+            if (v[0] === 'flexible') ask({ startTime: null, endTime: null });
+          }}
         />
-        {finish ? (
-          <TimeBox
-            label="Finish by (optional)"
-            value={endTime}
-            onChange={(v) => ask({ endTime: v })}
-            hint={endTime && startTime && endTime <= startTime ? 'next morning' : null}
-          />
-        ) : null}
+        {timed ? null : (
+          <Text variant="caption" tone="secondary">
+            {finish
+              ? 'Any time works for you, so the plan picks hours that suit what you’re doing.'
+              : `Any time works for you. Your day is drawn up from ${starts ?? '10am'}, and you can move it.`}
+          </Text>
+        )}
       </View>
+      {timed ? (
+        <View style={styles.pair}>
+          <TimeBox
+            label={finish ? 'Start (optional)' : 'Set off at'}
+            value={startTime}
+            onChange={(v) => ask({ startTime: v })}
+            placeholder={starts}
+          />
+          {finish ? (
+            <TimeBox
+              label="Finish by (optional)"
+              value={endTime}
+              onChange={(v) => ask({ endTime: v })}
+              hint={endTime && startTime && endTime <= startTime ? 'next morning' : null}
+            />
+          ) : null}
+        </View>
+      ) : null}
     </>
   );
 }

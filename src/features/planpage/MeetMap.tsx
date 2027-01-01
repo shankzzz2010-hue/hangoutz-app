@@ -3,24 +3,17 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import {
-  BottomSheet,
-  Heart,
-  MapPin,
-  PillButton,
-  PressableScale,
-  Sparkles,
-  Text,
-  Users,
-  X,
-} from '@/components';
+import { BottomSheet, Heart, MapPin, PillButton, Sparkles, Text, Users } from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { GOOGLE_MAP_READY } from '@/features/map/GoogleRouteMap';
+import { AboutPlace, type About } from '@/features/map/AboutPlace';
 import { LiveMap, type LiveSpot } from '@/features/map/LiveMap';
 import type { MapMeet, MapPath } from '@/features/map/mapHtml';
 import { backend, isDemo } from '@/lib/backend';
 import { palette, radius, space, useTheme } from '@/theme';
 
+import { costOf } from './draftPage';
+import { MetList } from './MetList';
 import { openPhotos, PlaceArt } from './OptionTile';
 import { stars } from './StopSheet';
 import { Who } from './Who';
@@ -93,6 +86,8 @@ export function MeetMap(props: {
   liked: readonly string[];
   onToggle: (c: Candidate) => void;
   typeOf: (c: Candidate) => string;
+  /** What we know of it. Left out: what the candidate itself carries. */
+  aboutOf?: (c: Candidate) => About;
   date: string;
   leaveAt: string | null;
   /** Their own start came with the plan, so only friends are asked about here. */
@@ -348,90 +343,90 @@ export function MeetMap(props: {
               ]}
               accessibilityLiveRegion="polite"
             >
-              <View style={styles.row}>
-                <View style={styles.thumb}>
-                  <PlaceArt c={at} height={60} />
-                </View>
-                <View style={styles.flex}>
-                  {tag ? (
-                    <Text
-                      variant="caption"
-                      style={[
-                        styles.bold,
-                        { color: theme.dark ? palette.goldOnDark : palette.goldText },
-                      ]}
-                    >
-                      {tag.key === 'best'
-                        ? `We recommend: ${rated ? 'well rated and close' : 'the closest'} to ${after ? after.name : from.length > 1 ? 'all of you' : 'you'}`
-                        : tag.text}
-                    </Text>
-                  ) : null}
-                  <Text variant="bodyStrong" numberOfLines={2}>
-                    {at.name}
-                  </Text>
-                  <Text variant="caption" tone="secondary" numberOfLines={2}>
-                    {[props.typeOf(at), rated].filter(Boolean).join(' · ')}
-                  </Text>
-                </View>
-                <PressableScale
-                  onPress={() => look(null)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Close, and show every place again"
-                  style={styles.close}
-                >
-                  <X size={20} color={theme.colors.onBackground} />
-                </PressableScale>
-              </View>
-              <ScrollView style={styles.trips} contentContainerStyle={styles.tripsIn}>
-                {trips.map((t, i) => (
-                  <View key={i} style={styles.trip}>
-                    <View style={[styles.dot, { backgroundColor: t.color }]} />
-                    <Text variant="caption" style={styles.flex}>
-                      {`${after ? `From ${t.name}` : t.name}: ${t.real ? `${t.minutes} min. ${t.how}` : `about ${t.minutes} min`}`}
-                    </Text>
+              <AboutPlace
+                // A new place starts with what it is, its way shut again.
+                key={at.id}
+                art={
+                  <View style={styles.thumb}>
+                    <PlaceArt c={at} height={84} />
                   </View>
-                ))}
-                {trips.length ? (
-                  <Text variant="caption" tone="secondary">
-                    {waiting && !isDemo && session
-                      ? 'Finding the quickest way…'
-                      : real
-                        ? 'Quickest way by bus, MRT or on foot, from OneMap.'
-                        : isDemo
-                          ? 'Dotted lines are straight, not routes. The live app draws the real way.'
-                          : session
-                            ? 'No route came back, so the dotted line is straight.'
-                            : 'Dotted lines are straight. Sign in to see the real way.'}
-                  </Text>
-                ) : null}
-              </ScrollView>
-              <View style={styles.wrap}>
-                <PillButton
-                  size="sm"
-                  variant={on ? 'ink' : 'signal'}
-                  iconLeft={Heart}
-                  label={on ? 'Liked' : 'Like it'}
-                  accessibilityLabel={on ? `Stop liking ${at.name}` : `Like ${at.name}`}
-                  onPress={() => props.onToggle(at)}
-                />
-                {props.onOpen ? (
-                  <PillButton
-                    size="sm"
-                    variant="ghost"
-                    label="Details"
-                    accessibilityLabel={`Details of ${at.name}`}
-                    onPress={() => props.onOpen!(at)}
-                  />
-                ) : null}
-                <PillButton
-                  size="sm"
-                  variant="ghost"
-                  iconLeft={MapPin}
-                  label="Google Maps"
-                  accessibilityLabel={`${at.name} on Google Maps`}
-                  onPress={() => openPhotos(at)}
-                />
-              </View>
+                }
+                name={at.name}
+                kind={[props.typeOf(at), rated].filter(Boolean).join(' · ')}
+                tag={
+                  !tag
+                    ? null
+                    : tag.key === 'best'
+                      ? `We recommend: ${rated ? 'well rated and close' : 'the closest'} to ${after ? after.name : from.length > 1 ? 'all of you' : 'you'}`
+                      : tag.text
+                }
+                about={
+                  props.aboutOf?.(at) ?? {
+                    text: at.about ?? null,
+                    facts: [costOf(at.cost)].filter((f): f is string => !!f),
+                    address: aiPlanner.whereSaid(at),
+                  }
+                }
+                onClose={() => look(null)}
+                {...(props.onOpen ? { onOpen: () => props.onOpen!(at) } : {})}
+                way={
+                  trips.length ? (
+                    <ScrollView style={styles.trips} contentContainerStyle={styles.tripsIn}>
+                      {trips.map((t, i) => (
+                        <View key={i} style={styles.trip}>
+                          <View style={[styles.dot, { backgroundColor: t.color }]} />
+                          <Text variant="caption" style={styles.flex}>
+                            {`${after ? `From ${t.name}` : t.name}: ${t.real ? `${t.minutes} min. ${t.how}` : `about ${t.minutes} min`}`}
+                          </Text>
+                        </View>
+                      ))}
+                      {trips.length ? (
+                        <Text variant="caption" tone="secondary">
+                          {waiting && !isDemo && session
+                            ? 'Finding the quickest way…'
+                            : real
+                              ? 'Quickest way by bus, MRT or on foot, from OneMap.'
+                              : isDemo
+                                ? 'Dotted lines are straight, not routes. The live app draws the real way.'
+                                : session
+                                  ? 'No route came back, so the dotted line is straight.'
+                                  : 'Dotted lines are straight. Sign in to see the real way.'}
+                        </Text>
+                      ) : null}
+                    </ScrollView>
+                  ) : undefined
+                }
+                buttons={
+                  <>
+                    <PillButton
+                      size="sm"
+                      variant={on ? 'ink' : 'signal'}
+                      iconLeft={Heart}
+                      label={on ? 'Liked' : 'Like it'}
+                      accessibilityLabel={on ? `Stop liking ${at.name}` : `Like ${at.name}`}
+                      onPress={() => props.onToggle(at)}
+                    />
+                    {props.onOpen ? (
+                      <PillButton
+                        size="sm"
+                        variant="ghost"
+                        label="More about it"
+                        accessibilityLabel={`More about ${at.name}`}
+                        onPress={() => props.onOpen!(at)}
+                      />
+                    ) : null}
+                    <PillButton
+                      size="sm"
+                      variant="ghost"
+                      label="Photos & reviews"
+                      accessibilityLabel={`Photos and reviews of ${at.name} on Google Maps`}
+                      onPress={() => openPhotos(at)}
+                    />
+                  </>
+                }
+              >
+                <MetList met={at.met} short />
+              </AboutPlace>
             </View>
           </View>
         ) : null}
@@ -486,7 +481,6 @@ const styles = StyleSheet.create({
     padding: space.sm,
     gap: space.xs,
   },
-  close: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   trips: { maxHeight: 118, flexGrow: 0 },
   tripsIn: { gap: space.xxs },
   start: {
@@ -498,8 +492,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm,
     paddingVertical: 6,
   },
-  thumb: { width: 72, borderRadius: radius.sm, overflow: 'hidden' },
-  bold: { fontWeight: '700' },
+  thumb: { width: 84, borderRadius: radius.sm, overflow: 'hidden' },
   trip: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xs },
   dot: { width: 12, height: 12, borderRadius: 6, marginTop: 2 },
   sheet: { gap: space.md, paddingBottom: space.md },

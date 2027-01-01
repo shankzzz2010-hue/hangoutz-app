@@ -20,6 +20,7 @@ import {
 import { SignInNeeded, useRequireSignIn } from '@/features/auth/useRequireSignIn';
 import { FilmsRow } from '@/features/explore/FilmsRow';
 import { townPoint } from '@/features/explore/discoverCards';
+import { aboutPlace } from '@/features/map/AboutPlace';
 import type { ExploreJudged } from '@/features/explore/useExplore';
 import { useNoteMissing } from '@/features/finds/useNoteMissing';
 import { MeetMap, type Starter } from '@/features/planpage/MeetMap';
@@ -121,6 +122,7 @@ export function AnswerView(props: {
   const columns = width >= 1000 ? 4 : width >= 640 ? 3 : 2;
   const cardWidth = width ? Math.floor((width - space.sm * (columns - 1)) / columns) : 0;
   const bestWidth = width >= 640 ? Math.floor((width - space.sm * 2) / 3) : width;
+  const [now] = useState(() => new Date());
   const open = (j: ExploreJudged) =>
     j.card.item.kind === 'place'
       ? router.push({ pathname: '/place/[id]', params: { id: j.card.item.place.id } })
@@ -315,6 +317,9 @@ export function AnswerView(props: {
                   )}
                   onToggle={(c) => pick(cards.find((x) => x.c.id === c.id)!.j)}
                   onOpen={(c) => open(cards.find((x) => x.c.id === c.id)!.j)}
+                  aboutOf={(c) =>
+                    aboutPlace(cards.find((x) => x.c.id === c.id)!.j.card, a.x.shared, now)
+                  }
                   typeOf={(c) => cardKind(cards.find((x) => x.c.id === c.id)!.j)}
                   date={a.x.today}
                   leaveAt={null}

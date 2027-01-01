@@ -5,7 +5,6 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import {
-  ChevronRight,
   ChipGroup,
   KindArt,
   kindIcon,
@@ -17,6 +16,7 @@ import {
   X,
 } from '@/components';
 import { useNav } from '@/components/navScroll';
+import { AboutPlace, aboutPlace } from '@/features/map/AboutPlace';
 import { LiveMap, type LiveSpot } from '@/features/map/LiveMap';
 import { formatDistance } from '@/features/places/nearMe';
 import { backend, type LocationHit, type Place } from '@/lib/backend';
@@ -26,7 +26,6 @@ import { useStarts } from '@/features/planpage/useFrom';
 import { usePeopleOnMap } from '@/features/planpage/usePeopleOnMap';
 import { palette, radius, space, useTheme } from '@/theme';
 
-import { worthLine } from './discoverCards';
 import { countOf, NO_FILTERS, openNames, passes, type MapFilters } from './mapFilters';
 import { MapFilterSheet } from './MapFilterSheet';
 import { MapSearch, type Goal } from './MapSearch';
@@ -37,7 +36,7 @@ import type { useExplore } from './useExplore';
 /** Enough round each pin for its name, so a name is never on top of another. */
 const ROOM = { w: 104, h: 54 };
 const NO_PATHS: MapPath[] = [];
-const PAD = { top: 56, right: 48, bottom: 180, left: 32 };
+const PAD = { top: 56, right: 48, bottom: 260, left: 32 };
 
 /**
  * Everything Explore found, on a map (ADR-080). The same tab, categories and filters as the cards,
@@ -62,6 +61,7 @@ export function ExploreMap(props: {
   const { x, filters, doing } = props;
   const theme = useTheme();
   const [picked, setPicked] = useState<string | null>(null);
+  const [now] = useState(() => new Date());
   /** Every place under one pin, to choose from. */
   const [stack, setStack] = useState<readonly string[]>([]);
   const [first, setFirst] = useState(true);
@@ -350,65 +350,57 @@ export function ExploreMap(props: {
               ]}
               accessibilityLiveRegion="polite"
             >
-              <PressableScale
-                onPress={() => props.onOpen(j.card.key)}
-                accessibilityRole="button"
-                accessibilityHint={j.card.kind === 'place' ? 'Opens the place' : 'Opens the event'}
-                style={styles.open}
-              >
-                <Thumb judged={j} />
-                <View style={styles.flex}>
-                  <Text variant="bodyStrong" numberOfLines={2}>
-                    {j.card.name}
-                  </Text>
-                  <Text variant="caption" tone="secondary" numberOfLines={1}>
-                    {[
-                      j.lane ?? j.card.niche?.label,
-                      j.card.area,
-                      j.metres != null ? formatDistance(j.metres) : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </Text>
-                  <Text variant="caption" numberOfLines={2}>
-                    {worthLine(j.card, x.shared) ?? j.reason ?? ''}
-                  </Text>
-                </View>
-                <ChevronRight size={20} color={theme.colors.onBackgroundMuted} />
-              </PressableScale>
-              {group ? (
-                <View style={styles.trips}>
-                  {people.trips.map((t, i) => (
-                    <View key={i} style={styles.trip}>
-                      <View style={[styles.dot, { backgroundColor: t.color }]} />
-                      <Text variant="caption">
-                        {`${t.name}: ${t.real ? '' : 'about '}${t.minutes} min`}
-                      </Text>
+              <AboutPlace
+                key={j.card.key}
+                art={<Thumb judged={j} />}
+                name={j.card.name}
+                kind={[
+                  j.lane ?? j.card.niche?.label ?? kindLabel(j.card.placeKind),
+                  j.card.area,
+                  j.metres != null ? formatDistance(j.metres) : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+                about={aboutPlace(j.card, x.shared, now)}
+                onOpen={() => props.onOpen(j.card.key)}
+                onClose={() => setPicked(null)}
+                way={
+                  group ? (
+                    <View style={styles.trips}>
+                      {people.trips.map((t, i) => (
+                        <View key={i} style={styles.trip}>
+                          <View style={[styles.dot, { backgroundColor: t.color }]} />
+                          <Text variant="caption">
+                            {`${t.name}: ${t.real ? '' : 'about '}${t.minutes} min`}
+                          </Text>
+                        </View>
+                      ))}
+                      {people.trips.some((t) => !t.real) && !people.finding ? (
+                        <Text variant="caption" tone="secondary">
+                          Dotted lines are straight, not routes.
+                        </Text>
+                      ) : null}
                     </View>
-                  ))}
-                  {people.trips.some((t) => !t.real) && !people.finding ? (
-                    <Text variant="caption" tone="secondary">
-                      Dotted lines are straight, not routes.
-                    </Text>
-                  ) : null}
-                </View>
-              ) : null}
-              <View style={styles.row}>
-                <PillButton
-                  size="sm"
-                  variant="signal"
-                  label="Add to a plan"
-                  onPress={() => props.onAdd(j.card.key)}
-                />
-                <View style={styles.flex} />
-                <PillButton
-                  size="sm"
-                  variant="ghost"
-                  iconLeft={X}
-                  label="Close"
-                  onPress={() => setPicked(null)}
-                />
-              </View>
+                  ) : undefined
+                }
+                buttons={
+                  <>
+                    <PillButton
+                      size="sm"
+                      variant="signal"
+                      label="Add to a plan"
+                      onPress={() => props.onAdd(j.card.key)}
+                    />
+                    <PillButton
+                      size="sm"
+                      variant="ghost"
+                      label="More about it"
+                      accessibilityLabel={`More about ${j.card.name}`}
+                      onPress={() => props.onOpen(j.card.key)}
+                    />
+                  </>
+                }
+              />
             </View>
           ) : here.length ? (
             <View
@@ -552,10 +544,9 @@ const styles = StyleSheet.create({
     padding: space.sm,
     gap: space.xs,
   },
-  open: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   thumb: {
-    width: 72,
-    height: 72,
+    width: 84,
+    height: 84,
     borderRadius: radius.sm,
     overflow: 'hidden',
     alignItems: 'center',
