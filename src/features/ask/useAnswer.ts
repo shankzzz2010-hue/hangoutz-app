@@ -18,6 +18,7 @@ import {
   type Ask,
   type Spot,
   type Where,
+  properWords,
 } from '@kaki/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
@@ -83,7 +84,7 @@ const openThen = (j: ExploreJudged, when: OpenWhen): boolean | null =>
   (neverCloses(j.card.name) ? true : null);
 
 export function useAnswer(
-  ask: Ask,
+  heard: Ask,
   opts: {
     /** Where to be near. Null: anywhere in Singapore. */
     at: Point | null;
@@ -97,6 +98,8 @@ export function useAnswer(
     only?: (j: ExploreJudged) => boolean;
   },
 ) {
+  // "GV" is Golden Village, and "Shaw" the cinemas.
+  const ask = useMemo(() => ({ ...heard, want: properWords(heard.want) }), [heard]);
   const { at, from, mine, batches = 6, seed = 1, had, only } = opts;
   const { read, care, reading } = useReading(ask.want);
   const said = aiPlanner.nameIn(ask.want, read);

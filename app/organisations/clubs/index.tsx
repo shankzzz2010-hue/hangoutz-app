@@ -163,14 +163,12 @@ function Picked({ club }: { club: OrganisationSummary }) {
       accessibilityLabel={`${club.name}, ${club.address ?? club.planningArea}. Open club`}
     >
       <View style={styles.flex}>
-        <Text variant="bodyStrong" tone="white">
-          {club.name}
-        </Text>
-        <Text variant="caption" tone="white" numberOfLines={2}>
+        <Text variant="bodyStrong">{club.name}</Text>
+        <Text variant="caption" numberOfLines={2}>
           {club.address ?? club.planningArea}
         </Text>
       </View>
-      <ChevronRight size={18} color={palette.white} />
+      <ChevronRight size={18} color={useTheme().colors.onBackground} />
     </Card>
   );
 }

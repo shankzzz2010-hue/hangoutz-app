@@ -2,6 +2,7 @@ import {
   closestCards,
   fixSpelling,
   guessActivity,
+  properWords,
   readSearch,
   searchCards,
   type ExploreFilters,
@@ -27,7 +28,7 @@ export type Found = {
   exact?: number;
 };
 export function find(all: ExploreJudged[], filters: ExploreFilters, today: string): Found {
-  const said = readSearch(filters.query, today);
+  const said = readSearch(properWords(filters.query), today);
   const plain = !said.days && !said.free && !said.indoors && !said.events;
   const pool = plain
     ? all

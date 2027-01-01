@@ -1,4 +1,10 @@
-import { ACTIVITY_BY_KEY, PUBLIC_HOLIDAYS, type aiPlanner, type Ask } from '@kaki/shared';
+import {
+  ACTIVITY_BY_KEY,
+  properWords,
+  PUBLIC_HOLIDAYS,
+  type aiPlanner,
+  type Ask,
+} from '@kaki/shared';
 
 import { formatDistance } from '@/features/places/nearMe';
 
@@ -86,7 +92,7 @@ type Said = Parameters<typeof replyTo>[0];
 /** The same in one short line (founder, 2027-01-01): how many, or plainly that it is not there. */
 export function lineTo(p: Said): string {
   const { ask, total, shown, none } = p;
-  const want = quoted(ask.want);
+  const want = quoted(properWords(ask.want));
   if (!ask.want)
     return shown ? `${total.toLocaleString('en-SG')} places` : 'Nothing with all of these on';
   if (!shown) return `I don’t know a place for ${want} yet`;

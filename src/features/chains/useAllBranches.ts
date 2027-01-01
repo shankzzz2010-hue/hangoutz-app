@@ -9,6 +9,10 @@ const NONE: ExploreJudged[] = [];
 export const nameOf = (j: ExploreJudged) =>
   j.card.kind === 'place' && !j.card.name.startsWith('SAMPLE') ? j.card.name : null;
 
+/** Where it is, to tell one branch written down twice from two. */
+export const spotOf = ({ card: c }: ExploreJudged) =>
+  c.lat != null && c.lng != null ? { name: c.name, address: c.address, lat: c.lat, lng: c.lng } : null; // prettier-ignore
+
 /** For a map: every branch of the businesses a list shows one of (ADR-111). */
 export function useAllBranches(
   keys: readonly string[],

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
-import { ExternalLink, PillButton, useToast } from '@/components';
-import { openMap } from '@/features/map/openMap';
+import { ExternalLink, PillButton } from '@/components';
 import { backend } from '@/lib/backend';
 
 import { openSite } from './openSite';
@@ -18,11 +17,11 @@ export type HasSite = {
 
 /**
  * The website of any place, inside Hangoutz (ADR-111): its own; else the one its business has; else
- * the one Google knows, asked live and never kept. With none of them, its card on Google Maps.
+ * the one Google knows, asked live and never kept. With none of them it says so.
  */
 export function WebsiteButton({ place, label = 'Website' }: { place: HasSite; label?: string }) {
-  const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const [none, setNone] = useState(false);
   const go = async () => {
     setBusy(true);
     const url =
@@ -31,17 +30,16 @@ export function WebsiteButton({ place, label = 'Website' }: { place: HasSite; la
       (await backend.places.googleSite(place.id).catch(() => null));
     setBusy(false);
     if (url) return openSite(url, place.name);
-    toast('I don’t know of a website for this one, so here it is on Google Maps.');
-    openMap(place);
+    setNone(true);
   };
   return (
     <PillButton
       size="sm"
       variant="ghost"
       iconLeft={ExternalLink}
-      label={busy ? 'Finding it…' : label}
-      accessibilityLabel={`Website of ${place.name}`}
-      disabled={busy}
+      label={busy ? 'Finding it…' : none ? 'Website not found' : label}
+      accessibilityLabel={none ? `Website of ${place.name} not found` : `Website of ${place.name}`}
+      disabled={busy || none}
       onPress={() => void go()}
     />
   );

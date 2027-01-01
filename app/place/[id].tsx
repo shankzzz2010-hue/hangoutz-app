@@ -161,7 +161,6 @@ function PlaceBody({ place }: { place: Place }) {
         ) : null}
         <View style={styles.heroBottom}>
           <Overline
-            tone="white"
             parts={[
               kind?.label ?? CATEGORY_LABEL[place.category],
               place.area,
@@ -171,7 +170,7 @@ function PlaceBody({ place }: { place: Place }) {
             ]}
           />
           <View style={styles.titleRow}>
-            <Text variant="h1" tone="white" style={styles.flex} accessibilityRole="header">
+            <Text variant="h1" style={styles.flex} accessibilityRole="header">
               {place.name}
             </Text>
             <HeartButton

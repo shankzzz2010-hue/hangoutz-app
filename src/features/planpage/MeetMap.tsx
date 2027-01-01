@@ -317,7 +317,7 @@ export function MeetMap(props: {
       ) : null}
       <View style={[styles.map, { height: Math.min(700, Math.max(480, height * 0.66)) }]}>
         {google && !GOOGLE_MAP_READY ? (
-          <Text tone="white" style={styles.none}>
+          <Text style={styles.none}>
             These places came from Google, and Google’s map is not set up here. The list has them
             all.
           </Text>

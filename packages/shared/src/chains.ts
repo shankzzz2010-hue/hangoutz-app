@@ -16,9 +16,29 @@ const plain = (s: string) =>
     .replace(/ß/g, 'ss');
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+/g;
 
+/**
+ * GV is Golden Village, and Shaw on its own is Shaw Theatres, whoever wrote it down. Not the kiosk, the
+ * church or Shaw's office buildings.
+ */
+export const properName = (name: string): string =>
+  name
+    .replace(/^gv\b(?! ?gold ?bites)(?=[^\u3040-\uffff]*$)/i, 'Golden Village')
+    .replace(
+      /^(?:cinema ?\d* )?shaw (?:theat(?:re|er)s?|cine(?:ma|plex)(?:es|s)?)\b/i,
+      'Shaw Theatres',
+    );
+/** The same for what somebody types. */
+export const properWords = (said: string): string =>
+  said
+    .replace(/\bgv\b/gi, 'golden village')
+    .replace(
+      /\bshaw\b(?! (?:house|plaza|cent|tower|foundation|leisure|library))(?: (?:theat(?:re|er)s?|cine(?:ma|plex)(?:es|s)?|movies?))?/gi,
+      'shaw theatres',
+    );
+
 /** Two ways of writing one business, left to right. */
 const SAME: Record<string, string> = Object.fromEntries(
-  `ntucfairprice fairprice|fairpricefinest fairprice|fairpricextra fairprice|ntucfairpricefinest fairprice|ntucfairpricextra fairprice|fairpriceshop fairprice|gv goldenvillage|lihotea liho|koithe koi|koicafe koi|koitheexpress koi|mcdonald mcdonalds|mcdonaldsandmccafe mcdonalds|luckin luckincoffee|popular popularbookstore|7eleven seveneleven|dintaifungrestaurant dintaifung|boostjuicebar boostjuice|boostjuicebars boostjuice|giantsupermarket giant|giantexpress giant|giantsuper giant|gianthypermarket giant|shengsiong shengsiongsupermarket|yakunfamilycafe yakunkayatoast|yakun yakunkayatoast|pepperlunchexpress pepperlunch|killiney killineykopitiam|hans hanscafe|toriqjapaneseyakitori toriq|saizeriyaristoranteecaffe saizeriya|tiffanyandco tiffanyandcompany|tcctheconnoisseurconcerto connoisseurconcerto|tcc connoisseurconcerto|fitnessfirstplatinum fitnessfirst|pizzahutdelivery pizzahut|ninefreshdessertstaiwan ninefresh|goldheartjewelry goldheart|cravetheoriginaladamrdnasilemakbyselerarasa cravenasilemak|coffeeclub ocoffeeclub|huggscoffee huggs|changchengmeewahcoffeeshop changchengmeewah|tenderbestmakciktuckshop tenderbest|cedelebakerycafe cedele|kookeeyongtowfoomee kookee|adidasoutlet adidas|pumaoutlet puma|canadian2for1pizza canadianpizza|fuleegroup fuleeseafood|teohengktv teohengktvstudio`
+  `ntucfairprice fairprice|fairpricefinest fairprice|fairpricextra fairprice|ntucfairpricefinest fairprice|ntucfairpricextra fairprice|fairpriceshop fairprice|goldenvillagegoldclass goldenvillage|lihotea liho|koithe koi|koicafe koi|koitheexpress koi|mcdonald mcdonalds|mcdonaldsandmccafe mcdonalds|luckin luckincoffee|popular popularbookstore|7eleven seveneleven|dintaifungrestaurant dintaifung|boostjuicebar boostjuice|boostjuicebars boostjuice|giantsupermarket giant|giantexpress giant|giantsuper giant|gianthypermarket giant|shengsiong shengsiongsupermarket|yakunfamilycafe yakunkayatoast|yakun yakunkayatoast|pepperlunchexpress pepperlunch|killiney killineykopitiam|hans hanscafe|toriqjapaneseyakitori toriq|saizeriyaristoranteecaffe saizeriya|tiffanyandco tiffanyandcompany|tcctheconnoisseurconcerto connoisseurconcerto|tcc connoisseurconcerto|fitnessfirstplatinum fitnessfirst|pizzahutdelivery pizzahut|ninefreshdessertstaiwan ninefresh|goldheartjewelry goldheart|cravetheoriginaladamrdnasilemakbyselerarasa cravenasilemak|coffeeclub ocoffeeclub|huggscoffee huggs|changchengmeewahcoffeeshop changchengmeewah|tenderbestmakciktuckshop tenderbest|cedelebakerycafe cedele|kookeeyongtowfoomee kookee|adidasoutlet adidas|pumaoutlet puma|canadian2for1pizza canadianpizza|fuleegroup fuleeseafood|teohengktv teohengktvstudio`
     .split('|')
     .map((p) => p.split(' ') as [string, string]),
 );
@@ -57,7 +77,8 @@ const before = (name: string) => {
 };
 
 /** What two branches of one business have in common. Empty when the name says nothing. */
-export function chainKey(name: string): string {
+export function chainKey(written: string): string {
+  const name = properName(written);
   if (NEVER.test(name)) return '';
   // The name of a mall or a neighbourhood is no business.
   if (
@@ -85,8 +106,15 @@ export function chainKey(name: string): string {
   return own.length < 2 || PLAIN.has(own) ? '' : own;
 }
 /** How many branches we hold of the business with this name: 0 when there is only the one. */
-export const branchCount = (name: string): number =>
+export const outletCount = (name: string): number =>
   (COUNTS as unknown as Record<string, [number, string]>)[chainKey(name)]?.[0] ?? 0;
+/** With five branches or fewer, each is shown by itself (founder, 2027-01-01). */
+export const GROUP_OVER = 5;
+/** How many branches one card stands for: 0 when each of them has its own. */
+export const branchCount = (name: string): number => {
+  const n = outletCount(name);
+  return n > GROUP_OVER ? n : 0;
+};
 /** "Ya Kun Kaya Toast (West Mall)" is called "Ya Kun Kaya Toast". */
 export const chainName = (name: string) =>
   (COUNTS as unknown as Record<string, [number, string]>)[chainKey(name)]?.[1] ?? ownName(name);
@@ -113,6 +141,13 @@ const unit = (a?: string | null) => {
 /** One branch written down twice. Two units in one mall are two. */
 function sameBranch(a: Spot, b: Spot): boolean {
   const m = haversineMetres(a, b);
+  // One town has one cinema of a chain: "GV Yishun" and "Golden Village Yishun", pinned a street apart.
+  if (m < 1500 && /^(?:goldenvillage|shawtheatres)$/.test(chainKey(a.name))) {
+    const [pa, pb] = [a, b].map((x) =>
+      plain(branchPart(properName(x.name)) ?? '').replace(/ mall$/, ''),
+    );
+    if (pa && pa === pb) return true;
+  }
   const [ua, ub] = [unit(a.address), unit(b.address)];
   if (ua && ub && ua !== ub && m < 400) return false;
   return m < 80 || (!!postal(a.address) && postal(a.address) === postal(b.address));
@@ -144,6 +179,8 @@ export function oneEach<T>(
     name: (t: T) => string | null;
     /** Metres from them, or from the middle. Null: not known, and the first listed stands for all. */
     metres: (t: T) => number | null;
+    /** Where it is, so one branch written down twice is one card. */
+    spot?: (t: T) => Spot | null;
     /** What they typed. */
     said?: string;
     /** The list keeps its order: no moving down. For a row that is a choice already. */
@@ -162,8 +199,17 @@ export function oneEach<T>(
   });
   const [first, single, many]: Grouped<T>[][] = [[], [], []];
   const seen = new Set<string>();
+  const few = new Map<string, Spot[]>();
   list.forEach((t, i) => {
     const key = keys[i]!;
+    const name = key ? null : o.name(t);
+    const at = name && outletCount(name) > 1 ? o.spot?.(t) : null;
+    if (at) {
+      const k = chainKey(name!);
+      const had = few.get(k) ?? [];
+      if (had.some((x) => sameBranch(x, at))) return;
+      few.set(k, [...had, at]);
+    }
     if (!key) return void single!.push({ item: t, key: null, branches: 1 });
     if (seen.has(key)) return;
     seen.add(key);

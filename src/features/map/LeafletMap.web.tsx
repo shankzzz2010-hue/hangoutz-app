@@ -70,7 +70,7 @@ export function LeafletMap(props: LeafletMapProps) {
           style={{ border: 0, width: '100%', height: '100%', display: 'block' }}
         />
       ) : page === 'failed' ? (
-        <Text variant="caption" tone="white" style={styles.failed}>
+        <Text variant="caption" style={styles.failed}>
           The map could not load. Check your connection and reload the page.
         </Text>
       ) : null}

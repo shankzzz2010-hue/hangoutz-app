@@ -3,6 +3,7 @@ import {
   dayMonthOf,
   kindOf as cardKind,
   oneEach,
+  properWords,
   typedChain,
   type Ask,
   type Grouped,
@@ -29,7 +30,7 @@ import { townPoint } from '@/features/explore/discoverCards';
 import type { Place } from '@/lib/backend';
 import { aboutPlace } from '@/features/map/AboutPlace';
 import { openChain } from '@/features/chains/openChain';
-import { nameOf, useAllBranches } from '@/features/chains/useAllBranches';
+import { nameOf, spotOf, useAllBranches } from '@/features/chains/useAllBranches';
 import type { ExploreJudged } from '@/features/explore/useExplore';
 import { useNoteMissing } from '@/features/finds/useNoteMissing';
 import { MeetMap, type Starter } from '@/features/planpage/MeetMap';
@@ -119,9 +120,9 @@ export function AnswerView(props: {
   const like = a.spots.filter((s) => s.similar);
   // One card for each business, its closest branch, under everything there is only one of (ADR-111).
   const gather = (js: readonly Spot<ExploreJudged>[], stay = false) =>
-    oneEach(js, { name: (s) => nameOf(s.judged), metres: (s) => a.metres(s.judged), said: ask.want, stay }); // prettier-ignore
+    oneEach(js, { name: (s) => nameOf(s.judged), spot: (s) => spotOf(s.judged), metres: (s) => a.metres(s.judged), said: properWords(ask.want), stay }); // prettier-ignore
   const sorted = gather(real);
-  const alone = sorted.filter((g) => !g.key || typedChain(ask.want, g.key));
+  const alone = sorted.filter((g) => !g.key || typedChain(properWords(ask.want), g.key));
   const many = sorted.filter((g) => !alone.includes(g));
   const taken = new Set(sorted.flatMap((g) => g.key ?? []));
   const akin = gather(like, true).filter((g) => !g.key || !taken.has(g.key));

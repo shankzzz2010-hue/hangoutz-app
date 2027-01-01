@@ -87,7 +87,7 @@ import {
 } from '@/lib/queries';
 import { openSite } from '@/features/site/openSite';
 import { listingLink } from '@/lib/share';
-import { palette, space } from '@/theme';
+import { palette, space, useTheme } from '@/theme';
 
 export default function ListingDetail() {
   const { id = '' } = useLocalSearchParams<{ id: string }>();
@@ -164,6 +164,7 @@ function ListingBody({ listing: l }: { listing: Listing }) {
     if (signedIn) setAskRegistered(true);
   }
 
+  const theme = useTheme();
   const choices: ChosenState[] = nextStates(mine?.state ?? null).filter(
     (s): s is ChosenState => s !== 'link_opened',
   );
@@ -181,7 +182,7 @@ function ListingBody({ listing: l }: { listing: Listing }) {
         <View style={styles.heroTop}>
           <IconBadge icon={TYPE_ICON[l.type]} />
           <View style={styles.flex}>
-            <Overline tone="white" parts={[TYPE_LABELS[l.type].one, l.category]} />
+            <Overline tone="primary" parts={[TYPE_LABELS[l.type].one, l.category]} />
           </View>
           {l.status === 'pending' ? null : (
             <HeartButton
@@ -190,24 +191,21 @@ function ListingBody({ listing: l }: { listing: Listing }) {
             />
           )}
         </View>
-        <Text variant="h1" tone="white" accessibilityRole="header">
+        <Text variant="h1" accessibilityRole="header">
           {l.title}
         </Text>
         <View style={styles.organiser}>
-          <Text tone="white" variant="bodyStrong">
-            {`By ${l.organiserName}`}
-          </Text>
+          <Text variant="bodyStrong">{`By ${l.organiserName}`}</Text>
           {verified ? (
             <View style={styles.verified}>
-              <BadgeCheck size={16} color={palette.white} />
-              <Text variant="caption" tone="white">
-                Verified organiser
-              </Text>
+              <BadgeCheck
+                size={16}
+                color={l.imageUrl || theme.dark ? palette.white : palette.ink}
+              />
+              <Text variant="caption">Verified organiser</Text>
             </View>
           ) : (
-            <Text variant="caption" tone="white">
-              {sourceLabel(l.sourceType, false)}
-            </Text>
+            <Text variant="caption">{sourceLabel(l.sourceType, false)}</Text>
           )}
         </View>
         <DeadlineBadge listing={l} now={now} showVerification />

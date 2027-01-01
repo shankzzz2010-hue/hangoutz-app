@@ -221,6 +221,7 @@ function Pick({ draft }: { draft: AiDraft }) {
           .map((item) => ({ item, key: null, branches: 1 }))
       : oneEach(deck?.cards ?? [], {
           name: (c) => c.name,
+          spot: (c) => c,
           metres: (c) => (near ? aiPlanner.distanceKm(near, c) * 1000 : null),
           said: deck && stop ? (slotOf(stop)?.venue ?? slotOf(stop)?.title ?? '') : '',
         }).map((g) => {

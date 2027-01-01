@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Card, Text } from '@/components';
+import { Card, Eye, PillButton, Text, X } from '@/components';
 import { radius, space } from '@/theme';
 
 import { GOOGLE_MAP_READY, loadMaps } from './loadGoogle';
@@ -54,14 +54,36 @@ export function StreetView({
     gcTime: 0,
     retry: false,
   }).data;
-  const on = !!spot;
+  // Never opened by itself (founder, 2027-01-01).
+  const [asked, setAsked] = useState(false);
+  const on = !!spot && asked;
   useEffect(() => onShown?.(on), [on, onShown]);
   if (!spot) return null;
+  if (!asked)
+    return (
+      <PillButton
+        size="sm"
+        variant="ghost"
+        iconLeft={Eye}
+        label="Street View"
+        accessibilityLabel={`Street View near ${place.name}`}
+        onPress={() => setAsked(true)}
+        style={styles.start}
+      />
+    );
   return (
     <Card variant="paper" contentStyle={styles.gap}>
       <View style={styles.frame}>
         <MapFrame url={streetUrl(spot)} title={`Street View near ${place.name}`} />
       </View>
+      <PillButton
+        size="sm"
+        variant="ghost"
+        iconLeft={X}
+        label="Close Street View"
+        onPress={() => setAsked(false)}
+        style={styles.start}
+      />
       <Text variant="caption" tone="secondary">
         {`The closest view from Google Street View${spot.taken ? `, taken in ${spot.taken}` : ''}. It may show a neighbour, or how it looked back then.`}
       </Text>
@@ -71,5 +93,6 @@ export function StreetView({
 
 const styles = StyleSheet.create({
   gap: { gap: space.sm },
+  start: { alignSelf: 'flex-start' },
   frame: { height: 280, borderRadius: radius.card, overflow: 'hidden' },
 });

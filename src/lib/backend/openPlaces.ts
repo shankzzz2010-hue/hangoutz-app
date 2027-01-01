@@ -15,6 +15,8 @@ import {
   solid,
   type Activity,
   haversineMetres,
+  properName,
+  properWords,
   sharpOf,
   wishOf,
   readHoursFile,
@@ -143,7 +145,7 @@ export function openToPlace(r: OpenRow): Place {
   const walk = mrt && mrt.walkMinutes <= 20 ? mrt : null;
   return withExtras({
     id: r.id,
-    name: r.name,
+    name: properName(r.name),
     slug: r.id,
     category: niche?.category ?? CATEGORY[r.category] ?? 'other',
     description: niche?.line ?? 'Found through open map data. Check the details before you go.',
@@ -245,6 +247,7 @@ export function searchOpenRows(
   near?: { lat: number; lng: number; most: number },
 ): Place[] {
   // Something to buy, eat or be a fan of has its own words: "football jersey" is in no shop's name.
+  query = properWords(query);
   const wish = wishOf(query);
   if (wish) {
     const fits = rows.filter((r) => aiPlanner.stillThere(r) && wish.fit(r.name, r.kinds) > 0);
@@ -266,7 +269,7 @@ function called(rows: readonly OpenRow[], words: readonly string[]): OpenRow[] {
   return rows
     .filter((r) => {
       if (!aiPlanner.stillThere(r)) return false;
-      const text = `${r.name} ${r.kinds.join(' ')}`.toLowerCase().replace(/_/g, ' ').replace(/['’]/g, ''); // prettier-ignore
+      const text = `${properName(r.name)} ${r.kinds.join(' ')}`.toLowerCase().replace(/_/g, ' ').replace(/['’]/g, ''); // prettier-ignore
       return words.every((w) => text.includes(w));
     })
     .sort((a, b) => Number(!!nicheOf(b)) - Number(!!nicheOf(a)) || b.confidence - a.confidence)

@@ -32,7 +32,7 @@ import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useBranches } from '@/features/chains/chainIndex';
-import { nameOf } from '@/features/chains/useAllBranches';
+import { nameOf, spotOf } from '@/features/chains/useAllBranches';
 import { useTastes } from '@/features/auth/useTastes';
 import { loadOpenPlaces } from '@/features/aiplanner/device';
 import { useNearMe } from '@/features/places/nearMe';
@@ -374,7 +374,7 @@ export function useExplore(
   const grouped = useMemo(() => {
     const visible = (js: readonly ExploreJudged[]) => js.filter((j) => !isHiddenCard(j.card, hidden.set)); // prettier-ignore
     const one = (js: readonly ExploreJudged[]) =>
-      oneEach(visible(js), { name: nameOf, metres: metresTo, said: filters.query });
+      oneEach(visible(js), { name: nameOf, spot: spotOf, metres: metresTo, said: filters.query });
     return {
       items: one(onePage ? (result?.items ?? NOTHING) : NOTHING),
       layers: layers.map((l) => one(l.items)),
