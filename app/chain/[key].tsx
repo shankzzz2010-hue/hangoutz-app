@@ -17,6 +17,7 @@ import {
   kindIcon,
   LayoutGrid,
   MapIcon,
+  MoreOnScroll,
   PageContainer,
   PillButton,
   Plus,
@@ -25,7 +26,6 @@ import {
   ScreenHeader,
   Skeleton,
   Text,
-  useToast,
 } from '@/components';
 import { lift, surfaceStyle } from '@/components/glass';
 import { useBranches } from '@/features/chains/chainIndex';
@@ -183,14 +183,8 @@ export default function ChainScreen() {
               ))}
             </View>
           ) : null}
-          {view === 'list' && all.length > count ? (
-            <PillButton
-              label={`Show ${Math.min(PAGE, all.length - count)} more`}
-              variant="ghost"
-              iconLeft={Plus}
-              onPress={() => setCount(count + PAGE)}
-              style={styles.start}
-            />
+          {view === 'list' && !loading ? (
+            <MoreOnScroll left={all.length - count} onMore={() => setCount(count + PAGE)} />
           ) : null}
         </PageContainer>
       </Screen>
@@ -305,7 +299,6 @@ const styles = StyleSheet.create({
   art: { borderRadius: radius.sm, overflow: 'hidden' },
   grow: { flexGrow: 1 },
   bold: { fontWeight: '700' },
-  start: { alignSelf: 'flex-start' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   card: { borderRadius: radius.card, padding: space.sm, gap: space.xs },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

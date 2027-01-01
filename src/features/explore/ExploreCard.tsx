@@ -89,7 +89,9 @@ export function ExploreCard(props: Props) {
   const many = (props.branches ?? 1) > 1 ? props.branches! : 0;
   const similar =
     item.kind === 'place' ? item.place.photoRepresentative : item.listing.imageRepresentative;
-  const imageHeight = Math.round(width * CARD_IMAGE_RATIO);
+  // Lower on a phone, so two rows fit on the screen.
+  const small = width < 200;
+  const imageHeight = Math.round(width * (small ? 0.46 : CARD_IMAGE_RATIO));
 
   const when =
     item.kind === 'event'
@@ -131,7 +133,7 @@ export function ExploreCard(props: Props) {
   const chips = (
     <View style={src ? styles.labels : styles.inline}>
       {onToday ? <LiveBadge label="On today" /> : null}
-      {labels.map((l) => (
+      {(small ? labels.slice(0, onToday ? 0 : 1) : labels).map((l) => (
         <View
           key={l.key}
           style={[styles.label, !src && styles.plainLabel, l.key === 'new' && styles.fresh]}
@@ -165,7 +167,7 @@ export function ExploreCard(props: Props) {
               onError={() => setFailures({ src: photo ?? null, n: n + 1 })}
             />
           ) : (
-            <KindArt icon={art.icon} hue={art.hue} size={32} style={styles.art}>
+            <KindArt icon={art.icon} hue={art.hue} size={small ? 22 : 32} style={styles.art}>
               <Text variant="caption" numberOfLines={1} style={styles.band}>
                 {bandLabel}
               </Text>
@@ -179,15 +181,19 @@ export function ExploreCard(props: Props) {
         </View>
         <View style={styles.body}>
           {reason && reason !== bandLabel ? (
-            <Text variant="caption" tone="accent" numberOfLines={2} style={styles.bold}>
+            <Text variant="caption" tone="accent" numberOfLines={small ? 1 : 2} style={styles.bold}>
               {reason}
             </Text>
           ) : null}
-          <Text variant="h3" numberOfLines={3} style={styles.title}>
+          <Text
+            variant={small ? 'bodyStrong' : 'h3'}
+            numberOfLines={small ? 2 : 3}
+            style={styles.title}
+          >
             {many ? chainName(card.name) : card.name}
           </Text>
           {worth && worth !== reason ? (
-            <Text variant="caption" numberOfLines={3}>
+            <Text variant="caption" numberOfLines={small ? 1 : 3}>
               {worth}
             </Text>
           ) : what && what !== bandLabel ? (
@@ -197,12 +203,17 @@ export function ExploreCard(props: Props) {
           ) : null}
           {!src && marked ? chips : null}
           {facts.length ? (
-            <Text variant="caption" tone="secondary" numberOfLines={2}>
+            <Text variant="caption" tone="secondary" numberOfLines={small ? 1 : 2}>
               {facts.join(' · ')}
             </Text>
           ) : null}
           {when ? (
-            <Text variant="caption" tone="secondary" style={styles.bold}>
+            <Text
+              variant="caption"
+              tone="secondary"
+              numberOfLines={small ? 1 : 2}
+              style={styles.bold}
+            >
               {when}
             </Text>
           ) : null}
@@ -257,7 +268,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm,
     paddingVertical: 2,
   },
-  body: { padding: space.sm, gap: 3 },
+  body: { paddingHorizontal: space.sm, paddingVertical: space.xs, gap: 2 },
   title: { lineHeight: 21 },
   plainLabel: { backgroundColor: palette.signalText },
   fresh: { backgroundColor: palette.signalDeep },

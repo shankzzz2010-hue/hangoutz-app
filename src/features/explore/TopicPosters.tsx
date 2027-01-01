@@ -22,8 +22,8 @@ const PHOTO: Partial<Record<CategoryKey, string>> = {
   social_impact: 'volunteering',
 };
 
-const W = 152;
-const H = 176;
+const W = 116;
+const H = 104;
 
 /**
  * "What are you into?" (founder request 2026-12-26): one card per topic, and since 2027-01-01 Explore's main tabs: a photo of
@@ -117,7 +117,7 @@ function Poster(props: {
 }
 
 const styles = StyleSheet.create({
-  section: { gap: space.sm },
+  section: { gap: space.xs },
   bleed: { marginHorizontal: -layout.screenPadding },
   row: { gap: space.sm, paddingHorizontal: layout.screenPadding },
   tile: {
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   },
   light: { backgroundColor: palette.signalDeep, borderColor: 'rgba(255,255,255,0.9)' },
   /** With one open, they step back so its places can be seen. */
-  small: { height: 92, width: 132 },
+  small: { height: 64, width: 116 },
   on: { borderColor: palette.signal, borderWidth: 3 },
   text: { position: 'absolute', left: space.sm, right: space.sm, bottom: space.sm, gap: 4 },
 });

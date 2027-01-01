@@ -54,6 +54,8 @@ import {
   X,
   errorMessage,
   useToast,
+  LayoutGrid,
+  MoreOnScroll,
 } from '@/components';
 import { CollapsingBar } from '@/components/CollapsingBar';
 import { useNavScroll, useTabBarSpace } from '@/components/navScroll';
@@ -86,7 +88,6 @@ import { palette, radius, space, useTheme } from '@/theme';
 const PAGE = 24;
 const GAP = space.sm;
 const STRIP_AFTER = 6;
-const FIND_AFTER = 4;
 
 /** Columns for the card grid: two on phones, more as the page widens. */
 export function exploreColumns(width: number): number {
@@ -115,6 +116,7 @@ export default function Explore() {
   const [typed, setTyped] = useState('');
   const [talk, setTalk] = useState<{ said: string[]; ask: Ask }>({ said: [], ask: NO_ASK });
   const asking = talk.said.length > 0;
+  const [answerMap, setAnswerMap] = useState(false);
   const [went, setWent] = useState<string | undefined>(undefined);
   if (go !== went) {
     setWent(go);
@@ -173,7 +175,8 @@ export default function Explore() {
 
   const columns = exploreColumns(width);
   const cardWidth = width > 0 ? Math.floor((width - GAP * (columns - 1)) / columns) : 0;
-  const railWidth = Math.min(width - space.xl, columns > 2 ? 250 : 200);
+  // On a phone two rows fit on the screen, not one.
+  const railWidth = Math.min(width - space.xl, columns > 2 ? 230 : 156);
   const hasLikes = !!tastes && tastes.interests.length + tastes.customInterests.length > 0;
   const here = useHere(false);
   /** Ticked: their spot, kept on this device. Refused, their town if we know it, and never pretended. */
@@ -198,9 +201,21 @@ export default function Explore() {
     const next = hear(talk.ask, t, x.today);
     // A new wish starts a new page; what came after the last one goes with it.
     const fresh = next.want !== talk.ask.want;
+    // Near them without being asked, when we already know where that is and they named nowhere.
+    if (!next.near && (near.me || here.town)) next.me = true;
+    setAnswerMap(false);
     setTalk({ said: fresh ? [t] : [...talk.said, t].slice(-4), ask: next });
     scroller.current?.scrollTo({ y: 0, animated: false });
     if (next.me && !near.me) void nearMe(true);
+  };
+  /** One of the circles tapped: the rest of what they said, and every switch they moved, stay. */
+  const unsay = (i: number) => {
+    const rest = talk.said.filter((_, n) => n !== i);
+    if (!rest.length) return setTalk({ said: [], ask: NO_ASK });
+    const from = (said: readonly string[]) => said.reduce((a, t) => hear(a, t, x.today), NO_ASK);
+    const was = from(talk.said);
+    const moved = Object.fromEntries(Object.entries(talk.ask).filter(([k, v]) => k !== 'want' && k !== 'near' && JSON.stringify(v) !== JSON.stringify(was[k as keyof Ask]))); // prettier-ignore
+    setTalk({ said: rest, ask: { ...from(rest), ...moved } });
   };
   const found = (
     <FoundSomething onPress={guard('tell us about places', () => router.push('/find'))} />
@@ -240,9 +255,6 @@ export default function Explore() {
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     noteScroll(e);
-    const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
-    if (count < all.length && layoutMeasurement.height + contentOffset.y > contentSize.height - 900)
-      setCount(count + PAGE);
   };
 
   // Chips for what is on in the sheet, each removable.
@@ -356,15 +368,12 @@ export default function Explore() {
   const items = all.slice(0, count);
   const showStrip = tab === 'you' && !narrowed && !!community.data?.length;
   const blocks: { key: string; node: React.ReactNode }[] = [];
-  if (tab === 'new' && items.length) blocks.push({ key: 'find', node: found });
   for (let i = 0; i < items.length; i += columns) {
     const row = items.slice(i, i + columns);
     blocks.push({
       key: row[0]!.card.key,
       node: <View style={styles.row}>{row.map((j) => card(j))}</View>,
     });
-    if (tab !== 'new' && i < FIND_AFTER && i + columns >= FIND_AFTER)
-      blocks.push({ key: 'find', node: found });
     if (showStrip && i < STRIP_AFTER && i + columns >= STRIP_AFTER)
       blocks.push({ key: 'strip', node: <CommunityStrip events={community.data ?? []} /> });
   }
@@ -418,9 +427,7 @@ export default function Explore() {
                 onChangeText={setTyped}
                 onSubmit={() => say()}
                 send
-                placeholder={
-                  asking ? 'Cheaper, closer, or something new?' : 'Search, or ask for anything'
-                }
+                placeholder={asking ? 'Add more, or search again' : 'Search, or ask for anything'}
                 label={asking ? 'Reply' : 'Search, or ask for anything'}
               />
             </View>
@@ -453,12 +460,14 @@ export default function Explore() {
               ask={talk.ask}
               said={talk.said}
               onAsk={(patch) => setTalk({ ...talk, ask: { ...talk.ask, ...patch } })}
+              onUnsay={unsay}
               onNearMe={(on) => void nearMe(on)}
-              onOver={() => setTalk({ said: [], ask: NO_ASK })}
+              view={answerMap ? 'map' : 'list'}
               width={width}
             />
           ) : (
             <>
+              {found}
               <TopicPosters
                 selected={topic}
                 onPick={(key) => (key ? setTopics([key]) : show('home'))}
@@ -621,20 +630,8 @@ export default function Explore() {
                     ))}
                   </FadeUp>
                 ) : null}
-                {/* Once a page: between the cards when there are enough of them, otherwise here. */}
-                {!x.pending &&
-                !x.error &&
-                width > 0 &&
-                (layered || !blocks.some((b) => b.key === 'find'))
-                  ? found
-                  : null}
-                {!layered && !wheeled && count < all.length ? (
-                  <PillButton
-                    label="Load more"
-                    variant="ghost"
-                    onPress={() => setCount(count + PAGE)}
-                    accessibilityLabel="Load more results"
-                  />
+                {!layered && !wheeled ? (
+                  <MoreOnScroll left={all.length - count} onMore={() => setCount(count + PAGE)} />
                 ) : null}
               </View>
             </>
@@ -660,7 +657,21 @@ export default function Explore() {
           me={x.exact ? near.me : null}
           under={under}
         />
-      ) : !asking && x.items.length && !x.pending ? (
+      ) : asking ? (
+        <View pointerEvents="box-none" style={[styles.mapPill, { bottom: under + space.xs }]}>
+          <PillButton
+            variant="signal"
+            iconLeft={answerMap ? LayoutGrid : MapIcon}
+            label={answerMap ? 'List' : 'Map'}
+            accessibilityLabel={answerMap ? 'Back to the list' : 'See them all on the map'}
+            onPress={() => {
+              setAnswerMap(!answerMap);
+              scroller.current?.scrollTo({ y: 0, animated: false });
+            }}
+            style={styles.centred}
+          />
+        </View>
+      ) : x.items.length && !x.pending ? (
         <View pointerEvents="box-none" style={[styles.mapPill, { bottom: under + space.xs }]}>
           <PillButton
             variant="signal"

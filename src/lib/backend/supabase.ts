@@ -1036,7 +1036,8 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
           .limit(60);
         const votes = new Map<string, number>();
         for (const r of (data ?? []) as { name: string; website: string }[]) {
-          if (key ? chainKey(r.name) !== key : r.name.toLowerCase() !== name.toLowerCase()) continue;
+          if (key ? chainKey(r.name) !== key : r.name.toLowerCase() !== name.toLowerCase())
+            continue;
           try {
             const u = new URL(r.website);
             // A page somebody else runs for one branch is not the business's own site.

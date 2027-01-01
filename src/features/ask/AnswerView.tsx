@@ -10,15 +10,12 @@ import {
 } from '@kaki/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import {
-  ChipGroup,
   errorMessage,
-  LayoutGrid,
-  MapIcon,
+  MoreOnScroll,
   PillButton,
-  Plus,
   PressableScale,
   Skeleton,
   Text,
@@ -43,20 +40,23 @@ import { useMakePlan } from '@/features/planpage/useMakePlan';
 import { SpotCard } from '@/features/sidequest/SpotCard';
 import { asDay, spotCandidate } from '@/features/sidequest/spots';
 import { useMyBasics, useToggleHeart } from '@/lib/queries';
-import { radius, space, useTheme } from '@/theme';
+import { layout, radius, space, useTheme } from '@/theme';
 
-import { Reply, Said } from './Bubbles';
 import { Care } from './Care';
-import { replyTo } from './reply';
+import { lineTo, notesTo } from './reply';
 import { Switches } from './Switches';
 import { useAnswer } from './useAnswer';
 
 const NOBODY: Starter[] = [];
 const NO_STOPS: [] = [];
-const BEST = 3;
-const MORE = 20;
+/** Two rows on a phone. */
+const BEST = 4;
+/** Drawn at a time, as they scroll. */
+const PAGE = 24;
+/** Batches of fifty: everything we know. */
+const ALL = 30;
 /** More than this on one map helps nobody, and an old phone cannot draw it. */
-const MOST_PINS = 1200;
+const MOST_PINS = 2500;
 /** A day out, not a list. */
 const MOST_STOPS = 6;
 
@@ -86,16 +86,19 @@ export function AnswerView(props: {
   /** Everything said so far, oldest first. */
   said: readonly string[];
   onAsk: (patch: Partial<Ask>) => void;
+  /** One of them taken off again. */
+  onUnsay: (i: number) => void;
   onNearMe: (on: boolean) => void;
-  onOver: () => void;
   width: number;
+  /** Behind the floating button, like all of Explore. */
+  view: 'list' | 'map';
 }) {
-  const { ask, said, width } = props;
+  const { ask, said, width, view } = props;
   const theme = useTheme();
   const toast = useToast();
   const { guard, signedIn } = useRequireSignIn();
   const toggleHeart = useToggleHeart();
-  const { here, exact, town, locating } = useHere(ask.me);
+  const { here, exact, town } = useHere(ask.me);
   const [asking, setAsking] = useState(false);
   const [onMap, setAskingOnMap] = useState(false);
   const [made] = useState(() => new Date().toISOString());
@@ -106,11 +109,10 @@ export function AnswerView(props: {
   const middle = group ? aiPlanner.middleOf(from) : null;
   const at = middle ?? here ?? ask.near;
   const whom = group ? 'whoever is furthest' : here ? (exact ? 'you' : (town?.name ?? 'you')) : (ask.near?.name ?? null); // prettier-ignore
-  const a = useAnswer(ask, { at, from, mine: true });
-  const [more, setMore] = useState({ of: ask, n: 1 });
-  const pages = more.of === ask ? more.n : 1;
-  const [view, setView] = useState<'list' | 'map'>('list');
+  const a = useAnswer(ask, { at, from, mine: true, batches: ALL });
   const [picks, setPicks] = useState<ExploreJudged[]>([]);
+  const [seen, setSeen] = useState({ of: ask, n: PAGE });
+  const count = seen.of === ask ? seen.n : PAGE;
   const plan = useMakePlan();
 
   const real = a.spots.filter((s) => !s.similar);
@@ -118,17 +120,14 @@ export function AnswerView(props: {
   // One card for each business, its closest branch, under everything there is only one of (ADR-111).
   const gather = (js: readonly Spot<ExploreJudged>[], stay = false) =>
     oneEach(js, { name: (s) => nameOf(s.judged), metres: (s) => a.metres(s.judged), said: ask.want, stay }); // prettier-ignore
-  const looked = real.slice(0, BEST + pages * MORE);
-  const sorted = gather(looked);
+  const sorted = gather(real);
   const alone = sorted.filter((g) => !g.key || typedChain(ask.want, g.key));
   const many = sorted.filter((g) => !alone.includes(g));
   const taken = new Set(sorted.flatMap((g) => g.key ?? []));
   const akin = gather(like, true).filter((g) => !g.key || !taken.has(g.key));
-  const best = (real.length ? alone : akin).slice(0, BEST);
-  const others = real.length ? akin : akin.slice(BEST);
-  const shown = real.length ? alone.slice(BEST) : [];
-  // Only similar ones join once everything real has been seen, and never a wall of them.
-  const alike = looked.length === real.length ? others.slice(0, Math.max(9, pages * MORE - looked.length)) : []; // prettier-ignore
+  const best = (alone.length ? alone : many.length ? many : akin).slice(0, BEST);
+  // Everything else, in one list: what there is one of, what has branches, then what is only similar.
+  const others = [...alone, ...many, ...akin].filter((g) => !best.includes(g));
   const near = real.map((s) => a.metres(s.judged)).filter((m) => m != null);
   useNoteMissing(
     signedIn &&
@@ -141,9 +140,8 @@ export function AnswerView(props: {
       : null,
   );
 
-  const columns = width >= 1000 ? 4 : width >= 640 ? 3 : 2;
+  const columns = width >= 1000 ? 5 : width >= 760 ? 4 : width >= 540 ? 3 : 2;
   const cardWidth = width ? Math.floor((width - space.sm * (columns - 1)) / columns) : 0;
-  const bestWidth = width >= 640 ? Math.floor((width - space.sm * 2) / 3) : width;
   const [now] = useState(() => new Date());
   const open = (j: ExploreJudged) =>
     j.card.item.kind === 'place'
@@ -227,7 +225,7 @@ export function AnswerView(props: {
       />
     );
   };
-  const listed = [...best, ...shown, ...many, ...alike];
+  const listed = [...best, ...others];
   // The map has every branch of them, each where it is.
   const every = useAllBranches(listed.flatMap((g) => g.key ?? []), at, view === 'map', a.x.everything, a.x.alsoHere); // prettier-ignore
   const pins = [
@@ -239,59 +237,55 @@ export function AnswerView(props: {
     return c ? [{ j, c }] : [];
   });
 
+  const reply = {
+    sorts: [...new Set(a.spots.flatMap((x) => x.label ?? []))],
+    ask,
+    read: a.read,
+    total: Math.max(a.total, real.length),
+    shown: a.spots.length,
+    none: a.none,
+    stretched: a.stretched,
+    might: a.might,
+    sureOpen: a.sureOpen,
+    today: a.x.today,
+    similar: like.length,
+    priced: a.priced,
+    nearest: near.length ? Math.min(...near) : null,
+    whom,
+  };
+  // The soonest first. It is only "now" when something really is, today or in the next two weeks.
+  const events = [...a.events].sort((x, y) => (x.card.startsOn ?? '9').localeCompare(y.card.startsOn ?? '9')); // prettier-ignore
+  const soon = new Date(Date.parse(a.x.today) + 14 * 86_400_000).toISOString().slice(0, 10);
+  const nowOn = !!events[0]?.card.startsOn && events[0].card.startsOn <= soon;
   return (
     <View style={styles.box}>
-      <View style={styles.thread}>
-        {said.map((s, i) => (
-          <Said key={i}>{s}</Said>
-        ))}
-        {a.care ? (
-          <Care />
-        ) : (
-          <Reply>
-            <Text>
-              {!a.ready
-                ? 'Looking through every place I know…'
-                : ask.events || (!ask.want && ask.days)
-                  ? a.events.length
-                    ? `${a.events.length === 1 ? 'One thing is' : `${a.events.length} things are`} on that I know of.`
-                    : 'I don’t know of anything on then.'
-                  : replyTo({
-                      sorts: [...new Set(a.spots.flatMap((x) => x.label ?? []))],
-                      ask,
-                      read: a.read,
-                      total: Math.max(a.total, real.length),
-                      shown: a.spots.length,
-                      none: a.none,
-                      stretched: a.stretched,
-                      might: a.might,
-                      sureOpen: a.sureOpen,
-                      today: a.x.today,
-                      similar: like.length,
-                      priced: a.priced,
-                      nearest: near.length ? Math.min(...near) : null,
-                      whom,
-                    })}
-            </Text>
-            {a.ready && (!a.spots.length || a.none) && ask.want ? (
-              <PillButton
-                size="sm"
-                variant="ghost"
-                label="Look further than my own list"
-                onPress={() => router.push({ pathname: '/plan/ai', params: { idea: ask.want } })}
-                style={styles.start}
-              />
-            ) : null}
-          </Reply>
-        )}
-      </View>
-      {a.care ? null : (
+      {a.care ? (
+        <Care />
+      ) : (
         <>
+          <Text
+            variant="caption"
+            tone="secondary"
+            numberOfLines={1}
+            accessibilityLiveRegion="polite"
+          >
+            {!a.ready
+              ? 'Looking through every place I know…'
+              : ask.events || (!ask.want && ask.days)
+                ? a.events.length
+                  ? `${a.events.length} ${a.events.length === 1 ? 'thing' : 'things'} on that I know of`
+                  : 'I don’t know of anything on then'
+                : lineTo(reply)}
+          </Text>
           <Switches
             ask={ask}
-            onChange={props.onAsk}
-            onNearMe={props.onNearMe}
-            locating={locating}
+            said={said}
+            onUnsay={props.onUnsay}
+            onChange={(patch) => {
+              props.onAsk(patch);
+              // "Close by" means close to them, so it asks where that is.
+              if (patch.reach === 'close' && !ask.near && !here) props.onNearMe(true);
+            }}
           />
           <View style={styles.people}>
             <PillButton
@@ -307,10 +301,8 @@ export function AnswerView(props: {
               }
               onPress={() => setAsking(true)}
             />
-            <Text variant="caption" tone="secondary" style={styles.flex}>
-              {group
-                ? 'Ranked by everybody’s trip, not only yours.'
-                : 'Say where friends set off from, and I’ll find somewhere fair.'}
+            <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.flex}>
+              {group ? 'Fairest for everybody first.' : 'Find somewhere fair for all.'}
             </Text>
           </View>
           <PeopleSheet
@@ -320,126 +312,103 @@ export function AnswerView(props: {
           />
           {!a.ready ? (
             <View style={styles.grid}>
-              {[0, 1, 2].map((i) => (
-                <Skeleton key={i} width={bestWidth || '100%'} height={190} radius={radius.card} />
+              {Array.from({ length: columns * 2 }, (_, i) => (
+                <Skeleton key={i} width={cardWidth || '48%'} height={150} radius={radius.card} />
               ))}
             </View>
-          ) : null}
-          {a.ready && a.events.length ? (
-            <View style={styles.list}>
-              <Text variant="h2" accessibilityRole="header">
-                Happening
-              </Text>
-              {a.events.map((j) => (
-                <PressableScale
-                  key={j.card.key}
-                  onPress={() => open(j)}
-                  accessibilityRole="button"
-                  style={[styles.event, { borderColor: theme.colors.line, backgroundColor: theme.colors.raised }]} // prettier-ignore
-                >
-                  <Text variant="bodyStrong">{j.card.name}</Text>
-                  <Text variant="caption" tone="secondary">
-                    {[whenOf(j), j.card.area].filter(Boolean).join(' · ')}
-                  </Text>
-                </PressableScale>
-              ))}
-            </View>
-          ) : null}
-          {a.ready ? <FilmsRow query={ask.want} /> : null}
-          {a.ready && listed.length ? (
+          ) : view === 'map' && cards.length ? (
+            <MeetMap
+              stopId="explore"
+              // Adding people has its own line on this page.
+              bare={from.length < 2}
+              cards={cards.map((c) => c.c)}
+              from={starts}
+              after={null}
+              before={NO_STOPS}
+              liked={picks.map((p) => cards.find((c) => c.j.card.key === p.card.key)?.c.id ?? '')}
+              onToggle={(c) => pick(cards.find((x) => x.c.id === c.id)!.j)}
+              onOpen={(c) => open(cards.find((x) => x.c.id === c.id)!.j)}
+              aboutOf={(c) =>
+                aboutPlace(cards.find((x) => x.c.id === c.id)!.j.card, a.x.shared, now)
+              }
+              typeOf={(c) => cardKind(cards.find((x) => x.c.id === c.id)!.j)}
+              date={a.x.today}
+              leaveAt={null}
+              ownKnown={!!here && exact}
+              onAsking={setAskingOnMap}
+            />
+          ) : (
             <>
-              {cards.length ? (
-                <ChipGroup
-                  options={[
-                    { value: 'list', label: 'List', icon: LayoutGrid },
-                    { value: 'map', label: 'Map', icon: MapIcon },
-                  ]}
-                  selected={[view]}
-                  multiple={false}
-                  accessibilityLabel="How to look through them"
-                  onChange={(v) => v[0] && setView(v[0] as typeof view)}
-                />
-              ) : null}
-              {view === 'map' ? (
-                <MeetMap
-                  stopId="explore"
-                  cards={cards.map((c) => c.c)}
-                  from={starts}
-                  after={null}
-                  before={NO_STOPS}
-                  liked={picks.map(
-                    (p) => cards.find((c) => c.j.card.key === p.card.key)?.c.id ?? '',
-                  )}
-                  onToggle={(c) => pick(cards.find((x) => x.c.id === c.id)!.j)}
-                  onOpen={(c) => open(cards.find((x) => x.c.id === c.id)!.j)}
-                  aboutOf={(c) =>
-                    aboutPlace(cards.find((x) => x.c.id === c.id)!.j.card, a.x.shared, now)
-                  }
-                  typeOf={(c) => cardKind(cards.find((x) => x.c.id === c.id)!.j)}
-                  date={a.x.today}
-                  leaveAt={null}
-                  ownKnown={!!here && exact}
-                  onAsking={setAskingOnMap}
-                />
-              ) : (
+              {events.length ? (
                 <>
-                  {best.length ? (
-                    <Text variant="h2" accessibilityRole="header">
-                      {!real.length
-                        ? 'Not it, but similar'
-                        : real.length > BEST
-                          ? 'Start with these'
-                          : real.length === 1
-                            ? 'The only one'
-                            : 'All there is'}
-                    </Text>
-                  ) : null}
-                  <View style={styles.grid}>{best.map((s, i) => card(s, bestWidth, i))}</View>
-                  {shown.length ? (
-                    <>
-                      <Text variant="h2" accessibilityRole="header">
-                        More that match
-                      </Text>
-                      <View style={styles.grid}>{shown.map((s) => card(s, cardWidth, null))}</View>
-                    </>
-                  ) : null}
-                  {many.length ? (
-                    <>
-                      <Text variant="h2" accessibilityRole="header">
-                        More than one branch
-                      </Text>
-                      <Text variant="caption" tone="secondary">
-                        {at
-                          ? `One of each: the branch ${group ? 'fairest for all of you' : `closest to ${whom}`}. Tap it for all of them.`
-                          : 'One of each. Tap it for all of them.'}
-                      </Text>
-                      <View style={styles.grid}>{many.map((s) => card(s, cardWidth, null))}</View>
-                    </>
-                  ) : null}
-                  {alike.length ? (
-                    <>
-                      <Text variant="h2" accessibilityRole="header">
-                        {real.length ? 'Not it, but similar' : 'More like that'}
-                      </Text>
-                      <View style={styles.grid}>{alike.map((s) => card(s, cardWidth, null))}</View>
-                    </>
-                  ) : null}
+                  <Text variant="h3" accessibilityRole="header">
+                    {nowOn ? 'Happening now' : 'Coming up'}
+                  </Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={styles.bleed}
+                    contentContainerStyle={styles.rail}
+                  >
+                    {events.map((j) => (
+                      <PressableScale
+                        key={j.card.key}
+                        onPress={() => open(j)}
+                        accessibilityRole="button"
+                        style={[styles.event, { borderColor: theme.colors.line, backgroundColor: theme.colors.raised }]} // prettier-ignore
+                      >
+                        <Text variant="bodyStrong" numberOfLines={2}>
+                          {j.card.name}
+                        </Text>
+                        <Text variant="caption" tone="accent" numberOfLines={1}>
+                          {[whenOf(j) ?? 'Dates not out yet', j.card.area]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </Text>
+                      </PressableScale>
+                    ))}
+                  </ScrollView>
                 </>
-              )}
-              {looked.length < real.length || alike.length < others.length ? (
+              ) : null}
+              <FilmsRow query={ask.want} />
+              {best.length ? (
+                <>
+                  <Text variant="h3" accessibilityRole="header">
+                    {real.length ? 'Our picks' : 'The closest we have'}
+                  </Text>
+                  <View style={styles.grid}>{best.map((s, i) => card(s, cardWidth, i))}</View>
+                </>
+              ) : null}
+              {others.length ? (
+                <>
+                  <Text variant="h3" accessibilityRole="header">
+                    Other relevant places
+                  </Text>
+                  <View style={styles.grid}>
+                    {others.slice(0, count).map((s) => card(s, cardWidth, null))}
+                  </View>
+                  <MoreOnScroll
+                    left={others.length - count}
+                    onMore={() => setSeen({ of: ask, n: count + PAGE })}
+                  />
+                </>
+              ) : null}
+              {(!a.spots.length || a.none) && ask.want ? (
                 <PillButton
-                  label={`Show ${MORE} more`}
+                  size="sm"
                   variant="ghost"
-                  iconLeft={Plus}
-                  onPress={() => setMore({ of: ask, n: pages + 1 })}
+                  label="Look further than my own list"
+                  onPress={() => router.push({ pathname: '/plan/ai', params: { idea: ask.want } })}
                   style={styles.start}
                 />
               ) : null}
-              <Text variant="caption" tone="secondary">
-                I only know the opening hours shown on a card, so check before you go.
-              </Text>
+              {a.spots.length ? (
+                <Text variant="caption" tone="secondary">
+                  {notesTo(reply)}
+                </Text>
+              ) : null}
             </>
-          ) : null}
+          )}
           {picks.length ? (
             <View
               style={[
@@ -471,26 +440,19 @@ export function AnswerView(props: {
           ) : null}
         </>
       )}
-      <PillButton
-        label="Start over"
-        variant="ghost"
-        size="sm"
-        onPress={props.onOver}
-        style={styles.start}
-      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { gap: space.md },
-  thread: { gap: space.xs },
-  list: { gap: space.xs },
+  box: { gap: space.sm },
+  bleed: { marginHorizontal: -layout.screenPadding },
+  rail: { gap: space.sm, paddingHorizontal: layout.screenPadding },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   start: { alignSelf: 'flex-start' },
   flex: { flex: 1, minWidth: 0 },
   people: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  event: { borderWidth: 1, borderRadius: radius.sm, padding: space.sm, gap: 2, minHeight: 44 },
+  event: { width: 170, borderWidth: 1, borderRadius: radius.sm, padding: space.sm, gap: 2 },
   plan: {
     flexDirection: 'row',
     alignItems: 'center',

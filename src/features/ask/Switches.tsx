@@ -1,8 +1,8 @@
 import type { Ask } from '@kaki/shared';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Checkbox, ChipGroup, Text } from '@/components';
-import { space } from '@/theme';
+import { ChipGroup, PressableScale, Text, X } from '@/components';
+import { layout, palette, radius, space } from '@/theme';
 
 const REACH: readonly { value: Ask['reach']; label: string }[] = [
   { value: 'close', label: 'Close by' },
@@ -20,7 +20,7 @@ export function HowFar(props: { value: Ask['reach']; onChange: (r: Ask['reach'])
         options={REACH}
         selected={[props.value]}
         multiple={false}
-        wrap
+        style={styles.flex}
         accessibilityLabel="How far would you go?"
         onChange={(v) => v[0] && props.onChange(v[0])}
       />
@@ -40,27 +40,40 @@ const FEW: readonly { value: Key; label: string }[] = [
 export function Switches(props: {
   ask: Ask;
   onChange: (patch: Partial<Ask>) => void;
-  /** Left out where they already said where they set off from. */
-  onNearMe?: (on: boolean) => void;
-  locating?: boolean;
+  /** What they typed, each a circle of its own in the same line: tapped, it is gone. */
+  said?: readonly string[];
+  onUnsay?: (i: number) => void;
 }) {
   const { ask, onChange } = props;
   const on = FEW.filter((f) => (f.value === 'open' ? ask.open === 'now' : f.value === 'cheap' ? ask.cheap : f.value === 'noMall' ? ask.noMall : ask.sky === f.value)).map((f) => f.value); // prettier-ignore
   return (
     <View style={styles.box}>
-      <View style={styles.row}>
-        {props.onNearMe ? (
-          <Checkbox
-            checked={ask.me}
-            onChange={props.onNearMe}
-            label={props.locating ? 'Finding you…' : 'Near me'}
-          />
-        ) : null}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.bleed}
+        contentContainerStyle={styles.row}
+      >
+        {props.said?.map((s, i) => (
+          <PressableScale
+            key={`${i}/${s}`}
+            onPress={() => props.onUnsay?.(i)}
+            accessibilityRole="button"
+            accessibilityLabel={`Take off ${s}`}
+            hitSlop={4}
+            style={styles.said}
+          >
+            <Text variant="bodyStrong" tone="white" numberOfLines={1} style={styles.word}>
+              {s}
+            </Text>
+            <X size={14} color={palette.white} />
+          </PressableScale>
+        ))}
         <ChipGroup
           options={FEW}
           selected={on}
           wrap
-          style={styles.flex}
+          style={styles.line}
           accessibilityLabel="Make it"
           onChange={(v) => {
             const sky = (['in', 'out'] as const).filter((s) => v.includes(s));
@@ -68,7 +81,7 @@ export function Switches(props: {
             onChange({ open: v.includes('open') ? 'now' : ask.open === 'now' ? null : ask.open, cheap: v.includes('cheap'), noMall: v.includes('noMall'), sky: sky.length > 1 ? sky.find((s) => s !== ask.sky)! : (sky[0] ?? null) }); // prettier-ignore
           }}
         />
-      </View>
+      </ScrollView>
       <HowFar value={ask.reach} onChange={(reach) => onChange({ reach })} />
     </View>
   );
@@ -76,7 +89,19 @@ export function Switches(props: {
 
 const styles = StyleSheet.create({
   box: { gap: space.xs },
-  flex: { flexShrink: 1 },
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.md },
-  far: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.xs },
+  flex: { flex: 1, minWidth: 0 },
+  bleed: { marginHorizontal: -layout.screenPadding },
+  row: { alignItems: 'center', gap: space.xs, paddingHorizontal: layout.screenPadding },
+  line: { flexWrap: 'nowrap' },
+  said: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 36,
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
+    backgroundColor: palette.signalText,
+  },
+  word: { maxWidth: 220, fontSize: 13, lineHeight: 18 },
+  far: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
 });

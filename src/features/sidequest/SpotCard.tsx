@@ -55,7 +55,9 @@ export function SpotCard(props: {
   const own = card.openData ? card.kinds?.at(-1)?.replace(/_/g, ' ') : null;
   const kind = props.label ?? judged.lane ?? card.niche?.label ?? (own ? own.charAt(0).toUpperCase() + own.slice(1) : null) ?? kindLabel(card.placeKind) ?? 'Place'; // prettier-ignore
   const line = worthLine(card, props.shared);
-  const height = Math.min(props.find && !photo ? 96 : 190, Math.round(width * 0.52));
+  // On a phone at least two rows fit on the screen.
+  const small = width < 220;
+  const height = small ? (photo && !broken ? 76 : 52) : Math.min(props.find && !photo ? 84 : 150, Math.round(width * 0.45)); // prettier-ignore
   return (
     <View
       {...lift}
@@ -94,7 +96,12 @@ export function SpotCard(props: {
               onError={() => setBroken(true)}
             />
           ) : (
-            <KindArt icon={art.icon} hue={art.hue} size={28} style={StyleSheet.absoluteFill} />
+            <KindArt
+              icon={art.icon}
+              hue={art.hue}
+              size={small ? 20 : 26}
+              style={StyleSheet.absoluteFill}
+            />
           )}
           {many ? (
             <View style={styles.many}>
@@ -111,19 +118,19 @@ export function SpotCard(props: {
         </View>
         <View style={styles.body}>
           {why ? (
-            <Text variant="caption" tone="accent" numberOfLines={3} style={styles.bold}>
+            <Text variant="caption" tone="accent" numberOfLines={small ? 1 : 2} style={styles.bold}>
               {why}
             </Text>
           ) : null}
-          <Text variant="h3" numberOfLines={3}>
+          <Text variant={small ? 'bodyStrong' : 'h3'} numberOfLines={2}>
             {name}
           </Text>
           {line && line !== why ? (
-            <Text variant="caption" numberOfLines={3}>
+            <Text variant="caption" numberOfLines={small ? 1 : 2}>
               {line}
             </Text>
           ) : null}
-          <Text variant="caption" tone="secondary">
+          <Text variant="caption" tone="secondary" numberOfLines={small ? 2 : 3}>
             {[
               props.far == null
                 ? null
@@ -184,7 +191,7 @@ export function SpotCard(props: {
 const styles = StyleSheet.create({
   card: { borderRadius: radius.card, overflow: 'hidden' },
   open: { flexGrow: 1 },
-  body: { padding: space.sm, gap: 3 },
+  body: { paddingHorizontal: space.sm, paddingVertical: space.xs, gap: 2 },
   bold: { fontWeight: '700' },
   tick: {
     position: 'absolute',

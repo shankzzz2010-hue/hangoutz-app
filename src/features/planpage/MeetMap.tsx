@@ -3,7 +3,16 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { BottomSheet, Heart, MapPin, PillButton, Sparkles, Text, Users } from '@/components';
+import {
+  BottomSheet,
+  Heart,
+  MapPin,
+  PillButton,
+  PressableScale,
+  Sparkles,
+  Text,
+  Users,
+} from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { GOOGLE_MAP_READY } from '@/features/map/GoogleRouteMap';
 import { AboutPlace, type About } from '@/features/map/AboutPlace';
@@ -93,6 +102,8 @@ export function MeetMap(props: {
   /** Their own start came with the plan, so only friends are asked about here. */
   ownKnown: boolean;
   onAsking: (open: boolean) => void;
+  /** Without the line about who is coming: the page has one. */
+  bare?: boolean;
   /** Opens the place's own page. */
   onOpen?: (c: Candidate) => void;
 }) {
@@ -108,6 +119,8 @@ export function MeetMap(props: {
   const before = useSame(props.before, JSON.stringify(props.before.map((b) => [b.name, b.lat])));
   const after = useSame(props.after, props.after ? `${props.after.name}/${props.after.lat}` : '');
   const [asking, setAsking] = useState(false);
+  /** Several places under one pin, to choose from. */
+  const [stack, setStack] = useState<readonly string[]>([]);
   const [looking, setLooking] = useState<{ stop: string; id: string } | null>(null);
   const ask = (open: boolean) => {
     setAsking(open);
@@ -116,7 +129,10 @@ export function MeetMap(props: {
 
   const tags = useMemo(() => aiPlanner.meetTags(cards, from, after), [cards, from, after]);
   const tapped = looking?.stop === stopId ? cards.find((c) => c.id === looking.id) : undefined;
-  const look = (id: string | null) => setLooking(id ? { stop: stopId, id } : null);
+  const look = (id: string | null) => {
+    if (id) setStack([]);
+    setLooking(id ? { stop: stopId, id } : null);
+  };
   /** Who travels: everybody from home to the first place, then all together from the last one. */
   const legsFrom = useMemo<readonly (Starter & { color: string })[]>(
     () =>
@@ -260,24 +276,26 @@ export function MeetMap(props: {
 
   return (
     <View style={styles.gap}>
-      <View style={styles.row}>
-        <Text tone="secondary" style={styles.flex}>
-          {after
-            ? `Near ${after.name} this time, so the day flows.`
-            : from.length > 1
-              ? meet
-                ? `${theme.dark ? 'White' : 'Red'} ring: your exact middle${meet.near ? `, near ${meet.near}` : ''}.`
-                : 'Everyone starts close together.'
-              : 'Say where your friends set off from and the map finds the middle.'}
-        </Text>
-        <PillButton
-          size="sm"
-          variant={from.length > 1 || after ? 'ghost' : 'signal'}
-          iconLeft={Users}
-          label={from.length > 1 ? 'Who’s coming' : 'Add friends'}
-          onPress={() => ask(true)}
-        />
-      </View>
+      {props.bare ? null : (
+        <View style={styles.row}>
+          <Text tone="secondary" style={styles.flex}>
+            {after
+              ? `Near ${after.name} this time, so the day flows.`
+              : from.length > 1
+                ? meet
+                  ? `${theme.dark ? 'White' : 'Red'} ring: your exact middle${meet.near ? `, near ${meet.near}` : ''}.`
+                  : 'Everyone starts close together.'
+                : 'Say where your friends set off from and the map finds the middle.'}
+          </Text>
+          <PillButton
+            size="sm"
+            variant={from.length > 1 || after ? 'ghost' : 'signal'}
+            iconLeft={Users}
+            label={from.length > 1 ? 'Who’s coming' : 'Add friends'}
+            onPress={() => ask(true)}
+          />
+        </View>
+      )}
       {tags.size ? (
         <ScrollView
           horizontal
@@ -308,7 +326,11 @@ export function MeetMap(props: {
             spots={spots}
             room={ROOM}
             // Every branch of every business is a lot of pins: those with no room yet are dots.
-            rest={cards.length > 80 ? 'dots' : 'same'}
+            rest={cards.length > 400 ? 'hide' : cards.length > 80 ? 'dots' : 'same'}
+            onStack={(ids) => {
+              look(null);
+              setStack(ids);
+            }}
             what={cards.length === 1 ? 'place' : 'places'}
             google={google}
             night={theme.dark}
@@ -320,7 +342,10 @@ export function MeetMap(props: {
                   ? undefined
                   : look(id === at?.id ? null : id)
             }
-            onBlank={() => look(null)}
+            onBlank={() => {
+              look(null);
+              setStack([]);
+            }}
             fitKey={`${stopId}/${starts}/${cards.length}/${after?.name ?? ''}/${meeting}`}
             fitTo={fitTo}
             pad={PAD}
@@ -433,6 +458,38 @@ export function MeetMap(props: {
               </AboutPlace>
             </View>
           </View>
+        ) : stack.length ? (
+          <View style={styles.over} pointerEvents="box-none">
+            <View
+              style={[
+                styles.card,
+                { backgroundColor: theme.colors.raised, borderColor: theme.colors.line },
+              ]}
+            >
+              <Text variant="bodyStrong" accessibilityLiveRegion="polite">
+                {`${stack.length} places right here`}
+              </Text>
+              <ScrollView style={styles.stack}>
+                {cards
+                  .filter((c) => stack.includes(c.id))
+                  .map((c) => (
+                    <PressableScale
+                      key={c.id}
+                      onPress={() => look(c.id)}
+                      accessibilityRole="button"
+                      style={styles.one}
+                    >
+                      <Text variant="bodyStrong" numberOfLines={1}>
+                        {c.name}
+                      </Text>
+                      <Text variant="caption" tone="secondary" numberOfLines={1}>
+                        {[props.typeOf(c), aiPlanner.whereSaid(c)].filter(Boolean).join(' · ')}
+                      </Text>
+                    </PressableScale>
+                  ))}
+              </ScrollView>
+            </View>
+          </View>
         ) : null}
       </View>
       {from.length ? (
@@ -485,6 +542,8 @@ const styles = StyleSheet.create({
     padding: space.sm,
     gap: space.xs,
   },
+  stack: { maxHeight: 240 },
+  one: { minHeight: 48, justifyContent: 'center' },
   trips: { maxHeight: 118, flexGrow: 0 },
   tripsIn: { gap: space.xxs },
   start: {

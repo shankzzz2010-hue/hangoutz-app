@@ -25,6 +25,7 @@ export { kindIcon } from './kindIcon';
 export { PulseRing, RatingPill } from './Pills';
 export { Overline } from './Overline';
 export { PillButton, type PillSize, type PillVariant } from './PillButton';
+export { MoreOnScroll } from './MoreOnScroll';
 export { Quote } from './Quote';
 export { PlaceCard, placeMeta } from './PlaceCard';
 export { PlaceTile, type TileBadge } from './PlaceTile';

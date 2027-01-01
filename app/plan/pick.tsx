@@ -24,6 +24,7 @@ import {
   ScreenHeader,
   Text,
   useToast,
+  MoreOnScroll,
 } from '@/components';
 import { glassStyle } from '@/components/glass';
 import { errorMessage } from '@/components/QueryState';
@@ -314,25 +315,25 @@ function Pick({ draft }: { draft: AiDraft }) {
   const many = stop ? (shown[stop.id] ?? page) : page;
   const rest = Math.max(0, groups.length - many);
   const nextStop = open[step + 1];
-  const showMore = stop ? (
+  const showMore = !stop ? null : rest ? (
+    <MoreOnScroll left={rest} onMore={() => setShown((x) => ({ ...x, [stop.id]: many + page }))} />
+  ) : (
+    // Not "show more": this looks for places the list does not have yet.
     <PillButton
       size="sm"
       variant="ghost"
       iconLeft={Plus}
-      label={
-        rest ? `${Math.min(page, rest)} more` : busy === 'more' ? 'Looking…' : 'Find more places'
-      }
+      label={busy === 'more' ? 'Looking…' : 'Find more places'}
       disabled={!!busy}
       onPress={() => {
         setShown((x) => ({ ...x, [stop.id]: many + page }));
-        if (!rest)
-          void lookAgain(stop).then(
-            (ok) => ok || toast('That’s every place we could find for this one.'),
-          );
+        void lookAgain(stop).then(
+          (ok) => ok || toast('That’s every place we could find for this one.'),
+        );
       }}
       style={styles.centre}
     />
-  ) : null;
+  );
   return (
     <View style={styles.fill}>
       <Screen>
@@ -471,7 +472,7 @@ function Pick({ draft }: { draft: AiDraft }) {
                   <MeetMap
                     stopId={stop.id}
                     // Every branch has its own pin, though the list shows one of each.
-                    cards={groups.slice(0, many).flatMap((g) => (g.key ? deck.cards.filter((c) => inChain(c, g.key!)) : [g.item]))} // prettier-ignore
+                    cards={groups.flatMap((g) => (g.key ? deck.cards.filter((c) => inChain(c, g.key!)) : [g.item]))} // prettier-ignore
                     from={from}
                     after={deck.ctx.after as Candidate | null}
                     before={stops.slice(0, stops.indexOf(stop)).map((_, i) => placeBefore(i + 1)!)}

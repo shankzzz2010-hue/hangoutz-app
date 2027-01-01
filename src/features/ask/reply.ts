@@ -81,3 +81,36 @@ export function replyTo(p: {
   const how = whom === 'whoever is furthest' ? 'The fairest trip for all of you comes first.' : whom ? `The best match closest to ${whom} comes first.` : 'Tick “Near me” and I’ll put the closest first.'; // prettier-ignore
   return `I know ${total} places for ${quoted(want)}. ${how}${nearest != null && nearest > 4000 && far ? ` The closest is ${far}.` : ''}${price}${close}`;
 }
+
+type Said = Parameters<typeof replyTo>[0];
+/** The same in one short line (founder, 2027-01-01): how many, or plainly that it is not there. */
+export function lineTo(p: Said): string {
+  const { ask, total, shown, none } = p;
+  const want = quoted(ask.want);
+  if (!ask.want)
+    return shown ? `${total.toLocaleString('en-SG')} places` : 'Nothing with all of these on';
+  if (!shown) return `I don’t know a place for ${want} yet`;
+  if (none) return `I don’t have ${want} itself. These are the closest to it`;
+  if (p.might) return `${total} likely places for ${want}. Ring before you go`;
+  if (p.stretched === 'how')
+    return `None for ${want} with all of these on, so here are the closest`;
+  if (p.stretched === 'time')
+    return `None for ${want} in the time you have, so here are the closest`;
+  return `${total.toLocaleString('en-SG')} ${total === 1 ? 'place' : 'places'} for ${want}`;
+}
+/** What nobody recorded, said once under the list and not left for them to find out at the door. */
+export function notesTo(p: Said): string {
+  const { ask } = p;
+  const then =
+    ask.open === 'now' ? 'open now' : ask.open === 'allday' ? 'open 24 hours' : 'open then';
+  return [
+    ask.open == null
+      ? 'I only know the opening hours shown on a card, so check before you go.'
+      : p.sureOpen
+        ? `${p.sureOpen} ${p.sureOpen === 1 ? 'is' : 'are'} ${then} by the hours I have, first in the list. I don’t know the hours of the rest.`
+        : `I don’t know which of these are ${then}, so check before you go.`,
+    ask.open === 'now' && PUBLIC_HOLIDAYS[p.today ?? ''] ? 'It’s a public holiday, and most places don’t say if that changes their hours.' : '',
+    /\bhalal\b/i.test(ask.want) ? 'Halal certificates run out, so check the one on the wall.' : '',
+    !p.priced ? 'I don’t have prices for these.' : ask.cheap ? 'These usually cost less, but I don’t have exact prices.' : '',
+  ].filter(Boolean).join(' '); // prettier-ignore
+}

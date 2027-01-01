@@ -39,6 +39,7 @@ import {
   TextField,
   useToast,
   WandSparkles,
+  MoreOnScroll,
 } from '@/components';
 import { glassStyle } from '@/components/glass';
 import { useTastes } from '@/features/auth/useTastes';
@@ -90,6 +91,9 @@ export default function SidequestScreen() {
 const FEW = 11;
 /** Less than this at a place is not worth the trip. */
 const LEAST = 20;
+/** Everything we know, in fifties, and how many cards are drawn at a time as they scroll. */
+const ALL = 30;
+const PAGE = 24;
 /** They did not say how long they have. */
 const ANY_TIME = 24 * 60;
 const NONE: Spot<ExploreJudged>[] = [];
@@ -298,7 +302,7 @@ function Picking({ at }: { at: number }) {
   const lng = spot?.lng ?? null;
   const centre = useMemo(() => (lat == null || lng == null ? null : { lat, lng }), [lat, lng]);
   const [seed] = useState(() => Date.now());
-  const [batches, setBatches] = useState(1);
+  const [count, setCount] = useState(PAGE);
   const [width, setWidth] = useState(0);
   // Settled for this page: a pick must not deal the cards again under someone's thumb.
   const [taken] = useState(() => picks.filter((p) => p.quest !== at).map((p) => p.key));
@@ -322,12 +326,12 @@ function Picking({ at }: { at: number }) {
     at: centre,
     from: before ? undefined : from,
     mine: !blind,
-    batches,
+    batches: ALL,
     seed: seedOf(seed, at),
     had,
     only: reachable,
   });
-  const { x, read, none, size, total: inSingapore } = a;
+  const { x, read, none, total: inSingapore } = a;
   const ready = !looking && a.ready;
   const spots = ready ? a.spots : NONE;
   const metres = (j: ExploreJudged) =>
@@ -496,7 +500,7 @@ function Picking({ at }: { at: number }) {
                   <HowLong
                     value={long}
                     onChange={(v) => {
-                      setBatches(1);
+                      setCount(PAGE);
                       set({ long: v });
                     }}
                     setOff={aiPlanner.toMin(setOff)}
@@ -505,7 +509,7 @@ function Picking({ at }: { at: number }) {
                   <Switches
                     ask={tune}
                     onChange={(p) => {
-                      setBatches(1);
+                      setCount(PAGE);
                       setSwiped([]);
                       set({ tune: { ...tune, ...p } });
                     }}
@@ -576,8 +580,8 @@ function Picking({ at }: { at: number }) {
                       <Text variant="h3">That’s all of them.</Text>
                       <Text>
                         {mine.length
-                          ? `You picked ${mine.length}. Carry on, or add more below.`
-                          : 'None of them did it? Add more below.'}
+                          ? `You picked ${mine.length}. Carry on, or add something else.`
+                          : 'None of them did it? Add something else.'}
                       </Text>
                     </Card>
                   )}
@@ -585,37 +589,33 @@ function Picking({ at }: { at: number }) {
               ) : (
                 <View style={styles.grid} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
                   {cardWidth
-                    ? groups.map(({ item: { judged, why, similar, label }, key, branches }) => (
-                        <SpotCard
-                          {...(key ? { branches, onBranches: () => branchesOfIt(judged) } : {})}
-                          key={judged.card.key}
-                          judged={judged}
-                          why={why}
-                          similar={similar}
-                          label={label}
-                          far={metres(judged)}
-                          of={before ? null : from.length > 1 ? 'the middle' : 'you'}
-                          shared={x.shared}
-                          width={cardWidth}
-                          on={inPlan(judged, key)}
-                          onPick={() => pick(judged)}
-                          onOpen={() => {
-                            if (judged.card.item.kind === 'place')
+                    ? groups
+                        .slice(0, count)
+                        .map(({ item: { judged, why, similar, label }, key, branches }) => (
+                          <SpotCard
+                            {...(key ? { branches, onBranches: () => branchesOfIt(judged) } : {})}
+                            key={judged.card.key}
+                            judged={judged}
+                            why={why}
+                            similar={similar}
+                            label={label}
+                            far={metres(judged)}
+                            of={before ? null : from.length > 1 ? 'the middle' : 'you'}
+                            shared={x.shared}
+                            width={cardWidth}
+                            on={inPlan(judged, key)}
+                            onPick={() => pick(judged)}
+                            onOpen={() => {
+                              if (judged.card.item.kind === 'place')
                             router.push({ pathname: '/place/[id]', params: { id: judged.card.item.place.id } }); // prettier-ignore
-                          }}
-                        />
-                      ))
+                            }}
+                          />
+                        ))
                     : null}
                 </View>
               )}
-              {spots.length >= size * batches ? (
-                <PillButton
-                  label={`Give me ${size} more`}
-                  variant="ghost"
-                  iconLeft={Plus}
-                  onPress={() => setBatches(batches + 1)}
-                  style={styles.start}
-                />
+              {view === 'all' ? (
+                <MoreOnScroll left={groups.length - count} onMore={() => setCount(count + PAGE)} />
               ) : null}
               {over ? (
                 <Text variant="caption" tone="secondary">
