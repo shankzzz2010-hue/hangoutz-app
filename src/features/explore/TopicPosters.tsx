@@ -108,7 +108,13 @@ function Poster(props: {
       />
       <View style={styles.text}>
         <look.icon size={20} color={palette.white} />
-        <Text variant="h3" tone="white" numberOfLines={2} maxFontSizeMultiplier={1.2}>
+        <Text
+          variant="h3"
+          tone="white"
+          numberOfLines={2}
+          maxFontSizeMultiplier={1.2}
+          style={/\w{9,}/.test(props.label) ? styles.long : undefined}
+        >
           {props.label}
         </Text>
       </View>
@@ -133,5 +139,7 @@ const styles = StyleSheet.create({
   /** With one open, they step back so its places can be seen. */
   small: { height: 64, width: 116 },
   on: { borderColor: palette.signal, borderWidth: 3 },
+  /** "Community" on one line, never "Communit-y". */
+  long: { fontSize: 15, lineHeight: 20 },
   text: { position: 'absolute', left: space.sm, right: space.sm, bottom: space.sm, gap: 4 },
 });

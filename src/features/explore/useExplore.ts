@@ -10,6 +10,7 @@ import {
   type Activity,
   bestOf,
   NICHE_ENOUGH,
+  nearYou,
   nicheOnes,
   QUIET_BEAUTY,
   oneEach,
@@ -197,6 +198,9 @@ export function useExplore(
   const town = looked ?? basics.data?.homeArea ?? null;
   const near = useMemo(() => (me ? { ...me, name: 'you' } : townPoint(town)), [me, town]);
   const around = useAround(centre ?? (tab === 'near' ? near : null), !!centre || !!me, centre ? 600 : 0); // prettier-ignore
+  // The front page's row looks at every place round them too, by itself, so no other row moves.
+  const frontPage = tab === 'you' && !centre && !whole && !doing.length && !filters.topics.length && !filters.query.trim(); // prettier-ignore
+  const rowAround = useAround(frontPage ? near : null, !!me);
   const cards = useMemo(() => {
     const ours = places.data ?? [];
     const had = new Set(ours.map((p) => p.id));
@@ -270,10 +274,15 @@ export function useExplore(
     // One sub-tab we hold few finds for ("Swimming") shows the rest after them, never an empty page.
     const finds = browse ? fits.filter((j) => judged.niche.score.get(j.card.key)! >= NICHE_ENOUGH) : fits; // prettier-ignore
     const only = browse && !wanted.length && finds.length >= 6 ? finds : fits;
+    if (tab === 'near' && !filters.query.trim()) {
+      if (!judged.ctx.near) return { items: NOTHING, need: 'area' as const, ours: false };
+      const these = wanted.length ? fits.filter((j) => wanted.some((a) => laneFor(a, j.card)?.also === false)) : fits; // prettier-ignore
+      return { items: nearYou(these, judged.ctx), need: null, ours: false };
+    }
     if (filters.query.trim()) return { need: null, ours: false, ...find(only, filters, today) };
     if (wanted.length)
       return {
-        items: nicheFirst(manyActivities(only, wanted, today, tab === 'near'), wanted, browse ? judged.niche.score : null), // prettier-ignore
+        items: nicheFirst(manyActivities(only, wanted, today, false), wanted, browse ? judged.niche.score : null), // prettier-ignore
         need: null,
         ours: false,
       };
@@ -318,11 +327,22 @@ export function useExplore(
     [judged, browsing, places.data, today, hidden.set, filters],
   );
 
+  /** Near you: by distance alone, in the row and behind "See all" (ADR-115). */
+  const nearRow = useMemo(() => {
+    if (!judged || !frontPage || !judged.ctx.near) return NOTHING;
+    const had = new Set(judged.all.map((j) => j.card.key));
+    const open = rowAround ? alsoHere(rowAround, true).filter((j) => !had.has(j.card.key)) : [];
+    return nearYou([...judged.all, ...open], judged.ctx, { row: LAYER_SIZE });
+  }, [judged, frontPage, rowAround, alsoHere]);
+
   /** What a typed search has to say for itself. */
   const found = result && 'mended' in result ? (result as Found) : null;
   const layers = useMemo(
-    () => (judged ? discoverLayers(judged.niche.all, judged.ctx, judged) : []),
-    [judged],
+    () =>
+      (judged ? discoverLayers(judged.niche.all, judged.ctx, judged) : []).map((l) =>
+        l.tab === 'near' ? { ...l, items: nearRow } : l,
+      ),
+    [judged, nearRow],
   );
   /** The themed rows: nothing on two rows, a picture first. Only the front page needs them. */
   const themes = useMemo(() => {
@@ -373,8 +393,9 @@ export function useExplore(
   );
   const grouped = useMemo(() => {
     const visible = (js: readonly ExploreJudged[]) => js.filter((j) => !isHiddenCard(j.card, hidden.set)); // prettier-ignore
-    const one = (js: readonly ExploreJudged[]) =>
+    const one = (js: readonly ExploreJudged[], stay = false) =>
       oneEach(visible(js), {
+        stay,
         name: nameOf,
         spot: spotOf,
         kinds: kindsOf,
@@ -382,11 +403,11 @@ export function useExplore(
         said: `${filters.query} ${filters.query ? '' : doing.join(' ')}`,
       });
     return {
-      items: one(onePage ? (result?.items ?? NOTHING) : NOTHING),
-      layers: layers.map((l) => one(l.items)),
+      items: one(onePage ? (result?.items ?? NOTHING) : NOTHING, tab === 'near'),
+      layers: layers.map((l) => one(l.items, l.tab === 'near')),
       themes: themes.map((t) => one(t.items)),
     };
-  }, [onePage, result, layers, themes, hidden.set, metresTo, filters.query, doing]);
+  }, [onePage, result, layers, themes, hidden.set, metresTo, filters.query, doing, tab]);
   const chainKeys = useMemo(
     () => [...new Set([grouped.items, ...grouped.layers, ...grouped.themes].flat().flatMap((g) => g.key ?? []))], // prettier-ignore
     [grouped],

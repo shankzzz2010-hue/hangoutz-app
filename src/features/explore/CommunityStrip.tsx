@@ -29,7 +29,7 @@ export function CommunityStrip({ events }: { events: readonly CommunityEvent[] }
     <View style={[styles.box, { borderColor: colors.line }]}>
       <View style={styles.head}>
         <Text variant="caption" style={styles.bold}>
-          Near you from OnePA and your CC
+          From onePA and Community Clubs
         </Text>
         <PressableScale
           onPress={() => openSite(ONEPA, 'onePA')}

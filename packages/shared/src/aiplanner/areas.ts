@@ -248,8 +248,34 @@ export function onStreet(address: string | null, street: string): boolean {
   return !/^(east|west|north|south)\b/.test(after);
 }
 
-/** The middle of an area, good to a kilometre or so: all a fair meeting point needs. */
+/** The station people mean by a town whose name is on none (ADR-115). */
+const HUB: Readonly<Record<string, string>> = {
+  'bukit merah': 'Redhill',
+  'bukit timah': 'Beauty World',
+  'central area': 'City Hall',
+  'downtown core': 'City Hall',
+  geylang: 'Aljunied',
+  'jurong west': 'Boon Lay',
+  'kallang/whampoa': 'Boon Keng',
+  kallang: 'Kallang',
+  museum: 'Bras Basah',
+  rochor: 'Rochor',
+  'singapore river': 'Clarke Quay',
+  outram: 'Outram Park',
+  changi: 'Changi Airport',
+  'river valley': 'Great World',
+  tanglin: 'Napier',
+};
+/**
+ * Where a town is measured from: its own MRT station, where its people and places are. The average of
+ * its outline is not the town: that put Tampines at Expo and Ang Mo Kio at Lentor. Somewhere with no
+ * station keeps the middle of its outline.
+ */
 export function areaCentre(name: string): Pt | null {
+  const key = name.trim().toLowerCase();
+  const hub = (HUB[key] ?? key).toLowerCase();
+  const station = MRT_STATIONS.find((s) => s.name.toLowerCase() === hub);
+  if (station) return { lat: station.lat, lng: station.lng };
   const pts = outlinesOf(name).flat();
   if (!pts.length) return null;
   return {

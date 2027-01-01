@@ -301,7 +301,12 @@ export default function Explore() {
         : { pathname: '/listing/[id]', params: { id } },
     );
   };
-  const card = (j: ExploreJudged, w = cardWidth, alone = tab === 'friends') => {
+  const card = (
+    j: ExploreJudged,
+    w = cardWidth,
+    alone = tab === 'friends',
+    far = tab === 'near',
+  ) => {
     const { item, key, name } = j.card;
     // A business with branches is one card, and opens all of them (ADR-111).
     const branches = item.kind === 'place' && !alone ? branchCount(name) : 0;
@@ -318,7 +323,7 @@ export default function Explore() {
         shared={x.shared}
         friends={x.friends.get(key) ?? []}
         rating={x.ratings?.get(key)?.average ?? null}
-        distance={tab === 'near'}
+        distance={far}
         hearted={h.on}
         onHeart={async (on) => {
           try {
@@ -342,9 +347,9 @@ export default function Explore() {
         {(p) => card(p.judged, Math.min(columns > 2 ? 280 : 220, Math.floor(width * 0.52)), true)}
       </FriendWheel>
     ) : null;
-  const rail = (js: readonly ExploreJudged[], alone = false) => (
+  const rail = (js: readonly ExploreJudged[], alone = false, far = false) => (
     <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={styles.rail}>
-      {js.map((j) => card(j, railWidth, alone))}
+      {js.map((j) => card(j, railWidth, alone, far))}
     </ScrollView>
   );
   const addFriends = (
@@ -560,7 +565,7 @@ export default function Explore() {
                             <ChangeLocation town={x.town} exact={x.exact} />
                           ) : null}
                           {l.items.length ? (
-                            rail(l.items)
+                            rail(l.items, false, l.tab === 'near')
                           ) : l.tab === 'near' ? null : (
                             <TabIntro
                               tab={l.tab}

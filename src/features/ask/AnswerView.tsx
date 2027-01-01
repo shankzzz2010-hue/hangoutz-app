@@ -133,8 +133,15 @@ export function AnswerView(props: {
   // Of the closest ones, those we can say something for come first.
   const proven = (g: (typeof own)[number]) => nichenessOf(g.item.judged, NO_VOTES).total >= NICHE_ENOUGH; // prettier-ignore
   const round = own.slice(0, 20);
-  const ours = own.length ? [...round.filter(proven), ...round.filter((g) => !proven(g))] : few;
-  const best = (typed.length ? typed : ours.length ? ours : sorted).slice(0, BEST);
+  // Never a long way off when the same thing is close.
+  const metresOf = (g: (typeof own)[number]) => a.metres(g.item.judged) ?? 0;
+  const closeBy = Math.max(2500, 2 * Math.min(...round.map(metresOf)));
+  const first = (g: (typeof own)[number]) => proven(g) && metresOf(g) <= closeBy;
+  const ours = own.length ? [...round.filter(first), ...round.filter((g) => !first(g))] : few;
+  const best = (typed.length ? typed : ours.length ? ours : sorted)
+    .slice(0, BEST)
+    // Whichever they are, the closest of them is first (ADR-115).
+    .sort((g, h) => metresOf(g) - metresOf(h));
   const title = typed.length ? 'What you asked for' : ours.length ? 'Our picks' : 'The closest we have'; // prettier-ignore
   const others = sorted.filter((g) => !best.includes(g));
   const near = real.map((s) => a.metres(s.judged)).filter((m) => m != null);
