@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
+import { usePathname } from 'expo-router';
+import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BottomSheet, ExternalLink, PillButton, Text } from '@/components';
@@ -17,6 +19,9 @@ async function canShow(url: string): Promise<boolean> {
 /** An outside site inside Hangoutz. Its real address is always shown. */
 export function SiteSheet() {
   const site = useSiteSheet((s) => s.site);
+  // Going back leaves the page it was opened from, so it goes too.
+  const at = usePathname();
+  useEffect(() => closeSite, [at]);
   return (
     <BottomSheet visible={!!site} onClose={closeSite} title={site?.title ?? 'Website'}>
       {site ? <Page key={site.url} site={site} /> : null}

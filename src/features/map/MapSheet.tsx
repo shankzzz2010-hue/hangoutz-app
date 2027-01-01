@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { usePathname } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BottomSheet, ChipGroup, ExternalLink, PillButton, Text, TextField } from '@/components';
@@ -27,6 +28,9 @@ const BY: { value: TravelBy; label: string }[] = [
 /** Google Maps inside Hangoutz: the place, and how to get there. */
 export function MapSheet() {
   const { place, trip } = useMapSheet();
+  // Going back leaves the page it was opened from, so it goes too.
+  const at = usePathname();
+  useEffect(() => closeMap, [at]);
   return (
     <BottomSheet
       visible={!!place || !!trip}
