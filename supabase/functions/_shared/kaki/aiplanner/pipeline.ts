@@ -9,6 +9,7 @@ import { clock12, wetWindow, type PeopleSay } from '../context.ts';
 import { dryArrangements, movedText, outdoors, wetMinutes } from './rain.ts';
 import { areaCentre, fairMeetingPoint } from './areas.ts';
 import { MALLS } from './mallData.ts';
+import { placer } from './known.ts';
 import type { LlmProvider, Usage } from './llm.ts';
 import { readRequest, type Read } from './read.ts';
 import { defaultDate, parseRules, questionFor } from './parse.ts';
@@ -103,7 +104,7 @@ export type PlannerDeps = {
 
 const eventSource = (deps: PlannerDeps, date: string, fetchedAt: string) =>
   deps.events
-    ? async (s: Slot) => eventsFor(s, date, await deps.events!(), deps.geocode, fetchedAt)
+    ? async (s: Slot) => eventsFor(s, date, await deps.events!(), placer(deps), fetchedAt)
     : null;
 
 export type Kept = {
@@ -370,7 +371,7 @@ export async function buildPlan(
   // None of these waits for another, so they are asked for together.
   const known = req.slots.map((s) => withActivity(s));
   const [start, forecast, hinted] = await Promise.all([
-    leaving ? resolveStart(leaving, deps.geocode, fetchedAt, malls) : null,
+    leaving ? resolveStart(leaving, placer(deps), fetchedAt, malls) : null,
     deps.forecast?.(req.date).catch(() => null) ?? null,
     !around.length && !theirs && deps.google && !deps.google.blocked
       ? withHints(known, deps.llm)
@@ -386,14 +387,14 @@ export async function buildPlan(
     if (!s.container) return null;
     const key = JSON.stringify(s.container);
     if (!containers.has(key))
-      containers.set(key, await resolveContainer(s.container, deps.geocode, fetchedAt, malls));
+      containers.set(key, await resolveContainer(s.container, placer(deps), fetchedAt, malls));
     return containers.get(key)!;
   };
 
   /** Where a named place is, so the stops around it can be near it. */
   const venuePoint = async (s: Slot) =>
     s.venue && s.kind === 'activity'
-      ? await resolvePoint(s.venue, deps.geocode, fetchedAt, malls).catch(() => null)
+      ? await resolvePoint(s.venue, placer(deps), fetchedAt, malls).catch(() => null)
       : null;
 
   const wet = wetWindow(forecast);
@@ -430,7 +431,7 @@ export async function buildPlan(
     await Promise.all(
       others
         .slice(0, 11)
-        .map((o) => resolveStart(o, deps.geocode, fetchedAt, malls).catch(() => null)),
+        .map((o) => resolveStart(o, placer(deps), fetchedAt, malls).catch(() => null)),
     )
   ).flatMap((p) => (p ? [{ lat: p.lat, lng: p.lng, people: 1 }] : []));
   const areas = (await deps.groupAreas?.().catch(() => [])) ?? [];
@@ -664,7 +665,7 @@ export async function buildPlan(
   };
 
   const end = req.end
-    ? await resolvePoint(req.end.label, deps.geocode, fetchedAt, malls).catch(() => null)
+    ? await resolvePoint(req.end.label, placer(deps), fetchedAt, malls).catch(() => null)
     : start;
   const home = end ? { label: end.label, lat: end.lat, lng: end.lng } : null;
   const googleBlocked = deps.google ? deps.google.blocked : 'no_key';
@@ -939,7 +940,7 @@ export async function addStop(
 
   const fetchedAt = deps.now.toISOString();
   const rc = placed.container
-    ? await resolveContainer(placed.container, deps.geocode, fetchedAt, malls)
+    ? await resolveContainer(placed.container, placer(deps), fetchedAt, malls)
     : null;
   const before = list[pos - 1]?.candidate ?? list[pos]?.candidate ?? null;
   const near = before ??
@@ -1045,7 +1046,7 @@ export async function moreChoices(
   if (!stop || !slot) throw new EditError('That stop is not in this plan.');
   const fetchedAt = deps.now.toISOString();
   const rc = slot.container
-    ? await resolveContainer(slot.container, deps.geocode, fetchedAt, deps.malls ?? MALLS)
+    ? await resolveContainer(slot.container, placer(deps), fetchedAt, deps.malls ?? MALLS)
     : null;
   const got = await retrieveForSlot(
     slot,

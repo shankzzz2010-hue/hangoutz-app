@@ -19,6 +19,7 @@ import {
   WandSparkles,
 } from '@/components';
 import { errorMessage } from '@/components/QueryState';
+import { Care } from '@/features/ask/Care';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { WithTabs } from '@/features/nav/WithTabs';
 import { useAutosave } from '@/features/planpage/autosave';
@@ -104,6 +105,7 @@ export default function AskScreen() {
 
   const steps = askedSteps(st.steps);
   const words = steps.map((s) => s.what).join(', ');
+  const care = aiPlanner.needsCare(words);
   const today = aiPlanner.sgDateOf(new Date(now));
   const late = new Date(now + 8 * 3_600_000).getUTCHours() >= 14;
   // A day named in their own words wins over the day we suggest.
@@ -180,8 +182,9 @@ export default function AskScreen() {
                 variant="signal"
                 iconLeft={choices ? Compass : WandSparkles}
                 onPress={() => void (choices ? look() : plan.make({ date }))}
-                disabled={working || !steps.length}
+                disabled={working || care || !steps.length}
               />
+              {care ? <Care /> : null}
               {plan.problem ? (
                 <Card variant="paper" contentStyle={styles.form}>
                   <Text variant="h3" role="alert">

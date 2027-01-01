@@ -14,11 +14,18 @@ import { addressInMall, type ResolvedContainer } from './resolve.ts';
 import { type GoogleClient, candidateFromGoogle, forAdults, inSingapore } from './google.ts';
 import { needsEvent, type EventsFound } from './events.ts';
 import { isHidden, type HiddenPlace } from './hidden.ts';
+import { isWrong, MAYBE, soughtFit, soughtOf, type Sought } from './sought.ts';
 import { allCinemas, tenantCandidates } from './sources.ts';
 import { distanceKm } from './time.ts';
 import type { Candidate, MallRecord, Slot } from './types.ts';
 import {
+  KNOWN_FOOD,
+  halfOnly,
+  isEaten,
+  isTwofold,
   laneOf,
+  matchDiet,
+  rulesOut,
   MAP_WORDS,
   matchCuisine,
   matchWhat,
@@ -28,7 +35,7 @@ import {
 } from './what.ts';
 import { ACTIVITY_BY_KEY, activityOf, sharpOf } from '../activities.ts';
 import { searchNotes, wantsAmenities } from '../facilities.ts';
-import { guessActivity } from '../guess.ts';
+import { heardAs } from './spelling.ts';
 
 export type CandidateQuery = {
   lat: number;
@@ -48,8 +55,14 @@ export type CandidateQuery = {
   sweet?: boolean;
   /** An activity we know (activities.ts): its own kinds, names and picks. */
   activity?: string;
+  /** A thing or a feeling our tables know, with what is close to it. */
+  sought?: Sought;
   /** The malls asked for, so a source with building outlines can prove a venue is inside one. */
   malls?: readonly MallRecord[];
+  /** Describing words that want some places fetched as well (types.ts). */
+  lean?: Slot['lean'];
+  /** Everything whose address says this. */
+  street?: string;
   /** How many to bring back at most, when more than the usual 80 are wanted. */
   limit?: number;
 };
@@ -300,6 +313,7 @@ async function retrieveExact(
     : [{ ...near, label: '' }];
   const radius = slot.venue && !rc ? 25_000 : rc ? Math.max(200, rc.radiusM) : 3000;
   const words = slot.venue ?? slot.dish ?? slot.query ?? slot.title;
+  const sought = soughtOf(slot);
   const malls = rc?.malls ?? [];
   const brand = rc?.maybeBrands[0];
   const gone = (c: Candidate) => isHidden(c, slot, src.hidden ?? []);
@@ -408,9 +422,11 @@ async function retrieveExact(
     ...(words ? { text: words } : {}),
     ...(malls.length ? { malls } : {}),
     ...(slot.activity ? { activity: slot.activity } : {}),
+    ...(sought ? { sought } : {}),
+    ...(slot.lean ? { lean: slot.lean } : {}),
     ...(slot.dish ? { dish: slot.dish } : {}),
     ...(slot.venue ? { venue: slot.venue } : {}),
-    ...(dietary.length && slot.kind === 'meal' ? { dietary } : {}),
+    ...(dietary.length && isEaten(slot) ? { dietary } : {}),
     ...(slot.mealType === 'dessert' ? { sweet: true } : {}),
   });
   const fromCatalogue = async (q: CandidateQuery) =>
@@ -507,7 +523,13 @@ async function retrieveExact(
   }
   const good = prove(found).filter(fits);
   /** Too few to compare or to make a different day from, with no place insisted on: look wider. */
-  const few = () => !rc && slot.kind === 'activity' && prove(found).filter(fits).length < 3;
+  // A dish, a cuisine or a diet is worth the trip too; with a place insisted on, elsewhere is only offered.
+  const particular = !!(slot.dish || slot.cuisine?.length || dietary.length);
+  const few = () => {
+    if (slot.kind !== 'activity' && !(slot.kind === 'meal' && particular)) return false;
+    const n = prove(found).filter(fits).length;
+    return rc ? n === 0 : n < 3;
+  };
   if (
     !answered &&
     !placeless &&
@@ -564,6 +586,8 @@ async function retrieveExact(
           insideContainer(c, rc) &&
           !gone(c) &&
           !fits(c) &&
+          !(isEaten(slot) && dietary.some((d) => rulesOut(c, d))) &&
+          (slot.kind === 'meal' || !isEaten(slot) || dietary.every((d) => matchDiet(c, d).ok)) &&
           // Something else here is never offered when it would break a dietary need, except a hawker
           // centre that fits otherwise: its stalls vary, and the option says that is not confirmed.
           (matchWhat(c, plain, dietary).ok ||
@@ -612,10 +636,19 @@ async function broaden(
   dietary: readonly string[],
 ): Promise<Retrieved> {
   // Google may answer with nothing that fits ("run" near a stadium): then ours are all there is.
-  const wish = slot.dish ?? slot.query ?? slot.title ?? '';
+  const diets = isEaten(slot) && !slot.dietWaived ? dietary : [];
+  const wish = [...diets, slot.dish ?? slot.query ?? slot.title ?? ''].join(' ');
   // "Bingsu" is a dish, and other desserts are still like it.
-  const kin = slot.activity ?? (slot.dish ? activityOf(slot.dish)?.activity.key : undefined);
-  const exactly = !!kin && !slot.venue && (!slot.activity || !!sharpOf(wish));
+  const sought = soughtOf(slot);
+  const own = slot.activity ?? (slot.dish ? activityOf(slot.dish)?.activity.key : undefined);
+  const kins = [...new Set([...(own ? [own] : []), ...(sought?.like ?? [])])];
+  const kin = kins[0];
+  // Nobody known to have the dish and meet the diet: places that do meet it, each saying so.
+  const safeDish = diets.length > 0 && (!!slot.dish || !!sought);
+  const exactly =
+    !slot.venue &&
+    (safeDish ||
+      (!!kin && (!slot.activity || !!sought || isTwofold(slot) || !!sharpOf(wish)))); // prettier-ignore
   // An exact thing we hold none of ("sauna"): what is like it, and each one says so.
   if (!got.inside.length && !got.fromGoogle && !(exactly && !rc && !got.relaxed.length)) return got;
   // They named the place and Google does not know it: ours may (ADR-095).
@@ -647,16 +680,18 @@ async function broaden(
     ...(words ? { text: words } : {}),
     ...(malls.length ? { malls } : {}),
     ...(slot.activity ? { activity: slot.activity } : {}),
+    ...(sought ? { sought } : {}),
+    ...(slot.lean ? { lean: slot.lean } : {}),
     ...(slot.dish ? { dish: slot.dish } : {}),
-    ...(dietary.length && slot.kind === 'meal' ? { dietary } : {}),
+    ...(dietary.length && isEaten(slot) ? { dietary } : {}),
     ...(slot.mealType === 'dessert' ? { sweet: true } : {}),
   });
   const radii = rc ? [Math.max(400, rc.radiusM)] : [WIDER_M, ISLAND_M];
-  const look = async (qs: CandidateQuery[]) =>
+  const look = async (qs: CandidateQuery[], from = [src.open, src.catalogue]) =>
     (
       await Promise.all(
         qs.flatMap((q) =>
-          [src.open, src.catalogue].map(
+          from.map(
             (f) => f?.(q).catch(() => [] as Candidate[]) ?? Promise.resolve([] as Candidate[]),
           ),
         ),
@@ -664,7 +699,13 @@ async function broaden(
     ).flat();
   const found = await look(radii.map((m) => ask(m)));
   // So many that one neighbourhood fills the page: some from every other part of Singapore as well.
-  if (!rc && found.length >= PAGE) found.push(...(await look(PARTS.map((p) => ask(5000, p, 40)))));
+  if (!rc && found.length >= PAGE)
+    found.push(
+      ...(await look(
+        PARTS.map((p) => ask(5000, p, 40)),
+        sought ? [src.open] : undefined,
+      )),
+    );
   const all = slot.kind === 'movie' ? [...found, ...allCinemas(src.fetchedAt)] : found;
   const same = (a: Candidate, b: Candidate) =>
     distanceKm(a, b) <= 0.3 &&
@@ -698,27 +739,57 @@ async function broaden(
   }
   // Fewer than a good long look: what is close to it as well, and called that.
   const have = got.inside.length + extra.length;
-  const like: Slot = kin && !slot.activity ? { ...slot, kind: 'activity', activity: kin, cuisine: undefined, dish: undefined } : slot; // prettier-ignore
+  const as = (activity: string): Slot => ({ ...slot, kind: 'activity', activity, cuisine: undefined, dish: undefined }); // prettier-ignore
+  const like: Slot = kin && !slot.activity ? as(kin) : slot;
+  /** What it is instead: it may be the thing and does not say so, or it is only near it. */
+  const alike = (c: Candidate): string | null => {
+    const half = halfOnly(c, slot);
+    if (half) return half;
+    if (!sought) return similarLane(c, like, !slot.activity);
+    if ((soughtFit(c, slot) ?? 0) >= MAYBE) return sought.unsure(c);
+    return kins.reduce<string | null>((l, k) => l ?? similarLane(c, as(k), true), null);
+  };
   const wide =
     have < ENOUGH && exactly
       ? await look([
           { ...ask(radii.at(-1)!), kind: like.kind, activity: kin, dish: undefined, sweet: undefined, limit: 400, loose: true }, // prettier-ignore
         ])
       : [];
+  const meets = (c: Candidate) => diets.every((d) => matchDiet(c, d).ok);
+  /** Listed as halal, or only looks it: a name is no proof, so then it says to check. */
+  const known = (c: Candidate) =>
+    diets.every((d) => matchDiet(c, d).how.startsWith('listed'))
+      ? diets.join(' ')
+      : `looks ${diets.join(' ')}, check first`;
+  /** What it is, or that it meets the diet though with another dish. */
+  const nextBest = (c: Candidate): string | null =>
+    diets.some((d) => rulesOut(c, d))
+      ? null
+      : (alike(c) ?? (safeDish && /restaurant|cafe|food_court/.test(c.category) && meets(c) ? `${known(c)}, with another dish` : null)); // prettier-ignore
   const close =
-    have < ENOUGH && kin && (have || exactly)
+    have < ENOUGH && (kin || sought || safeDish) && (have || exactly)
       ? mergeSamePlace(dedupe([...all, ...wide])).flatMap((c) => {
-          const similar = !isHidden(c, slot, src.hidden ?? []) && (src.adult || !forAdults(c)) && insideContainer(proveContainment(c, malls), rc) ? similarLane(c, like, !slot.activity) : null; // prettier-ignore
+          const similar = !isHidden(c, slot, src.hidden ?? []) && (src.adult || !forAdults(c)) && insideContainer(proveContainment(c, malls), rc) ? nextBest(c) : null; // prettier-ignore
           return similar && ![...got.inside, ...extra].some((x) => x.id === c.id || same(x, c)) ? [{ ...c, similar }] : []; // prettier-ignore
         })
       : [];
   // The most alike first: bookshops before tea houses, when it was second-hand books they wanted.
-  const lanes = (kin && ACTIVITY_BY_KEY.get(kin)?.lanes.map((l) => l.label.toLowerCase())) || [];
+  const lanes = kins.flatMap(
+    (k) => ACTIVITY_BY_KEY.get(k)?.lanes.map((l) => l.label.toLowerCase()) ?? [],
+  );
   const apart = (c: Candidate) => distanceKm(c, at) + Math.max(0, lanes.indexOf(c.similar ?? '')) * 3; // prettier-ignore
   // Only as far down the lanes as it takes to have a good look.
   const kinds = lanes.filter((_, i) => close.filter((c) => lanes.indexOf(c.similar ?? '') < i).length < 25); // prettier-ignore
   const nigh = close.filter((c) => !lanes.includes(c.similar ?? '') || kinds.includes(c.similar!));
-  extra.push(...nigh.sort((a, b) => apart(a) - apart(b)).slice(0, have ? ENOUGH - have : 60));
+  // A diet is never dropped: places known to meet it first, and the others say that they are not.
+  const safe = nigh.filter(meets);
+  const other = have || safe.length ? nigh.filter((c) => !meets(c)) : [];
+  const near1 = (a: Candidate, b: Candidate) => apart(a) - apart(b);
+  const unsure = other.sort(near1).map((c) => {
+    const unmet = diets.filter((d) => !matchDiet(c, d).ok);
+    return { ...c, unmet, similar: `${c.similar}, not known to be ${unmet.join(' or ')}` };
+  });
+  extra.push(...[...safe.sort(near1), ...unsure].slice(0, have ? ENOUGH - have : 60));
   if (!extra.length) return got;
   const notes = have ? got.notes : [`We don’t know any place for “${wish}” yet, so these are the closest thing to it.`]; // prettier-ignore
   return { ...got, notes, inside: [...got.inside, ...extra] };
@@ -760,7 +831,10 @@ async function namedPlace(
   // Words for a kind of thing count as a name only where a name begins with them, and words that are
   // an activity all by themselves only where they are the whole of it ("Night Safari").
   if (slot.activity && !plainName(title).startsWith(plainName(said))) return null;
-  if (activityOf(said) && (plainName(title) !== plainName(said) || KIND_WORDS.test(said)))
+  if (
+    (activityOf(said) || soughtOf(slot) || KNOWN_FOOD.test(said.toLowerCase())) &&
+    (plainName(title) !== plainName(said) || KIND_WORDS.test(said))
+  )
     return null;
   return { venue: title, title, activity: undefined };
 }
@@ -769,16 +843,37 @@ async function namedPlace(
 export function closestReading(
   slot: Slot,
 ): (NonNullable<Retrieved['reading']> & { label: string }) | null {
-  if (slot.kind !== 'activity' || slot.venue) return null;
+  // A feeling is never put right as if it were a slip: "scream" is not "cream".
+  if (slot.kind !== 'activity' || slot.venue || soughtOf(slot)?.feeling) return null;
   const said = slot.query ?? slot.title ?? '';
   // "Kendo" with no kendo about: other martial arts are the next best thing.
   const own = slot.activity && sharpOf(said) ? ACTIVITY_BY_KEY.get(slot.activity) : null;
-  const heard = slot.activity ? null : guessActivity(said);
+  const heard = slot.activity ? null : heardAs(said);
   // Sure of it already means it was looked for that way the first time.
   const a = own ?? (heard?.sure ? null : heard?.activity);
   if (!a) return null;
   const label = a.label.toLowerCase();
   return { activity: a.key, search: MAP_WORDS[a.key] ?? label, query: label, label: a.label };
+}
+
+/** The same sources without the records known to be wrong. Our own list is also asked for what is like it. */
+function trusted(src: RetrieveSources): RetrieveSources {
+  type Find = RetrieveSources['catalogue'];
+  const right = (f: Find | undefined): Find =>
+    f ? (q) => f(q).then((cs) => cs.filter((c) => !isWrong(c))) : null;
+  const own = right(src.catalogue);
+  return {
+    ...src,
+    open: right(src.open),
+    osm: right(src.osm),
+    catalogue:
+      own &&
+      (async (q) => {
+        const like = (q.sought?.like ?? []).filter((k) => k !== q.activity);
+        const all = await Promise.all([q, ...like.map((k) => ({ ...q, activity: k }))].map(own));
+        return all.flat();
+      }),
+  };
 }
 
 /**
@@ -789,12 +884,34 @@ export async function retrieveForSlot(
   slot: Slot,
   rc: ResolvedContainer | null,
   near: { lat: number; lng: number },
-  src: RetrieveSources,
+  from: RetrieveSources,
   dietary: readonly string[] = [],
+): Promise<Retrieved> {
+  const src = trusted(from);
+  const got = await retrieveAny(slot, rc, near, src, dietary);
+  // Nothing of it nearby: said plainly, with how far the nearest is.
+  if (slot.lean?.includes('quiet') && (slot.kind === 'meal' || /cafe|coffee/i.test(`${slot.activity} ${slot.title}`))) // prettier-ignore
+    got.notes = [...got.notes, 'We can’t tell how quiet a place is, so look at a few photos or call first.']; // prettier-ignore
+  const real = got.inside.filter((c) => !c.similar);
+  const km = real.length ? Math.min(...real.map((c) => distanceKm(near, c))) : 0;
+  if (rc || slot.kind !== 'meal' || !src.beside || km <= FAR_KM) return got;
+  const what = slot.dish ?? slot.cuisine?.map((c) => c.replace(/_/g, ' ')).join(' or ') ?? 'one';
+  const asked = [...(slot.dietWaived ? [] : dietary), what].join(' ');
+  return { ...got, notes: [...got.notes, `The nearest ${asked} we know of is about ${Math.round(km)} km away.`] }; // prettier-ignore
+}
+
+/** Further than this is a trip across the island, and worth saying. */
+const FAR_KM = 8;
+async function retrieveAny(
+  slot: Slot,
+  rc: ResolvedContainer | null,
+  near: { lat: number; lng: number },
+  src: RetrieveSources,
+  dietary: readonly string[],
 ): Promise<Retrieved> {
   const called = await namedPlace(slot, src);
   if (called) {
-    const got = await retrieveForSlot({ ...slot, ...called }, rc, near, src, dietary);
+    const got = await retrieveAny({ ...slot, ...called }, rc, near, src, dietary);
     if (got.inside.length || got.relaxed.length) return { ...got, reading: called };
   }
   const got = await broaden(

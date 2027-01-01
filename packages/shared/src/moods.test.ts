@@ -28,7 +28,6 @@ it('takes a strange wish as a feeling, however it is put', () => {
     'spooky',
     'something spooky',
     'haunted places',
-    'creepy museum',
     'halloween',
     'ghost stories',
     'scary',
@@ -38,6 +37,26 @@ it('takes a strange wish as a feeling, however it is put', () => {
   expect(readVibe('hidden gems').feels).toContain('odd');
   expect(nameIn('haunted places', readVibe('haunted places'))).toBe('');
   expect(readVibe('escape room').how).toBe('activity');
+});
+it('never makes a thrill of the dead, or of a place of worship', () => {
+  const m = moodOf(['spooky'], [])!;
+  for (const n of [
+    'Kranji War Memorial',
+    'Punggol Beach Massacre',
+    'Changi Chapel and Museum',
+    'Peck San Theng Heritage Gallery',
+    'Masjid Jamae (Chulia)',
+    'Keramat Habib Noh',
+  ])
+    expect(moodFit(m, n), n).toBeNull();
+  for (const k of ['spooky', 'odd', 'chaotic'])
+    for (const n of [
+      'Gate of Hope',
+      'Dignity Kitchen',
+      'Bukit Brown Cemetery',
+      'Kranji War Memorial',
+    ])
+      expect(moodFit(moodOf([k], [])!, n), `${k}: ${n}`).toBeNull();
 });
 it('never calls these spooky', () => {
   const m = moodOf(['spooky'], [])!;
@@ -54,14 +73,7 @@ it('never calls these spooky', () => {
     ['Crystal Jade Kitchen', ['chinese_restaurant']],
   ];
   for (const [n, k] of no) expect(moodFit(m, n, k), n).toBeNull();
-  for (const n of [
-    'Hell’s Museum at Haw Par Villa',
-    'Ten Courts of Hell',
-    'Bukit Brown Cemetery',
-    'Battlebox',
-    'Labrador Battery',
-    'Night Safari',
-  ])
+  for (const n of ['Hell’s Museum at Haw Par Villa', 'Ten Courts of Hell', 'Night Safari'])
     expect(moodFit(m, n)?.fit, n).toBeGreaterThan(0.8);
 });
 it('does not take a shop for the park it is in', () => {

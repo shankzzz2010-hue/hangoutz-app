@@ -16,6 +16,7 @@ import { interestStrength } from './interestPicks.ts';
 import { namedInterest } from './interests.ts';
 import { guessActivity } from './guess.ts';
 import { isOdd, literal, wishOf } from './wish.ts';
+import { misplaced } from './aiplanner/misplaced.ts';
 import {
   activityOf,
   isSharp,
@@ -427,6 +428,7 @@ export const brandKey = (name: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
     .replace(/^the /, '')
+    .replace(/^gv\b/, 'golden village')
     .split(' ')
     .slice(0, 2)
     .join(' ') || name;
@@ -1103,7 +1105,7 @@ export function sidequestDeal<J extends Judged>(
   const { wanted, mine, today, random, at, batches = 1 } = opts;
   const calledThat = !!opts.said && all.some((j) => plain(j.card.name).includes(plain(opts.said!)));
   const mood = !calledThat && (opts.how === 'feeling' || opts.how === 'ai') ? moodOf(opts.feels ?? [], wanted.map((a) => a.key)) : null; // prettier-ignore
-  const every = withoutCopies(all).filter((j) => j.card.kind === 'place' && j.card.lat != null && j.card.lng != null && !isOver(j.card, today) && !opts.had.has(j.card.key) && !isOdd(j.card.name, j.card.kinds) && (!opts.cheap || (mood && j.card.costBand == null) || j.card.costBand === 'free' || j.card.costBand === 'under_10')); // prettier-ignore
+  const every = withoutCopies(all).filter((j) => j.card.kind === 'place' && j.card.lat != null && j.card.lng != null && !isOver(j.card, today) && !opts.had.has(j.card.key) && !isOdd(j.card.name, j.card.kinds) && !misplaced(j.card) && (!opts.cheap || (mood && j.card.costBand == null) || j.card.costBand === 'free' || j.card.costBand === 'under_10')); // prettier-ignore
   const metres = new Map(every.map((j) => [j, fairMetres({ lat: j.card.lat!, lng: j.card.lng! }, at, opts.from)])); // prettier-ignore
   if (mood) return feltDeal(every, mood, metres, opts);
   const asked = answers(every, opts);
@@ -1173,7 +1175,9 @@ export function sidequestDeal<J extends Judged>(
     special,
     ...(taste ? { share: 0.4 } : {}),
     // Bookshops before tea houses, when it was second-hand books they wanted.
-    apart: (j) => (lanes.get(j)?.lane ?? 0) * 3,
+    // A shop that may have the very thing comes before one that is only of its sort.
+    apart: (j) =>
+      (lanes.get(j)?.lane ?? 0) * 3 + (asked?.match.size && !asked.match.has(j.card.key) ? 12 : 0),
     match: (j) =>
       asked?.match.get(j.card.key) ??
       (one &&

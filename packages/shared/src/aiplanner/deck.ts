@@ -170,7 +170,7 @@ export function orderDeck(cards: readonly Candidate[], ctx: DeckContext): Candid
         brand: brandOf,
         size: pageOf(cards),
       }),
-      ...like.sort((a, b) => km(a) - km(b)),
+      ...like.sort((a, b) => Number(!!a.unmet) - Number(!!b.unmet) || km(a) - km(b)),
     ];
   const out = real.sort((a, b) => score.get(b.id)! - score.get(a.id)! || a.id.localeCompare(b.id));
   // The first fifth beyond doubt, and what is only similar at the very end (ADR-097).

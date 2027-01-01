@@ -29,6 +29,8 @@ export type GeoHit = {
   lat: number;
   lng: number;
   postalCode: string | null;
+  /** A neighbourhood we know only from our own places' addresses (known.ts). */
+  area?: true;
 };
 export type Geocoder = (query: string) => Promise<GeoHit[]>;
 
@@ -59,6 +61,7 @@ export type ResolvedPoint = {
   prov: Provenance;
   /** What the map calls the place it found: "ASTONS (THE CENTREPOINT)" for "Astons". */
   found?: string;
+  area?: true;
   /** For an official area: the rectangle a search is limited to. */
   box?: Box;
 };
@@ -139,6 +142,7 @@ export async function resolvePoint(
     address: hit.address,
     prov: onemapProv(fetchedAt),
     found: hit.name,
+    ...(hit.area ? { area: true as const } : {}),
   };
 }
 
@@ -253,7 +257,11 @@ export async function resolveContainer(
     if (brand) out.maybeBrands.push(name);
     const p = await resolvePoint(name, geocode, fetchedAt, malls);
     // One outlet of a chain is not where the chain is: the shops next to it are no "Astons".
-    if (p && brand && norm(p.found ?? name) !== norm(name)) out.unresolved.push(name);
+    if (p?.area) {
+      out.maybeBrands = out.maybeBrands.filter((b) => b !== name);
+      out.points.push(p);
+      out.radiusM = STATION_AREA_M;
+    } else if (p && brand && norm(p.found ?? name) !== norm(name)) out.unresolved.push(name);
     else if (p) out.points.push(p);
     else out.unresolved.push(name);
   }
@@ -261,6 +269,8 @@ export async function resolveContainer(
   out.proves = (c) => {
     const brand = c.name && out.maybeBrands.find((b) => phraseIn(b, c.name!));
     if (brand) return `it is ${brand}`;
+    const area = out.points.find((x) => x.area && within(x, c, STATION_AREA_M));
+    if (area && !fromGoogle(c)) return `in the ${area.label} area`;
     const p = out.points.find(
       (x) => sameBuilding(c.address, x.address) || (!fromGoogle(c) && within(x, c, 60)),
     );

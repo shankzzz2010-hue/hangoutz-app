@@ -26,6 +26,7 @@ import { resolveStart, splitStart } from './start.ts';
 import { distanceKm, weekday } from './time.ts';
 import { straightLine } from './travel.ts';
 import { MALLS } from './mallData.ts';
+import { placer } from './known.ts';
 import type { Candidate, Leg, Slot } from './types.ts';
 
 /** The second tap: what should decide it. */
@@ -186,7 +187,7 @@ export async function findOptions(
   const fetchedAt = deps.now.toISOString();
   const malls = deps.malls ?? MALLS;
   const at = said.start ?? req.start?.label ?? null;
-  const start = at ? await resolveStart(at, deps.geocode, fetchedAt, malls) : null;
+  const start = at ? await resolveStart(at, placer(deps), fetchedAt, malls) : null;
   const notes: string[] = [];
   if (at && !start) notes.push('We couldn’t find your start, so journeys aren’t shown.');
   let slots = req.slots.slice(0, 3).map((s) => withActivity(s));
@@ -206,7 +207,7 @@ export async function findOptions(
   const found = await Promise.all(
     slots.map(async (slot): Promise<Row[]> => {
       const rc = slot.container
-        ? await resolveContainer(slot.container, deps.geocode, fetchedAt, malls)
+        ? await resolveContainer(slot.container, placer(deps), fetchedAt, malls)
         : null;
       const got = await retrieveForSlot(
         slot,

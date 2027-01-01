@@ -21,6 +21,8 @@ import { addDays, DAY_NAMES, nextWeekday, sgDateOf, toHHMM } from './time.ts';
 import { isAreaName, isStreetName, NEAR_M } from './areas.ts';
 import { matchMall } from './resolve.ts';
 import { phraseIn, proofFor } from './what.ts';
+import { feelingIn } from './sought.ts';
+import { wishOf } from '../wish.ts';
 import { activityOf } from '../activities.ts';
 
 /** Cuisine words -> the cuisine tag they mean. Only what the user typed; never guessed. */
@@ -86,7 +88,7 @@ const FIXED_NAME = new RegExp(
   String.raw`(?:\b(?:light|laser|drone|magic|comedy|puppet|fashion|dance|piano|jazz|rock|orchestra|choir|football|soccer|basketball|badminton|tennis|yoga|pilates|cooking|baking|pottery|art|drama)\s+)?${FIXED.source}`,
 );
 const MOVIE =
-  /\b(movie|film|cinema|showing|screening|showtimes?)\b|\b(?:watch|catch)\b(?!\s+(?:the\s+)?(?:sunset|sunrise|fireworks|stars|birds|performance|concert|match|game|show|musical|play)\b)/;
+  /\b(movie|film(?! (?:cameras?|rolls?|photo\w*|stock|develop\w*|processing|scan\w*|labs?)\b)|cinema|showing|(?<!health )screening|showtimes?)\b|\b(?:watch|catch)\b(?!\s+(?:the\s+)?(?:sunset|sunrise|fireworks|stars|birds|performance|concert|match|game|show|musical|play)\b)/;
 
 /** Neighbourhoods people name that are neither an official area nor a station. */
 const EXTRA_AREAS = new Set([
@@ -306,9 +308,9 @@ export function clauseContainer(
 }
 
 const ADJECTIVE =
-  /\b(nice|good|cheap|cheaper|chill|cosy|cozy|quiet|cute|fun|best|great|new|cool|affordable|casual|fancy|romantic|popular|famous|budget|little|small|big|quick|short|long|early|late|really|very|some|any|proper|decent|yummy|tasty|authentic|solid|light|heavy|simple|relaxed|relaxing|slow|sit-?down|filling|halal|vegetarian|vegan|wheelchair|accessible|friendly)\b/g;
+  /\b(nice|good|cheap|cheaper|chill|cosy|cozy|quiet|cute|fun|best|great|new|cool|affordable|casual|fancy|romantic|popular|famous|budget|little|small|big|quick|short|long|early|late|really|very|some|any|proper|decent|yummy|tasty|authentic|solid|light|heavy|simple|relaxed|relaxing|slow|sit-?down|filling|halal|vegetarian|vegan|wheelchair|accessible|friendly|atas|posh|classy|luxur(?:y|ious)|expensive|upscale)\b/g;
 const NOISE = new Set(
-  "bored af sian take a an the to of and or for with in at on by my our we us i me you it is are be go going do doing day days out date time today tonight tomorrow tmr weekend week morning afternoon evening night noon friends friend family people pax person persons group plan plans planning make design create something anything somewhere place places thing things stuff food eat drinks home back start end leave meet meeting birthday budget total each per dollars bucks free nearby wanna house bored nothing something activity activities rain rainy raining weather indoors indoor outdoors outdoor singapore please want like love need would could can should lets let's then after before around about near nearby also just maybe preferably ideally perhaps possible if not no all everyone hour hours min mins minutes walk travel less more much take bring show monday tuesday wednesday thursday friday saturday sunday hang hangout outing trip suggest ideas idea surprise fun chill later there here one two three four five six seven eight nine ten spend under below within max maximum only public transport mrt bus bored what which how".split(
+  "anniversary celebrate celebrating celebration bored af sian take a an the to of and or for with in at on by my our we us i me you it is are be go going do doing day days out date time today tonight tomorrow tmr weekend week morning afternoon evening night noon friends friend family people pax person persons group plan plans planning make design create something anything somewhere place places thing things stuff food eat drinks home back start end leave meet meeting birthday budget total each per dollars bucks free nearby wanna house bored nothing something activity activities rain rainy raining weather indoors indoor outdoors outdoor singapore please want like love need would could can should lets let's then after before around about near nearby also just maybe preferably ideally perhaps possible if not no all everyone hour hours min mins minutes walk travel less more much take bring show monday tuesday wednesday thursday friday saturday sunday hang hangout outing trip suggest ideas idea surprise fun chill later there here one two three four five six seven eight nine ten spend under below within max maximum only public transport mrt bus bored what which how".split(
     ' ',
   ),
 );
@@ -682,6 +684,8 @@ const SHORT: Array<[RegExp, string]> = [
   [/\bnite\b/g, 'night'],
   [/\bbf(?:as)?t\b/g, 'breakfast'],
   [/\bbbt\b/g, 'bubble tea'],
+  [/\bjap\b/g, 'japanese'],
+  [/\bviet\b/g, 'vietnamese'],
   [/\bk-?bbq\b/g, 'korean bbq'],
   // Dates in Chinese: 12月27日, 27号.
   [/(\d{1,2})月(\d{1,2})[日号]/g, ' on $2/$1 '],
@@ -698,7 +702,32 @@ const SHORT: Array<[RegExp, string]> = [
   ],
 ];
 export const expandShort = (text: string) =>
-  SHORT.reduce((t, [re, full]) => t.replace(re, full), text);
+  SHORT.reduce((t, [re, full]) => t.replace(re, full), withoutParticles(text));
+
+/** Words that describe a meal or a cafe and change which places come first, never which ones fit. */
+export function leanOf(text: string): NonNullable<Slot['lean']> {
+  const t = text.toLowerCase();
+  return [
+    ...(/\b(cheap(er|est)?|budget|affordable|broke)\b/.test(t) ? ['cheap' as const] : []),
+    ...(/\b(supper|late[- ]?night|midnight)\b/.test(t) ? ['late' as const] : []),
+    ...(/\b(anniversary|atas|fancy|posh|classy|upscale|fine dining|romantic|special occasion)\b/.test(t) ? ['nice' as const] : []),
+    ...(/\b(quiet|peaceful)\b/.test(t) ? ['quiet' as const] : []),
+  ]; // prettier-ignore
+}
+
+/** "Bugis lah" is Bugis. Only at the end of what is said, so "lor mee" stays a dish. */
+export const withoutParticles = (text: string) =>
+  text
+    .replace(
+      /(?:\s+(?:lah|leh|lor|liao|sia|sial|meh|bro+|pls|plz|please))+(?=\s*(?:[,.;!?]|$))/gi,
+      '',
+    )
+    .replace(/^(?:(?:bro+|eh|hey|chiong|shiok|sedap)\s+)+(?=\S)/i, '')
+    // Praise is not a dish: "makan somewhere shiok".
+    .replace(
+      /\b(somewhere|something|anything|place)\s+(?:really\s+|damn\s+|super\s+)?(?:shiok|sedap|power|solid)\b/gi,
+      '$1',
+    );
 
 /** "dinner in bugis 7pm" means "at 7pm". Ranges and times that already have their word are left alone. */
 const BARE_CLOCK =
@@ -824,7 +853,18 @@ export function parseRules(
     !/\b(is|are|was|be|have|has|had|will|would|don'?t|not|no|because|cos|since|so|but|if)\b/.test(
       phrase,
     );
-  for (const raw of clauses) {
+  // "Want to scream and let out stress": one feeling, whatever small words it is made of.
+  const mood = (said: string) => ({
+    kind: 'activity' as const,
+    title: (said[0]!.toUpperCase() + said.slice(1)).slice(0, 100),
+    query: said.slice(0, 80),
+  });
+  // "Around people" is company, not a place.
+  const at = clauseContainer(t, malls)?.text;
+  const whole = (!at || /\b(?:people|others|friends|everyone)\b/.test(at)) && feelingIn(t);
+  if (whole)
+    slots.push({ id: slotId(), order: 0, ...mood(t), containerHardness: 'soft', userRequested: true }); // prettier-ignore
+  for (const raw of whole ? [] : clauses) {
     // "start from Bishan": where the day starts, not a stop.
     if (
       from &&
@@ -879,6 +919,7 @@ export function parseRules(
       (/\b(?:place|restaurant|buffet|eat|food|lunch|dinner|supper)\b/.test(c) ||
         dietary.length > 0);
     const dish = DISH.exec(c)?.[1] ?? (grill ? 'bbq' : undefined);
+    const lean = leanOf(c);
     const base = {
       id: slotId(),
       order: slots.length,
@@ -886,9 +927,20 @@ export function parseRules(
       ...(where ? { container: where.container } : {}),
       ...(time ? { time } : {}),
       userRequested: true as const,
+      ...(lean.length ? { lean } : {}),
     };
     if (!where && /\b(nearby|close by)\b/.test(c)) nearNext.add(base.id);
     saidAs.set(base.id, raw);
+    const bare = (where ? c.replace(where.text, ' ') : c).replace(/\s+/g, ' ').trim();
+    // Beside other stops, "we are tired" is how they are; "somewhere quiet" is a stop.
+    if (
+      (clauses.length === 1 ||
+        /\b(?:some|any)(?:where|thing|place)\b|\b(?:place|spot)\b/.test(bare)) &&
+      feelingIn(bare)
+    ) {
+      slots.push({ ...base, ...mood(bare) });
+      continue;
+    }
     const cuisine = [...new Set(CUISINES.filter(([re]) => re.test(c)).map(([, v]) => v))];
     const meal = mealOf(c);
     if (
@@ -916,7 +968,7 @@ export function parseRules(
       cuisine.length ||
       dish ||
       meal.mealType ||
-      /\b(eat|food|makan|restaurant|place to eat|bite)\b/.test(c)
+      /\b(eat|food|makan|restaurant|buffet|place to eat|bite)\b/.test(c)
     ) {
       const isDessert = meal.mealType === 'dessert' || meal.mealType === 'snack';
       const activity = ACTIVITIES.find(([re]) => re.test(c));
@@ -982,11 +1034,13 @@ export function parseRules(
       !/^(?:i'?m|we'?re|i am|we are|there|it'?s|my|our|no |not |don'?t)\b/.test(c)
     ) {
       if (from && own.phrase.includes(from[1]!.trim())) continue;
+      // "Cheap eats" is a thing of its own, and "eats" is not.
+      const said = wishOf(bare)?.known && !wishOf(own.phrase)?.known ? bare : own.phrase;
       slots.push({
         ...base,
         kind: 'activity',
-        title: titleCase(own.phrase),
-        query: own.phrase,
+        title: titleCase(said),
+        query: said,
         ...(writtenAsName(own.phrase, text) ? { venue: titleCase(own.phrase) } : {}),
       });
     } else if (own && (time || isArea(own.phrase) || matchMall(own.phrase, malls)) && !from) {
@@ -1101,7 +1155,7 @@ export function parseRules(
   if (!start) missing.push('start');
   if (!group) missing.push('group');
   // Only "things to do" and no stop of its own: open to ideas, in the place they named.
-  const onlyIdeas = slots.every((s) => IDEA.test(s.title ?? ''));
+  const onlyIdeas = slots.every((s) => IDEA.test(s.title ?? '') && !feelingIn(s.query ?? ''));
   const ideasAt = onlyIdeas
     ? (slots[0]?.container ?? clauseContainer(t, malls)?.container)
     : undefined;

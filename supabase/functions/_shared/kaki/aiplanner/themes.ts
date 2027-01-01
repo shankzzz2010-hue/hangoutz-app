@@ -69,7 +69,7 @@ const LINES: readonly Line[] = [
   ['vr arcades science games', 'futuristic|cyberpunk|retro-futurism|future-focused|technological|innovation'],
   ['arcades sunset markets karaoke', 'neon|neon nights|after dark'],
   ['architecture worship museums reading', 'gothic|dark academia'],
-  ['reading museums cafes studying', 'light academia|academic|research|productive'],
+  ['reading museums studying', 'light academia|academic|research|productive'],
   // People
   ['karaoke bowling escape_rooms board_games laser_tag arcades', "with friends|group bonding|boys' day out|teamwork|togetherness|collaborative|interactive|interactive entertainment|reunion|celebratory|party|make memories|playful|mischievous|feel-good|happy"],
   ['cafes crafts shopping desserts beauty', "girls' day out"],

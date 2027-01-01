@@ -9,7 +9,7 @@ import { solid } from '../trust.ts';
 import { TYPE_CUISINE, WESTERN_FAMILY } from './google.ts';
 import type { CandidateQuery } from './retrieve.ts';
 import type { Candidate, CandidateCategory, CostInfo, Provenance } from './types.ts';
-import { proofFor, words } from './what.ts';
+import { LOOSE_WORD, proofFor, words } from './what.ts';
 
 export const OPEN_ATTRIBUTION = '© Overture Maps Foundation';
 
@@ -41,6 +41,8 @@ export type OpenPlacesArgs = {
   p_limit?: number;
 };
 
+/** Restaurants that suit an occasion, as the open data files them. */
+const NICE_KINDS = ['french_restaurant', 'italian_restaurant', 'spanish_restaurant', 'tapas_bar', 'bistro', 'portuguese_restaurant', 'greek_restaurant', 'contemporary_restaurant', 'fine_dining_restaurant']; // prettier-ignore
 const EATING = ['restaurant', 'cafe', 'food_court'];
 const kindsFor = (cuisine: string) => {
   const family = cuisine === 'western' ? WESTERN_FAMILY : [cuisine];
@@ -68,6 +70,44 @@ export function openPlacesArgs(q: CandidateQuery): OpenPlacesArgs[] {
     p_street: null,
     p_pattern: null,
   };
+  if (q.street) return [{ ...base, p_street: q.street }];
+  if (q.lean?.length && q.kind === 'meal' && !q.venue) {
+    const { lean, ...rest } = q;
+    const late = () => openPlacesArgs({ ...rest, sought: undefined, activity: 'supper', loose: true }); // prettier-ignore
+    return [
+      ...(lean.includes('cheap') ? [{ ...base, p_categories: ['food_court'] }] : []),
+      ...(lean.includes('late') ? late() : []),
+      ...(lean.includes('nice') ? [{ ...base, p_categories: ['restaurant'], p_kinds: NICE_KINDS }] : []), // prettier-ignore
+      ...openPlacesArgs(rest),
+    ];
+  }
+  if (q.sought) {
+    // The thing by its own words, then where it is likely to be found; `matchWhat` proves each one.
+    const { sought, ...rest } = q;
+    const name = roots(sought.label);
+    const near = [...new Set([...(q.activity ? [q.activity] : []), ...sought.like])].flatMap((k) =>
+      openPlacesArgs({ ...rest, activity: k, loose: true }),
+    );
+    const said = roots(q.text ?? q.title ?? '');
+    const diets = (q.dietary ?? []).map((d) => ({ ...base, p_categories: EATING, p_words: [d.replace(/n$/, '')] })); // prettier-ignore
+    return [
+      ...diets,
+      {
+        ...base,
+        p_words: said.length ? said : name,
+        p_pattern: sought.find ?? (name.join('.*') || null),
+      },
+      ...(near.length
+        ? [
+            {
+              ...base,
+              p_kinds: near.flatMap((x) => x.p_kinds ?? []),
+              p_pattern: near.flatMap((x) => (x.p_pattern ? [`(${x.p_pattern})`] : [])).join('|') || null, // prettier-ignore
+            },
+          ]
+        : []),
+    ];
+  }
   const a = q.activity ? ACTIVITY_BY_KEY.get(q.activity) : null;
   if (a) {
     const want = activityQuery(a);
@@ -119,7 +159,10 @@ export function openPlacesArgs(q: CandidateQuery): OpenPlacesArgs[] {
   const title = q.title ?? '';
   if (!title) return [{ ...base, p_categories: ['museum', 'park', 'library'] }];
   const proof = proofFor(title);
-  const own = q.text && !proof ? roots(q.text) : [];
+  // "Yarn shop" is found by "yarn": a name seldom says it is a shop. `matchWhat` checks the rest.
+  const all = q.text && !proof ? roots(q.text) : [];
+  const telling = all.filter((w) => !LOOSE_WORD.test(w));
+  const own = telling.length ? telling : all;
   if (proof)
     return [
       {
@@ -192,6 +235,15 @@ export function candidateFromOpenPlace(row: OpenPlaceRow, fetchedAt: string): Ca
   };
 }
 
+/** Each word begins one of theirs, or all of them run together do: "mala" is not in "guatemala". */
+function wordStarts(ws: readonly string[]): (text: string) => boolean {
+  const at = (w: string) =>
+    new RegExp(/^[\p{Script=Latin}\p{N} ]+$/u.test(w) ? `(?<![\\p{L}\\p{N}])${w}` : w.replace(/[^\p{L}\p{N} ]/gu, '.'), 'u'); // prettier-ignore
+  const each = ws.map(at);
+  const joined = ws.length > 1 ? at(ws.join('')) : null;
+  return (text) => each.every((r) => r.test(text)) || !!joined?.test(text);
+}
+
 /** The same search over a list in memory (the demo and tests). */
 export function searchOpenPlaces(
   rows: readonly OpenPlaceRow[],
@@ -199,21 +251,19 @@ export function searchOpenPlaces(
   limit = a.p_limit ?? 80,
 ): OpenPlaceRow[] {
   const d = a.p_radius_m / 111_000;
+  const starts = a.p_words?.length ? wordStarts(a.p_words) : null;
   const re = a.p_pattern ? new RegExp(a.p_pattern.replace(/\\y/g, '\\b')) : null;
   return rows
     .filter((r) => {
       if (Math.abs(r.lat - a.p_lat) > d || Math.abs(r.lng - a.p_lng) > d) return false;
       if (a.p_categories && !a.p_categories.includes(r.category)) return false;
+      if (a.p_street && !r.address?.toLowerCase().includes(a.p_street)) return false;
       if (!a.p_kinds && !a.p_words && !re) return true;
       const text = `${r.name} ${r.kinds.join(' ')}`
         .toLowerCase()
         .replace(/_/g, ' ')
         .replace(/['’]/g, '');
-      return (
-        !!a.p_kinds?.some((k) => r.kinds.includes(k)) ||
-        (!!a.p_words?.length && a.p_words.every((w) => text.includes(w))) ||
-        !!re?.test(text)
-      );
+      return !!a.p_kinds?.some((k) => r.kinds.includes(k)) || !!starts?.(text) || !!re?.test(text);
     })
     .sort((x, y) => {
       const rank = (r: OpenPlaceRow) =>

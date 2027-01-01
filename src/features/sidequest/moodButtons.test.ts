@@ -41,7 +41,8 @@ it('gives every button fifty places that fit, of many sorts, wherever they are',
       const say = (t: string) => wrong.push(`${vibe}, ${town}: ${t}`);
       const names = d.spots.map((x) => x.judged.card.name);
       if (d.spots.length < Math.min(50, d.total)) say(`only ${d.spots.length} of ${d.total}`);
-      if (d.total < 45) say(`only ${d.total} in all`);
+      // Without cemeteries and war memorials there are fewer scary places, and we say so.
+      if (d.total < (/spook/i.test(vibe) ? 30 : 45)) say(`only ${d.total} in all`);
       if (d.spots.some((x) => x.similar || !x.label)) say('one that is only similar');
       if (new Set(d.spots.slice(0, 10).map((x) => x.label)).size < 3) say(`the same sorts first: ${d.spots.slice(0, 10).map((x) => x.label).join()}`); // prettier-ignore
       // Near them, where there are plenty: at least thirty of the fifty.

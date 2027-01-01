@@ -15,14 +15,14 @@ globalThis.fetch = (async (url: string) => ({ ok: true, json: async () => JSON.p
 const NOBODY: Chosen = { profile: null, hearts: new Set(), visited: new Map(), hidden: new Set(), friends: new Map(), friendCount: 0, popular: new Set(), signals: new Map(), near: null }; // prettier-ignore
 
 const FORTY: readonly (readonly [string, RegExp | null])[] = [
-  ['pokemon', /pok[eé]mon/i], ['harry potter', /harry ?potter/i], ['studio ghibli', /comic|agora|otaku|toy station|masterpiece/i], ['football jersey', /weston|sport|asics|ken pro|jersey|liverpool|football/i],
+  ['pokemon', /pok[eé]mon/i], ['harry potter', /harry ?potter/i], ['studio ghibli', /comic|otaku|toy station|kinokuniya|aniplus/i], ['football jersey', /weston|sport|asics|ken pro|jersey|liverpool|football/i],
   ['bicycle', /bicycle|bike|cycle|krazbikes|industry/i], ['guitar shop', /guitar|luthier|music/i], ['steak', /steak|jack.s place/i], ['ramen', /ramen|ajisen/i],
-  ['sanrio', /sanrio|hello kitty/i], ['lego', /lego|brick/i], ['something my girlfriend will like', /park|galler|pottery|ceramic|clay|dessert|aquarium|garden|sunset|view|flyer|cake|bay|barrage|swensen|ice cream/i],
+  ['sanrio', /sanrio|hello kitty/i], ['lego', /lego|brick/i], ['something my girlfriend will like', /park|galler|pottery|ceramic|clay|dessert|aquarium|garden|sunset|view|flyer|cake|bay|barrage|swensen|ice cream|ching teng|minigolf|pasta|bistro|trattoria|italian|beach|promenade/i],
   ['cheap date', /park|garden|reservoir|barrage|bay|beach|mural|heritage|canning|library|promenade|boardwalk|nature|forest/i], ['fun animation', /animation|pixar|comic|toy|anim|hobby/i], ['anime', /comic|toy|hobby|anim|collect/i], ['kpop', /k-?pop/i],
-  ['running shoes', /sport|asics|weston|decathlon|run|new balance|nike|hoka/i], ['camera', /camera|photo|leica|film|colou?r/i], ['crochet', /yarn/i],
-  ['sunset spot', /canning|flyer|merlion|sands|barrage|park|faber|bay/i], ['quiet place to study', /librar|study/i], ['thrift', /thrift|vintage|garms|ssvp|loop|retro/i], ['retro games', /game|pixels|arch|playstation|retro/i],
+  ['running shoes', /sport|asics|weston|decathlon|run|new balance|nike|hoka/i], ['camera', /camera|photo|leica|film|colou?r/i], ['crochet', /yarn|spotlight/i],
+  ['sunset spot', /canning|flyer|merlion|sands|barrage|park|faber|bay/i], ['quiet place to study', /librar|study/i], ['thrift', /thrift|vintage|garms|ssvp|loop|retro|refash/i], ['retro games', /qisahn|game|pixels|arch|playstation|retro/i],
   ['pop mart', /pop ?mart/i], ['korean bbq', /korean/i], ['halal burger', null], ['dim sum', /swee choon|dim ?sum|点心|dian xin/i], ['cat cafe', /cat/i], ['star wars', /action city|toys|comic|marvel|collect/i],
-  ['minecraft', /game|pixels|arch|playstation/i], ['taylor swift', /vinyl|vault|record|music|disc|cd/i], ['birthday present', /gift|whimsy|barn|skp|toy|souvenir/i], ['basketball court', /basketball/i],
+  ['minecraft', /game|pixels|playstation|cyber|esports|qisahn/i], ['taylor swift', /vinyl|vault|record|music|disc|cd/i], ['birthday present', /gift|whimsy|barn|skp|toy|souvenir/i], ['basketball court', /basketball/i],
   ['swimming pool', /swimming|pool|water ?park/i], ['fountain pen', /smiggle|station|pen|typo|popular/i], ['comic books', /comic/i], ['badminton racket', /victor|racket|racquet|tennis|sport|weston|badminton|racket|ken pro|asics/i],
   ['plants', /plant|nursery|garden|succulent/i], ['mooncake', /bee cheng|bak ?kwa|moon ?cake|lim chee guan|traditional/i], ['horse riding', /gallop|theris|polo|riding/i], ['planetarium', null],
 ]; // prettier-ignore

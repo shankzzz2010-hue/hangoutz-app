@@ -170,7 +170,7 @@ const plain = (s: string) =>
     .replace(/[^a-z0-9\u3400-\u9fff']+/g, ' ')
     .trim();
 
-function distance(a: string, b: string): number {
+export function distance(a: string, b: string): number {
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   let before: number[] = [];
   for (let i = 1; i <= a.length; i++) {

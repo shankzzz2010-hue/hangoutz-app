@@ -341,7 +341,6 @@ const TRAILS: ActivityLane = {
     ['Bukit Timah Kampong Life Trail', 'Where the villages used to be.'],
     ['Tiong Bahru Heritage Trail', 'Art deco blocks and a very good market.'],
     ['Bukit Timah Railway Station', 'The old station on the Rail Corridor.'],
-    ['Bukit Brown Cemetery', 'Overgrown tombs and a lot of history.'],
     ['Tiong Bahru SIT Flats', 'The curvy pre-war blocks.'],
   ],
   ev: 'heritage tour|heritagefest|twilight tour',
@@ -579,7 +578,7 @@ export const ACTIVITIES: readonly Activity[] = [
   { key: 'targets', label: 'Axe throwing & archery', topic: 'sports_fitness', words: 'axe ?throwing|axes|archery|shooting( range)?|paintball|airsoft', i: ['archery', 'axe_throwing'], also: [1], lanes: [TARGETS, LASER] },
   { key: 'racing', label: 'Karting & sim racing', topic: 'sports_fitness', words: 'go ?-?karts?|go ?-?karting|karting|sim racing|racing|f1|motorsport', i: ['go_karting', 'sim_racing', 'motorsport'], also: [1, 2], lanes: [{ ...RACE, ev: 'grand prix' }, { label: 'Downhill rides', name: '\\b(luge|slingshot)\\b' }, VR] },
   { key: 'skating', label: 'Skating', topic: 'sports_fitness', words: 'skat(e|es|ing)|ice ?skating|roller ?(skating|blading)|inline skating|skate ?boarding|skate ?parks?|long ?boarding|ice hockey', i: ['roller_skating', 'ice_skating', 'skateboarding'], also: [1], lanes: [{ label: 'Rinks & parks', not: 'quarry|soccer|fort rd|river green', k: 'skate_park|ice_skating_rink|skating_rink|roller_skating_rink', name: '\\b(ice world|skate ?park|rink|hirollers)\\b', picks: [['Somerset Skate Park', 'Free, central and busy after school.']] }, SKATE] },
-  { key: 'snow', label: 'Snow & ice', topic: 'sports_fitness', words: 'snow|ski|skiing|snowboarding|ice', i: [], also: [1], lanes: [{ label: 'Snow & ice', picks: [['TRIFECTA Riders\' Lounge', 'Snow sports in the middle of town.']], name: '\\b(ice world|ski|snow)\\b', not: 'ice cream|dessert|snow ice|restaurant|bingsu|cafe|beer|frosty|crab|fugu' }, { label: 'Ice baths', n: 'bathhouse' }] },
+  { key: 'snow', label: 'Snow & ice', topic: 'sports_fitness', words: 'snow|ski|skiing|snowboarding|ice', i: [], also: [1], lanes: [{ label: 'Snow & ice', picks: [['TRIFECTA Riders\' Lounge', 'Snow sports in the middle of town.']], name: '\\b(ice world|ski|snow city|snow ?(board|sport)\\w*)\\b', not: 'dance|gift|flower|ice cream|dessert|snow ice|restaurant|bingsu|cafe|beer|frosty|crab|fugu' }, { label: 'Ice baths', n: 'bathhouse' }] },
   { key: 'badminton', label: 'Badminton', topic: 'sports_fitness', words: 'badminton', i: ['badminton'], lanes: [{ label: 'Badminton halls', k: 'badminton_court', name: '\\bbadminton\\b', not: 'fernvale' }, { label: 'Sports halls', picks: [['OCBC Arena', 'Indoor courts at the Sports Hub.'], ['Hougang Sports Centre', 'Indoor courts and a stadium.'], ['Bukit Canberra', 'Courts, a pool and a hawker centre in one place.']] }] },
   { key: 'pickleball', label: 'Pickleball', topic: 'sports_fitness', words: 'pickle ?ball|padel', i: ['pickleball'], also: [1], lanes: [{ label: 'Pickleball & padel', name: '\\b(pickle ?ball|padel)\\b', ev: 'pickleball' }, { label: 'Tennis centres', k: 'tennis_court', name: '\\btennis (centre|hub|arena)\\b' }] },
   { key: 'tennis', label: 'Tennis & squash', topic: 'sports_fitness', words: 'tennis|squash', i: ['tennis', 'squash'], lanes: [{ label: 'Tennis courts', k: 'tennis_court|squash_court', name: '\\btennis\\b', not: 'table tennis' }] },
@@ -646,7 +645,7 @@ export const ACTIVITIES: readonly Activity[] = [
   { key: 'art', label: 'Painting & drawing', topic: 'arts_culture', words: 'art|arts|paint|painting|draw|drawing|sketch(ing)?|art ?jam(ming)?|life drawing|calligraphy|chinese (brush )?painting|urban sketching', i: ['art', 'art_jamming', 'life_drawing', 'painting', 'calligraphy', 'chinese_brush'], also: [2, 3, 4], lanes: [ART, { label: 'Art schools', k: 'art_school', not: 'kids|children|tuition|dance' }, GALLERY, ART_SHOW, CLAY] },
   { key: 'zines', label: 'Zines & printmaking', topic: 'arts_culture', words: 'zines?|riso(graph)?|print ?making|print', i: ['zines'], also: [1], lanes: [{ label: 'Print', ev: 'riso|print show', picks: [['STPI', 'Print and paper, by artists working there.']], name: '\\b(riso|letterpress|print ?making)\\b' }, BOOKSHOPS] },
   { key: 'models', label: 'Model kits & LEGO', topic: 'games_hobbies', words: 'lego|bricks?|model (kits?|building)|gunpla|gundam|warhammer|miniatures?|model trains?|rc (cars?|planes?)|remote control cars?|drones?|dioramas?', i: ['model_building', 'building_bricks'], also: [2], lanes: [{ label: 'Model & hobby shops', k: 'hobby_shop', name: '\\b(hobby|gundam|gunpla|warhammer|games workshop|hammerhouse|models? kits?)\\b' }, { label: 'Bricks', name: '\\b(lego|bricks? world)\\b' }, COLLECT] },
-  { key: 'photography', label: 'Photography', topic: 'arts_culture', words: 'photos?|photography|photo ?walks?|night photography|photo ?booths?|take (nice )?(photos|pictures)|instagram(mable)?( spots?)?|content( creation)?|film (photography|cameras?)|videography|film ?making|vlog(ging)?|podcast(ing|s)?', i: ['photography', 'film_photography', 'night_photography', 'photo_booths', 'content_creation'], also: [1], lanes: [{ label: 'Good to shoot', picks: [['Henderson Waves', 'A wooden wave 36 metres above the road.'], ['Pinnacle@Duxton', 'A public block with a skybridge on the 50th floor.'], ['Fort Canning Park', 'Green steps above the city, and that tree tunnel.'], ['Joo Chiat/Katong', 'Painted shophouses and good food.'], ['The Interlace', 'Blocks stacked like toy bricks.'], ['Changi Murals', 'Old Singapore on a wall.'], ['Library@Orchard', 'All curved shelves, in the middle of Orchard.'], ['Gardens by the Bay', 'The Supertrees are free to walk under.']] }, { label: 'Cameras & film', n: 'filmcam', k: 'camera_and_photography_store|photography_museum', picks: [['Objectifs', 'Photography and film in an old chapel.']], not: 'enterprise|hospital' }, { label: 'On now', ev: 'photography|\\bi light|light to night' }, { label: 'After dark', picks: [['Marina Barrage', 'Skyline, sea wind and a big green roof.'], ['Merlion Park', 'Touristy, and still good after dark.'], ['Clifford Pier', 'Old pier, new skyline.']] }] },
+  { key: 'photography', label: 'Photography', topic: 'arts_culture', words: 'photos?|photography|photo ?walks?|night photography|photo ?booths?|take (nice )?(photos|pictures)|instagram(mable)?( spots?)?|content( creation)?|film (photography|cameras?)|videography|film ?making|vlog(ging)?|podcast(ing|s)?', i: ['photography', 'film_photography', 'night_photography', 'photo_booths', 'content_creation'], also: [1], lanes: [{ label: 'Good to shoot', picks: [['Henderson Waves', 'A wooden wave 36 metres above the road.'], ['Pinnacle@Duxton', 'A public block with a skybridge on the 50th floor.'], ['Fort Canning Park', 'Green steps above the city, and that tree tunnel.'], ['Joo Chiat/Katong', 'Painted shophouses and good food.'], ['The Interlace', 'Blocks stacked like toy bricks.'], ['Changi Murals', 'Old Singapore on a wall.'], ['Library@Orchard', 'All curved shelves, in the middle of Orchard.'], ['Gardens by the Bay', 'The Supertrees are free to walk under.']] }, { label: 'Photo booths', name: '\\b(photo ?booths?|photomatic|life ?4 ?cuts?|4 ?cuts?|self.?photo|photoism|photogray|picky ?pic\\w*)\\b' }, { label: 'Cameras & film', n: 'filmcam', k: 'camera_and_photography_store|photography_museum', picks: [['Objectifs', 'Photography and film in an old chapel.']], not: 'enterprise|hospital' }, { label: 'On now', ev: 'photography|\\bi light|light to night' }, { label: 'After dark', picks: [['Marina Barrage', 'Skyline, sea wind and a big green roof.'], ['Merlion Park', 'Touristy, and still good after dark.'], ['Clifford Pier', 'Old pier, new skyline.']] }] },
 
   // Culture and exploring
   { key: 'museums', label: 'Museums', topic: 'arts_culture', words: 'museums?', i: ['museums'], lanes: [MUSEUM, BIG_MUSEUM, ART_SHOW, { label: 'More museums', pk: 'museum' }] },
@@ -670,7 +669,7 @@ export const ACTIVITIES: readonly Activity[] = [
   { key: 'transit', label: 'Train & bus rides', topic: 'arts_culture', words: 'trains?|mrt|bus(es)?|bus rides?|train rides?|train spotting|planes?|plane spotting|airport|(bus|train|mrt) (hopping|adventure|journey|trips?)|joy ?rides?|scenic (bus|train|ride)|double ?deckers?|cable cars?|sky ?train|monorail|side ?car(s| tours?| rides?)?', i: ['transit_rides'], lanes: [{ label: 'Rides you hop on', name: '\\b(hop.?on|big ?bus|fun ?vee|side ?cars?|open.?top)\\b|\\b(sightseeing|city) (bus|tours?)\\b|\\bbus (interchange|terminal)\\b|^(singapore )?cable car', not: 'travel agen|school' }, { label: 'For the ride', picks: [['Bukit Timah Railway Station', 'The old station on the Rail Corridor.'], ['Changi Beach Park', 'Planes come in right over the sand.'], ['Mount Faber and Cable Car', 'The scenic way to Sentosa.'], ['Kallang Airport', 'A round art deco terminal.'], ['Pulau Ubin', 'The bumboat is half the fun.'], ['Singapore Flyer', 'A slow wheel over the bay.']], name: '\\b(circle line art|changi experience|flight experience|platform 1094|mrt gallery)\\b' }] },
 
   // Music and shows
-  { key: 'karaoke', label: 'Karaoke', topic: 'music_performance', words: 'karaoke|karoake|kareoke|karoke|ktv|k ?box|sing|singing', i: ['karaoke', 'singing_lessons'], also: [1], lanes: [{ label: 'Karaoke', n: 'karaoke', name: '\\b(karaoke|ktv)\\b', not: 'trading|system|home karaoke|equipment|speaker|rental|supplies' }, LIVE] },
+  { key: 'karaoke', label: 'Karaoke', topic: 'music_performance', words: 'karaoke|karoake|kareoke|karoke|ktv|k ?box|sing|singing', i: ['karaoke', 'singing_lessons'], also: [1], lanes: [{ label: 'Karaoke', n: 'karaoke', name: '\\b(karaoke|ktv)\\b', not: 'trading(?! (&|and) ktv)|system|home karaoke|equipment|speaker|rental|supplies' }, LIVE] },
   { key: 'live_music', label: 'Live music', topic: 'music_performance', words: 'gigs?|live (music|gigs?|bands?)|concerts?|music|bands?|music festivals?|jazz|busk(ing|ers?)|open mics?', i: ['live_music', 'jazz', 'busking', 'open_mics'], also: [4], lanes: [FESTIVALS, { label: 'Jazz', k: 'jazz_and_blues_venue', name: '\\bjazz\\b(?!.*dance)', not: 'dance|loft' }, STAGE, { label: 'Record shops with gigs', picks: [['The Analog Vault', 'Records on the shelves and gigs between them.']] }, VINYL] },
   { key: 'theatre', label: 'Theatre & musicals', topic: 'music_performance', words: 'theatres?|theaters?|plays?|musicals?|shows?|drama|performances?|classical( music| concerts?)?|orchestra|opera|ballet|magic shows?|circus|puppets?|puppetry', i: ['theatre', 'musicals', 'classical'], also: [3], lanes: [{ label: 'Coming up', evTopic: 'music_performance', ev: 'shakespeare|fringe|sifa|huayi|pesta raya|all things new|festival of arts' }, STAGE, { label: 'Grand halls', picks: [['Esplanade Theatres on the Bay', 'Free shows by the water most weeks.'], ['Victoria Theatre', 'A clock tower with a concert hall inside.'], ['Capitol Building', 'Old cinema glamour.']], name: '\\b(drama centre|star theatre|sands theatre|victoria concert)\\b' }, LIVE] },
   { key: 'comedy', label: 'Comedy & improv', topic: 'music_performance', words: 'comedy|stand.?up( comedy)?|improv|comedians?', i: ['comedy', 'improv'], also: [1, 2], lanes: [{ label: 'Comedy rooms', k: 'comedy_club', name: '\\b(comedy|improv)\\b' }, LIVE, STAGE] },
@@ -856,8 +855,8 @@ const CLOSED_OFF = new RegExp(
 const SHARP: readonly (readonly [said: RegExp, proof?: RegExp])[] = [
   [/\bice ?skat/, /\bice (world|rink|skat)|ice_skating|^skating rink/],
   [/\b(rage|smash)/, /fragment room|rage|smash/], [/\bskate ?park/, /skate ?park|skate_park/], [/\bvr\b|virtual reality/, /\bvr\b|govr|virtual|hologate|headrock|zero latency/], [/\bprawn/], [/\bboulder|rock climb|climbing gym/, /climb|boulder|vertigo|onsight|outpost|t-hall/], [/\bmah ?jong/], [/\bterrarium/, /terrarium|succulent/],
-  [/\b(vinyl|records?|record digging|crate digging)/, /vinyl|records?\b|disc house|analog vault|\bcds?\b|memphis|surface noise|poh kim|for the record|jazz loft/],
-  [/\b(second.?hand|used|pre-?loved|old|cheap) books?/, /second.?hand|evernew|thryft|book point|pre-?loved|used book|bras basah/],
+  [/\b(vinyl|records?|record digging|crate digging)/, /vinyl|records?\b|disc house|analog vault|memphis|surface noise|for the record|jazz loft/],
+  [/\b(second.?hand|used|pre-?loved|old|cheap) books?/, /second.?hand|evernew|thryft|book point|pre-?loved|used book|book treasure|bras basah/],
   [/\bclaw/, /claw|kiap/], [/\bsound (bath|heal)/, /sound (bath|heal)|singing bowl|gong/], [/\bbird/, /bird|wetland|marsh|bishan ?- ?ang mo kio|reservoir|botanic|nature (park|reserve)|kranji/],
   [/\bbaking (class|lesson|workshop|studio)/, /bak(e|ing)|sugarcraft|pastry|patisserie|abc cooking|creative culinaire|palate/],
   [/\b(roller|inline)/, /roller|inline|hirollers/],
@@ -886,7 +885,7 @@ const SHARP: readonly (readonly [said: RegExp, proof?: RegExp])[] = [
   [/\bbook ?(shop|store)/, /book ?(shop|store|seller)|\bbooks\b|kinokuniya/],
   [/\bsneaker/, /sneaker|foot ?locker|limited edt|leftfoot|jd sports|\bkicks\b|onitsuka|new balance|\bvans\b|converse|adidas|\bnike|\bpuma\b|asics|skechers|\bhoka|reebok|\bfila\b|salomon|royal sporting|world of sports/],
   [/\bcomics?\b/, /comic/], [/\b(anime|manga)\b/, /anime|manga|otaku|aniplus|gundam|gunpla|comic|collectib|figur|cosplay|agora|hobby point|toy station/],
-  [/\bart ?jam/, /art ?jam|jamming|\bpaint|splat|coze/],
+  [/\bart ?jam/, /art ?jam|jamming|\bpaint|splat|coze/], [/\bpaint(ing)?$/, /art ?jam|jamming|\bpaint(?!ball)|splat|coze/],
   [/\b(thrift|pre-?loved|second.?hand)/, /thrift|vintage|second[ _]hand[ _]clothing|pre-?loved|reloved|new2u|ssvp|salvation army|\bflea|cash converters/],
   [/\bvintage/, /thrift|vintage|second[ _-]?hand|pre-?loved|reloved|retro|antique|\bflea/],
   [/\btheat(re|er)s?\b/, /theat(re|er)|esplanade|playhouse|drama/],
@@ -903,10 +902,10 @@ const NOT_REALLY: Readonly<Record<string, RegExp>> = {
   video_games: /game store|\bvideo store/,
   gym: /children|leisure club|centre$|climb|boulder|yoga|pilates|reformer|danc|barre|muay|\bmma\b|jitsu|boxing|martial|aerial|\bpole\b|trampolin|bounc|gymnast|physio|therapy|movement|personal train|coach|\bcycl|\bspin/,
   running:
-    /\bdog|\bgym|fitness|performance|studio|club\b|superpark|pororo|playground|monument|obelisk|merlion|green$|shop|mall|arts cent|cemetery|orchid/,
+    /\bdog|\bgym|fitness|performance|studio|club\b|superpark|pororo|playground|monument|obelisk|merlion|green$|shop|mall|arts cent|cemetery|orchid|rooftop|mount faber/,
   beach: /south beach|long beach|pantai|castle|pavilion|exploration|eastcoa?st beach|by the beach/,
   theatre:
-    /school|college|lecture|\blt\b|\blt\d|room|studio|operating|amphitheat|soundstage|theatrette|loading|auditorium|k203|academy|文化|艺术|藝|opera association|space singa|craft/,
+    /pangdemonium|institute|school|college|lecture|\blt\b|\blt\d|room|studio|operating|amphitheat|soundstage|theatrette|loading|auditorium|k203|academy|文化|艺术|藝|opera association|space singa|craft/,
   live_music:
     /cultural|community art|theatr|lecture|school|academy|studio|loft|auditorium|room|philharmonic|amphi|文化|藝|space singa|ballroom|k203|college|institute/,
   museums:
@@ -921,7 +920,11 @@ const NOT_REALLY: Readonly<Record<string, RegExp>> = {
   studying: /supply|supreme court|school|\bacs\b|scgs|nygh/,
   football: /hockey|beijing|rugby|baseball|softball|store|museum/,
   kayaking: /wake/,
-  watersports: /restaurant/,
+  watersports: /restaurant|\bdiv(e|ing|ers)\b|scuba/,
+  diving: /subsea|solutions|oceanic asia|equipment/,
+  board_games: /escape @|scout/,
+  trampolines: /kids|paradise/,
+  wildlife: /fried|soon soon|kim soon/,
   crafts: /cooking|culinary|kitchen/,
   wellness: /hair|nail|brow|lash|shugar|wax|beauty|skin|facial/,
   galleries:
@@ -998,6 +1001,8 @@ const NOT_SHARP: readonly (readonly [proof: string, name: RegExp])[] = [
   ['gun(pla|dam)', /toto|scout|philatelic|stamp|sewing|dino/],
   ['thrift', /fajar market/],
   ['jazz', /nail|beauty|danc/],
+  ['wetland', /butterfl/],
+  ['bounc', /kids|paradise/],
 ];
 const mistaken = (sharp: RegExp, name: string) =>
   NOT_SHARP.some(([p, n]) => sharp.source.includes(p) && n.test(name.toLowerCase()));

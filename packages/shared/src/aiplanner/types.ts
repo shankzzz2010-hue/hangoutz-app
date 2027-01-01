@@ -90,6 +90,11 @@ export const slotSchema = z.object({
   dietWaived: z.boolean().optional(),
   /** The person's own extra words for this stop, used in the search text and to break ties. */
   query: z.string().min(2).max(80).optional(),
+  /** Describing words that put some places first: a cheap dinner, supper, an anniversary, a quiet cafe. */
+  lean: z
+    .array(z.enum(['cheap', 'late', 'nice', 'quiet']))
+    .max(4)
+    .optional(),
   /** A better map search for it, and other names such places use (hints.ts). */
   search: z.string().min(2).max(80).optional(),
   also: z.array(z.string().min(2).max(40)).max(10).optional(),
@@ -238,6 +243,8 @@ export type Candidate = {
   trust?: 0 | 1 | 2;
   /** Close to what they asked for, and what it is. Offered at the end, never chosen for them. */
   similar?: string;
+  /** Dietary needs it is not known to meet. Only ever on a similar place, and its label says so. */
+  unmet?: string[];
   /** The search words a source answered with this venue (weaker evidence than a type or name). */
   foundFor?: string;
   /** What proved this venue is WHERE the person asked ("inside Bugis", "on Haji Lane"). */

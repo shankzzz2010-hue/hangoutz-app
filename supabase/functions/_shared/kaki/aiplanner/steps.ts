@@ -8,7 +8,8 @@ import { MALLS } from './mallData.ts';
 import { activityOf } from '../activities.ts';
 import { readNotes } from '../facilities.ts';
 import { matchMall } from './resolve.ts';
-import { parseRules } from './parse.ts';
+import { leanOf, parseRules, withoutParticles } from './parse.ts';
+import { feelingIn } from './sought.ts';
 import { proofFor } from './what.ts';
 import { endMinutes, toHHMM } from './time.ts';
 import type { MallRecord, MealType, Requirements, Slot } from './types.ts';
@@ -52,8 +53,9 @@ const named = (s: string) =>
     : s.replace(/(^|\s)[a-z]/g, (c) => c.toUpperCase());
 
 function slotsOf(step: Step, now: Date, malls: readonly MallRecord[]): Slot[] {
-  const what = step.what.trim().replace(/\s+/g, ' ');
-  let where = step.where?.trim().replace(/\s+/g, ' ') || '';
+  const what = withoutParticles(step.what.trim().replace(/\s+/g, ' '));
+  let where = withoutParticles(step.where?.trim().replace(/\s+/g, ' ') || '');
+  if (feelingIn(what)) return parseRules(where ? `${what} at ${where}` : what, now, malls).slots;
   const act = AT_THE_PLACE.exec(what);
   const rest = act ? what.slice(act[0].length).trim() : '';
   const verb = act ? act[1]![0]!.toUpperCase() + act[1]!.slice(1).toLowerCase() : '';
@@ -207,6 +209,7 @@ export function requirementsFromSteps(
       return slotsOf(st, now, malls).map((slot) => ({
         slot: {
           ...slot,
+          ...(leanOf(st.what).length ? { lean: leanOf(st.what) } : {}),
           ...(needs.length ? { needs: needs.slice(0, 12) } : {}),
           ...(extra.length ? { extra } : {}),
         },

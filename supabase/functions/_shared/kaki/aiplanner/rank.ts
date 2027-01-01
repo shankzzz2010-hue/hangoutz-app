@@ -158,6 +158,7 @@ export function rank(
     .sort(
       (a, b) =>
         Number(!!a.candidate.similar) - Number(!!b.candidate.similar) ||
+        Number(!!a.candidate.unmet) - Number(!!b.candidate.unmet) ||
         b.score - a.score ||
         a.candidate.id.localeCompare(b.candidate.id),
     );

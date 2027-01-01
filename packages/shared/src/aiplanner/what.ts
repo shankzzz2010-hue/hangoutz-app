@@ -14,11 +14,13 @@ import {
   type LaneCard,
   type LaneMatch,
 } from '../activities.ts';
-import { guessActivity } from '../guess.ts';
+import { moodKinds, provenAs } from '../moods.ts';
+import { heardAs } from './spelling.ts';
 import { nicheOf } from '../niches.ts';
 import { PLACE_KIND_BY_KEY } from '../placeKinds.ts';
 import { WESTERN_FAMILY } from './google.ts';
 import { eventMatches, needsEvent } from './events.ts';
+import { isOwn, soughtFit, soughtOf, SURE } from './sought.ts';
 import type { Candidate, FactStatus, Slot } from './types.ts';
 
 export type Match = { ok: boolean; status: FactStatus; how: string };
@@ -35,14 +37,27 @@ export const words = (s: string) =>
 /** Loose word equality: "games" and "game", "cafes" and "cafe", "noodles" and "noodle". */
 const stem = (w: string) => (w.length > 3 ? w.replace(/(ies)$/, 'y').replace(/s$/, '') : w);
 const FILLER = new Set(['the', 'a', 'an', 'of', 'at', 'by', 'and', 'in', 'on', 'for', 'singapore']);
-/** Every meaningful word of the phrase appears in the text (or the words run together: "Art Science"). */
+/**
+ * Every meaningful word of the phrase appears in the text, or the words run together ("Art Science")
+ * as whole words of it: "mala" is not "malaysian".
+ */
 export function phraseIn(phrase: string, text: string): boolean {
   const want = words(phrase)
     .filter((w) => !FILLER.has(w))
     .map(stem);
   if (!want.length) return false;
   const have = new Set(words(text).map(stem));
-  return want.every((w) => have.has(w)) || words(text).join('').includes(words(phrase).join(''));
+  if (want.every((w) => have.has(w))) return true;
+  const joined = words(phrase).join('');
+  const theirs = words(text);
+  // Chinese and the like are written without spaces.
+  if (!/^[\p{Script=Latin}\p{N}]+$/u.test(joined)) return theirs.join('').includes(joined);
+  return theirs.some((_, i) => {
+    let run = '';
+    for (let j = i; j < theirs.length && run.length <= joined.length; j++)
+      if (stem((run += theirs[j]!)) === stem(joined)) return true;
+    return false;
+  });
 }
 
 /** Words in a venue's own name that say what it serves. */
@@ -153,7 +168,7 @@ export const ACTIVITY_PROOF: ActivityProof[] = [
     types: ['karaoke', 'karaoke_venue'],
     name: /karaoke|\bktv\b/,
     // A shop that sells the machine is no night out.
-    never: /home karaoke|system|equipment|speaker|rental|trading|supplies/,
+    never: /home karaoke|system|equipment|speaker|rental|trading(?! (&|and) ktv)|supplies/,
   },
   {
     title: /arcade/,
@@ -414,7 +429,7 @@ export const LOOSE_WORD =
  * the venue's own name or type has something to do with the request. A place to eat may serve a
  * dish its name does not mention, unless we know what kind of shop sells it.
  */
-const KNOWN_FOOD =
+export const KNOWN_FOOD =
   /\b(laksa|rice|noodles?|mee|bee hoon|kway|teh|satay|prata|b(?:ri|ir)yani|nasi|penyet|mian|mala|ramen|sushi|sashimi|udon|soba|donburi|don|katsu|curry|yakiniku|yakitori|teppanyaki|tonkatsu|shabu|sukiyaki|omakase|izakaya|pho|banh mi|tacos?|burritos?|burgers?|pizza|pasta|steaks?|ribs|dim sum|hot ?pot|steamboat|mookata|zi ?char|bao|dumplings?|gyoza|wonton|chicken|duck|pork|beef|lamb|fish|crab|prawns?|lobster|oysters?|seafood|bbq|barbecue|grill|porridge|congee|rojak|popiah|carrot cake|yong tau foo|tau huay|soya|bubble tea|boba|milk tea|tea|coffee|kopi|kaya|toast|ice cream|gelato|froyo|yogurt|waffles?|bingsu|chendol|cendol|kachang|croissants?|cakes?|pastr(?:y|ies)|tarts?|bakery|bread|bagels?|sandwich(?:es)?|salads?|soup|pancakes?|brunch|donuts?|doughnuts?|cookies|chocolate|matcha|acai|smoothies?|juice|dessert|snacks?|thosai|dosa|naan|kebabs?|shawarma|fries|eggs?|tapas|wings)\b/;
 
 function linked(c: Candidate, phrase: string): boolean {
@@ -480,10 +495,23 @@ const DIET: Record<string, { tags: RegExp; name: RegExp }> = {
   vegetarian: { tags: /vegetarian|vegan/, name: /vegetarian|vegan|plant-?based/ },
   vegan: { tags: /vegan/, name: /vegan|plant-?based/ },
 };
+const MEAT =
+  /\b(steaks?|steakhouse|beef|pork|chicken|duck|mutton|lamb|ribs|bbq|barbe[cq]ue|yakiniku|yakitori|seafood|fish|crab|prawns?|bak kut teh|char siew|satay|tonkotsu|burgers?)\b/i;
+const NOT_FOR: Record<string, RegExp> = {
+  halal:
+    /\b(pork|pig|tonkotsu|tonkatsu|bak ?kut ?teh|bkt|char ?si(?:ew|u)|siu ?yuk|sio ?bak|bak ?kwa|lard|bacon|ham|lechon)\b|猪|豬|叉烧|叉燒|肉骨茶|豚/i,
+  vegetarian: MEAT,
+  vegan: MEAT,
+};
+/** Its own name says it cannot meet the need, and nothing in it says that it does. */
+export const rulesOut = (c: Pick<Candidate, 'name'>, need: string): boolean =>
+  !!NOT_FOR[need]?.test(c.name) && !DIET[need]?.tags.test(c.name.toLowerCase());
+
 /** Dietary needs are hard. A search-engine answer counts, marked so the card says to confirm it. */
 export function matchDiet(c: Candidate, need: string): Match {
   const d = DIET[need];
   if (!d) return NO(`${need} not known`);
+  if (rulesOut(c, need)) return NO(`its name says it is not ${need}`);
   if (c.cuisine.some((x) => d.tags.test(x)) || tagsOf(c).some((t) => d.tags.test(t)))
     return { ok: true, status: c.prov.status, how: `listed as ${need}` };
   if (d.name.test(c.name.toLowerCase()) || c.foundFor?.toLowerCase().includes(need))
@@ -532,7 +560,8 @@ export function withActivity<S extends Slot>(slot: S): S {
   const said = slot.query ?? slot.title ?? '';
   // "Play badminton" is badminton: only a verb was in the way. A real guess waits until the exact
   // words have been searched for (retrieve.ts).
-  const heard = guessActivity(said);
+  if (soughtOf(slot)?.feeling) return slot;
+  const heard = heardAs(said);
   const known =
     activityOf(said) ??
     activityOf(slot.title ?? '') ??
@@ -576,8 +605,31 @@ const STALL = / [-–] .*food|stall\b|dumpling|hawker chan|killiney|cooked food$
 /** 2: exactly what was asked for, with a record nobody has a reason to doubt. 1: the thing itself (ADR-097). */
 export function gradeFor(c: Candidate, slot: Slot, dietary: readonly string[] = []): 0 | 1 | 2 {
   if (c.similar) return 0;
+  const lean = leans(c, slot);
+  if (lean === false) return 0;
+  const own = `${c.name} ${(c.tags ?? []).join(' ')}`;
+  // Museums before commercial galleries, and bookshops before comic shops.
+  if (slot.activity === 'museums' && isOwn(c) && !/museum/i.test(own) && !provenAs('museums', c.name, c.tags)) return 0; // prettier-ignore
+  if (soughtOf(slot)?.label === 'Bookshops' && /comic|manga/i.test(c.name)) return 0;
+  // Both halves of "rooftop bar" count as much as a place the describing words ask for.
+  if ((lean || isTwofold(slot)) && isOwn(c)) {
+    const m = matchWhat(c, slot, dietary);
+    return !m.ok ? 0 : c.provider !== 'overture' || c.solid ? 2 : 1;
+  }
   if (c.event || c.provider === 'google_places' || c.provider === 'fixture') return 2;
   if (!mayLead(c.name, c.tags ?? [])) return 0;
+  const fit = soughtFit(c, slot);
+  if (fit !== null) {
+    const m = fit >= SURE ? matchWhat(c, slot, dietary) : null;
+    // A library for "cafe to study" will do, after the cafes.
+    return !m?.ok
+      ? 0
+      : fit < 0.9
+        ? 1
+        : c.provider !== 'overture' || (c.solid && m.status === 'verified')
+          ? 2
+          : 1;
+  }
   const lane = slot.activity ? laneOf(c, slot) : null;
   if (slot.cuisine?.includes('hawker') && (!HAWKER.test(c.name) || STALL.test(c.name))) return 0;
   // The parser keeps brunch as an early lunch.
@@ -615,9 +667,23 @@ export function matchWhat(c: Candidate, slot: Slot, dietary: readonly string[] =
       ? { ok: true, status: c.prov.status, how: 'the place you named' }
       : NO(`not ${slot.venue}`);
   }
-  if (slot.activity) {
+  // A thing or a feeling our tables know: its own proof decides, never the activity it is close to.
+  const fit = soughtFit(c, slot);
+  const thing: Match | null =
+    fit === null
+      ? null
+      : fit >= SURE
+        ? { ok: true, status: c.prov.status, how: 'its name or type says so' }
+        : NO(`not known for ${slot.dish ?? slot.query ?? slot.title ?? slot.activity}`);
+  const half = halfOnly(c, slot);
+  if (half !== null) return NO(`only half of it: ${half || 'neither'}`);
+  if (isOwn(c) && isTwofold(slot))
+    return dietOf(c, slot, dietary, { ok: true, status: c.prov.status, how: 'it is both' });
+  if (thing && slot.kind === 'activity') return dietOf(c, slot, dietary, thing);
+  if (slot.activity && !thing) {
     const m = laneOf(c, slot);
-    if (m) return { ok: true, status: c.prov.status, how: m.label.toLowerCase() };
+    if (m)
+      return dietOf(c, slot, dietary, { ok: true, status: c.prov.status, how: m.label.toLowerCase() }); // prettier-ignore
     // Google's own kinds go further than our table; our lists and open data must prove it.
     if (c.provider !== 'google_places' && c.provider !== 'fixture')
       return NO(`not for ${slot.title ?? slot.activity}`);
@@ -645,22 +711,86 @@ export function matchWhat(c: Candidate, slot: Slot, dietary: readonly string[] =
     if (bad) return bad;
     const m = slot.softWhat
       ? ({ ok: true, status: 'verified', how: '' } as Match)
-      : slot.dish
-        ? matchDish(c, slot.dish, slot.also)
-        : slot.cuisine?.length
-          ? matchCuisine(c, slot.cuisine)
-          : matchMealType(c, slot);
+      : (thing ??
+        (slot.dish
+          ? matchDish(c, slot.dish, slot.also)
+          : slot.cuisine?.length
+            ? matchCuisine(c, slot.cuisine)
+            : matchMealType(c, slot)));
     const weak = [m, ...diets].find((x) => x.ok && x.status !== 'verified');
     return m.ok && weak ? weak : m;
   }
-  if (slot.kind === 'activity') return matchActivity(c, slot);
+  if (slot.kind === 'activity') return dietOf(c, slot, dietary, matchActivity(c, slot));
   return { ok: true, status: 'verified', how: '' };
+}
+
+const SWEET_SHOP =
+  /^(tea_|bubble_tea|dessert|ice_cream|gelato|frozen_yogurt|candy|chocolate|confectionery|donut|juice|cake|patisserie|bakery|beverage)/;
+const SERVES_MEALS =
+  /(?<!^dessert_)restaurant$|^(cafe|coffee_shop|diner|bistro|food_court|hawker|eatery|gastropub|food_stand)/;
+const FOOD_LANES = /^(brunch|hawker|supper|eating_out|desserts|bubble_tea|bakeries)$/;
+
+const CHEAP =
+  /food cent|hawker|market (and|&) food|food ?(court|hub|republic|junction|village|loft)|koufu|kopitiam|foodfare|kimly|coffee ?shop|eating house|\bstall\b|cooked food/i;
+/** Is it the sort of place the describing words ask for? It only ever decides what comes first. */
+export function leans(c: Candidate, slot: Slot): boolean | null {
+  const on = (slot.lean ?? []).filter((l) => l !== 'quiet');
+  if (slot.kind !== 'meal' || slot.venue || !on.length) return null;
+  const kinds = moodKinds(c.name, c.tags);
+  return on.some((l) =>
+    l === 'cheap'
+      ? c.category === 'food_court' || CHEAP.test(c.name) || !!c.tags?.includes('food_stand')
+      : l === 'late'
+        ? kinds.includes('supper') || kinds.includes('latefun')
+        : kinds.includes('dinners') || !!c.tags?.includes('fine_dining_restaurant'),
+  );
+}
+
+/** "Nap cafe", "rooftop bar": the two halves of it, when both say something. */
+function halvesOf(slot: Slot): { which: string; head: 'cafe' | 'bar' } | null {
+  if (slot.kind !== 'activity' || slot.venue) return null;
+  const m = /^(.+?) (cafe|bar)s?$/.exec((slot.query ?? slot.title ?? '').toLowerCase().replace(/é/g, 'e')); // prettier-ignore
+  if (!m || words(m[1]!).length > 2) return null;
+  const head = m[2] as 'cafe' | 'bar';
+  // "Cat cafe" and "board game cafe" are things of their own, with their own proof.
+  if (slot.activity && !/^(cafes|coffee)$/.test(slot.activity) && !soughtOf(slot)) return null;
+  return soughtOf(slot) || heardAs(m[1]!) ? { which: m[1]!, head } : null;
+}
+/** What one of our places is when it is only half of it: "cafe" for a nap cafe, and nothing when neither. */
+export function halfOnly(c: Candidate, slot: Slot): string | null {
+  const h = isOwn(c) ? halvesOf(slot) : null;
+  if (!h) return null;
+  const own = `${c.name} ${(c.tags ?? []).join(' ').replace(/_/g, ' ')}`.toLowerCase();
+  const head = h.head === 'bar' ? /\b(bar|pub|lounge|brewery|cocktails?)\b/.test(own) : /caf[eé]|coffee/.test(own); // prettier-ignore
+  const which = phraseIn(h.which, own) || (soughtFit(c, slot) ?? 0) >= SURE;
+  if (!head && !which) return '';
+  return head && which ? null : head ? h.head : `${h.which}, not a ${h.head}`;
+}
+export const isTwofold = (slot: Slot): boolean => !!halvesOf(slot);
+
+/** A dietary need holds for anything eaten, though the words were read as an activity. */
+function dietOf(c: Candidate, slot: Slot, dietary: readonly string[], m: Match): Match {
+  if (!m.ok || !isEaten(slot) || slot.dietWaived) return m;
+  const diets = dietary.map((d) => matchDiet(c, d));
+  return diets.find((d) => !d.ok) ?? [m, ...diets].find((d) => d.status !== 'verified') ?? m;
+}
+export function isEaten(slot: Slot): boolean {
+  return (
+    slot.kind === 'meal' ||
+    FOOD_LANES.test(slot.activity ?? '') ||
+    KNOWN_FOOD.test((slot.query ?? slot.title ?? '').toLowerCase()) ||
+    !!soughtOf(slot)?.like.some((k) => FOOD_LANES.test(k) && !soughtOf(slot)!.feeling)
+  );
 }
 
 /** "Dessert" is a cafe, a dessert shop or a hawker centre, not any restaurant. */
 function matchMealType(c: Candidate, slot: Slot): Match {
-  if (slot.mealType !== 'dessert' && slot.mealType !== 'snack')
-    return { ok: true, status: 'verified', how: '' };
+  if (slot.mealType !== 'dessert' && slot.mealType !== 'snack') {
+    const proper = /^(lunch|dinner)$/.test(slot.mealType ?? '') && slot.mealModifier !== 'early';
+    return proper && tagsOf(c).some((t) => SWEET_SHOP.test(t)) && !tagsOf(c).some((t) => SERVES_MEALS.test(t)) // prettier-ignore
+      ? NO(`no place for ${slot.mealType}`)
+      : { ok: true, status: 'verified', how: '' };
+  }
   const sweet = ACTIVITY_PROOF.find((p) => p.title.test('dessert'))!;
   if (
     c.category === 'cafe' ||
@@ -691,7 +821,7 @@ const PLAIN_QUALIFIER =
  * a spa that is not called Balinese. The venue still counts; the card says what is not confirmed.
  */
 export function qualifiersMissing(c: Candidate, slot: Slot): string[] {
-  if (slot.kind !== 'activity' || slot.venue) return [];
+  if (slot.kind !== 'activity' || slot.venue || (soughtFit(c, slot) ?? 0) >= SURE) return [];
   const title = (slot.query ?? slot.title ?? '').toLowerCase();
   const proof = proofFor(title);
   if (!proof) return [];

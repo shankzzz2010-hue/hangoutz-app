@@ -165,6 +165,8 @@ it('plans the thing asked for, or says it has none', async () => {
       continue;
     }
     const c = stop.candidate;
+    // None of it known: the nearest thing, each one labelled, and the plan says so.
+    if (c.similar && r.plan.notes?.some((n) => /don.t know any place/i.test(n))) continue;
     if (c.event || stop.kind !== 'activity') continue;
     const card = { kind: 'place' as const, name: c.name, kinds: c.tags ?? [], openData: c.provider !== 'catalogue', placeKind: c.provider === 'catalogue' ? (c.tags?.[0] ?? null) : null, niche: nicheOf({ name: c.name, kinds: c.tags ?? [], category: c.category }) }; // prettier-ignore
     const m = laneFor(a, card);
