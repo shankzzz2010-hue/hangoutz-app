@@ -186,6 +186,13 @@ describe('a diet is never dropped', () => {
     const got = await find(slotOf('halal ramen'), rows.slice(0, 2), ['halal']);
     expect(got.inside).toEqual([]);
   });
+  it('is not proved by the search that found it', () => {
+    for (const d of ['halal', 'vegetarian']) {
+      const c = { ...place('The Ramen House', 'google_places', ['ramen_restaurant']), ...eating, foundFor: `${d} ramen` }; // prettier-ignore
+      expect(matchWhat(c, slotOf('ramen'), [d]).ok, d).toBe(false);
+      expect(matchWhat({ ...c, tags: [`${d}_restaurant`, 'ramen_restaurant'] }, slotOf('ramen'), [d]).ok, d).toBe(true); // prettier-ignore
+    }
+  });
   it('a name that says pork is not saved by the search that found it', () => {
     const c = { ...place('Tonkotsu King', 'google_places', ['restaurant']), ...eating, foundFor: 'halal ramen' }; // prettier-ignore
     expect(matchWhat(c, slotOf('ramen'), ['halal']).ok).toBe(false);

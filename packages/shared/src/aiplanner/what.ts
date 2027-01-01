@@ -507,14 +507,15 @@ const NOT_FOR: Record<string, RegExp> = {
 export const rulesOut = (c: Pick<Candidate, 'name'>, need: string): boolean =>
   !!NOT_FOR[need]?.test(c.name) && !DIET[need]?.tags.test(c.name.toLowerCase());
 
-/** Dietary needs are hard. A search-engine answer counts, marked so the card says to confirm it. */
+/** Dietary needs are hard: only what it is listed as, or its own name, which the card says to confirm. */
 export function matchDiet(c: Candidate, need: string): Match {
   const d = DIET[need];
   if (!d) return NO(`${need} not known`);
   if (rulesOut(c, need)) return NO(`its name says it is not ${need}`);
   if (c.cuisine.some((x) => d.tags.test(x)) || tagsOf(c).some((t) => d.tags.test(t)))
     return { ok: true, status: c.prov.status, how: `listed as ${need}` };
-  if (d.name.test(c.name.toLowerCase()) || c.foundFor?.toLowerCase().includes(need))
+  // That a search for "halal ramen" brought it back proves nothing: Google answers with any ramen.
+  if (d.name.test(c.name.toLowerCase()))
     return { ok: true, status: 'estimated', how: `looks ${need}; confirm with the place` };
   // A hawker centre has many stalls; whether one is halal is worth checking, so it is not proof.
   return NO(`not known to be ${need}`);

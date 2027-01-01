@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { distinct, scoresFor, tasteFor } from './accuracy.ts';
+import { cardsOf, orderDeck } from './deck.ts';
 import { memoryQuota } from './fixtures.ts';
 import { candidateFromGoogle, googleClient, GoogleBudget, type GooglePlace } from './google.ts';
 import { usefulHints } from './hints.ts';
@@ -66,6 +67,14 @@ const CITY: Array<[RegExp, GooglePlace[]]> = [
     [
       p('as1', 'TEST Astons Specialities', '3 Temasek Blvd, Singapore 038983', 1.2952, 103.8586, ['steak_house', 'restaurant'], 4.2, 1500),
       p('as2', 'TEST Steak Hut', '4 Temasek Blvd, Singapore 038984', 1.2952, 103.8586, ['steak_house', 'restaurant'], 4.9, 9000),
+    ],
+  ],
+  [
+    /ramen/,
+    [
+      p('ra1', 'TEST Ramen House', '5 Temasek Blvd, Singapore 038985', 1.2951, 103.8585, ['ramen_restaurant', 'restaurant'], 4.9, 12000),
+      p('ra2', 'TEST Halal Ramen Ya', '8 Temasek Blvd, Singapore 038988', 1.296, 103.8592, ['ramen_restaurant', 'restaurant'], 4.1, 90),
+      p('ra3', 'TEST Tonkotsu King', '6 Temasek Blvd, Singapore 038986', 1.2952, 103.8586, ['ramen_restaurant', 'restaurant'], 4.8, 5000),
     ],
   ],
   [
@@ -426,4 +435,16 @@ it('never loses the first activity because Google answered with something else (
   const r = await buildPlan(req, d);
   expect(r.plan.unfilled).toEqual([]);
   expect(r.plan.stops[0]!.candidate.name).toBe('Jurong Lake Gardens');
+});
+
+it('halal ramen: who says so comes first, the rest say nobody knows, pork is never there (ADR-105)', async () => {
+  const g = google();
+  const r = await buildPlan(parseRules('halal ramen', NOW), deps(g));
+  if (r.kind !== 'plan') throw new Error('no plan');
+  const shown = r.plan.stops.flatMap((s) => orderDeck(cardsOf(s), { slot: null, from: [], after: null } as never)); // prettier-ignore
+  const names = shown.map((c) => c.name);
+  expect(names[0]).toBe('TEST Halal Ramen Ya');
+  expect(names).not.toContain('TEST Tonkotsu King');
+  const other = shown.find((c) => c.name === 'TEST Ramen House');
+  expect(other?.similar).toBe('not known to be halal');
 });

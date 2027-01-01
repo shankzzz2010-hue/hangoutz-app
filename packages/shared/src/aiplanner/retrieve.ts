@@ -96,6 +96,8 @@ export type Retrieved = {
   relaxed: Candidate[];
   /** Right WHERE, but something else. */
   otherHere: Candidate[];
+  /** What Google gave for a diet nothing says they meet. Never offered without saying so. */
+  asked?: Candidate[];
   sourcesTried: string[];
   /** Google answered, so it alone chose what is here. */
   fromGoogle: boolean;
@@ -592,8 +594,21 @@ async function retrieveExact(
           (matchWhat(c, plain, dietary).ok ||
             (c.category === 'food_court' && matchWhat(c, slot, []).ok)),
       );
+  const diets = isEaten(slot) && !slot.dietWaived ? dietary : [];
+  const asked = diets.length
+    ? all.filter(
+        (c) =>
+          c.provider === 'google_places' &&
+          insideContainer(c, rc) &&
+          !gone(c) &&
+          !diets.some((d) => rulesOut(c, d)) &&
+          !diets.every((d) => matchDiet(c, d).ok) &&
+          matchWhat(c, slot, []).ok,
+      )
+    : [];
   return {
     inside,
+    ...(asked.length ? { asked: asked.sort(byDistance) } : {}),
     relaxed: relaxed.sort(byDistance).slice(0, 3),
     otherHere: otherHere.sort(byDistance).slice(0, 2),
     sourcesTried: [...new Set(tried)],
@@ -887,7 +902,7 @@ export async function retrieveForSlot(
   dietary: readonly string[] = [],
 ): Promise<Retrieved> {
   const src = trusted(from);
-  const got = await retrieveAny(slot, rc, near, src, dietary);
+  const got = withAsked(await retrieveAny(slot, rc, near, src, dietary), dietary);
   // Nothing of it nearby: said plainly, with how far the nearest is.
   if (slot.lean?.includes('quiet') && (slot.kind === 'meal' || /cafe|coffee/i.test(`${slot.activity} ${slot.title}`))) // prettier-ignore
     got.notes = [...got.notes, 'We can’t tell how quiet a place is, so look at a few photos or call first.']; // prettier-ignore
@@ -901,6 +916,18 @@ export async function retrieveForSlot(
 
 /** Further than this is a trip across the island, and worth saying. */
 const FAR_KM = 8;
+/** Places that meet the diet, then the ones nobody can vouch for, each saying so. */
+function withAsked(got: Retrieved, dietary: readonly string[]): Retrieved {
+  const had = new Set(got.inside.map((c) => c.id));
+  const more = (got.asked ?? []).filter((c) => !had.has(c.id)).slice(0, 20);
+  if (!more.length) return got;
+  const need = dietary.join(' or ');
+  return {
+    ...got,
+    inside: [...got.inside, ...more.map((c) => ({ ...c, unmet: [...dietary], similar: `not known to be ${need}` }))],
+    notes: [...got.notes, `Places that say they are ${need} come first. Nothing says the others are, so ask before you eat there.`],
+  }; // prettier-ignore
+}
 async function retrieveAny(
   slot: Slot,
   rc: ResolvedContainer | null,
