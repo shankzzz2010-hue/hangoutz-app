@@ -302,7 +302,7 @@ export function AnswerView(props: {
               onPress={() => setAsking(true)}
             />
             <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.flex}>
-              {group ? 'Fairest for everybody first.' : 'Find somewhere fair for all.'}
+              {group ? 'Fairest for everybody first.' : 'They don’t need an account.'}
             </Text>
           </View>
           <PeopleSheet

@@ -48,6 +48,10 @@ export function Who({
       <Text variant="overline" tone="secondary">
         Who is coming, and from where
       </Text>
+      <Text variant="bodyStrong">Nobody you add needs a Hangoutz account.</Text>
+      <Text variant="caption" tone="secondary">
+        Type a name and where they’re coming from. That’s all.
+      </Text>
       {groups.data?.length ? (
         <ChipGroup
           options={[
@@ -132,14 +136,14 @@ export function Who({
           size="sm"
           variant="ghost"
           iconLeft={UserPlus}
-          label="Add someone else"
+          label={others.length ? 'Add another, no account needed' : 'Add anyone, no account needed'}
           onPress={() => ask({ others: [...others, { name: '', area: '' }] })}
           style={styles.start}
         />
       ) : null}
       <Text variant="caption" tone="secondary">
-        Friends on Hangoutz need nothing more: we go by the hearts they share with you. Where people
-        set off from is used for this plan only, then forgotten, and the AI never sees it.
+        If they are on Hangoutz, we also go by the hearts they share with you. Where people set off
+        from is used for this plan only, then forgotten, and the AI never sees it.
       </Text>
     </View>
   );

@@ -63,6 +63,7 @@ export { default as LocateFixed } from 'lucide-react-native/icons/locate-fixed';
 export { default as Lock } from 'lucide-react-native/icons/lock';
 export { default as LogOut } from 'lucide-react-native/icons/log-out';
 export { default as Mail } from 'lucide-react-native/icons/mail';
+export { default as Images } from 'lucide-react-native/icons/images';
 export { default as MapIcon } from 'lucide-react-native/icons/map';
 export { default as DoorOpen } from 'lucide-react-native/icons/door-open';
 export { default as MapPin } from 'lucide-react-native/icons/map-pin';

@@ -238,7 +238,9 @@ export function ExploreMap(props: {
           <PressableScale
             onPress={() => setAsking(true)}
             accessibilityRole="button"
-            accessibilityLabel={group ? `Who’s coming, ${from.length} people` : 'Add people'}
+            accessibilityLabel={
+              group ? `Who’s coming, ${from.length} people` : 'Add people, no account needed'
+            }
             style={[
               styles.round,
               {
@@ -454,7 +456,7 @@ export function ExploreMap(props: {
                 {spots.length
                   ? people.meeting
                     ? 'Finding a fair place for everyone.'
-                    : `Tap a pin to see it.${group ? ' The fairest for all of you is marked.' : ' Add people to find somewhere fair for everyone.'}${nowhere ? ` ${nowhere} more ${nowhere === 1 ? 'has' : 'have'} no fixed place, so ${nowhere === 1 ? 'it is' : 'they are'} only in the list.` : ''}`
+                    : `Tap a pin to see it.${group ? ' The fairest for all of you is marked.' : ' Add people to find somewhere fair for everyone. They don’t need an account.'}${nowhere ? ` ${nowhere} more ${nowhere === 1 ? 'has' : 'have'} no fixed place, so ${nowhere === 1 ? 'it is' : 'they are'} only in the list.` : ''}`
                   : narrowed
                     ? 'Zoom in for more places, or take a filter off.'
                     : 'Nothing here has a place on the map. Try another category.'}

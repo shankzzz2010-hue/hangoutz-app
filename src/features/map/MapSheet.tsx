@@ -4,6 +4,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BottomSheet, ChipGroup, ExternalLink, PillButton, Text, TextField } from '@/components';
 import { googleMapsSearchUrl, googlePlaceUrl, openExternalUrl } from '@/lib/share';
+import { GooglePictures } from '@/features/site/GooglePictures';
 import { radius, space } from '@/theme';
 
 import { MapFrame } from './MapFrame';
@@ -130,6 +131,7 @@ function PlaceMap({ place }: { place: MapPlace }) {
             )
           }
         />
+        <GooglePictures name={place.name} where={null} />
       </View>
     </View>
   );

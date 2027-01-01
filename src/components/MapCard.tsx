@@ -1,3 +1,4 @@
+import { GooglePictures } from '@/features/site/GooglePictures';
 import { StyleSheet, View } from 'react-native';
 
 import { PlacePinMap } from '@/features/map/PlacePinMap';
@@ -36,14 +37,16 @@ export function MapCard({ id, name, address, lat, lng, detail }: Props) {
             {detail}
           </Text>
         ) : null}
-        <PillButton
-          label="Google Maps"
-          size="sm"
-          variant="ink"
-          iconLeft={Navigation}
-          onPress={() => openMap({ name, address, lat, lng })}
-          style={styles.start}
-        />
+        <View style={styles.google}>
+          <PillButton
+            label="Google Maps"
+            size="sm"
+            variant="ink"
+            iconLeft={Navigation}
+            onPress={() => openMap({ name, address, lat, lng })}
+          />
+          <GooglePictures name={name} />
+        </View>
       </View>
     </Card>
   );
@@ -52,5 +55,5 @@ export function MapCard({ id, name, address, lat, lng, detail }: Props) {
 const styles = StyleSheet.create({
   card: { overflow: 'hidden' },
   body: { gap: 4, padding: space.md },
-  start: { alignSelf: 'flex-start', marginTop: space.xs },
+  google: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, marginTop: space.xs },
 });

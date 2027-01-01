@@ -285,13 +285,13 @@ export function MeetMap(props: {
                 ? meet
                   ? `${theme.dark ? 'White' : 'Red'} ring: your exact middle${meet.near ? `, near ${meet.near}` : ''}.`
                   : 'Everyone starts close together.'
-                : 'Say where your friends set off from and the map finds the middle.'}
+                : 'Add anyone and where they set off from, and the map finds the middle. They don’t need an account.'}
           </Text>
           <PillButton
             size="sm"
             variant={from.length > 1 || after ? 'ghost' : 'signal'}
             iconLeft={Users}
-            label={from.length > 1 ? 'Who’s coming' : 'Add friends'}
+            label={from.length > 1 ? 'Who’s coming' : 'Add people'}
             onPress={() => ask(true)}
           />
         </View>

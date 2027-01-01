@@ -11,6 +11,7 @@ export type HasSite = {
   name: string;
   website?: string | null;
   address?: string | null;
+  area?: string | null;
   lat?: number | null;
   lng?: number | null;
 };

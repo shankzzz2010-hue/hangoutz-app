@@ -10,6 +10,7 @@ import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { MapPin, PillButton, PressableScale, Text, X } from '@/components';
+import { GooglePictures } from '@/features/site/GooglePictures';
 import { WebsiteButton, type HasSite } from '@/features/site/WebsiteButton';
 import { worthLine, type ExploreCardData } from '@/features/explore/discoverCards';
 import { space, useTheme } from '@/theme';
@@ -138,6 +139,7 @@ export function AboutPlace(props: {
       <View style={styles.wrap}>
         {props.buttons}
         {about.place ? <WebsiteButton place={about.place} /> : null}
+        {about.place ? <GooglePictures name={about.place.name} where={about.place.area} /> : null}
         {props.way ? (
           <PillButton
             size="sm"

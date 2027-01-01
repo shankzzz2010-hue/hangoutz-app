@@ -76,6 +76,7 @@ import {
 } from '@/lib/queries';
 import { openMap } from '@/features/map/openMap';
 import { openSite } from '@/features/site/openSite';
+import { GooglePictures } from '@/features/site/GooglePictures';
 import { WebsiteButton } from '@/features/site/WebsiteButton';
 import { placeLink } from '@/lib/share';
 import { palette, space } from '@/theme';
@@ -326,12 +327,16 @@ function PlaceBody({ place }: { place: Place }) {
           text={`Want to go to ${place.name}?`}
           url={placeLink(place.id)}
         />
+      </View>
+      <View style={styles.google}>
         <PillButton
           label="Google Maps"
           variant="ink"
+          size="sm"
           iconLeft={Navigation}
           onPress={() => openMap(place)}
         />
+        <GooglePictures name={place.name} where={place.area} />
       </View>
 
       {visited && signedIn ? (
@@ -613,6 +618,7 @@ function ReportCard({ placeId }: { placeId: string }) {
 }
 
 const styles = StyleSheet.create({
+  google: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   thumbs: { gap: space.xs },
   thumb: {
     width: 88,
