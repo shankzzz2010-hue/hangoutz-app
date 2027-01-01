@@ -12,6 +12,9 @@ const ROUGH_M = 2000;
 type NearMe = {
   /** Kept in memory on this device only: never saved, never sent to our servers. */
   me: LatLng | null;
+  /** A town picked to look around, instead of their own. In memory, like the spot. */
+  town: string | null;
+  look: (town: string) => void;
   locating: boolean;
   /** Foreground, one-off, only when the user taps "Near me" (spec 9). */
   locate: () => Promise<'ok' | 'denied' | 'error'>;
@@ -20,6 +23,8 @@ type NearMe = {
 
 export const useNearMe = create<NearMe>((set) => ({
   me: null,
+  town: null,
+  look: (town) => set({ town, me: null }),
   locating: false,
   locate: async () => {
     set({ locating: true });

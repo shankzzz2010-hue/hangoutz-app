@@ -55,7 +55,9 @@ const whenOf = ({ card: c }: ExploreJudged) => {
 /** Where "near me" is: their own spot on this device, or the middle of their town if that is off. */
 export function useHere(on: boolean) {
   const { me, locating, locate } = useNearMe();
-  const home = useMyBasics().data?.homeArea ?? null;
+  const looked = useNearMe((s) => s.town);
+  const own = useMyBasics().data?.homeArea ?? null;
+  const home = looked ?? own;
   const town = useMemo(() => (home ? townPoint(home) : null), [home]);
   return { here: on ? (me ?? town) : null, exact: !!me, town, locating, locate };
 }

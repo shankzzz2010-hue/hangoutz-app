@@ -1,10 +1,18 @@
 import {
   ACTIVITIES,
-  ACTIVITY_BY_KEY,
   manyActivities,
   activityOf,
   CUISINE,
+  ACTIVITY_BY_KEY,
   discoverLayers,
+  laneFor,
+  LAYER_SIZE,
+  type Activity,
+  bestOf,
+  NICHE_ENOUGH,
+  nicheOnes,
+  QUIET_BEAUTY,
+  oneOfEach,
   EMPTY_EXPLORE_FILTERS,
   discoverTab,
   judge,
@@ -27,6 +35,7 @@ import { useNearMe } from '@/features/places/nearMe';
 import { backend, type Place } from '@/lib/backend';
 import { mayShow } from './openOnMap';
 import { searchOpenRows } from '@/lib/backend/openPlaces';
+import { inTheme, THEMES } from './ExploreThemes';
 import { useAround } from './useAround';
 import { sgDate } from '@/lib/backend/exploreEntries';
 import {
@@ -61,6 +70,24 @@ const NOTHING: readonly ExploreJudged[] = [];
 /** The middle of the island, only to cut a list of thousands down. Never said to be near anyone. */
 const MIDDLE = { lat: 1.3521, lng: 103.8198 };
 
+/**
+ * Inside a sub-tab: the thing itself, finds first. With eight finds nothing ordinary follows; with few,
+ * the rest of the same thing does, and only then what is merely close to it (a comedy club is not
+ * karaoke, however unusual).
+ */
+function nicheFirst(
+  js: ExploreJudged[],
+  wanted: readonly Activity[],
+  score: ReadonlyMap<string, number> | null,
+): ExploreJudged[] {
+  if (!score) return js;
+  const find = (j: ExploreJudged) => (score.get(j.card.key) ?? 0) >= NICHE_ENOUGH;
+  const itself = js.filter((j) => wanted.some((a) => laneFor(a, j.card)?.also === false));
+  const finds = itself.filter(find);
+  if (finds.length >= 8) return finds;
+  const same = [...finds, ...itself.filter((j) => !find(j))];
+  return same.length >= 8 ? same : [...same, ...js.filter((j) => !itself.includes(j) && find(j))];
+}
 /** Everything Explore shows, worked out on this device: only cuisines you chose are asked for by name. */
 export function useExplore(
   tab: DiscoverTab,
@@ -162,7 +189,8 @@ export function useExplore(
     staleTime: 60 * 60_000,
   });
   // Near you looks at every place we can: the open data too, not only the few thousand Explore lists.
-  const town = basics.data?.homeArea ?? null;
+  const looked = useNearMe((s) => s.town);
+  const town = looked ?? basics.data?.homeArea ?? null;
   const near = useMemo(() => (me ? { ...me, name: 'you' } : townPoint(town)), [me, town]);
   const around = useAround(centre ?? (tab === 'near' ? near : null), !!centre || !!me, centre ? 600 : 0); // prettier-ignore
   const cards = useMemo(() => {
@@ -219,12 +247,15 @@ export function useExplore(
       ...[...settled.hearts].map((id) => `place:${id}`),
       ...[...visited.keys()].map((id) => `place:${id}`),
     ]);
-    return { all: cards.map((c) => judge(c, ctx)), ctx, picked, lookFor, seen };
+    const all = cards.map((c) => judge(c, ctx));
+    // What is browsed is only what is worth finding (ADR-109). A search still finds everything.
+    return { all, niche: nicheOnes(all, ctx), ctx, picked, lookFor, seen };
   }, [settled, list, visits.data, cards, profile, friends, people.data, trending.data, signals.data, near, today]); // prettier-ignore
 
   const result = useMemo(() => {
     if (!judged) return null;
-    const only = judged.all.filter(({ card }) =>
+    const browse = !filters.query.trim() && !centre && !whole && tab !== 'friends';
+    const fits = judged.all.filter(({ card }) =>
       matchesExplore(entryOf({ card } as ExploreJudged), {
         ...EMPTY_EXPLORE_FILTERS,
         ...filters,
@@ -232,10 +263,13 @@ export function useExplore(
         ...(wanted.length ? { topics: [] } : {}),
       }),
     );
+    // One sub-tab we hold few finds for ("Swimming") shows the rest after them, never an empty page.
+    const finds = browse ? fits.filter((j) => judged.niche.score.get(j.card.key)! >= NICHE_ENOUGH) : fits; // prettier-ignore
+    const only = browse && !wanted.length && finds.length >= 6 ? finds : fits;
     if (filters.query.trim()) return { need: null, ours: false, ...find(only, filters, today) };
     if (wanted.length)
       return {
-        items: manyActivities(only, wanted, today, tab === 'near'),
+        items: nicheFirst(manyActivities(only, wanted, today, tab === 'near'), wanted, browse ? judged.niche.score : null), // prettier-ignore
         need: null,
         ours: false,
       };
@@ -255,7 +289,7 @@ export function useExplore(
       return discoverTab(tab, only, judged.ctx, { ...judged, picked });
     }
     return discoverTab(tab, only, judged.ctx, judged);
-  }, [judged, filters, wanted, tab, today]);
+  }, [judged, filters, wanted, tab, today, centre, whole]);
 
   /**
    * Places of the open data for the map, in the same words and under the same filters as the cards.
@@ -283,9 +317,32 @@ export function useExplore(
   /** What a typed search has to say for itself. */
   const found = result && 'mended' in result ? (result as Found) : null;
   const layers = useMemo(
-    () => (judged ? discoverLayers(judged.all, judged.ctx, judged) : []),
+    () => (judged ? discoverLayers(judged.niche.all, judged.ctx, judged) : []),
     [judged],
   );
+  /** The themed rows: nothing on two rows, a picture first. Only the front page needs them. */
+  const themes = useMemo(() => {
+    if (!judged || doing.length || filters.topics.length || centre || whole) return [];
+    const used = new Set(layers.flatMap((l) => l.items.map((j) => j.card.key)));
+    return THEMES.map((t) => {
+      const wants = t.doing.flatMap((k) => ACTIVITY_BY_KEY.get(k) ?? []);
+      const all = oneOfEach(
+        [
+          ...new Set([
+            ...(t.key === 'photos'
+              ? judged.niche.all.filter((j) => QUIET_BEAUTY.test(j.card.name))
+              : []),
+            ...manyActivities(judged.niche.all, wants, today),
+          ]),
+        ].filter(
+          (j) => inTheme(t, j.card) && !used.has(j.card.key) && !isHiddenCard(j.card, hidden.set),
+        ),
+      );
+      const items = bestOf(all, judged.niche.score, LAYER_SIZE);
+      for (const j of items) used.add(j.card.key);
+      return { ...t, items };
+    });
+  }, [judged, layers, doing.length, filters.topics.length, centre, whole, today, hidden.set]);
   /** Everything friends chose to share, most of them first, for the wheel. */
   const friendPicks = useMemo(
     () =>
@@ -339,6 +396,7 @@ export function useExplore(
     })),
     activities,
     friendPicks,
+    themes,
     /** Said above the results when the exact thing is missing from our lists. */
     gap:
       (filters.query.trim()

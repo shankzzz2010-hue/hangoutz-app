@@ -17,7 +17,6 @@ import {
   PillButton,
   PressableScale,
   Screen,
-  Sparkles,
   SurfaceContext,
   Text,
   UserPlus,
@@ -120,8 +119,6 @@ export default function Home() {
       <Skyline />
 
       <PageContainer style={styles.rest}>
-        <SurpriseMe />
-
         <TodaysFind now={now} />
 
         {guest ? <TryPersonal /> : null}
@@ -347,27 +344,6 @@ function TodaysFind({ now }: { now: number }) {
   );
 }
 
-function SurpriseMe() {
-  const theme = useTheme();
-  return (
-    <PressableScale
-      {...lift}
-      onPress={() => router.push('/surprise')}
-      accessibilityRole="button"
-      style={[surfaceStyle(theme.dark), styles.surprise]}
-    >
-      <Sparkles size={24} color={theme.dark ? palette.goldOnDark : palette.goldText} />
-      <View style={styles.flex}>
-        <Text variant="h3">Surprise me</Text>
-        <Text variant="caption" tone="secondary">
-          Spin the wheel. Only the most unusual places we know are on it.
-        </Text>
-      </View>
-      <ArrowRight size={20} color={theme.colors.onBackground} />
-    </PressableScale>
-  );
-}
-
 function Stat({
   label,
   value,
@@ -457,14 +433,6 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  surprise: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    padding: space.md,
-    borderRadius: radius.card,
-    borderColor: 'rgba(240,199,102,0.45)',
   },
   motto: { marginTop: space.xxs },
   between: {

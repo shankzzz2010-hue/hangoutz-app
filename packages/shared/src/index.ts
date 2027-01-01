@@ -9,6 +9,7 @@ export * from './geo.ts';
 export * from './hours.ts';
 export * from './placeHours.ts';
 export * from './stay.ts';
+export * from './nicheness.ts';
 export * from './random.ts';
 export * from './dailyFind.ts';
 export * from './scoring.ts';

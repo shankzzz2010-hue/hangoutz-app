@@ -49,9 +49,6 @@ export function ExploreMap(props: {
   filtersOn: number;
   doing: readonly string[];
   /** Discover, For you, New and the rest: the same tabs as the list. */
-  views: readonly { key: string; label: string }[];
-  view: string;
-  onView: (v: string) => void;
   onTopics: (t: ExploreFilters['topics']) => void;
   onDoing: (keys: string[]) => void;
   onFilters: () => void;
@@ -281,13 +278,6 @@ export function ExploreMap(props: {
           </PressableScale>
         </View>
         <ChipGroup
-          options={props.views.map((v) => ({ value: v.key, label: v.label }))}
-          selected={[props.view]}
-          multiple={false}
-          onChange={(v) => props.onView(v[0] ?? 'home')}
-          accessibilityLabel="Which places"
-        />
-        <ChipGroup
           options={EXPLORE_TOPICS.map((t) => ({ value: t.key, label: t.label }))}
           selected={filters.topics}
           onChange={props.onTopics}
@@ -491,9 +481,6 @@ export function ExploreMap(props: {
           props.onFilters();
         }}
         total={spots.length}
-        views={props.views}
-        view={props.view}
-        onView={props.onView}
         topics={filters.topics}
         onTopics={props.onTopics}
         nearWhat={x.exact ? 'you' : near ? x.town : null}

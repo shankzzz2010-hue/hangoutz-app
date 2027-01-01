@@ -1,9 +1,7 @@
 import {
   ACTIVITIES,
   COST_BAND_LABELS,
-  DISCOVER_TABS,
   EMPTY_EXPLORE_FILTERS,
-  EXPLORE_TOPICS,
   WEATHER_LABELS,
   hear,
   heartTap,
@@ -36,11 +34,11 @@ import {
 } from 'react-native';
 
 import {
+  ArrowLeft,
   ChipGroup,
   EmptyState,
   ErrorState,
   FadeUp,
-  LocateFixed,
   MapIcon,
   PageContainer,
   PillButton,
@@ -64,6 +62,8 @@ import { DemoBanner } from '@/features/auth/DemoBanner';
 import { SignInNeeded, useRequireSignIn } from '@/features/auth/useRequireSignIn';
 import { useAddToPlan } from '@/features/drafts/AddToPlanSheet';
 import { AnswerView, useHere } from '@/features/ask/AnswerView';
+import { ChangeLocation } from '@/features/explore/ChangeLocation';
+import { inTheme, THEMES, themeOf, type ThemeKey } from '@/features/explore/ExploreThemes';
 import { CommunityStrip } from '@/features/explore/CommunityStrip';
 import { CARD_IMAGE_RATIO, ExploreCard } from '@/features/explore/ExploreCard';
 import { ExploreMap } from '@/features/explore/ExploreMap';
@@ -92,14 +92,15 @@ export function exploreColumns(width: number): number {
 }
 
 /**
- * Explore (v4 section 3, ADR-066): search, then the five main tabs, then our categories as a second
- * row inside whichever tab is open, then the cards. Which cards, in which order and why is worked
+ * Explore (ADR-108): search, then the nine topics as the main tabs with what people do in each under
+ * them, then rows to browse: theirs, new, our picks, near them, six themes and their friends'. Which cards, in which order and why is worked
  * out on this device from the places and events it already has.
  */
 export default function Explore() {
   // The front page is four short rows; a tab is one of them in full.
   const [view, setView] = useState<View_>('home');
-  const tab: DiscoverTab = view === 'home' ? 'you' : view;
+  const theme = themeOf(view);
+  const tab: DiscoverTab = view === 'home' || theme ? 'you' : (view as DiscoverTab);
   // From the tab itself: tapped again, or a shortcut held open.
   const { go } = useLocalSearchParams<{ go?: string }>();
   const searchBox = useRef<ComponentRef<typeof TextInput>>(null);
@@ -146,7 +147,7 @@ export default function Explore() {
   const [sheet, setSheet] = useState(false);
   const [count, setCount] = useState(PAGE);
   const [width, setWidth] = useState(0);
-  const x = useExplore(tab, filters, doing);
+  const x = useExplore(tab, filters, theme ? THEME_DOING[theme.key] : doing);
   const { profile, status } = useAuth();
   const guest = status === 'guest';
   const tastes = useTastes();
@@ -219,10 +220,12 @@ export default function Explore() {
   };
   const show = (v: View_) => {
     if (v === 'home') set({ topics: [] });
+    scroller.current?.scrollTo({ y: 0, animated: false });
     setCount(PAGE);
     setView(v);
   };
   const sheetCount = sheetFilterCount(filters) + Number(filters.type !== 'all');
+  const topic = filters.topics[0] ?? null;
   const narrowed = sheetCount > 0 || filters.topics.length > 0;
   const clearAll = () => {
     setCount(PAGE);
@@ -236,10 +239,7 @@ export default function Explore() {
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     noteScroll(e);
     const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
-    if (
-      count < x.items.length &&
-      layoutMeasurement.height + contentOffset.y > contentSize.height - 900
-    )
+    if (count < all.length && layoutMeasurement.height + contentOffset.y > contentSize.height - 900)
       setCount(count + PAGE);
   };
 
@@ -325,8 +325,30 @@ export default function Explore() {
         {(p) => card(p.judged, Math.min(columns > 2 ? 280 : 220, Math.floor(width * 0.52)))}
       </FriendWheel>
     ) : null;
+  const rail = (js: readonly ExploreJudged[]) => (
+    <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={styles.rail}>
+      {js.map((j) => card(j, railWidth))}
+    </ScrollView>
+  );
+  const addFriends = (
+    <View style={styles.stack}>
+      <Text tone="secondary">
+        Nothing from your friends yet. Add some, and what they heart shows up here.
+      </Text>
+      <PillButton
+        label="Add friends"
+        iconLeft={Plus}
+        variant="signal"
+        size="sm"
+        style={styles.start}
+        onPress={guard('add friends', () => router.push('/friends'))}
+      />
+      {profile ? <InviteCard username={profile.username} compact /> : null}
+    </View>
+  );
   const wheeled = tab === 'friends' && !narrowed && x.friendPicks.length > 2;
-  const items = x.items.slice(0, count);
+  const all = theme ? x.items.filter((j) => inTheme(theme, j.card)) : x.items;
+  const items = all.slice(0, count);
   const showStrip = tab === 'you' && !narrowed && !!community.data?.length;
   const blocks: { key: string; node: React.ReactNode }[] = [];
   if (tab === 'new' && items.length) blocks.push({ key: 'find', node: found });
@@ -432,16 +454,28 @@ export default function Explore() {
             />
           ) : (
             <>
-              <Tabs value={view} onChange={show} />
-              {layered ? (
-                <TopicPosters onPick={(key) => setTopics([key])} />
-              ) : (
-                <ChipGroup
-                  options={EXPLORE_TOPICS.map((t) => ({ value: t.key, label: t.label }))}
-                  selected={filters.topics}
-                  onChange={setTopics}
-                  accessibilityLabel="Categories"
-                />
+              <TopicPosters
+                selected={topic}
+                onPick={(key) => (key ? setTopics([key]) : show('home'))}
+              />
+              {layered || topic ? null : (
+                <View style={styles.back}>
+                  <PressableScale
+                    onPress={() => {
+                      clearAll();
+                      show('home');
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Back to all of Explore"
+                    style={styles.backBtn}
+                  >
+                    <ArrowLeft size={20} color={colors.onBackground} />
+                  </PressableScale>
+                  <Text variant="h2" accessibilityRole="header" style={styles.flex}>
+                    {theme?.label ??
+                      (narrowed && tab === 'you' ? 'What fits' : (LAYER_TITLES[tab] ?? ''))}
+                  </Text>
+                </View>
               )}
               {x.activities.length > 1 ? (
                 <ChipGroup
@@ -471,12 +505,12 @@ export default function Explore() {
                 </View>
               ) : null}
 
-              {layered || doing.length ? null : (
+              {layered || doing.length || theme || topic ? null : (
                 <TabIntro tab={tab} x={x} narrowed={narrowed} onInterests={pickInterests} />
               )}
               {x.gap ? <Text tone="secondary">{x.gap}</Text> : null}
               {filters.topics.includes('arts_culture') ? <FilmsRow query={filters.query} /> : null}
-              {tab === 'you' && !narrowed ? <LookFurther words={x.lookFor} /> : null}
+              {tab === 'you' && !narrowed && !theme ? <LookFurther words={x.lookFor} /> : null}
 
               <View style={styles.grid}>
                 {x.error && !items.length ? (
@@ -495,53 +529,64 @@ export default function Explore() {
                     ))}
                   </View>
                 ) : layered ? (
-                  x.layers.map((l, i) => (
-                    <FadeUp key={l.tab} index={i}>
-                      <LayerRow
-                        title={
-                          l.tab === 'you' && !hasLikes
-                            ? 'Worth a look today'
-                            : l.tab === 'near' && x.town && !x.exact
-                              ? `Near ${x.town}`
+                  <>
+                    {x.layers.map((l, i) => (
+                      <FadeUp key={l.tab} index={i}>
+                        <LayerRow
+                          title={
+                            l.tab === 'you' && !hasLikes
+                              ? 'Worth a look today'
                               : l.tab === 'popular' && l.ours
                                 ? 'Our picks'
                                 : (LAYER_TITLES[l.tab] ?? '')
-                        }
-                        onAll={l.items.length ? () => setView(l.tab) : undefined}
-                      >
-                        {l.items.length ? (
-                          <ScrollView
-                            horizontal
-                            showsHorizontalScrollIndicator
-                            contentContainerStyle={styles.rail}
-                          >
-                            {l.items.map((j) => card(j, railWidth))}
-                          </ScrollView>
-                        ) : (
-                          <TabIntro
-                            tab={l.tab}
-                            x={x}
-                            narrowed={false}
-                            onInterests={pickInterests}
-                          />
-                        )}
-                        {l.tab === 'you' && (!hasLikes || l.need === 'interest') ? (
-                          <PillButton
-                            label={hasLikes ? 'Add more interests' : 'Pick your interests'}
-                            size="sm"
-                            variant="ghost"
-                            style={styles.start}
-                            onPress={guest ? pickInterests : guard('pick interests', pickInterests)}
-                          />
-                        ) : null}
-                      </LayerRow>
-                      {l.tab === 'you' && x.friendPicks.length > 2 ? (
-                        <LayerRow title="Your friends like" onAll={() => setView('friends')}>
-                          {wheel}
+                          }
+                          onAll={l.items.length ? () => show(l.tab) : undefined}
+                        >
+                          {l.tab === 'near' ? (
+                            <ChangeLocation town={x.town} exact={x.exact} />
+                          ) : null}
+                          {l.items.length ? (
+                            rail(l.items)
+                          ) : l.tab === 'near' ? null : (
+                            <TabIntro
+                              tab={l.tab}
+                              x={x}
+                              narrowed={false}
+                              onInterests={pickInterests}
+                            />
+                          )}
+                          {l.tab === 'you' && (!hasLikes || l.need === 'interest') ? (
+                            <PillButton
+                              label={hasLikes ? 'Add more interests' : 'Pick your interests'}
+                              size="sm"
+                              variant="ghost"
+                              style={styles.start}
+                              onPress={
+                                guest ? pickInterests : guard('pick interests', pickInterests)
+                              }
+                            />
+                          ) : null}
                         </LayerRow>
-                      ) : null}
-                    </FadeUp>
-                  ))
+                      </FadeUp>
+                    ))}
+                    {x.themes.map((t) =>
+                      t.items.length ? (
+                        <LayerRow key={t.key} title={t.label} onAll={() => show(t.key)}>
+                          {rail(t.items)}
+                        </LayerRow>
+                      ) : null,
+                    )}
+                    <LayerRow
+                      title="Your friends like"
+                      onAll={x.friendPicks.length ? () => show('friends') : undefined}
+                    >
+                      {x.friendPicks.length > 2
+                        ? wheel
+                        : x.friendPicks.length
+                          ? rail(x.friendPicks.map((p) => p.judged))
+                          : addFriends}
+                    </LayerRow>
+                  </>
                 ) : wheeled ? (
                   wheel
                 ) : items.length === 0 ? (
@@ -552,8 +597,8 @@ export default function Explore() {
                       actionLabel="Clear filters"
                       onAction={clearAll}
                     />
-                  ) : tab === 'friends' && profile ? (
-                    <InviteCard username={profile.username} />
+                  ) : tab === 'friends' ? (
+                    addFriends
                   ) : tab === 'new' ? (
                     <Text tone="secondary">Nothing new that we have checked. Look again soon.</Text>
                   ) : null
@@ -575,7 +620,7 @@ export default function Explore() {
                 (layered || !blocks.some((b) => b.key === 'find'))
                   ? found
                   : null}
-                {!layered && !wheeled && count < x.items.length ? (
+                {!layered && !wheeled && count < all.length ? (
                   <PillButton
                     label="Load more"
                     variant="ghost"
@@ -596,9 +641,6 @@ export default function Explore() {
           filtersOn={sheetCount}
           doing={doing}
           onTopics={setTopics}
-          views={VIEWS}
-          view={view}
-          onView={(v) => show(v as View_)}
           onDoing={setDoing}
           onFilters={() => setSheet(true)}
           onOpen={open}
@@ -641,17 +683,18 @@ const split = (key: string) => {
 };
 const lookFor = (idea: string) => router.push({ pathname: '/plan/ai', params: { idea } });
 
-type View_ = 'home' | DiscoverTab;
-const VIEWS: readonly { key: View_; label: string }[] = [
-  { key: 'home', label: 'Discover' },
-  ...DISCOVER_TABS,
-];
+type View_ = 'home' | DiscoverTab | ThemeKey;
 const LAYER_TITLES: Partial<Record<DiscoverTab, string>> = {
   you: 'Based on what you like',
   new: 'New, or ending soon',
   popular: 'Popular',
   near: 'Near you',
+  friends: 'Your friends like',
 };
+/** The same array each time, so the page does not work it all out again. */
+const THEME_DOING: Record<ThemeKey, readonly string[]> = Object.fromEntries(
+  THEMES.map((t) => [t.key, t.doing]),
+) as never;
 
 function LayerRow(props: { title: string; onAll?: () => void; children: React.ReactNode }) {
   return (
@@ -675,36 +718,6 @@ function LayerRow(props: { title: string; onAll?: () => void; children: React.Re
   );
 }
 
-function Tabs({ value, onChange }: { value: View_; onChange: (t: View_) => void }) {
-  const { colors } = useTheme();
-  return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={[styles.tabs, { borderColor: colors.line }]}
-      accessibilityRole="tablist"
-    >
-      {VIEWS.map((t) => {
-        const on = t.key === value;
-        return (
-          <PressableScale
-            key={t.key}
-            onPress={() => onChange(t.key)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
-            aria-selected={on}
-            style={[styles.tab, on && { borderBottomColor: palette.signal }]}
-          >
-            <Text variant="bodyStrong" tone={on ? 'primary' : 'secondary'}>
-              {t.label}
-            </Text>
-          </PressableScale>
-        );
-      })}
-    </ScrollView>
-  );
-}
-
 /** One line on what this tab is, and the one thing to give it when it has too little to go on. */
 function TabIntro({
   tab,
@@ -717,11 +730,9 @@ function TabIntro({
   narrowed: boolean;
   onInterests: () => void;
 }) {
-  const toast = useToast();
   const { session, status } = useAuth();
   const profile = useTastes();
   const { guard } = useRequireSignIn();
-  const { locate, locating, forget } = useNearMe();
   if (x.pending) return null;
   const likes = profile ? profile.interests.length + profile.customInterests.length : 0;
   if (tab === 'you')
@@ -743,44 +754,7 @@ function TabIntro({
         />
       </View>
     );
-  if (tab === 'near')
-    return (
-      <View style={styles.stack}>
-        <Text tone="secondary">
-          {x.exact
-            ? 'Closest to you first. Your location stays on this device and is never sent.'
-            : x.town
-              ? `Around ${x.town}, measured from its middle.`
-              : 'Tell us your town, or use your location just for now.'}
-        </Text>
-        <View style={styles.chips}>
-          <PillButton
-            label={x.exact ? 'Stop using my location' : locating ? 'Finding you…' : 'Use my exact location'} // prettier-ignore
-            iconLeft={LocateFixed}
-            size="sm"
-            variant="ghost"
-            disabled={locating}
-            onPress={() =>
-              x.exact
-                ? forget()
-                : void locate().then(
-                    (r) =>
-                      r !== 'ok' &&
-                      toast(r === 'denied' ? 'Location is off for Hangoutz' : 'Could not find you'),
-                  )
-            }
-          />
-          {x.exact ? null : (
-            <PillButton
-              label={x.town ? 'Change town' : 'Add my town'}
-              size="sm"
-              variant="ghost"
-              onPress={guard('save your town', () => router.push('/settings/details'))}
-            />
-          )}
-        </View>
-      </View>
-    );
+  if (tab === 'near') return <ChangeLocation town={x.town} exact={x.exact} />;
   if (tab === 'popular' && x.ours)
     return (
       <View style={styles.stack}>
@@ -844,14 +818,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   bold: { fontWeight: '700' },
-  tabs: { borderBottomWidth: StyleSheet.hairlineWidth, flexGrow: 0 },
-  tab: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: space.sm,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
-  },
+  back: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   intro: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   stack: { gap: space.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },

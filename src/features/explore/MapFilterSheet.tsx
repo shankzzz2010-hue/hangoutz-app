@@ -26,9 +26,6 @@ export function MapFilterSheet(props: {
   /** Filters that live with the list too: type, weather, budget. */
   onMore: () => void;
   total: number;
-  views: readonly { key: string; label: string }[];
-  view: string;
-  onView: (v: string) => void;
   topics: ExploreFilters['topics'];
   onTopics: (t: ExploreFilters['topics']) => void;
   /** "you" or their town, when we know where to measure from. */
@@ -68,16 +65,6 @@ export function MapFilterSheet(props: {
           ) : null}
           <PillButton label="Budget, weather, events" variant="ghost" onPress={props.onMore} />
         </View>
-        <Section title="Show me">
-          <ChipGroup
-            options={props.views.map((v) => ({ value: v.key, label: v.label }))}
-            selected={[props.view]}
-            multiple={false}
-            wrap
-            accessibilityLabel="Show me"
-            onChange={(v) => props.onView(v[0] ?? 'home')}
-          />
-        </Section>
         <Section title="Topics">
           <ChipGroup
             options={EXPLORE_TOPICS.map((t) => ({ value: t.key, label: t.label }))}

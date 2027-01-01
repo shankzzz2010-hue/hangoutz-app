@@ -15,7 +15,6 @@ import {
   Dices,
   Search,
   Shield,
-  Sparkles,
   UserPlus,
   WandSparkles,
   type LucideIcon,
@@ -27,7 +26,6 @@ export type Shortcut = { label: string; icon: LucideIcon; to: Href };
 export const MAKE: readonly Shortcut[] = [
   { label: 'Give me a sidequest', icon: Dices, to: '/plan/sidequest' },
   { label: 'Describe your day', icon: WandSparkles, to: '/plan/ai' },
-  { label: 'Surprise me', icon: Sparkles, to: '/surprise' },
   { label: 'Plan it myself', icon: CalendarPlus, to: '/plan/new' },
   { label: 'Post an event', icon: Pencil, to: '/listing/new' },
   { label: 'Add a place', icon: MapPin, to: '/find' },
@@ -38,7 +36,6 @@ export const MAKE: readonly Shortcut[] = [
 export const HOLD: Record<string, readonly Shortcut[]> = {
   home: [
     { label: 'Describe your day', icon: WandSparkles, to: '/plan/ai' },
-    { label: 'Surprise me', icon: Sparkles, to: '/surprise' },
     { label: 'Notifications', icon: MessageCircle, to: '/notifications' },
   ],
   ideas: [

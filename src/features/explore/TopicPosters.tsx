@@ -26,10 +26,15 @@ const W = 152;
 const H = 176;
 
 /**
- * "What are you into?" (founder request 2026-12-26): one card per topic, a photo of
+ * "What are you into?" (founder request 2026-12-26): one card per topic, and since 2027-01-01 Explore's main tabs: a photo of
  * people doing it that fades to deep red (black in dark mode) under its name. Tapping one shows only that topic. The photos are our credited interest photos.
  */
-export function TopicPosters({ onPick }: { onPick: (key: CategoryKey) => void }) {
+export function TopicPosters(props: {
+  selected: CategoryKey | null;
+  /** The one that is on, tapped again, is null. */
+  onPick: (key: CategoryKey | null) => void;
+}) {
+  const { selected, onPick } = props;
   return (
     <View style={styles.section}>
       <Text variant="h2" accessibilityRole="header">
@@ -39,19 +44,31 @@ export function TopicPosters({ onPick }: { onPick: (key: CategoryKey) => void })
         horizontal
         showsHorizontalScrollIndicator={false}
         style={styles.bleed}
+        accessibilityRole="tablist"
         contentContainerStyle={styles.row}
-        snapToInterval={W + space.sm}
-        decelerationRate="fast"
       >
         {EXPLORE_TOPICS.map((t) => (
-          <Poster key={t.key} topic={t.key} label={t.label} onPress={() => onPick(t.key)} />
+          <Poster
+            key={t.key}
+            topic={t.key}
+            label={t.label}
+            on={selected === t.key}
+            small={!!selected}
+            onPress={() => onPick(selected === t.key ? null : t.key)}
+          />
         ))}
       </ScrollView>
     </View>
   );
 }
 
-function Poster(props: { topic: CategoryKey; label: string; onPress: () => void }) {
+function Poster(props: {
+  topic: CategoryKey;
+  label: string;
+  on: boolean;
+  small: boolean;
+  onPress: () => void;
+}) {
   const [failed, setFailed] = useState(false);
   const { dark } = useTheme();
   const look = topicLook(props.topic);
@@ -60,9 +77,15 @@ function Poster(props: { topic: CategoryKey; label: string; onPress: () => void 
   return (
     <PressableScale
       onPress={props.onPress}
-      accessibilityRole="button"
-      accessibilityHint="Shows only this"
-      style={[styles.tile, !dark && styles.light]}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: props.on }}
+      aria-selected={props.on}
+      style={[
+        styles.tile,
+        !dark && styles.light,
+        props.small && styles.small,
+        props.on && styles.on,
+      ]}
     >
       {photo ? (
         <Image
@@ -107,5 +130,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,240,232,0.14)',
   },
   light: { backgroundColor: palette.signalDeep, borderColor: 'rgba(255,255,255,0.9)' },
+  /** With one open, they step back so its places can be seen. */
+  small: { height: 92, width: 132 },
+  on: { borderColor: palette.signal, borderWidth: 3 },
   text: { position: 'absolute', left: space.sm, right: space.sm, bottom: space.sm, gap: 4 },
 });
