@@ -170,7 +170,15 @@ export function siteHead(html, origin = '') {
     // Proves to Google that the site is ours (Search Console, shankzzz2010). Taking it out undoes that.
     '<meta name="google-site-verification" content="pSXxTJaJx1ZSenWWkYsx4CqbmFVNKt6iJ9X0_fOQSB8">',
   ].join('');
+  // Shown at once, and behind the app, which draws over it once it has something to draw: a slow first
+  // visit is never a blank white page. Outside #root, or React clears it before its first page is
+  // here. No script, so the security policy stays as it is.
+  const wait =
+    '<div aria-hidden="true" style="position:fixed;inset:0;z-index:-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#FDEBEB;font-family:system-ui,sans-serif;text-align:center">' +
+    '<div style="font-size:36px;font-weight:800;letter-spacing:-1px;color:#A50D16">Hangoutz</div>' +
+    '<div style="font-size:15px;color:#5E4A4A">Opening…</div></div>';
   return html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
+    .replace('<div id="root"></div>', () => `<div id="root"></div>${wait}`)
     .replace('</head>', () => `${tags}</head>`);
 }
