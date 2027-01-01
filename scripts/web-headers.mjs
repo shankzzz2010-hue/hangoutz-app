@@ -176,9 +176,19 @@ export function siteHead(html, origin = '') {
   const wait =
     '<div aria-hidden="true" style="position:fixed;inset:0;z-index:-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#FDEBEB;font-family:system-ui,sans-serif;text-align:center">' +
     '<div style="font-size:36px;font-weight:800;letter-spacing:-1px;color:#A50D16">Hangoutz</div>' +
-    '<div style="font-size:15px;color:#5E4A4A">Opening…</div></div>';
+    '<div style="font-size:15px;color:#5E4A4A">Opening…</div>' +
+    '<style>@keyframes late{to{opacity:1}}</style>' +
+    '<div style="font-size:13px;color:#5E4A4A;opacity:0;animation:late .3s 9s forwards">Hangoutz was just updated. This can take a minute.</div></div>';
+  // For a minute or two after a release Cloudflare can hang on the new scripts, or answer with the wrong
+  // thing, and the app would wait for ever. So it asks again: soon when a script fails, after 20 seconds
+  // when nothing has been drawn. Three times at most in five minutes, then it lets a slow line finish.
+  const again =
+    "(function(){var k='hangoutz.start',n=[];try{n=JSON.parse(sessionStorage.getItem(k)||'[]').filter(function(t){return Date.now()-t<3e5})}catch(e){}" +
+    "var done=false;function go(){var r=document.getElementById('root');if(done||n.length>2||(r&&r.firstChild))return;done=true;try{sessionStorage.setItem(k,JSON.stringify(n.concat(Date.now())))}catch(e){return}location.reload()}" +
+    "addEventListener('error',function(e){if(e.target&&e.target.tagName==='SCRIPT')setTimeout(go,4000)},true);setTimeout(go,2e4)})();";
   return html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
     .replace('<div id="root"></div>', () => `<div id="root"></div>${wait}`)
+    .replace('<head>', () => `<head><script>${again}</script>`)
     .replace('</head>', () => `${tags}</head>`);
 }
