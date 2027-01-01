@@ -4,6 +4,7 @@
  * schedule -> validate -> narrate. Used by the plan-generate edge function and by demo mode, with
  * the same code. Dependencies are injected so tests and the benchmark run with zero keys.
  */
+import type { KnownHours } from '../placeHours.ts';
 import { withActivity } from './what.ts';
 import { clock12, wetWindow, type PeopleSay } from '../context.ts';
 import { dryArrangements, movedText, outdoors, wetMinutes } from './rain.ts';
@@ -74,6 +75,8 @@ export type PlannerDeps = {
   osm: ((q: CandidateQuery) => Promise<Candidate[]>) | null;
   /** Open places (Overture), kept in our own database. */
   open?: ((q: CandidateQuery) => Promise<Candidate[]>) | null;
+  /** Opening hours we may keep, by place id (ADR-106). */
+  knownHours?: (() => Promise<ReadonlyMap<string, KnownHours>>) | null;
   /** Every checked event listed in Hangoutz that has not ended. */
   events?: (() => Promise<EventRow[]>) | null;
   /** Approximate areas a group's members chose to share, for a fair meeting point. */
@@ -495,9 +498,11 @@ export async function buildPlan(
         catalogue: deps.catalogue,
         osm: deps.osm,
         open: deps.open ?? null,
+        knownHours: deps.knownHours ?? null,
         events: slot.suggestion ? null : eventSource(deps, req.date, fetchedAt),
         fetchedAt,
         dow: weekday(req.date),
+        date: req.date,
         beside,
         ...(besideM ? { besideM } : {}),
         adult,
@@ -956,9 +961,11 @@ export async function addStop(
       catalogue: deps.catalogue,
       osm: deps.osm,
       open: deps.open ?? null,
+      knownHours: deps.knownHours ?? null,
       events: eventSource(deps, nextReq.date, fetchedAt),
       fetchedAt,
       dow: weekday(nextReq.date),
+      date: nextReq.date,
       adult: (await deps.adult?.().catch(() => false)) ?? false,
       hidden: (await deps.hidden?.()) ?? [],
     },
@@ -1057,9 +1064,11 @@ export async function moreChoices(
       catalogue: deps.catalogue,
       osm: deps.osm,
       open: deps.open ?? null,
+      knownHours: deps.knownHours ?? null,
       events: null,
       fetchedAt,
       dow: weekday(req.date),
+      date: req.date,
       beside: true,
       adult: (await deps.adult?.().catch(() => false)) ?? false,
       hidden: (await deps.hidden?.()) ?? [],

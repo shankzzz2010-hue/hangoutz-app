@@ -19,6 +19,7 @@ const FILES = [
   'facilityPoints.ts',
   'geo.ts',
   'hours.ts',
+  'placeHours.ts',
   'interestList.ts',
   'interestPicks.ts',
   'interestTopics.ts',

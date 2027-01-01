@@ -201,10 +201,12 @@ export function AnswerView(props: {
                       sorts: [...new Set(a.spots.flatMap((x) => x.label ?? []))],
                       ask,
                       read: a.read,
-                      total: a.total || real.length,
+                      total: Math.max(a.total, real.length),
                       shown: a.spots.length,
                       none: a.none,
                       might: a.might,
+                      sureOpen: a.sureOpen,
+                      today: a.x.today,
                       similar: like.length,
                       priced: a.priced,
                       nearest: near.length ? Math.min(...near) : null,
@@ -356,7 +358,7 @@ export function AnswerView(props: {
                 />
               ) : null}
               <Text variant="caption" tone="secondary">
-                I don’t have opening hours for most places, so check before you go.
+                I only know the opening hours shown on a card, so check before you go.
               </Text>
             </>
           ) : null}

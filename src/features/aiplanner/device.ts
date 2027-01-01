@@ -9,6 +9,7 @@
 import { aiPlanner, kindLabel } from '@kaki/shared';
 import { fixtureGeocoder, fixtureGoogle } from '@kaki/shared/src/aiplanner/fixtures.ts';
 
+import { knownOpenHours, openHoursReady } from '@/lib/backend/openPlaces';
 import {
   UserFacingError,
   type AiDraft,
@@ -83,7 +84,7 @@ export function loadOpenPlaces(): Promise<aiPlanner.OpenPlaceRow[] | null> {
         r.ok ? aiPlanner.rowsFromFile((await r.json()) as aiPlanner.OpenPlacesFile) : null,
       )
       .catch(() => null);
-  openRows ??= Promise.all([file('open-places'), file('open-places-rest')])
+  openRows ??= Promise.all([file('open-places'), file('open-places-rest'), openHoursReady()])
     .then(([first, rest]) => {
       const ids = new Set(first?.map((r) => r.id));
       return first && [...first, ...(rest ?? []).filter((r) => !ids.has(r.id))];
@@ -141,6 +142,7 @@ export function deviceDeps(opts: {
     now,
     geocode,
     google: opts.demo && !opts.open ? fixtureGoogle(now).client : null,
+    knownHours: () => openHoursReady().then(knownOpenHours),
     open: opts.open ? aiPlanner.openPlacesFrom(opts.open, now.toISOString()) : null,
     catalogue: catalogueFrom(opts.places, now.toISOString()),
     osm: null,

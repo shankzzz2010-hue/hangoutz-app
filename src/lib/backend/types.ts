@@ -107,6 +107,8 @@ export type Place = PlaceSummary & {
   lng: number;
   indoor: boolean;
   openingHours: OpeningHours | null;
+  /** Where those came from, when not from our own record, and the month they were checked. */
+  hoursFrom?: { source: 'osm' | 'own_site'; on: string } | null;
   photoCredit: string | null;
   /** The photo's source page (author and licence), linked from the credit. */
   photoSourceUrl: string | null;
@@ -960,6 +962,8 @@ export interface Backend {
     photos(placeId: string): Promise<PlacePhoto[]>;
     /** Google's photo of an open place with none of ours. Live only: never kept (ADR-092). */
     googlePhoto(placeId: string): Promise<GooglePhoto | null>;
+    /** Google's hours for a place we have none for. Live only: never kept (ADR-106). */
+    googleHours(placeId: string): Promise<GoogleHours | null>;
     /** Which of a place's photos are mine. */
     myPhotos(placeId: string): Promise<Set<string>>;
     /** `doubt`: the check on this device was not sure, so it stays hidden until an admin looks. */
@@ -1555,6 +1559,12 @@ export type CommunityEvent = {
   isSample: boolean;
 };
 
+/** Google's own lines ("Monday: 9:00 AM – 9:00 PM"), shown as they are. */
+export type GoogleHours = {
+  lines: string[];
+  openNow: boolean | null;
+  mapsUrl: string | null;
+};
 export type GooglePhoto = {
   url: string;
   author: string | null;

@@ -5,6 +5,7 @@
  */
 import { areaCentre, stationNamed, TOWNS } from './aiplanner/areas.ts';
 import type { Reach } from './near.ts';
+import type { OpenWhen } from './placeHours.ts';
 import { readSearch } from './searchWords.ts';
 
 export type Ask = {
@@ -21,6 +22,8 @@ export type Ask = {
   reach: Reach;
   /** Late at night: what says it never closes comes first. */
   late?: boolean;
+  /** Open now, never shut, or open at this minute of the night. */
+  open?: OpenWhen | null;
   days: { from: string; to: string } | null;
   /** Things with a date, not places. */
   events: boolean;
@@ -82,6 +85,15 @@ export function hear(before: Ask, text: string, today: string): Ask {
   const freely = /\b(?:free|outdoor|public) (gyms?|air ?con|wi-?fi)\b/.exec(q);
   if (freely) next.cheap = freely[1]!.startsWith('gym') ? false : true;
   if (/\b(?:(?:1[12]|[1-5]) ?am|midnight|24 ?(?:h|hrs?|hours?)|late (?:at )?night|after midnight)\b/.test(q)) next.late = true; // prettier-ignore
+  const night = /\b(1[12]|[1-5])(?:[:. ]([0-5]\d))? ?am\b/.exec(q);
+  if (take(/\b(?:open |that (?:is |are )?(?:open )?)?(?:24 ?-?(?:h|hrs?|hours?)|24\/7|never clos(?:es?|ing))\b/)) next.open = 'allday';
+  else if (night) {
+    take(/\b(?:(?:open |still open )?(?:at|till|until|past|after|around) )?(?:1[12]|[1-5])(?:[:. ][0-5]\d)? ?am\b/);
+    next.open = (Number(night[1]) % 12) * 60 + Number(night[2] ?? 0);
+  }
+  else if (/\b(?:after )?midnight\b/.test(q)) next.open = 0;
+  else if (/\blate (?:at )?night\b/.test(q)) next.open = 23 * 60;
+  else if (take(/\b(?:(?:that(?:'s| is| are)?|which (?:is|are)) )?(?:still |currently )?open(?:ed)? (?:right )?now\b|\b(?:that(?:'s| is| are)? )?(?:still|currently) open\b/)) next.open = 'now'; // prettier-ignore
   const s = freely ? { ...readSearch('', today), rest: q.trim() } : readSearch(q, today);
   if (s.indoors) next.sky = 'in';
   if (take(/\b(?:sheltered|air ?con(?:ditioned)?|under a roof)\b/)) next.sky = 'in';

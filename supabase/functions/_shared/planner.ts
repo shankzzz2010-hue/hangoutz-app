@@ -41,6 +41,7 @@ import { providerFromEnv } from './kaki/aiplanner/llm.ts';
 import { showfindSource } from './kaki/aiplanner/showfind.ts';
 import type { SocialContext } from './kaki/aiplanner/reasons.ts';
 import { serviceClient } from './http.ts';
+import { readHoursFile, type HoursFile, type KnownHours } from './kaki/placeHours.ts';
 
 // OneMap tokens last about 3 days; one per warm instance, refreshed a day early.
 let onemap: { token: string; until: number } | null = null;
@@ -324,6 +325,7 @@ const DAILY_LIMIT = {
   showfind: 200,
   web_pages: 300,
   photo_search: 60,
+  google_hours: 40,
 } as const;
 export const allowDaily =
   (db: SupabaseClient, provider: keyof typeof DAILY_LIMIT, now: Date) =>
@@ -389,6 +391,22 @@ export function plannerRouter(
   };
 }
 
+const HOURS_URL = 'https://hangoutz.pages.dev/open-hours.json';
+let hoursFile: Promise<ReadonlyMap<string, KnownHours>> | null = null;
+/** The website's own file, read once by each instance. Without it a plan simply has no hours. */
+export function knownHours(): Promise<ReadonlyMap<string, KnownHours>> {
+  hoursFile ??= fetch(HOURS_URL, { signal: AbortSignal.timeout(4000) })
+    .then(async (r) => {
+      if (!r.ok) throw new Error(`hours ${r.status}`);
+      return readHoursFile((await r.json()) as HoursFile);
+    })
+    .catch(() => {
+      hoursFile = null;
+      return new Map();
+    });
+  return hoursFile;
+}
+
 export function plannerDeps(
   user: SupabaseClient,
   opts: {
@@ -442,6 +460,7 @@ export function plannerDeps(
           .map((row) => candidateFromOpenPlace(row, fetchedAt)),
       );
     },
+    knownHours,
     // OpenStreetMap through Overpass is off: its public servers do not answer Supabase's addresses
     // (tested 2026-12-23), and the open places above cover the same need. PLANNER_OSM=on tries it.
     osm:

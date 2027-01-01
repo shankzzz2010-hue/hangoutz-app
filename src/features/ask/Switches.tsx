@@ -28,8 +28,9 @@ export function HowFar(props: { value: Ask['reach']; onChange: (r: Ask['reach'])
   );
 }
 
-type Key = 'cheap' | 'in' | 'out' | 'noMall';
+type Key = 'open' | 'cheap' | 'in' | 'out' | 'noMall';
 const FEW: readonly { value: Key; label: string }[] = [
+  { value: 'open', label: 'Open now' },
   { value: 'cheap', label: 'Cheaper' },
   { value: 'in', label: 'Indoors' },
   { value: 'out', label: 'Outdoors' },
@@ -44,7 +45,7 @@ export function Switches(props: {
   locating?: boolean;
 }) {
   const { ask, onChange } = props;
-  const on = FEW.filter((f) => (f.value === 'cheap' ? ask.cheap : f.value === 'noMall' ? ask.noMall : ask.sky === f.value)).map((f) => f.value); // prettier-ignore
+  const on = FEW.filter((f) => (f.value === 'open' ? ask.open === 'now' : f.value === 'cheap' ? ask.cheap : f.value === 'noMall' ? ask.noMall : ask.sky === f.value)).map((f) => f.value); // prettier-ignore
   return (
     <View style={styles.box}>
       <View style={styles.row}>
@@ -64,7 +65,7 @@ export function Switches(props: {
           onChange={(v) => {
             const sky = (['in', 'out'] as const).filter((s) => v.includes(s));
             // Indoors and outdoors cannot both be on: the one just tapped wins.
-            onChange({ cheap: v.includes('cheap'), noMall: v.includes('noMall'), sky: sky.length > 1 ? sky.find((s) => s !== ask.sky)! : (sky[0] ?? null) }); // prettier-ignore
+            onChange({ open: v.includes('open') ? 'now' : ask.open === 'now' ? null : ask.open, cheap: v.includes('cheap'), noMall: v.includes('noMall'), sky: sky.length > 1 ? sky.find((s) => s !== ask.sky)! : (sky[0] ?? null) }); // prettier-ignore
           }}
         />
       </View>

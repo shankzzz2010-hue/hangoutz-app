@@ -1,6 +1,8 @@
 import {
+  allDay,
   formatHours,
-  isOpenAt,
+  hoursNow,
+  openAt,
   isWeekend,
   kindLabel,
   NICHE_BY_KEY,
@@ -58,6 +60,7 @@ import { GooglePhoto } from '@/features/places/GooglePhoto';
 import {
   friendsFor,
   useFriendHearts,
+  useGoogleHours,
   useGooglePhoto,
   useMyHearts,
   useCollectionActions,
@@ -102,6 +105,17 @@ export default function PlaceDetail() {
   );
 }
 
+const monthOf = (ym: string) =>
+  new Date(`${ym}-15T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+/** Whose hours these are and how old, so nobody takes an old note for today's sign. */
+const hoursSource = (p: Place) => {
+  const from = p.hoursFrom;
+  if (!from) return 'Hours change. Check before you go.';
+  return from.source === 'own_site'
+    ? `From the place’s own website, checked ${monthOf(from.on)}. Public holidays can be different.`
+    : `© OpenStreetMap contributors, last updated ${monthOf(from.on)}. Public holidays can be different, so check before you go.`;
+};
+
 function PlaceBody({ place }: { place: Place }) {
   const toast = useToast();
   const hearts = useMyHearts();
@@ -114,8 +128,9 @@ function PlaceBody({ place }: { place: Place }) {
   const friends = friendsFor(friendHearts.data, place.id);
   const visited = visits.data?.has(place.id) ?? false;
   const mutual = hearts.data?.has(place.id) ?? false;
-  const hours = formatHours(place.openingHours);
-  const openNow = isOpenAt(place.openingHours, new Date());
+  const hours = allDay(place.openingHours) ? [{ day: 'Every day', text: '24 hours' }] : formatHours(place.openingHours); // prettier-ignore
+  const openNow = openAt(place.openingHours, new Date());
+  const live = useGoogleHours(place.id, !place.openingHours && !place.closed?.sure && !place.name.startsWith('SAMPLE')); // prettier-ignore
 
   const photos = usePlacePhotos(place.id);
   const gallery = photos.data ?? [];
@@ -232,9 +247,9 @@ function PlaceBody({ place }: { place: Place }) {
             {place.priceKnown === false ? 'Price not known' : priceBandLabel(place.priceBand)}
           </Text>
           {niche ? <Text tone="secondary">{niche.label}</Text> : null}
-          {openNow !== null ? (
+          {hoursNow(place.openingHours, new Date()) ? (
             <Text variant="bodyStrong" tone={openNow ? 'primary' : 'secondary'}>
-              {openNow ? 'Open now' : 'Closed now'}
+              {hoursNow(place.openingHours, new Date())}
             </Text>
           ) : null}
           {place.indoor ? <Text tone="secondary">Indoors</Text> : null}
@@ -342,7 +357,7 @@ function PlaceBody({ place }: { place: Place }) {
 
       <Card variant="paper" contentStyle={styles.gap}>
         {/* Google's content may not sit beside another map. */}
-        {google || street ? null : <PlacePinMap place={place} />}
+        {google || street || live.data ? null : <PlacePinMap place={place} />}
         <Text variant="caption" tone="secondary">
           {stationLabel
             ? `${stationLabel} MRT${place.walkMinutes != null ? ` · about ${place.walkMinutes} min walk` : ''}`
@@ -362,10 +377,29 @@ function PlaceBody({ place }: { place: Place }) {
             </View>
           ))}
           <Text variant="caption" tone="secondary">
-            Hours change. Check before you go.
+            {hoursSource(place)}
           </Text>
         </Card>
-      ) : null}
+      ) : live.data ? (
+        <Card variant="ink" contentStyle={styles.gap}>
+          <Text variant="h3" accessibilityRole="header">
+            Opening hours
+          </Text>
+          {live.data.openNow === null ? null : (
+            <Text variant="bodyStrong">{live.data.openNow ? 'Open now' : 'Closed now'}</Text>
+          )}
+          {live.data.lines.map((l) => (
+            <Text key={l}>{l}</Text>
+          ))}
+          <Text variant="caption" tone="secondary">
+            From Google Maps, this week. Check before you go.
+          </Text>
+        </Card>
+      ) : live.isFetching ? null : (
+        <Text variant="caption" tone="secondary">
+          Hours not known. Nobody has told us when this place opens, so check before you go.
+        </Text>
+      )}
 
       {signedIn ? <NotForMeCard place={place} /> : null}
 

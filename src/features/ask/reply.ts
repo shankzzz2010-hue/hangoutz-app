@@ -1,4 +1,4 @@
-import { ACTIVITY_BY_KEY, type aiPlanner, type Ask } from '@kaki/shared';
+import { ACTIVITY_BY_KEY, PUBLIC_HOLIDAYS, type aiPlanner, type Ask } from '@kaki/shared';
 
 import { formatDistance } from '@/features/places/nearMe';
 
@@ -22,6 +22,10 @@ export function replyTo(p: {
   /** Likely shops, and none that says it has it. */
   might?: boolean;
   similar: number;
+  /** Known to be open when they asked for it. */
+  sureOpen?: number;
+  /** The date in Singapore. */
+  today?: string;
   priced: boolean;
   /** Metres to the closest of the thing itself, when we know where they are. */
   nearest: number | null;
@@ -46,7 +50,10 @@ export function replyTo(p: {
       ? `Nothing I know is ${quoted(want)} and ${listed(switches)}. Take one of those off and I’ll look again.`
       : `I don’t know a place for ${quoted(want)} yet, and I won’t guess. Try other words, or let me look further than my own list.`;
   // What nobody recorded is said, not left for them to find out at the door.
-  const hours = ask.late ? ' I don’t have opening hours for most places. Any that say 24 hours come first; check the others before you go.' : ''; // prettier-ignore
+  const holiday = ask.open === 'now' && PUBLIC_HOLIDAYS[p.today ?? ''] ? ' It’s a public holiday, and most places don’t say if that changes their hours.' : ''; // prettier-ignore
+  const then =
+    ask.open === 'now' ? 'open now' : ask.open === 'allday' ? 'open 24 hours' : 'open then';
+  const hours = ask.open == null ? '' : p.sureOpen ? ` ${p.sureOpen} of them ${p.sureOpen === 1 ? 'is' : 'are'} ${then} by the hours I have, and ${p.sureOpen === 1 ? 'it comes' : 'they come'} first. I don’t know the hours of the rest.${holiday}` : ` I don’t know which of these are ${then}, so check before you go.${holiday}`; // prettier-ignore
   const halal = /\bhalal\b/i.test(want) ? ' Halal certificates run out, so check the one on the wall.' : ''; // prettier-ignore
   const price = hours + halal + (!p.priced ? ' I don’t have prices for these, so check before you go.' : ask.cheap ? ' These usually cost less, but I don’t have exact prices.' : ''); // prettier-ignore
   if (none)

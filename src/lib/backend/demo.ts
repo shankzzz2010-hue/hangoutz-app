@@ -72,7 +72,7 @@ import { PLANNING_AREAS } from '../../features/map/planningAreas';
 import { kv } from '../storage';
 import { DEMO_CODE, DEMO_TOUR_EMAIL } from './demoAccount';
 import demoContent from './demoContent.json';
-import { openToPlace, searchOpenRows, SURE, withOpenPlaces } from './openPlaces';
+import { openHoursReady, openToPlace, searchOpenRows, SURE, withOpenHours, withOpenPlaces } from './openPlaces'; // prettier-ignore
 import { searchLandmarks } from './landmarks';
 import { toListing, type ListingRow } from './listingRows';
 import { fallbackPhotos, placeFromRow, type PlaceRow } from './placeRows';
@@ -2253,14 +2253,16 @@ export function createDemoBackend(stationName: (code: string) => string | null):
         const cool = ((await loadOpenPlaces()) ?? []).filter(
           (r) => r.confidence >= SURE && nicheOf(r),
         );
-        const all = withOpenPlaces(real, cool);
+        await openHoursReady();
+        const all = withOpenPlaces(real.map(withOpenHours), cool);
         // Known from now on, so hearts, plans and pages find them by id.
-        for (const p of all) if (!placeById.has(p.id)) placeById.set(p.id, p);
+        for (const p of all) if (!placeById.has(p.id) || p.hoursFrom) placeById.set(p.id, p);
         return run(() => all);
       },
       get: async (id) => {
         const had = placeById.get(id);
-        if (had) return run(() => had);
+        await openHoursReady();
+        if (had) return run(() => withOpenHours(had));
         const row = (await loadOpenPlaces())?.find((r) => r.id === id);
         return row ? openToPlace(row) : null;
       },
@@ -2282,6 +2284,7 @@ export function createDemoBackend(stationName: (code: string) => string | null):
           ...addedPhotos.filter((p) => p.placeId === id),
         ]),
       googlePhoto: () => Promise.resolve(null),
+      googleHours: () => Promise.resolve(null),
       myPhotos: (id) =>
         run(() => new Set(addedPhotos.filter((p) => p.placeId === id).map((p) => p.id))),
       addPhoto: (placeId, photo) =>

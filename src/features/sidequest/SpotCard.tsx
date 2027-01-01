@@ -1,4 +1,4 @@
-import { COST_BAND_LABELS, kindLabel, type CostBand } from '@kaki/shared';
+import { COST_BAND_LABELS, hoursNow, kindLabel, neverCloses, type CostBand } from '@kaki/shared';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -34,6 +34,7 @@ export function SpotCard(props: {
   const { card } = judged;
   const { colors, dark } = useTheme();
   const [broken, setBroken] = useState(false);
+  const [now] = useState(() => new Date());
   const look = topicLook(card.topic);
   const art = kindIcon(card.niche?.key, card.placeKind, card.kinds) ?? { icon: look.icon, hue: look.tint[0] }; // prettier-ignore
   const place = card.item.kind === 'place' ? card.item.place : null;
@@ -106,6 +107,8 @@ export function SpotCard(props: {
               props.similar ? `Similar: ${kind.toLowerCase()}` : kind,
               card.area,
               card.costBand ? COST_BAND_LABELS[card.costBand as CostBand] : null,
+              (place && hoursNow(place.openingHours, now)) ||
+                (neverCloses(card.name) ? 'Open 24 hours' : null),
             ]
               .filter(Boolean)
               .join(' · ')}

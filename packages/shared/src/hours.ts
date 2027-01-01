@@ -8,7 +8,10 @@
 export const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 export type Day = (typeof DAYS)[number];
 export type TimeRange = readonly [string, string];
-export type OpeningHours = Partial<Record<Day, readonly TimeRange[]>>;
+export type OpeningHours = Partial<Record<Day, readonly TimeRange[]>> & {
+  /** What a public holiday does: shut, or the same as any day. Not known when left out. */
+  ph?: 'closed' | 'usual';
+};
 
 const SG_OFFSET_MIN = 8 * 60;
 const HHMM = /^([01]\d|2[0-4]):([0-5]\d)$/;

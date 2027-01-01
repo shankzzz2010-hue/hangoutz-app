@@ -58,7 +58,8 @@ import {
   NAMED,
   searchWords,
   setOpenPhotos,
-  withOpenPhoto,
+  openHoursReady,
+  withExtras,
   withOpenPlaces,
   type OpenPhoto,
   type OpenRow,
@@ -147,6 +148,7 @@ import {
   type PlanAudience,
   PublicPlanCheck,
   PublicWords,
+  type GoogleHours,
   type GooglePhoto,
 } from './types';
 
@@ -867,16 +869,21 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
 
     places: {
       async list() {
-        const [rows, open] = await Promise.all([placeRows(), coolOpenRows(), openPhotosReady()]);
+        const [rows, open] = await Promise.all([
+          placeRows(),
+          coolOpenRows(),
+          openPhotosReady(),
+          openHoursReady(),
+        ]);
         // Places with a photo first, each group still A to Z (sort is stable).
         const ours = rows
-          .map((r) => withOpenPhoto(toPlace(r)))
+          .map((r) => withExtras(toPlace(r)))
           .sort((a, b) => Number(!a.photoUrl) - Number(!b.photoUrl));
         return withOpenPlaces(ours, open);
       },
       async get(id) {
-        const [rows] = await Promise.all([placeRows(id), openPhotosReady()]);
-        const ours = rows[0] ? withOpenPhoto(toPlace(rows[0])) : null;
+        const [rows] = await Promise.all([placeRows(id), openPhotosReady(), openHoursReady()]);
+        const ours = rows[0] ? withExtras(toPlace(rows[0])) : null;
         if (ours && !ours.openData) return ours;
         const open = await openRows((q) => q.eq('id', id).limit(1), true);
         if (ours) {
@@ -892,7 +899,7 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
         return open[0] ? openToPlace(open[0]) : null;
       },
       async openIn(b) {
-        await openPhotosReady();
+        await Promise.all([openPhotosReady(), openHoursReady()]);
         // A page is a thousand. Close in, every page of the square; far out, only what there is room for.
         const pages = b.north - b.south > 0.05 ? 1 : 8;
         const rows: OpenRow[] = [];
@@ -913,7 +920,7 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
         return rows.filter(aiPlanner.stillThere).map(openToPlace);
       },
       async openOfKinds(kinds, limit = 1000) {
-        await openPhotosReady();
+        await Promise.all([openPhotosReady(), openHoursReady()]);
         const rows = await openRows((q) =>
           q
             .overlaps('kinds', [...kinds])
@@ -924,7 +931,7 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
         return rows.filter(aiPlanner.stillThere).map(openToPlace);
       },
       async searchOpen(query) {
-        await openPhotosReady();
+        await Promise.all([openPhotosReady(), openHoursReady()]);
         const asked = activityOf(query);
         if (asked) {
           // Three small questions, so one odd pattern can never lose the other answers.
@@ -1001,6 +1008,10 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
       async googlePhoto(placeId) {
         const { data, error } = await sb.functions.invoke('place-photo', { body: { id: placeId } });
         return error ? null : (data as { photo: GooglePhoto | null }).photo;
+      },
+      async googleHours(placeId) {
+        const { data, error } = await sb.functions.invoke('place-hours', { body: { id: placeId } });
+        return error ? null : (data as { hours: GoogleHours | null }).hours;
       },
       async myPhotos(placeId) {
         const { data, error } = await sb.rpc('my_place_photos', { p_place: placeId });

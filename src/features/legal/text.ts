@@ -16,7 +16,7 @@ import type { LegalSection } from './LegalScreen';
  * Who to write to lives in operator.ts.
  */
 
-export const LEGAL_UPDATED = '26 Dec 2026';
+export const LEGAL_UPDATED = '1 Jan 2027';
 
 export const PRIVACY: LegalSection[] = [
   {
@@ -84,7 +84,7 @@ export const PRIVACY: LegalSection[] = [
       'When you open an official website from the app, it is shown inside Hangoutz where the site allows that. Our server first asks that site whether it does, without saying who you are, and we keep no record. From then on you are on their site, under their own privacy policy.',
       'Where you set off from (a town, a station or a postal code) goes to our server apart from your request. We look it up on OneMap, use the point to work out the journeys of that one plan, and drop it. It is not saved, logged, cached or given to an AI model, and a saved plan does not hold it. If you type a town or station for a friend who is coming, it is used the same way, for that plan only, and only you see their journey.',
       'Some place photos load straight from Wikimedia Commons, which then sees your internet address as any website does. It is not told who you are.',
-      'A place with no photo of its own may show one from Google Maps when you open it. We send Google the name and position of the place, never anything about you, and keep none of its photos. On the website it may show Google Street View instead, which comes straight from Google in the same way as a Google map.',
+      'A place with no photo of its own may show one from Google Maps when you open it. We send Google the name and position of the place, never anything about you, and keep none of its photos. On the website it may show Google Street View instead, which comes straight from Google in the same way as a Google map. A place whose opening hours we do not have may show Google’s in the same way: asked when you open it, and not kept.',
       'The authorities, if the law requires it. If the app or its operator changes hands, the data may move with it under this same policy, and we will tell you first.',
     ],
   },

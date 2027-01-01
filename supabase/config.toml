@@ -120,3 +120,8 @@ import_map = "./functions/deno.json"
 [functions.place-photo]
 verify_jwt = false
 import_map = "./functions/deno.json"
+
+# Guests too: place-hours checks the caller itself (guestOrUser).
+[functions.place-hours]
+verify_jwt = false
+import_map = "./functions/deno.json"

@@ -273,6 +273,19 @@ export function useGooglePhoto(id: string, wanted: boolean) {
   });
 }
 
+/** Asked once when the page opens, and forgotten when it closes: Google's hours are not kept. */
+export function useGoogleHours(id: string, wanted: boolean) {
+  return useQuery({
+    queryKey: ['google-hours', id],
+    queryFn: () => backend.places.googleHours(id),
+    enabled: wanted,
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+}
+
 export function usePlacePhotoActions(placeId: string) {
   const qc = useQueryClient();
   const signedIn = useSignedIn();

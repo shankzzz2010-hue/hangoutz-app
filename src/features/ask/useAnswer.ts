@@ -7,7 +7,10 @@ import {
   isOver,
   laneFor,
   moodIn,
+  isOpenAt,
   neverCloses,
+  openFor,
+  type OpenWhen,
   sidequestDeal,
   seededRandom,
   EMPTY_EXPLORE_FILTERS,
@@ -72,6 +75,13 @@ export type Answer = ReturnType<typeof useAnswer>;
  * looked through on the device, held to the switches, and put in order by match and distance. Nothing
  * it does not know is ever filled in.
  */
+const ANY_FOOD =
+  /^(?:any |some |good |cheap )?(?:food|eats?|something to eat|(?:some)?where to eat|places? to eat|makan|supper|dinner|lunch|breakfast|brunch|meals?|(?:i'?m |im )?hungry|restaurants?|late night (?:food|eats?|supper))$/i;
+/** By its real hours, or a name that says it never shuts. Null when nobody knows. */
+const openThen = (j: ExploreJudged, when: OpenWhen): boolean | null =>
+  openFor(j.card.item.kind === 'place' ? j.card.item.place.openingHours : null, when, new Date()) ??
+  (neverCloses(j.card.name) ? true : null);
+
 export function useAnswer(
   ask: Ask,
   opts: {
@@ -93,29 +103,69 @@ export function useAnswer(
   const x = useExplore('you', EMPTY_EXPLORE_FILTERS, read.activities, said, at, true);
   // A feeling is looked for in every place on the device, not only near the activities it suggests.
   const felt = useMemo(() => !!moodIn(read), [read]);
+  // "Food open now" is any food whose hours say so, not only the kinds people search for.
+  const hungry = ask.open != null && ANY_FOOD.test(ask.want.trim());
   const rows = useQuery({
     queryKey: ['open-rows'],
     queryFn: async () => (await loadOpenPlaces()) ?? [],
-    enabled: felt,
+    enabled: felt || hungry,
     staleTime: Infinity,
   });
-  const ready = !care && !reading && !x.pending && !x.looking && !x.finding && (!felt || !rows.isPending); // prettier-ignore
+  const ready = !care && !reading && !x.pending && !x.looking && !x.finding && (!(felt || hungry) || !rows.isPending); // prettier-ignore
   const { alsoHere, everything: known } = x;
   const everything = useMemo(() => {
     if (!ready || !felt || !rows.data) return known;
     const have = new Set(known.map((j) => j.card.key));
     return [...known, ...alsoHere(moodRows(rows.data, read).map(openToPlace), true).filter((j) => !have.has(j.card.key))]; // prettier-ignore
   }, [ready, felt, rows.data, read, known, alsoHere]);
+  /** Food known to be open then, closest first; without a place, one of each chain before a second. */
+  const openFood = useMemo(() => {
+    if (!ready || !hungry || !rows.data) return NO_SPOTS;
+    const places = rows.data
+      .filter((r) => /^(restaurant|cafe|food_court)$/.test(r.category) && aiPlanner.stillThere(r))
+      .map(openToPlace)
+      .filter((p) => openFor(p.openingHours, ask.open!, new Date()) || neverCloses(p.name));
+    const seen = new Map<string, number>();
+    const turn = new Map(
+      places.map((p) => {
+        const chain = p.name.toLowerCase().split(/[^a-z0-9']+/).slice(0, 1).join(' '); // prettier-ignore
+        seen.set(chain, (seen.get(chain) ?? 0) + 1);
+        return [p.id, seen.get(chain)!];
+      }),
+    );
+    const far = (j: ExploreJudged) => (at && j.card.lat != null && j.card.lng != null ? haversineMetres(at, { lat: j.card.lat, lng: j.card.lng }) : 0); // prettier-ignore
+    const nth = (j: ExploreJudged) => (j.card.item.kind === 'place' ? (turn.get(j.card.item.place.id) ?? 9) : 9); // prettier-ignore
+    return alsoHere(places, true)
+      .sort((a, b) => far(a) - far(b) || nth(a) - nth(b))
+      .map((judged): Spot<ExploreJudged> => ({ judged, why: null, similar: false }));
+  }, [ready, hungry, rows.data, alsoHere, ask.open, at]);
   const wanted = useMemo(() => read.activities.flatMap((k) => ACTIVITY_BY_KEY.get(k) ?? []), [read]); // prettier-ignore
   const startsKey = JSON.stringify(from ?? []);
   const dealt = useMemo(() => {
     if (!ready || ask.events) return null;
     const fit = everything.filter(
-      (j) => fitsAsk(whereOf(j), ask) && (!only || j.card.lat == null || only(j)),
+      (j) => fitsAsk(whereOf(j), ask) && (!only || j.card.lat == null || only(j)) && (ask.open == null || openThen(j, ask.open) !== false), // prettier-ignore
     );
     // Those we know or expect to cost little, when there are any to speak of.
     const low = ask.cheap ? fit.filter((j) => isCheap(whereOf(j))) : fit;
-    const deal = (all: readonly ExploreJudged[]) =>
+    // Known to be open then first, closest first among them, and after those what nobody knows.
+    const deal = (all: readonly ExploreJudged[]) => {
+      const when = ask.open;
+      const yes = when == null ? [] : all.filter((j) => openThen(j, when));
+      if (!yes.length) return dealOut(all);
+      const a = dealOut(yes);
+      const b = dealOut(all.filter((j) => !openThen(j, when!)));
+      const real = (s: Spot<ExploreJudged>) => !s.similar;
+      return {
+        ...a,
+        none: a.none && b.none,
+        might: a.might && b.might,
+        size: Math.max(a.size, b.size),
+        total: a.total + b.total,
+        spots: [...a.spots.filter(real), ...b.spots.filter(real), ...[...a.spots, ...b.spots].filter((s) => s.similar)], // prettier-ignore
+      };
+    };
+    const dealOut = (all: readonly ExploreJudged[]) =>
       sidequestDeal<ExploreJudged>(all, {
         wanted,
         mine,
@@ -163,12 +213,22 @@ export function useAnswer(
     if (from && from.length > 1) return Math.max(...from.map((f) => haversineMetres(f, p)));
     return at ? haversineMetres(at, p) : null;
   };
-  // In the small hours, what says it never shuts comes before what may have.
   const spots = useMemo(() => {
     const all = dealt?.spots ?? NO_SPOTS;
-    const up = (s: Spot<ExploreJudged>) => !s.similar && neverCloses(s.judged.card.name);
-    return ask.late ? [...all.filter(up), ...all.filter((s) => !up(s))] : all;
-  }, [dealt, ask.late]);
+    if (ask.open == null) return all;
+    const had = new Set(openFood.map((s) => s.judged.card.key));
+    const fits = openFood.filter((s) => fitsAsk(whereOf(s.judged), ask) && (!only || only(s.judged))); // prettier-ignore
+    const rest = all.filter((s) => !had.has(s.judged.card.key));
+    // On a public holiday the usual hours are only a hint: likely open before not known, likely shut last.
+    const likely = (s: Spot<ExploreJudged>) => {
+      const p = s.judged.card.item.kind === 'place' ? s.judged.card.item.place : null;
+      if (s.similar || openThen(s.judged, ask.open!)) return s.similar ? 3 : 0;
+      const usual = ask.open === 'now' ? isOpenAt(p?.openingHours, new Date()) : null;
+      return usual === null ? 2 : usual ? 1 : 4;
+    };
+    return [...fits, ...rest.sort((a, b) => likely(a) - likely(b))];
+  }, [dealt, ask, openFood, only]);
+  const sureOpen = ask.open == null ? 0 : spots.filter((s) => !s.similar && openThen(s.judged, ask.open!)).length; // prettier-ignore
   return {
     x,
     read,
@@ -176,6 +236,8 @@ export function useAnswer(
     care,
     ready,
     spots,
+    /** How many are known to be open when they asked for it. */
+    sureOpen,
     total: dealt?.total ?? 0,
     /** How many come at a time. */
     size: dealt?.size ?? 50,

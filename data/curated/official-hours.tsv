@@ -1,0 +1,20 @@
+name	week	source	checked	holiday
+^(the )?peranakan museum$	1000-1900|1000-1900|1000-1900|1000-1900|1000-2100|1000-1900|1000-1900	https://www.peranakanmuseum.nhb.gov.sg/visit/plan-your-visit	2027-01	u
+^asian civilisations museum( \(acm\))?$	1000-1900|1000-1900|1000-1900|1000-1900|1000-2100|1000-1900|1000-1900	https://www.acm.nhb.gov.sg/visit/plan-your-visit	2027-01	u
+^national museum of singapore$	1000-1900|1000-1900|1000-1900|1000-1900|1000-1900|1000-1900|1000-1900	https://nhb.gov.sg/nationalmuseum/	2027-01	u
+^reflections at bukit chandu$	-|0930-1700|0930-1700|0930-1700|0930-1700|0930-1700|0930-1700	https://nhb.gov.sg/bukitchandu/visit/visitor-information	2027-01	
+^national gallery singapore$	1000-1900|1000-1900|1000-1900|1000-1900|1000-1900|1000-1900|1000-1900	https://www.nationalgallery.sg/visit	2027-01	u
+^artscience museum$	1000-1900|1000-1900|1000-1900|1000-1900|1000-2100|1000-2100|1000-1900	https://marinabaysands.com/museum/plan-your-visit.html	2027-01	u
+^(singapore science centre|science centre singapore)$	-|1000-1700|1000-1700|1000-1700|1000-1700|1000-1700|1000-1700	https://www.science.edu.sg/visit-us/opening-hours	2027-01	
+^hell.?s museum( at haw par villa)?$	|1000-1800|1000-1800|1000-1800|1000-1800|1000-1800|1000-1800	https://www.hawparvilla.sg/plan-your-visit/	2027-01	
+^singapore zoo$	0830-1800|0830-1800|0830-1800|0830-1800|0830-1800|0830-1800|0830-1800	https://mandai.com/en/singapore	2027-01	u
+^bird paradise$	0900-1800|0900-1800|0900-1800|0900-1800|0900-1800|0900-1800|0900-1800	https://mandai.com/en/singapore	2027-01	u
+^river wonders$	1000-1900|1000-1900|1000-1900|1000-1900|1000-1900|1000-1900|1000-1900	https://mandai.com/en/singapore	2027-01	u
+^(flower dome|cloud forest|ocbc skyway|supertree observatory)( @ gardens by the bay|,? gardens by the bay)?$	0900-2100|0900-2100|0900-2100|0900-2100|0900-2100|0900-2100|0900-2100	https://www.gardensbythebay.com.sg/en/whats-on/announcements.html	2027-01	u
+^floral fantasy$	1000-2100|1000-2100|1000-2100|1000-2100|1000-2100|1000-2100|1000-2100	https://www.gardensbythebay.com.sg/en/whats-on/announcements.html	2027-01	u
+^(gardens by the bay|supertree grove)$	0500-0200|0500-0200|0500-0200|0500-0200|0500-0200|0500-0200|0500-0200	https://gardensbythebay.com.sg/en/plan-your-visit/opening-hours.html	2027-01	u
+^singapore oceanarium$	1000-1900|1000-1900|1000-1900|1000-1900|1000-1900|1000-1900|1000-1900	https://www.rwsentosa.com/id-id/play/singapore-oceanarium	2027-01	u
+^tampines (regional )?library$	1000-2100|1000-2100|1000-2100|1000-2100|1000-2100|1000-2100|1000-2100	https://www.nlb.gov.sg/main/visit-us/our-libraries-and-locations/libraries/tampines-regional-library	2027-01	c
+^heartbeat ?@ ?bedok (activesg )?swimming complex$	0630-2130|0800-2130|0630-2130|-|0630-2130|0800-2130|0800-2130	https://www.activesgcircle.gov.sg/facilities/heartbeat-bedok-activesg-swimming-complex?hsLang=en	2027-01	
+^serangoon swimming complex$	0630-2130|0800-2130|0630-2130|-|0630-2130|0800-2130|0800-2130	https://www.activesgcircle.gov.sg/facilities/serangoon-swimming-complex	2027-01	
+^sengkang swimming complex$	-|0630-2130|0800-2130|0630-2130|0800-2130|0630-2130|0800-2130	https://www.activesgcircle.gov.sg/facilities/sengkang-swimming-complex	2027-01	

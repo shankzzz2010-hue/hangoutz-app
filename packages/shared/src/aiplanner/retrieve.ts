@@ -8,6 +8,7 @@
  * Candidates outside a hard container are returned separately as `relaxed`, so the UI can offer
  * them with a tap. They are never used silently.
  */
+import { plannerHours, type KnownHours } from '../placeHours.ts';
 import type { Box } from './areas.ts';
 import { addressInMall, type ResolvedContainer } from './resolve.ts';
 import { type GoogleClient, candidateFromGoogle, forAdults, inSingapore } from './google.ts';
@@ -78,6 +79,10 @@ export type RetrieveSources = {
   fetchedAt: string;
   /** Day of the plan (0 Sunday), for opening hours. */
   dow?: number;
+  /** The date itself: a public holiday keeps its own hours. */
+  date?: string;
+  /** Hours we may keep, by place id (ADR-106). None when the file could not be read. */
+  knownHours?: (() => Promise<ReadonlyMap<string, KnownHours>>) | null;
   /** Comparing places: look across the whole island, not round one point. */
   islandWide?: boolean;
   /** `near` is another stop of the same day, or where they set off from: look round it first. */
@@ -873,8 +878,17 @@ export function closestReading(
 /** The same sources without the records known to be wrong. Our own list is also asked for what is like it. */
 function trusted(src: RetrieveSources): RetrieveSources {
   type Find = RetrieveSources['catalogue'];
+  const timed = async (cs: Candidate[]): Promise<Candidate[]> => {
+    const known = src.dow == null ? null : await src.knownHours?.().catch(() => null);
+    return known
+      ? cs.map((c) => {
+          const k = c.hours ? undefined : known.get(c.providerId);
+          return k ? { ...c, hours: plannerHours(k, src.dow!, src.date) } : c;
+        })
+      : cs;
+  };
   const right = (f: Find | undefined): Find =>
-    f ? (q) => f(q).then((cs) => cs.filter((c) => !isWrong(c))) : null;
+    f ? (q) => f(q).then((cs) => timed(cs.filter((c) => !isWrong(c)))) : null;
   const own = right(src.catalogue);
   return {
     ...src,

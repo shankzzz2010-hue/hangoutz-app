@@ -17,6 +17,9 @@ import {
   haversineMetres,
   sharpOf,
   wishOf,
+  readHoursFile,
+  type HoursFile,
+  type KnownHours,
 } from '@kaki/shared';
 
 import { placeArea } from '@/features/map/areas';
@@ -107,13 +110,36 @@ export function withOpenPhoto(p: Place): Place {
     : p;
 }
 
+const openHours = new Map<string, KnownHours>();
+let hoursAsked: Promise<void> | null = null;
+/** Opening hours we may keep (ADR-106): one small file, read once. */
+export function openHoursReady(): Promise<void> {
+  const base = typeof document === 'undefined' ? (process.env.EXPO_PUBLIC_WEB_URL ?? '') : '';
+  hoursAsked ??= fetch(`${base}/open-hours.json`)
+    .then(async (r) => {
+      if (!r.ok) throw new Error('no hours');
+      for (const [id, k] of readHoursFile((await r.json()) as HoursFile)) openHours.set(id, k);
+    })
+    .catch(() => {
+      hoursAsked = null;
+    });
+  return hoursAsked;
+}
+export const knownOpenHours = (): ReadonlyMap<string, KnownHours> => openHours;
+export function withOpenHours(p: Place): Place {
+  const k = p.openingHours ? undefined : openHours.get(p.id);
+  return k ? { ...p, openingHours: k.hours, hoursFrom: { source: k.source, on: k.on } } : p;
+}
+/** What we hold about a place outside its own record: a photo, and when it opens. */
+export const withExtras = (p: Place): Place => withOpenHours(withOpenPhoto(p));
+
 export function openToPlace(r: OpenRow): Place {
   const niche =
     (r.niche !== undefined ? (r.niche ? NICHE_BY_KEY.get(r.niche) : null) : nicheOf(r)) ?? null;
   const area = areaAt(r.id, r);
   const mrt = stationNear(r);
   const walk = mrt && mrt.walkMinutes <= 20 ? mrt : null;
-  return withOpenPhoto({
+  return withExtras({
     id: r.id,
     name: r.name,
     slug: r.id,
