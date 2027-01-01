@@ -78,8 +78,13 @@ export const needsCare = (text: string): boolean =>
 
 /** The words alone, on the device: nothing is sent. A named activity comes before a mood. */
 export function readVibe(text: string): VibeRead {
-  const r = said(words(clean(text)), text);
+  const r = honest(said(words(clean(text)), text), text);
   return feelings(clean(text)).some((f) => f.key === 'broke') ? { ...r, cheap: true } : r;
+}
+/** An escape room is not haunted, and we hold nowhere that is. */
+function honest(r: VibeRead, text: string): VibeRead {
+  const ghosts = /\b(haunted|ghosts?|ghost stories)\b/i.test(text) && r.how === 'feeling' && r.feels?.includes('spooky'); // prettier-ignore
+  return ghosts ? { ...r, took: 'Spooky, but nowhere truly haunted' } : r;
 }
 /** Headings that say what we searched instead of what they asked: fried chicken is not "Farm visits". */
 const OUR_WORDS = new Set(['New restaurants', 'Farm visits', 'That craft', 'Trampolines & parkour', 'Languages & culture', 'Hawker food']); // prettier-ignore

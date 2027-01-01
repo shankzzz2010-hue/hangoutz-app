@@ -228,6 +228,9 @@ function Pick({ draft }: { draft: AiDraft }) {
     }
     return out;
   }, [stops, settled, swipes, best, byId, from, draft.requirements.slots]);
+  // A list is no certificate, whatever a map says about it.
+  const diets = (draft.requirements.dietary ?? []).map((d) => d.toLowerCase());
+  const asksDiet = diets.length ? ` Check with the place that it is ${diets.join(' and ')} before you eat.` : ''; // prettier-ignore
   const between = last.reduce((n, x) => n + (x.near ? minutesTo(x.near, x.chosen) : 0), 0);
 
   async function finish() {
@@ -345,7 +348,7 @@ function Pick({ draft }: { draft: AiDraft }) {
                 {view === 'map' ? null : (
                   <Text tone="secondary">
                     {view === 'all'
-                      ? `${deck.cards.length === 1 ? 'One place fits' : `${deck.cards.length} places that fit, best first`}. Tap every one you like. You choose the best one at the end.`
+                      ? `${deck.cards.length === 1 ? 'One place fits' : `${deck.cards.length} places that fit, best first`}. Tap every one you like. You choose the best one at the end.${asksDiet}`
                       : 'Swipe left if you like it, right if you don’t.'}
                   </Text>
                 )}
