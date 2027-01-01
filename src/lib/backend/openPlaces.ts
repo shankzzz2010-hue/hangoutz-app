@@ -127,7 +127,9 @@ export function openHoursReady(): Promise<void> {
 }
 export const knownOpenHours = (): ReadonlyMap<string, KnownHours> => openHours;
 export function withOpenHours(p: Place): Place {
-  const k = p.openingHours ? undefined : openHours.get(p.id);
+  // Places of our own are in the file by their short name; from now on also by their id.
+  const k = p.openingHours ? undefined : (openHours.get(p.id) ?? openHours.get(p.slug));
+  if (k) openHours.set(p.id, k);
   return k ? { ...p, openingHours: k.hours, hoursFrom: { source: k.source, on: k.on } } : p;
 }
 /** What we hold about a place outside its own record: a photo, and when it opens. */

@@ -398,7 +398,13 @@ export function knownHours(): Promise<ReadonlyMap<string, KnownHours>> {
   hoursFile ??= fetch(HOURS_URL, { signal: AbortSignal.timeout(4000) })
     .then(async (r) => {
       if (!r.ok) throw new Error(`hours ${r.status}`);
-      return readHoursFile((await r.json()) as HoursFile);
+      const known = readHoursFile((await r.json()) as HoursFile);
+      // Our own places are in it by their short name.
+      const slugs = [...known.keys()].filter((k) => !/^[0-9a-f]{8}-/.test(k));
+      const ours = await serviceClient().from('places').select('id, slug').in('slug', slugs);
+      for (const p of (ours.data ?? []) as { id: string; slug: string }[])
+        known.set(p.id, known.get(p.slug)!);
+      return known;
     })
     .catch(() => {
       hoursFile = null;

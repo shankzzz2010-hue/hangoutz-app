@@ -33,8 +33,9 @@ for (const f of ['open-places', 'open-places-rest']) {
     ours.push({ id: r[0], name: r[1], lat: r[5], lng: r[6], address: r[4] ?? '', kinds: `${r[2]} ${r[3].map((k: number) => d.kinds[k]).join(' ')}` }); // prettier-ignore
 }
 const curated = JSON.parse(readFileSync('src/lib/backend/demoContent.json', 'utf8')).places;
+// By their short name: the database gives them ids of its own.
 for (const p of curated)
-  if (p.lat != null) ours.push({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, address: p.address ?? '', kinds: `${p.category} ${p.kind ?? ''}` }); // prettier-ignore
+  if (p.lat != null) ours.push({ id: p.slug, name: p.name, lat: p.lat, lng: p.lng, address: p.address ?? '', kinds: `${p.category} ${p.kind ?? ''}` }); // prettier-ignore
 
 const words = (s: string) =>
   s.normalize('NFKD').replace(/[\u0300-\u036f’'`.]/g, '').toLowerCase().replace(/&/g, ' and ').split(/[^\p{L}\p{N}]+/u).filter(Boolean); // prettier-ignore

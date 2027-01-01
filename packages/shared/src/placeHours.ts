@@ -19,7 +19,7 @@ export type HoursSource = 'osm' | 'own_site';
 export type HoursFile = {
   about: string;
   weeks: string[];
-  /** Place id, its week, where from, and the month it was last checked or edited ("2026-11"). */
+  /** Place id (our own places: their slug), its week, where from, and the month it was last checked or edited ("2026-11"). */
   rows: [id: string, week: number, source: 0 | 1, on: string, holiday?: 'c' | 'u'][];
 };
 export type KnownHours = { hours: OpeningHours; source: HoursSource; on: string };
