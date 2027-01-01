@@ -16,7 +16,7 @@ type Asked = {
   /** Which sidequest is being chosen for; null while they are still typing. */
   at: number | null;
   picks: Pick[];
-  /** How long they have. */
+  /** How long they have. Empty: they did not say, and nothing is left out for it. */
   long: string;
   /** The switches, and what they said after the vibe. */
   tune: Ask;
@@ -31,7 +31,7 @@ const BLANK: Asked = {
   blind: false,
   at: null,
   picks: [],
-  long: '3h',
+  long: '',
   tune: NO_ASK,
   said: [],
   mode: 'pick',

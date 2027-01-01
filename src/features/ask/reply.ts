@@ -22,6 +22,8 @@ export function replyTo(p: {
   /** Likely shops, and none that says it has it. */
   might?: boolean;
   similar: number;
+  /** A switch had to give way for there to be anything. */
+  stretched?: string | null;
   /** Known to be open when they asked for it. */
   sureOpen?: number;
   /** The date in Singapore. */
@@ -57,9 +59,11 @@ export function replyTo(p: {
   const halal = /\bhalal\b/i.test(want) ? ' Halal certificates run out, so check the one on the wall.' : ''; // prettier-ignore
   const price = hours + halal + (!p.priced ? ' I don’t have prices for these, so check before you go.' : ask.cheap ? ' These usually cost less, but I don’t have exact prices.' : ''); // prettier-ignore
   if (none)
-    return `I don’t know a place for ${quoted(want)} yet. The closest I have is ${kinds || 'below'}, so everything here is only similar.${price}`;
+    return `I don’t have ${quoted(want)} itself, so here ${kinds ? `is the closest to it: ${kinds}` : 'are good places to go instead'}.${price}`;
   if (p.might)
     return `I can’t tell who has ${quoted(want)}. These ${total} are the likeliest places, so ring before you go.${price}`;
+  if (p.stretched === 'how' && switches.length)
+    return `I don’t know one that’s ${listed(switches)} too, so here are the closest for ${quoted(want)}.${price}`;
   const close = ask.reach === 'close' ? ' Keeping it close by.' : '';
   const far = nearest != null && whom ? `${formatDistance(nearest)} from ${whom}` : null;
   if (read.how === 'ai')

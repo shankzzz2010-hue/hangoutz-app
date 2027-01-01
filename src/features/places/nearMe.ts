@@ -6,6 +6,9 @@ import type { Place } from '@/lib/backend';
 
 export type LatLng = { lat: number; lng: number };
 
+/** Less sure than this is not "here". */
+const ROUGH_M = 2000;
+
 type NearMe = {
   /** Kept in memory on this device only: never saved, never sent to our servers. */
   me: LatLng | null;
@@ -23,7 +26,9 @@ export const useNearMe = create<NearMe>((set) => ({
     try {
       const perm = await Location.requestForegroundPermissionsAsync();
       if (!perm.granted) return 'denied';
-      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+      // A laptop may only know the city. Measuring from there would put everything kilometres off.
+      if ((pos.coords.accuracy ?? 0) > ROUGH_M) return 'error';
       set({ me: { lat: pos.coords.latitude, lng: pos.coords.longitude } });
       return 'ok';
     } catch {

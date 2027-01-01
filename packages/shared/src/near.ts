@@ -94,8 +94,8 @@ export function nearFirst<T>(all: readonly T[], r: NearRules<T>): T[] {
       });
       return [...one, ...again];
     };
-    // Beyond doubt is worth going a little further for, never across the island past the same thing.
-    const worth = Math.min(...left.map((t) => km.get(t)!)) * 1.5 + 4;
+    // Beyond doubt is worth going a little further for, never and never past the same thing round the corner (ADR-107).
+    const worth = Math.min(...left.map((t) => km.get(t)!)) * 1.5 + 0.7;
     for (const t of turns(fresh(here.filter((x) => grade.get(x) === 2 && km.get(x)! <= worth)), r.sort).slice(0, Math.ceil(size * BEYOND_DOUBT))) add(t); // prettier-ignore
     for (const t of turns(fresh(here.filter((x) => !batch.has(x))), r.sort)) {
       if (batch.size >= close) break;

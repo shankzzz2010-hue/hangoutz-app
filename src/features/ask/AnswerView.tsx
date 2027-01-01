@@ -204,6 +204,7 @@ export function AnswerView(props: {
                       total: Math.max(a.total, real.length),
                       shown: a.spots.length,
                       none: a.none,
+                      stretched: a.stretched,
                       might: a.might,
                       sureOpen: a.sureOpen,
                       today: a.x.today,

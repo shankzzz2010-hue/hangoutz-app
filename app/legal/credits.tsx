@@ -30,6 +30,7 @@ const SECTIONS: LegalSection[] = [
     heading: 'Opening hours',
     body: [
       '© OpenStreetMap contributors, under the Open Database Licence (openstreetmap.org/copyright), read 1 January 2027. We matched them to our places; the result is at hangoutz.pages.dev/open-hours.json, under the same licence.',
+      'Park connectors, with a pin every 600 m along each: © OpenStreetMap contributors, under the same licence, read the same day.',
       'Some come from the place’s own website, and each place says which. Hours shown as from Google Maps are asked for when you open the page and are not kept.',
     ],
   },

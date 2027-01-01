@@ -59,6 +59,7 @@ import {
   searchWords,
   setOpenPhotos,
   openHoursReady,
+  searchOpenRows,
   withExtras,
   withOpenPlaces,
   type OpenPhoto,
@@ -932,6 +933,10 @@ export function createSupabaseBackend(config: { url: string; anonKey: string }):
       },
       async searchOpen(query) {
         await Promise.all([openPhotosReady(), openHoursReady()]);
+        // The whole list on the device, the same one the tests read: a question to the database has a
+        // limit, and it was the small places near people that fell off the end (ADR-107).
+        const rows = await loadOpenPlaces();
+        if (rows) return searchOpenRows(rows, query);
         const asked = activityOf(query);
         if (asked) {
           // Three small questions, so one odd pattern can never lose the other answers.

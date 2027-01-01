@@ -208,10 +208,10 @@ export function Outings() {
                     : had.size
                       ? 'That’s all I have for this one. Try another vibe, or go further.'
                       : a.none || !a.spots.length
-                        ? `I don’t know what to do with “${vibe}” yet, and I won’t guess. Try a feeling like bored, chill or something weird.`
+                        ? 'Tell me a bit more, like bored, chill or something weird.'
                         : trip
-                          ? `Nothing fits in ${sayMinutes(minutes)} once you count getting there and back. Give it longer, or keep it close.`
-                          : 'Nothing near these goes together well enough. Try going further, or pick the places yourself.'}
+                          ? `${sayMinutes(minutes)} is tight with the trip there and back. Pick from the places yourself, or give it a little longer.`
+                          : 'These are better picked one by one. Tap to choose from the places yourself.'}
               </Text>
               {ready && a.none && outings.length ? (
                 <Text variant="caption" tone="secondary">

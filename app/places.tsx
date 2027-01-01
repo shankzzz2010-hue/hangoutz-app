@@ -278,7 +278,7 @@ export default function PlacesScreen() {
       ) : null}
       {places.data && !grouped && shown.length === 0 && sort !== 'friends' ? (
         <EmptyState
-          headline="Nothing fits {arrow} loosen a filter"
+          headline="Too many filters {arrow} take one off"
           body="Try another word or remove a filter."
           actionLabel="Clear filters"
           onAction={() => {

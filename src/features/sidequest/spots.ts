@@ -1,4 +1,4 @@
-import { aiPlanner, hashString } from '@kaki/shared';
+import { aiPlanner, hashString, stayFor } from '@kaki/shared';
 
 import { asCandidate } from '@/features/drafts/around';
 import type { Place } from '@/lib/backend';
@@ -35,7 +35,7 @@ export const asDay = (cs: readonly aiPlanner.Candidate[]): aiPlanner.SharedDay =
   stops: cs.slice(0, aiPlanner.MAX_SHARED).map((candidate) => ({
     // Never a meal: a meal waits for its own hour, and here one thing simply follows another.
     kind: 'activity',
-    minutes: STAY[candidate.category] ?? 90,
+    minutes: stayFor(candidate.name, candidate.category) ?? STAY[candidate.category] ?? 60,
     candidate,
   })),
 });

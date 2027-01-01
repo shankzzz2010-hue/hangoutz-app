@@ -3,6 +3,7 @@
  * 17:00 to 18:30; cinema adds 15 minutes for trailers and entry; same-mall walks 5 to 10 minutes;
  * free time stays free (reported as a gap), never filled with a new stop.
  */
+import { stayFor } from '../stay.ts';
 import { agreed, isWeekend, QUEUE_MINUTES } from '../context.ts';
 import { whereSaid } from './areas.ts';
 import { bookingUrl } from './sources.ts';
@@ -146,7 +147,11 @@ function durationFor(a: Assignment, fetchedAt: string): { minutes: number; prov:
       : { minutes: MOVIE_ESTIMATE_MINUTES + CINEMA_BUFFER_MINUTES, prov: planner(fetchedAt) };
   }
   if (s.kind === 'rest') return { minutes: 45, prov: planner(fetchedAt) };
-  return { minutes: ACTIVITY_MINUTES[s.title ?? ''] ?? 90, prov: planner(fetchedAt) };
+  const look = stayFor(a.candidate.name);
+  return {
+    minutes: look ?? ACTIVITY_MINUTES[s.title ?? ''] ?? stayFor('', a.candidate.category) ?? 75,
+    prov: planner(fetchedAt),
+  };
 }
 
 /** People who have been agree that there is usually a queue on that part of the week. */

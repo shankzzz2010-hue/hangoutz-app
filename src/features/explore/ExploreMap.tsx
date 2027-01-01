@@ -473,7 +473,7 @@ export function ExploreMap(props: {
                     ? 'Finding a fair place for everyone.'
                     : `Tap a pin to see it.${group ? ' The fairest for all of you is marked.' : ' Add people to find somewhere fair for everyone.'}${nowhere ? ` ${nowhere} more ${nowhere === 1 ? 'has' : 'have'} no fixed place, so ${nowhere === 1 ? 'it is' : 'they are'} only in the list.` : ''}`
                   : narrowed
-                    ? 'Nothing fits all of those yet. Zoom in, or take a filter off.'
+                    ? 'Zoom in for more places, or take a filter off.'
                     : 'Nothing here has a place on the map. Try another category.'}
               </Text>
             </View>

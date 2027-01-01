@@ -20,7 +20,7 @@ export function HowLong(props: {
 }) {
   const { value, onChange, start } = props;
   const quick = QUICK.some((q) => q.value === value);
-  const minutes = readHowLong(value || '3h', props.setOff);
+  const minutes = value ? readHowLong(value, props.setOff) : 0;
   return (
     <View style={styles.box}>
       <Text variant="h2" accessibilityRole="header">
@@ -32,12 +32,13 @@ export function HowLong(props: {
         multiple={false}
         wrap
         accessibilityLabel="How long do you have?"
-        onChange={(v) => v[0] && onChange(v[0])}
+        // Tapped again, it is off.
+        onChange={(v) => onChange(v[0] ?? '')}
       />
       <TextField
-        label="Or type any time"
+        label="Or type any time (optional)"
         value={quick ? '' : value}
-        onChangeText={(v) => onChange(v || '3h')}
+        onChangeText={onChange}
         placeholder="90 min, 2.5 hours, till 6pm"
         maxLength={30}
       />
@@ -46,11 +47,13 @@ export function HowLong(props: {
         tone={minutes == null ? 'accent' : 'secondary'}
         role={minutes == null ? 'alert' : undefined}
       >
-        {minutes == null
-          ? 'I can’t read that as a time. Try “2 hours” or “till 6pm”.'
-          : start
-            ? `${sayMinutes(minutes)} in all, travel included: getting there from ${/\d{6}/.test(start) ? 'your start' : start} and home again.`
-            : `${sayMinutes(minutes)}. Say where you set off from and travel is counted in it too.`}
+        {!value
+          ? 'No limit. Say how long and I’ll count the trip there and home in it.'
+          : minutes == null
+            ? 'I can’t read that as a time. Try “2 hours” or “till 6pm”.'
+            : start
+              ? `${sayMinutes(minutes)} in all, travel included: getting there from ${/\d{6}/.test(start) ? 'your start' : start} and home again.`
+              : `${sayMinutes(minutes)}. Say where you set off from and travel is counted in it too.`}
       </Text>
     </View>
   );

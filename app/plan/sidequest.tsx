@@ -84,7 +84,9 @@ export default function SidequestScreen() {
 
 const FEW = 11;
 /** Less than this at a place is not worth the trip. */
-const LEAST = 30;
+const LEAST = 20;
+/** They did not say how long they have. */
+const ANY_TIME = 24 * 60;
 const NONE: Spot<ExploreJudged>[] = [];
 const MORE = 'more';
 
@@ -118,7 +120,7 @@ function Asking() {
   const last = quests.length - 1;
   const likes = profile ? profile.interests.length + profile.customInterests.length : 0;
 
-  const minutes = readHowLong(long || '3h', aiPlanner.toMin(setOff));
+  const minutes = long ? readHowLong(long, aiPlanner.toMin(setOff)) : ANY_TIME;
   const badLong = minutes == null;
 
   async function go() {
@@ -296,7 +298,7 @@ function Picking({ at }: { at: number }) {
   // Settled for this page: a pick must not deal the cards again under someone's thumb.
   const [taken] = useState(() => picks.filter((p) => p.quest !== at).map((p) => p.key));
   const had = useMemo(() => new Set(taken), [taken]);
-  const minutes = readHowLong(long || '3h', aiPlanner.toMin(setOff)) ?? 180;
+  const minutes = long ? (readHowLong(long, aiPlanner.toMin(setOff)) ?? ANY_TIME) : ANY_TIME;
   const starts = JSON.stringify(from);
   // The time they have includes the way there and home, so a place that eats all of it is left out.
   const reachable = useCallback(
@@ -415,7 +417,8 @@ function Picking({ at }: { at: number }) {
                   none,
                   might: a.might,
                   real: spots.some((s) => !s.similar),
-                  time: from.length ? sayMinutes(minutes) : null,
+                  time: from.length && long ? sayMinutes(minutes) : null,
+                  stretched: a.stretched,
                 })}
               </Text>
               {spots.length || narrow ? (
@@ -610,8 +613,10 @@ function Picking({ at }: { at: number }) {
             </Text>
             <Text variant="caption" tone={over ? 'accent' : 'secondary'} numberOfLines={1}>
               {spent
-                ? `${sayMinutes(Math.round(spent / 5) * 5)} of ${sayMinutes(minutes)}`
-                : `You have ${sayMinutes(minutes)}`}
+                ? `About ${sayMinutes(Math.round(spent / 5) * 5)}${long ? ` of ${sayMinutes(minutes)}` : ''}`
+                : long
+                  ? `You have ${sayMinutes(minutes)}`
+                  : 'Take as long as you like'}
             </Text>
           </View>
           <PillButton
@@ -648,12 +653,14 @@ function said(p: {
   might: boolean;
   /** How long they have, when travel is counted in it. */
   time: string | null;
+  /** Nothing fitted exactly, so these are the nearest to it. */
+  stretched: string | null;
   /** At least some of these are the very thing they said. */
   real: boolean;
 }): string {
   const { read: r, vibe, n, based, where } = p;
-  if (!n && p.time) return `Nothing fits in ${p.time} once you count getting there and home. Give it longer under “Narrow it down”, or try other words.`; // prettier-ignore
-  if (!n) return 'We know nothing like that. Try other words.';
+  if (!n) return 'Say it another way and we’ll look again.';
+  if (p.stretched) return `${p.stretched === 'time' && p.time ? `These take a bit longer than ${p.time} with the trip, closest first.` : 'These are the closest we have to all of that.'}`; // prettier-ignore
   const count = `${n === 1 ? '1 place' : `${n} places`}${where ? `, starting ${where}` : ''}`;
   const about = based.length ? ` Based on what you like: ${based.slice(0, 3).join(', ')}${based.length > 3 ? ' and more' : ''}.` : p.blind ? ' Your interests are not used.' : ''; // prettier-ignore
   const far = where && p.nearest > 3000 && p.nearest < Infinity ? ` The closest is ${Math.round(p.nearest / 1000)} km away.` : ''; // prettier-ignore

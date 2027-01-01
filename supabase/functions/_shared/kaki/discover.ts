@@ -1070,6 +1070,7 @@ function feltDeal<J extends Judged>(
   };
 }
 
+const PATH = /\bpark connector\b|^rail corridor$|promenade .*walk$/i;
 /**
  * Places for one sidequest (ADR-087, ADR-098). `wanted`: what the words meant, or nothing. The thing
  * itself first and the closest first, round `at`: where they are, the middle when friends come, or
@@ -1106,8 +1107,16 @@ export function sidequestDeal<J extends Judged>(
   const { wanted, mine, today, random, at, batches = 1 } = opts;
   const calledThat = !!opts.said && all.some((j) => plain(j.card.name).includes(plain(opts.said!)));
   const mood = !calledThat && (opts.how === 'feeling' || opts.how === 'ai') ? moodOf(opts.feels ?? [], wanted.map((a) => a.key)) : null; // prettier-ignore
-  const every = withoutCopies(all).filter((j) => j.card.kind === 'place' && j.card.lat != null && j.card.lng != null && !isOver(j.card, today) && !opts.had.has(j.card.key) && !isOdd(j.card.name, j.card.kinds) && !misplaced(j.card) && (!opts.cheap || (mood && j.card.costBand == null) || j.card.costBand === 'free' || j.card.costBand === 'under_10')); // prettier-ignore
+  let every = withoutCopies(all).filter((j) => j.card.kind === 'place' && j.card.lat != null && j.card.lng != null && !isOver(j.card, today) && !opts.had.has(j.card.key) && !isOdd(j.card.name, j.card.kinds) && !misplaced(j.card) && (!opts.cheap || (mood && j.card.costBand == null) || j.card.costBand === 'free' || j.card.costBand === 'under_10')); // prettier-ignore
   const metres = new Map(every.map((j) => [j, fairMetres({ lat: j.card.lat!, lng: j.card.lng! }, at, opts.from)])); // prettier-ignore
+  // A path has a pin every 600 m (ADR-107): only the closest of them is where you would join it.
+  const join = new Map<string, J>();
+  for (const j of every) {
+    if (!PATH.test(j.card.name)) continue;
+    const had = join.get(plain(j.card.name));
+    if (!had || metres.get(j)! < metres.get(had)!) join.set(plain(j.card.name), j);
+  }
+  every = every.filter((j) => !PATH.test(j.card.name) || join.get(plain(j.card.name)) === j);
   if (mood) return feltDeal(every, mood, metres, opts);
   const asked = answers(every, opts);
   const found = asked ? { named: [], itself: asked.hits, exact: true } : opts.said ? directAnswers(every, opts.said, wanted, today, opts.how === 'ai' || opts.how === 'thing' ? 'guess' : opts.how) : { named: [], itself: [], exact: false }; // prettier-ignore
@@ -1163,7 +1172,9 @@ export function sidequestDeal<J extends Judged>(
   const special = (j: J) =>
     taste ? j.personal : (mine && j.personal) || rare.has(j.card.key) || j.tier === 0;
   // No two people get the same page for the same feeling; for a thing they named, nearest is nearest.
-  const shake = new Map(list.map((j) => [j, itself.size ? 1 : 0.75 + random() * 0.5]));
+  const shake = new Map(
+    list.map((j) => [j, itself.size || opts.how === 'activity' ? 1 : 0.75 + random() * 0.5]),
+  );
   const everyday = (j: J) => (itself.size || wanted.length || special(j) ? 0 : 1.2);
   // Nowhere to be near: ours and the surest first, and never at random for a thing they named.
   const plainOrder = (j: J) => (isOurs(j.card) ? 0 : isSure(j.card) ? 0.5 : 2) + random();

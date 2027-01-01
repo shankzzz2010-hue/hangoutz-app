@@ -446,7 +446,7 @@ function Options(props: {
           ? `${found.options.length} to compare`
           : found.options.length
             ? 'One that fits'
-            : 'Nothing that fits yet'}
+            : 'Let’s try it another way'}
       </Text>
       <Text tone="secondary">
         {[`For “${found.asked ?? props.asked}”.`, found.note].filter(Boolean).join(' ')}

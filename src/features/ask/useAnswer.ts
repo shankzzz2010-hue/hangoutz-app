@@ -143,9 +143,12 @@ export function useAnswer(
   const startsKey = JSON.stringify(from ?? []);
   const dealt = useMemo(() => {
     if (!ready || ask.events) return null;
-    const fit = everything.filter(
-      (j) => fitsAsk(whereOf(j), ask) && (!only || j.card.lat == null || only(j)) && (ask.open == null || openThen(j, ask.open) !== false), // prettier-ignore
-    );
+    /** With everything they said, and then, when that leaves nobody, with less and less of it. */
+    const keep = (o: { time: boolean; how: boolean }) =>
+      everything.filter(
+        (j) => (!o.how || fitsAsk(whereOf(j), ask)) && (!o.time || !only || j.card.lat == null || only(j)) && (ask.open == null || openThen(j, ask.open) !== false), // prettier-ignore
+      );
+    const fit = keep({ time: true, how: true });
     // Those we know or expect to cost little, when there are any to speak of.
     const low = ask.cheap ? fit.filter((j) => isCheap(whereOf(j))) : fit;
     // Known to be open then first, closest first among them, and after those what nobody knows.
@@ -165,14 +168,14 @@ export function useAnswer(
         spots: [...a.spots.filter(real), ...b.spots.filter(real), ...[...a.spots, ...b.spots].filter((s) => s.similar)], // prettier-ignore
       };
     };
-    const dealOut = (all: readonly ExploreJudged[]) =>
+    const dealOut = (all: readonly ExploreJudged[], anything = false) =>
       sidequestDeal<ExploreJudged>(all, {
-        wanted,
+        wanted: anything ? [] : wanted,
         mine,
-        said,
-        how: read.how,
+        said: anything ? null : said,
+        how: anything ? 'none' : read.how,
         loose: read.loose,
-        feels: read.feels,
+        feels: anything ? undefined : read.feels,
         cheap: false,
         reach: ask.reach,
         from,
@@ -184,7 +187,18 @@ export function useAnswer(
       });
     const cheap = ask.cheap ? deal(low) : null;
     const enough = cheap && !cheap.none && cheap.spots.filter((s) => !s.similar).length >= 3;
-    return { ...(enough ? cheap : deal(fit)), priced: !ask.cheap || !!enough };
+    const got = enough ? cheap : deal(fit);
+    const has = (d: typeof got) => d.spots.some((s) => !s.similar);
+    const priced = !ask.cheap || !!enough;
+    if (has(got)) return { ...got, priced, stretched: null };
+    // There is always something to show (founder, ADR-107), and it says what gave way.
+    const late = only ? deal(keep({ time: false, how: true })) : null;
+    if (late && has(late)) return { ...late, priced, stretched: 'time' as const };
+    const loose = deal(keep({ time: false, how: false }));
+    if (has(loose)) return { ...loose, priced: !ask.cheap, stretched: 'how' as const };
+    if (got.spots.length || loose.spots.length) return { ...(got.spots.length ? got : loose), priced, stretched: null }; // prettier-ignore
+    const any = dealOut(everything, true);
+    return { ...any, none: true, priced: true, stretched: null, spots: any.spots.map((s) => ({ ...s, similar: true })) }; // prettier-ignore
     // A heart does not move the cards.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, ask, at, startsKey, mine, batches, seed, wanted, said, only]);
@@ -242,6 +256,8 @@ export function useAnswer(
     /** How many come at a time. */
     size: dealt?.size ?? 50,
     none: dealt?.none ?? false,
+    /** What had to give for there to be anything: the time they have, or a switch. */
+    stretched: dealt?.stretched ?? null,
     /** The right sort of shop, but nothing says it has the very thing. */
     might: dealt?.might ?? false,
     /** They asked for cheap and we could tell. */
