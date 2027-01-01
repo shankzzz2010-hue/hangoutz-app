@@ -1,0 +1,21 @@
+# Opening hours and named places from OpenStreetMap (ADR-106). Started by hand, needs no secret and
+# changes nothing: the answer is packed into the run's log, to be matched and reviewed on a computer.
+# Data: OpenStreetMap contributors, ODbL. Read again two or three times a year.
+name: Read opening hours
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: open-hours
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/open-hours.py

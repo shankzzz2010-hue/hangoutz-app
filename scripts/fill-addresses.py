@@ -85,6 +85,15 @@ elif sys.argv[1] == 'sites':
     print(len(osm), 'named on OpenStreetMap')
     pack('osm', osm)
     pack('sites', own_sites.read(places))
+elif sys.argv[1] == 'hours':
+    import own_sites
+    places, after = [], ''
+    while after is not None:
+        got = call({'all': {'after': after}})
+        places += got['rows']
+        after = got['next']
+    pack('web', [[p['id'], p['website']] for p in places if p['website']])
+    pack('hours', own_sites.read(places, own_sites.one_hours))
 elif sys.argv[1] == 'move':
     with open('data/curated/open-moves.tsv', encoding='utf-8') as f:
         todo = [{'id': r['id'], 'was': [float(r['was_lat']), float(r['was_lng'])], 'to': [float(r['lat']), float(r['lng'])],

@@ -11,7 +11,7 @@ cd "$(git rev-parse --show-toplevel)"
 git archive HEAD -- app src admin packages functions public assets data scripts \
   supabase/functions supabase/migrations supabase/tests supabase/seed supabase/config.toml \
   .github/workflows/ci.yml .github/workflows/ci-db.yml .github/workflows/deploy-db.yml \
-  .github/workflows/deploy-functions.yml .github/workflows/fill-addresses.yml .github/workflows/deploy-web.yml \
+  .github/workflows/deploy-functions.yml .github/workflows/fill-addresses.yml .github/workflows/open-hours.yml .github/workflows/deploy-web.yml \
   app.json eas.json eslint.config.js jest.config.js jest.setup.ts package.json pnpm-lock.yaml \
   pnpm-workspace.yaml tsconfig.json .prettierrc.json .prettierignore .npmrc .gitignore .env.example \
   | tar -x -C "$out"
