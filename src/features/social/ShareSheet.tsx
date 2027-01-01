@@ -5,6 +5,7 @@ import {
   Avatar,
   BottomSheet,
   Copy,
+  CopyButton,
   MessageCircle,
   PillButton,
   Send,
@@ -52,7 +53,6 @@ export function ShareSheet({ thing, onClose }: { thing: ShareThing | null; onClo
 
 function Ways({ thing }: { thing: ShareThing }) {
   const { title, text, url, note, planId } = thing;
-  const toast = useToast();
   const signedIn = useSignedIn();
   return (
     <View style={styles.stack}>
@@ -73,26 +73,19 @@ function Ways({ thing }: { thing: ShareThing }) {
           iconLeft={Send}
           onPress={() => openExternalUrl(telegramShareUrl(text, url))}
         />
-        <PillButton
+        <CopyButton
           label="Copy link"
           size="sm"
           variant="ghost"
           iconLeft={Copy}
-          onPress={() =>
-            copyLink(url).then(
-              () => toast('Link copied'),
-              () => toast('Could not copy the link'),
-            )
-          }
+          copy={() => copyLink(url)}
         />
-        <PillButton
+        <CopyButton
           label="Instagram and more"
           size="sm"
           variant="ghost"
           iconLeft={Share2}
-          onPress={() =>
-            void shareLink(title, text, url).then((r) => r === 'copied' && toast('Link copied'))
-          }
+          copy={() => shareLink(title, text, url).then((r) => r === 'copied')}
         />
       </View>
       {note ? (

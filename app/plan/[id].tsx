@@ -14,6 +14,7 @@ import {
   Card,
   CircleCheck,
   Copy,
+  CopyButton,
   Pencil,
   EmptyState,
   ErrorState,
@@ -463,12 +464,12 @@ function PlanBody({ plan }: { plan: PlanDetail }) {
           />
         ) : null}
         {plan.isCreator && live ? (
-          <PillButton
+          <CopyButton
             label="Copy link"
             size="sm"
             variant="ghost"
             iconLeft={Copy}
-            onPress={() => void copyLink(planLink(plan.shareCode)).then(() => toast('Link copied'))}
+            copy={() => copyLink(planLink(plan.shareCode))}
           />
         ) : null}
         {!live || plan.isCreator ? (

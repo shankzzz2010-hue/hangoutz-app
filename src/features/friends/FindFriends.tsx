@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import {
   Card,
   Check,
+  CopyButton,
   PillButton,
   Search,
   Share2,
@@ -76,12 +77,12 @@ export function FindFriends() {
       <View style={styles.row}>
         <PillButton label="Search" iconLeft={Search} onPress={search} loading={busy} size="sm" />
         {profile ? (
-          <PillButton
+          <CopyButton
             label={`Share @${profile.username}`}
             variant="ghost"
             iconLeft={Share2}
             size="sm"
-            onPress={() => void shareUsername(profile.username)}
+            copy={() => shareUsername(profile.username)}
           />
         ) : null}
       </View>

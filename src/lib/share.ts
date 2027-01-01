@@ -45,7 +45,7 @@ export async function shareLink(
         return 'dismissed';
       }
     }
-    await Clipboard.setStringAsync(url);
+    await copyLink(url);
     return 'copied';
   }
   const r = await Share.share({ message: `${text}: ${url}`, url, title });
@@ -73,7 +73,11 @@ export function planShareText(title: string): string {
   return `Are you in for "${title}"?`;
 }
 
-export const copyLink = (url: string) => Clipboard.setStringAsync(url);
+/** True once it is on the clipboard; a refusal by the browser is an error, never a quiet miss. */
+export async function copyLink(url: string): Promise<boolean> {
+  if (!(await Clipboard.setStringAsync(url))) throw new Error('Not copied');
+  return true;
+}
 
 /** The page that lets someone send you a friend request (it never adds anyone by itself). */
 export const inviteLink = (username: string) => appLink(`/add/${encodeURIComponent(username)}`);
@@ -87,18 +91,19 @@ export function shareInvite(username: string): Promise<'shared' | 'copied' | 'di
   );
 }
 
-export async function shareUsername(username: string): Promise<void> {
+/** True when it was copied because there is no share menu here. */
+export async function shareUsername(username: string): Promise<boolean> {
   const message = `${APP_NAME} me: @${username}`;
   if (Platform.OS === 'web') {
     const nav = typeof navigator !== 'undefined' ? navigator : undefined;
     if (nav?.share) {
       await nav.share({ text: message }).catch(() => undefined);
-      return;
+      return false;
     }
-    await Clipboard.setStringAsync(message);
-    return;
+    return copyLink(message);
   }
   await Share.share({ message });
+  return false;
 }
 
 /**

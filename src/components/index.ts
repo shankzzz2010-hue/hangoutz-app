@@ -24,6 +24,7 @@ export { KindArt } from './KindArt';
 export { kindIcon } from './kindIcon';
 export { PulseRing, RatingPill } from './Pills';
 export { Overline } from './Overline';
+export { CopyButton } from './CopyButton';
 export { PillButton, type PillSize, type PillVariant } from './PillButton';
 export { MoreOnScroll } from './MoreOnScroll';
 export { Quote } from './Quote';

@@ -638,7 +638,8 @@ export default function Explore() {
           )}
         </PageContainer>
       </ScrollView>
-      <CollapsingBar title="Explore" y={scrolled} />
+      {/* Never over a map: it would cover the map's close button and search. */}
+      {onMap || (asking && answerMap) ? null : <CollapsingBar title="Explore" y={scrolled} />}
       {onMap ? (
         <ExploreMap
           x={x}

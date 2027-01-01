@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Card, Copy, PillButton, QrCode as QrIcon, Share2, Text, useToast } from '@/components';
-import { inviteLink, shareInvite } from '@/lib/share';
-import * as Clipboard from 'expo-clipboard';
+import { Card, Copy, CopyButton, PillButton, QrCode as QrIcon, Share2, Text } from '@/components';
+import { copyLink, inviteLink, shareInvite } from '@/lib/share';
 import { space } from '@/theme';
 
 import { QrCode } from './QrCode';
@@ -13,7 +12,6 @@ import { QrCode } from './QrCode';
  * Opening it lets someone send you a friend request; you still accept it (ADR-051).
  */
 export function InviteCard({ username, compact = false }: { username: string; compact?: boolean }) {
-  const toast = useToast();
   const [qr, setQr] = useState(false);
   const link = inviteLink(username);
   return (
@@ -26,23 +24,19 @@ export function InviteCard({ username, compact = false }: { username: string; co
         </Text>
       ) : null}
       <View style={styles.row}>
-        <PillButton
+        <CopyButton
           label="Share invite"
           size="sm"
           variant="signal"
           iconLeft={Share2}
-          onPress={() =>
-            void shareInvite(username).then((r) => r === 'copied' && toast('Invite link copied'))
-          }
+          copy={() => shareInvite(username).then((r) => r === 'copied')}
         />
-        <PillButton
+        <CopyButton
           label="Copy link"
           size="sm"
           variant="ghost"
           iconLeft={Copy}
-          onPress={() =>
-            void Clipboard.setStringAsync(link).then(() => toast('Invite link copied'))
-          }
+          copy={() => copyLink(link)}
         />
         <PillButton
           label={qr ? 'Hide QR' : 'QR code'}
