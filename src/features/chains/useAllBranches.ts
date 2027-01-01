@@ -9,6 +9,10 @@ const NONE: ExploreJudged[] = [];
 export const nameOf = (j: ExploreJudged) =>
   j.card.kind === 'place' && !j.card.name.startsWith('SAMPLE') ? j.card.name : null;
 
+/** What sort of place it is, in our words and the open data's. */
+export const kindsOf = ({ card: c }: ExploreJudged) =>
+  c.kinds?.length ? c.kinds : c.placeKind ? [c.placeKind] : null;
+
 /** Where it is, to tell one branch written down twice from two. */
 export const spotOf = ({ card: c }: ExploreJudged) =>
   c.lat != null && c.lng != null ? { name: c.name, address: c.address, lat: c.lat, lng: c.lng } : null; // prettier-ignore

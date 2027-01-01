@@ -6,6 +6,7 @@
  */
 import { meets, needScore } from '../facilities.ts';
 import { GOOD_MATCH } from '../scores.ts';
+import { asksForPlain, plainness } from '../generic.ts';
 import { headFirst } from '../trust.ts';
 import { gradeFor } from './what.ts';
 import { distinct, scoresFor, type AccuracyContext } from './accuracy.ts';
@@ -118,6 +119,13 @@ export function rank(
     taste?: Map<string, number>;
   },
 ): Scored[] {
+  const asked = `${slot.title ?? ''} ${slot.venue ?? ''} ${slot.dish ?? ''}`;
+  // Generic places wait behind the rest, unless one was asked for by name (ADR-114).
+  const dull = (c: Candidate) =>
+    !slot.venue &&
+    !asksForPlain(asked) &&
+    slot.kind !== 'movie' &&
+    plainness(c.name, c.tags, asked) === 2;
   const all = cs
     .map((c): Scored => {
       // Within an activity: a place we can say why about, then its most interesting lanes.
@@ -149,6 +157,7 @@ export function rank(
           (met ? needScore(met) : 0) -
           (ctx.seen?.has(c.id) ? 3 : 0) +
           lane -
+          (dull(c) ? 30 : 0) -
           awayFromDay(c, ctx.byDay) -
           (ctx.home ? Math.min(20, Math.max(0, distanceKm(ctx.home, c) - 4) * 1.5) : 0),
       };
@@ -177,7 +186,7 @@ export function rank(
   // What is only similar comes after every real one, a chain's other branches included.
   const real = list.filter((s) => !s.candidate.similar);
   return [
-    ...headFirst(real, (s) => s.candidate.trust ?? 0),
+    ...headFirst(real, (s) => (dull(s.candidate) ? 0 : (s.candidate.trust ?? 0))),
     ...list.filter((s) => s.candidate.similar),
   ];
 }

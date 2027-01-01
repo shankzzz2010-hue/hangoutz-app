@@ -44,7 +44,12 @@ import {
 import { glassStyle } from '@/components/glass';
 import { useTastes } from '@/features/auth/useTastes';
 import { openChain } from '@/features/chains/openChain';
-import { nameOf, spotOf as spotOnMap, useAllBranches } from '@/features/chains/useAllBranches';
+import {
+  kindsOf,
+  nameOf,
+  spotOf as spotOnMap,
+  useAllBranches,
+} from '@/features/chains/useAllBranches';
 import type { ExploreJudged } from '@/features/explore/useExplore';
 import { FLOATING_SPACE } from '@/features/nav/FloatingTabs';
 import { WithTabs } from '@/features/nav/WithTabs';
@@ -340,7 +345,7 @@ function Picking({ at }: { at: number }) {
   const where = !centre ? '' : before ? `near ${before.name}` : from.length > 1 ? 'fair for all of you' : 'near you'; // prettier-ignore
   // One card for each business, its closest branch, under everything there is only one of (ADR-111).
   const groups = useMemo(
-    () => oneEach(spots, { name: (s) => nameOf(s.judged), spot: (s) => spotOnMap(s.judged), metres: (s) => (centre ? haversineMetres(centre, { lat: s.judged.card.lat!, lng: s.judged.card.lng! }) : null), said: quest.vibe }), // prettier-ignore
+    () => oneEach(spots, { name: (s) => nameOf(s.judged), kinds: (s) => kindsOf(s.judged), like: (s) => !!s.similar, spot: (s) => spotOnMap(s.judged), metres: (s) => (centre ? haversineMetres(centre, { lat: s.judged.card.lat!, lng: s.judged.card.lng! }) : null), said: quest.vibe }), // prettier-ignore
     [spots, centre, quest.vibe],
   );
   const mine = picks.filter((p) => p.quest === at);

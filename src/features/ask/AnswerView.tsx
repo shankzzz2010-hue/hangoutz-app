@@ -1,7 +1,10 @@
 import {
+  asksForPlain,
   aiPlanner,
   dayMonthOf,
   kindOf as cardKind,
+  nichenessOf,
+  NICHE_ENOUGH,
   oneEach,
   properWords,
   typedChain,
@@ -30,7 +33,7 @@ import { townPoint } from '@/features/explore/discoverCards';
 import type { Place } from '@/lib/backend';
 import { aboutPlace } from '@/features/map/AboutPlace';
 import { openChain } from '@/features/chains/openChain';
-import { nameOf, spotOf, useAllBranches } from '@/features/chains/useAllBranches';
+import { kindsOf, nameOf, spotOf, useAllBranches } from '@/features/chains/useAllBranches';
 import type { ExploreJudged } from '@/features/explore/useExplore';
 import { useNoteMissing } from '@/features/finds/useNoteMissing';
 import { MeetMap, type Starter } from '@/features/planpage/MeetMap';
@@ -52,6 +55,7 @@ const NOBODY: Starter[] = [];
 const NO_STOPS: [] = [];
 /** Two rows on a phone. */
 const BEST = 4;
+const NO_VOTES = { hearts: new Map<string, number>(), popular: new Set<string>() };
 /** Drawn at a time, as they scroll. */
 const PAGE = 24;
 /** Batches of fifty: everything we know. */
@@ -118,17 +122,21 @@ export function AnswerView(props: {
 
   const real = a.spots.filter((s) => !s.similar);
   const like = a.spots.filter((s) => s.similar);
-  // One card for each business, its closest branch, under everything there is only one of (ADR-111).
-  const gather = (js: readonly Spot<ExploreJudged>[], stay = false) =>
-    oneEach(js, { name: (s) => nameOf(s.judged), spot: (s) => spotOf(s.judged), metres: (s) => a.metres(s.judged), said: properWords(ask.want), stay }); // prettier-ignore
-  const sorted = gather(real);
-  const alone = sorted.filter((g) => !g.key || typedChain(properWords(ask.want), g.key));
-  const many = sorted.filter((g) => !alone.includes(g));
-  const taken = new Set(sorted.flatMap((g) => g.key ?? []));
-  const akin = gather(like, true).filter((g) => !g.key || !taken.has(g.key));
-  const best = (alone.length ? alone : many.length ? many : akin).slice(0, BEST);
-  // Everything else, in one list: what there is one of, what has branches, then what is only similar.
-  const others = [...alone, ...many, ...akin].filter((g) => !best.includes(g));
+  const said_ = properWords(ask.want);
+  // One card for each business, its closest branch, and everything generic last (ADR-111, 114).
+  const sorted = oneEach(a.spots, { name: (s) => nameOf(s.judged), spot: (s) => spotOf(s.judged), metres: (s) => a.metres(s.judged), kinds: (s) => kindsOf(s.judged), like: (s) => s.similar, said: said_ }); // prettier-ignore
+  /** A business they typed the name of is what they asked for, never a pick of ours. */
+  const typed = sorted.filter((g) => g.key && typedChain(said_, g.key));
+  const may = asksForPlain(said_) ? [] : sorted.filter((g) => !g.item.similar);
+  const own = may.filter((g) => g.plain === 0);
+  const few = may.filter((g) => g.plain === 1);
+  // Of the closest ones, those we can say something for come first.
+  const proven = (g: (typeof own)[number]) => nichenessOf(g.item.judged, NO_VOTES).total >= NICHE_ENOUGH; // prettier-ignore
+  const round = own.slice(0, 20);
+  const ours = own.length ? [...round.filter(proven), ...round.filter((g) => !proven(g))] : few;
+  const best = (typed.length ? typed : ours.length ? ours : sorted).slice(0, BEST);
+  const title = typed.length ? 'What you asked for' : ours.length ? 'Our picks' : 'The closest we have'; // prettier-ignore
+  const others = sorted.filter((g) => !best.includes(g));
   const near = real.map((s) => a.metres(s.judged)).filter((m) => m != null);
   useNoteMissing(
     signedIn &&
@@ -375,7 +383,7 @@ export function AnswerView(props: {
               {best.length ? (
                 <>
                   <Text variant="h3" accessibilityRole="header">
-                    {real.length ? 'Our picks' : 'The closest we have'}
+                    {title}
                   </Text>
                   <View style={styles.grid}>{best.map((s, i) => card(s, cardWidth, i))}</View>
                 </>

@@ -32,7 +32,7 @@ import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useBranches } from '@/features/chains/chainIndex';
-import { nameOf, spotOf } from '@/features/chains/useAllBranches';
+import { kindsOf, nameOf, spotOf } from '@/features/chains/useAllBranches';
 import { useTastes } from '@/features/auth/useTastes';
 import { loadOpenPlaces } from '@/features/aiplanner/device';
 import { useNearMe } from '@/features/places/nearMe';
@@ -374,13 +374,19 @@ export function useExplore(
   const grouped = useMemo(() => {
     const visible = (js: readonly ExploreJudged[]) => js.filter((j) => !isHiddenCard(j.card, hidden.set)); // prettier-ignore
     const one = (js: readonly ExploreJudged[]) =>
-      oneEach(visible(js), { name: nameOf, spot: spotOf, metres: metresTo, said: filters.query });
+      oneEach(visible(js), {
+        name: nameOf,
+        spot: spotOf,
+        kinds: kindsOf,
+        metres: metresTo,
+        said: `${filters.query} ${filters.query ? '' : doing.join(' ')}`,
+      });
     return {
       items: one(onePage ? (result?.items ?? NOTHING) : NOTHING),
       layers: layers.map((l) => one(l.items)),
       themes: themes.map((t) => one(t.items)),
     };
-  }, [onePage, result, layers, themes, hidden.set, metresTo, filters.query]);
+  }, [onePage, result, layers, themes, hidden.set, metresTo, filters.query, doing]);
   const chainKeys = useMemo(
     () => [...new Set([grouped.items, ...grouped.layers, ...grouped.themes].flat().flatMap((g) => g.key ?? []))], // prettier-ignore
     [grouped],

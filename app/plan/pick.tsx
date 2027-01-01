@@ -218,10 +218,12 @@ function Pick({ draft }: { draft: AiDraft }) {
       ? (deck?.cards ?? [])
           .filter((c) => !opened || inChain(c, opened))
           .sort(opened ? closer : () => 0)
-          .map((item) => ({ item, key: null, branches: 1 }))
+          .map((item) => ({ item, key: null, branches: 1, plain: 0 as const }))
       : oneEach(deck?.cards ?? [], {
           name: (c) => c.name,
           spot: (c) => c,
+          kinds: (c) => c.tags,
+          like: (c) => !!c.similar,
           metres: (c) => (near ? aiPlanner.distanceKm(near, c) * 1000 : null),
           said: deck && stop ? (slotOf(stop)?.venue ?? slotOf(stop)?.title ?? '') : '',
         }).map((g) => {

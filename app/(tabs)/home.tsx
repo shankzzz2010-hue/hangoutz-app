@@ -1,4 +1,4 @@
-import { dailyFind, sgDay } from '@kaki/shared';
+import { dailyFind, plainness, QUIET_BEAUTY, sgDay } from '@kaki/shared';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -296,6 +296,8 @@ function TodaysFind({ now }: { now: number }) {
             x.photoUrl &&
             !x.photoRepresentative &&
             FINDS.has(x.category) &&
+            // Never somewhere generic (ADR-114).
+            (plainness(x.name, [x.kind ?? '']) < 2 || QUIET_BEAUTY.test(x.name)) &&
             // Anyone may see Home.
             !/casino/i.test(x.name) &&
             !broken.includes(x.id),

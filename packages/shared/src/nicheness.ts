@@ -9,6 +9,7 @@
  */
 import { haversineMetres } from './geo.ts';
 import { outletCount } from './chains.ts';
+import { plainness } from './generic.ts';
 import { brandKey, type DiscoverContext, type Judged } from './discover.ts';
 
 /** Everybody has been, or has at least driven past. */
@@ -68,6 +69,9 @@ export function nichenessOf(
     return { unusual, worth, total: Math.sqrt(unusual * worth) };
   }
   if (CHAINS.test(c.name) || (c.openData && (c.unsure || !c.sure || NOT_A_PLACE.test(c.name) || !/[a-z]{3}/i.test(c.name)))) return none; // prettier-ignore
+  // Generic is never a find, however good its picture (ADR-114).
+  if (!quiet && plainness(c.name, c.kinds ?? (c.placeKind ? [c.placeKind] : null)) === 2)
+    return none;
   // "Hell's Museum at Haw Par Villa" is in somewhere famous and still a find: a gem is said by hand.
   if (!gem && (KNOWN.test(c.name) || (!checked && !c.niche && ORDINARY.test(c.name)))) return none;
   if (c.openData && ORDINARY.test(c.name) && !/museum|cafe|books|records/i.test(c.name))

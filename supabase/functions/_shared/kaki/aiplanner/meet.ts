@@ -5,6 +5,7 @@
  * Minutes are estimates until the routing service has answered for the place they look at.
  */
 import { MRT_STATIONS } from '../mrtStations.ts';
+import { plainness } from '../generic.ts';
 import { nearestStation } from '../geo.ts';
 import { farFor, type Point } from './deck.ts';
 import { distanceKm } from './time.ts';
@@ -77,12 +78,15 @@ const stars = (c: Rated) =>
  * Half a star is worth about five kilometres more for everybody. Worked out on the screen from the
  * live answer; Google's rating is not kept, and is always shown beside this as Google's.
  */
-export function recommend<T extends Point & Rated & { id: string }>(
-  cards: readonly T[],
+export function recommend<T extends Point & Rated & { id: string; name?: string; tags?: string[] }>(
+  all: readonly T[],
   from: readonly Point[],
   after: Point | null = null,
 ): T | null {
-  if (cards.length < 2) return null;
+  if (all.length < 2) return null;
+  // Never somewhere generic while there is anything else (ADR-114).
+  const own = all.filter((c) => !c.name || plainness(c.name, c.tags) < 2);
+  const cards = own.length ? own : all;
   const score = (c: T) => {
     const far = after ? distanceKm(after, c) * 2 : farFor(c, from);
     return stars(c) * 20 - far;

@@ -5,6 +5,7 @@
  * writes it with the same rules, so a name means the same there and here.
  */
 import COUNTS from './chains.json' with { type: 'json' };
+import { plainLast, plainness, type Plainness } from './generic.ts';
 import { haversineMetres } from './geo.ts';
 import { MRT_STATIONS } from './mrtStations.ts';
 
@@ -102,7 +103,8 @@ export function chainKey(written: string): string {
   const k = (latin.replace(/[^a-z]/g, '').length >= 4 ? latin : words)
     .replace(/(?<=[a-z])singapore$/, '')
     .replace(/ /g, '');
-  const own = SAME[k] ?? k;
+  // "Clementi Mall Starbucks" and "Starbucks Reserve" are Starbucks: names nobody else may use.
+  const own = SAME[k] ?? /starbucks|mcdonalds|anytimefitness/.exec(k)?.[0] ?? k;
   return own.length < 2 || PLAIN.has(own) ? '' : own;
 }
 /** How many branches we hold of the business with this name: 0 when there is only the one. */
@@ -168,10 +170,15 @@ export function typedChain(said: string, key: string): boolean {
   return !!key && (k === key || (k.length >= 4 && key.startsWith(k)));
 }
 
-export type Grouped<T> = { item: T; key: string | null; branches: number };
+export type Grouped<T> = {
+  item: T;
+  key: string | null;
+  branches: number;
+  /** How generic it is: 2 is never a pick of ours (ADR-114). */
+  plain: Plainness;
+};
 /**
- * One of each business, its closest branch, after everything there is only one of (founder,
- * 2027-01-01). Nothing is lost: every branch is a tap away and on the map.
+ * One of each business, its closest branch, and everything generic last (founder, 2027-01-01 and 02). Nothing is lost: every branch is a tap away and on the map.
  */
 export function oneEach<T>(
   list: readonly T[],
@@ -183,6 +190,10 @@ export function oneEach<T>(
     spot?: (t: T) => Spot | null;
     /** What they typed. */
     said?: string;
+    /** What sort of place our records say it is. */
+    kinds?: (t: T) => readonly string[] | null | undefined;
+    /** Only similar to what was asked. */
+    like?: (t: T) => boolean;
     /** The list keeps its order: no moving down. For a row that is a choice already. */
     stay?: boolean;
   },
@@ -197,7 +208,11 @@ export function oneEach<T>(
     if (!had || (m != null && (had.m == null || m < had.m))) best.set(key, { item: t, m });
     return key;
   });
-  const [first, single, many]: Grouped<T>[][] = [[], [], []];
+  const [first, rest]: Grouped<T>[][] = [[], []];
+  const plain = (t: T) => {
+    const name = o.name(t);
+    return name ? plainness(name, o.kinds?.(t), o.said) : 0;
+  };
   const seen = new Set<string>();
   const few = new Map<string, Spot[]>();
   list.forEach((t, i) => {
@@ -210,13 +225,15 @@ export function oneEach<T>(
       if (had.some((x) => sameBranch(x, at))) return;
       few.set(k, [...had, at]);
     }
-    if (!key) return void single!.push({ item: t, key: null, branches: 1 });
+    if (!key) return void rest!.push({ item: t, key: null, branches: 1, plain: plain(t) });
     if (seen.has(key)) return;
     seen.add(key);
     const item = best.get(key)!.item;
-    const g = { item, key, branches: branchCount(o.name(item)!) };
+    const g = { item, key, branches: branchCount(o.name(item)!), plain: 2 as const };
     if (o.said && typedChain(o.said, key)) first!.push(g);
-    else (o.stay ? single : many)!.push(g);
+    else rest!.push(g);
   });
-  return [...first!, ...single!, ...many!];
+  const like = (g: Grouped<T>) => o.like?.(g.item) ?? false;
+  const sorted = o.stay ? rest! : plainLast(rest!, (g) => g.plain, { said: o.said ?? '', like });
+  return [...first!, ...sorted];
 }

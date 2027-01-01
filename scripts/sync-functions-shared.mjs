@@ -46,12 +46,19 @@ const FILES = [
   'ask.ts',
   'outings.ts',
   'searchWords.ts',
+  'generic.ts',
+  'chains.ts',
 ];
 
 rmSync(to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });
 for (const f of FILES) {
-  const src = readFileSync(path.join(from, f), 'utf8');
+  // The branch counts go in with the code, so a function never has a second file to find.
+  const src = readFileSync(path.join(from, f), 'utf8').replace(
+    "import COUNTS from './chains.json' with { type: 'json' };",
+    () =>
+      `const COUNTS = JSON.parse(\n  ${JSON.stringify(readFileSync(path.join(from, 'chains.json'), 'utf8').trim())},\n);`,
+  );
   writeFileSync(
     path.join(to, f),
     `// GENERATED from packages/shared/src/${f} by scripts/sync-functions-shared.mjs. Do not edit.\n${src}`,
