@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 
 import { ExternalLink, PillButton } from '@/components';
 import { backend } from '@/lib/backend';
 
-import { openSite } from './openSite';
+import { canShow, openSite } from './openSite';
 
 export type HasSite = {
   id: string;
@@ -22,6 +23,11 @@ export type HasSite = {
 export function WebsiteButton({ place, label = 'Website' }: { place: HasSite; label?: string }) {
   const [busy, setBusy] = useState(false);
   const [none, setNone] = useState(false);
+  // Asked ahead, so a site that refuses opens its window on the tap itself and is not blocked.
+  const own = place.website;
+  useEffect(() => {
+    if (own && Platform.OS === 'web') void canShow(own);
+  }, [own]);
   const go = async () => {
     setBusy(true);
     const url =

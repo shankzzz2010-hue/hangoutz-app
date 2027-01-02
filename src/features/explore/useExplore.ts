@@ -492,6 +492,8 @@ export function useExplore(
     exact: !!me,
     near,
     ratings: judged?.ctx.ratings ?? null,
+    /** What everybody thinks of a card, for weighing picks (ADR-118). */
+    ctx: judged?.ctx ?? null,
     friends,
     hearts: hearts.data ?? NONE,
     pending: places.isPending || listings.isPending || !result,

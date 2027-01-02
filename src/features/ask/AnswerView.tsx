@@ -3,8 +3,9 @@ import {
   aiPlanner,
   dayMonthOf,
   kindOf as cardKind,
-  nichenessOf,
-  NICHE_ENOUGH,
+  goodness,
+  NO_DISCOVER_CONTEXT,
+  pickOrder,
   oneEach,
   properWords,
   typedChain,
@@ -55,7 +56,6 @@ const NOBODY: Starter[] = [];
 const NO_STOPS: [] = [];
 /** Two rows on a phone. */
 const BEST = 4;
-const NO_VOTES = { hearts: new Map<string, number>(), popular: new Set<string>() };
 /** Drawn at a time, as they scroll. */
 const PAGE = 24;
 /** Batches of fifty: everything we know. */
@@ -130,18 +130,18 @@ export function AnswerView(props: {
   const may = asksForPlain(said_) ? [] : sorted.filter((g) => !g.item.similar);
   const own = may.filter((g) => g.plain === 0);
   const few = may.filter((g) => g.plain === 1);
-  // Of the closest ones, those we can say something for come first.
-  const proven = (g: (typeof own)[number]) => nichenessOf(g.item.judged, NO_VOTES).total >= NICHE_ENOUGH; // prettier-ignore
-  const round = own.slice(0, 20);
-  // Never a long way off when the same thing is close.
-  const metresOf = (g: (typeof own)[number]) => a.metres(g.item.judged) ?? 0;
-  const closeBy = Math.max(2500, 2 * Math.min(...round.map(metresOf)));
-  const first = (g: (typeof own)[number]) => proven(g) && metresOf(g) <= closeBy;
-  const ours = own.length ? [...round.filter(first), ...round.filter((g) => !first(g))] : few;
-  const best = (typed.length ? typed : ours.length ? ours : sorted)
-    .slice(0, BEST)
-    // Whichever they are, the closest of them is first (ADR-115).
-    .sort((g, h) => metresOf(g) - metresOf(h));
+  const metresOf = (g: (typeof own)[number]) => a.metres(g.item.judged);
+  // Asked for what is open: the ones we know are open come before any weighing.
+  const known = ask.open != null && a.sureOpen ? new Set(a.spots.slice(0, a.sureOpen).map((s) => s.judged.card.key)) : null; // prettier-ignore
+  const pool = own.length ? own : few;
+  const openOnes = known ? pool.filter((g) => known.has(g.item.judged.card.key)) : [];
+  // Close against good, by "How far?" (ADR-118).
+  const ours = pickOrder(openOnes.length >= BEST ? openOnes : pool, {
+    reach: ask.reach,
+    metres: metresOf,
+    good: (g) => goodness(g.item.judged, a.x.ctx ?? NO_DISCOVER_CONTEXT),
+  });
+  const best = (typed.length ? typed : ours.length ? ours : sorted).slice(0, BEST);
   const title = typed.length ? 'What you asked for' : ours.length ? 'Our picks' : 'The closest we have'; // prettier-ignore
   const others = sorted.filter((g) => !best.includes(g));
   const near = real.map((s) => a.metres(s.judged)).filter((m) => m != null);

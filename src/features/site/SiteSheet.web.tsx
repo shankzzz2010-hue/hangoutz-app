@@ -1,20 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
 import { usePathname } from 'expo-router';
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { BottomSheet, ExternalLink, PillButton, Text } from '@/components';
-import { openExternalUrl } from '@/lib/share';
+import { BottomSheet, PillButton, Text } from '@/components';
 import { radius, space } from '@/theme';
 
-import { closeSite, hostOf, useSiteSheet, type Site } from './openSite';
-
-/** Whether the site lets itself be shown here (functions/api/can-show.ts). No answer means no. */
-async function canShow(url: string): Promise<boolean> {
-  const r = await fetch(`/api/can-show?url=${encodeURIComponent(url)}`).catch(() => null);
-  if (!r?.ok || !r.headers.get('content-type')?.includes('json')) return false;
-  return ((await r.json()) as { ok?: boolean }).ok === true;
-}
+import { closeSite, hostOf, openWindow, useSiteSheet } from './openSite';
 
 /** An outside site inside Hangoutz. Its real address is always shown. */
 export function SiteSheet() {
@@ -29,29 +20,31 @@ export function SiteSheet() {
   );
 }
 
-function Page({ site }: { site: Site }) {
-  const height = useWindowDimensions().height * 0.62;
+function Page({ site }: { site: NonNullable<ReturnType<typeof useSiteSheet.getState>['site']> }) {
+  const height = useWindowDimensions().height * 0.66;
   const host = hostOf(site.url);
-  // Shown here only as https; opened by themselves, exactly as the place wrote it.
-  const safe = site.url.replace(/^http:/i, 'https:');
-  const ask = useQuery({
-    queryKey: ['can-show', safe],
-    queryFn: () => canShow(safe),
-    staleTime: Infinity,
-    retry: false,
-  });
+  const out = () => {
+    if (openWindow(site.url)) closeSite();
+  };
   return (
     <View style={styles.gap}>
-      <Text variant="caption" tone="secondary">
+      {/* The address is the way out, should a page stay empty in here. */}
+      <Text
+        variant="caption"
+        tone="secondary"
+        accessibilityRole="link"
+        accessibilityLabel={`${host}, opens in its own window`}
+        onPress={out}
+      >
         {host}
       </Text>
-      {ask.isPending ? (
+      {site.how === 'asking' ? (
         <Text tone="secondary">Opening {host}…</Text>
-      ) : ask.data ? (
+      ) : site.how === 'inside' ? (
         <View style={[styles.frame, { height }]}>
           {/* No allow-top-navigation: the site can never move Hangoutz itself somewhere else. */}
           <iframe
-            src={safe}
+            src={site.url.replace(/^http:/i, 'https:')}
             title={`${site.title}, ${host}`}
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
             referrerPolicy="no-referrer"
@@ -59,28 +52,15 @@ function Page({ site }: { site: Site }) {
           />
         </View>
       ) : (
-        <>
-          <Text>{`${host} can’t be shown inside Hangoutz. It can open in a small window on top instead.`}</Text>
-          <PillButton
-            label="Open the small window"
-            size="sm"
-            variant="signal"
-            onPress={() => {
-              window.open(site.url, '_blank', 'popup,noopener,noreferrer,width=480,height=760');
-              closeSite();
-            }}
-            style={styles.start}
-          />
-        </>
+        // Only when the browser stopped the window from opening by itself.
+        <PillButton
+          label="Open website"
+          size="sm"
+          variant="signal"
+          onPress={out}
+          style={styles.start}
+        />
       )}
-      <PillButton
-        label="Open in a new tab"
-        size="sm"
-        variant="ghost"
-        iconRight={ExternalLink}
-        onPress={() => openExternalUrl(site.url)}
-        style={styles.start}
-      />
     </View>
   );
 }

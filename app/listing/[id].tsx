@@ -401,7 +401,6 @@ function ListingBody({ listing: l }: { listing: Listing }) {
 
       {l.lat !== null && l.lng !== null ? (
         <MapCard
-          id={l.id}
           name={l.locationName ?? l.title}
           address={l.address}
           lat={l.lat}

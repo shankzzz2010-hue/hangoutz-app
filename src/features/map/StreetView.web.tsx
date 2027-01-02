@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, Eye, PillButton, Text, X } from '@/components';
@@ -39,13 +39,7 @@ async function spotFor(at: At): Promise<StreetSpot | null> {
 }
 
 /** The street, or the mall corridor, by a place that has no photo. Google's own viewer; nothing is kept. */
-export function StreetView({
-  place,
-  onShown,
-}: {
-  place: At & { name: string };
-  onShown?: (on: boolean) => void;
-}) {
+export function StreetView({ place }: { place: At & { name: string } }) {
   const spot = useQuery({
     queryKey: ['street', place.lat, place.lng],
     queryFn: () => spotFor(place),
@@ -56,8 +50,6 @@ export function StreetView({
   }).data;
   // Never opened by itself (founder, 2027-01-01).
   const [asked, setAsked] = useState(false);
-  const on = !!spot && asked;
-  useEffect(() => onShown?.(on), [on, onShown]);
   if (!spot) return null;
   if (!asked)
     return (

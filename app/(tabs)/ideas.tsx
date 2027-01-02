@@ -14,7 +14,7 @@ import {
   type ExploreFilters,
 } from '@kaki/shared';
 import { useQuery } from '@tanstack/react-query';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import {
   Fragment,
   useEffect,
@@ -36,6 +36,7 @@ import {
 
 import {
   ArrowLeft,
+  ChevronDown,
   ChipGroup,
   EmptyState,
   ErrorState,
@@ -148,6 +149,8 @@ export default function Explore() {
   const [picked, setDoing] = useState<string[]>([]);
   // One whose topic is no longer chosen has no chip to turn it off, so it never counts.
   const doing = picked.filter((k) => ACTIVITIES.some((a) => a.key === k && filters.topics.includes(topicOf(a.topic)))); // prettier-ignore
+  /** What people do in a topic stays folded away until asked for (founder, 2027-01-02). */
+  const [unfolded, setUnfolded] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [count, setCount] = useState(PAGE);
   const [width, setWidth] = useState(0);
@@ -232,6 +235,7 @@ export default function Explore() {
   };
   // Choosing a topic leaves the front page for good: taking it off again shows everything, here.
   const setTopics = (topics: ExploreFilters['topics']) => {
+    setUnfolded(false);
     if (view === 'home') setView('you');
     set({ topics });
   };
@@ -241,6 +245,13 @@ export default function Explore() {
     setCount(PAGE);
     setView(v);
   };
+  const nav = useNavigation();
+  // Coming back by the tab starts with nothing chosen. Back from a place keeps the page as it was.
+  const fresh = useEffectEvent(() => {
+    if (nav.isFocused() || !filters.topics.length) return;
+    show('home');
+  });
+  useEffect(() => nav.addListener('tabPress' as never, () => fresh()), [nav]);
   const sheetCount = sheetFilterCount(filters) + Number(filters.type !== 'all');
   const topic = filters.topics[0] ?? null;
   const narrowed = sheetCount > 0 || filters.topics.length > 0;
@@ -496,7 +507,17 @@ export default function Explore() {
                   </Text>
                 </View>
               )}
-              {x.activities.length > 1 ? (
+              {x.activities.length > 1 && !unfolded && !doing.length ? (
+                <PillButton
+                  label="Narrow it down"
+                  accessibilityHint="Shows what people do in this topic"
+                  size="sm"
+                  variant="ghost"
+                  iconRight={ChevronDown}
+                  onPress={() => setUnfolded(true)}
+                  style={styles.start}
+                />
+              ) : x.activities.length > 1 ? (
                 <ChipGroup
                   options={x.activities.map((n) => ({ value: n.key, label: n.label }))}
                   selected={doing}

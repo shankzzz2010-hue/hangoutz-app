@@ -1,7 +1,6 @@
-import { Platform } from 'react-native';
-
 import { Images, PillButton } from '@/components';
-import { openExternalUrl } from '@/lib/share';
+
+import { openWindow } from './openSite';
 
 /** Google's picture results for a place or event, with safe search on. */
 export const picturesUrl = (name: string, where?: string | null) =>
@@ -13,7 +12,7 @@ export const picturesUrl = (name: string, where?: string | null) =>
 
 /**
  * Google does not let its pictures be shown inside another site, so they open in a small window on
- * top (a new tab on a phone). Only a link: nothing of Google's is read or kept.
+ * top. Only a link: nothing of Google's is read or kept.
  */
 export function GooglePictures(props: { name: string; where?: string | null; size?: 'sm' | 'md' }) {
   const url = picturesUrl(props.name, props.where);
@@ -24,11 +23,7 @@ export function GooglePictures(props: { name: string; where?: string | null; siz
       iconLeft={Images}
       label="Google pictures"
       accessibilityLabel={`Google pictures of ${props.name}, opens in a new window`}
-      onPress={() => {
-        if (Platform.OS === 'web')
-          window.open(url, '_blank', 'popup,noopener,noreferrer,width=520,height=780');
-        else openExternalUrl(url);
-      }}
+      onPress={() => void openWindow(url)}
     />
   );
 }

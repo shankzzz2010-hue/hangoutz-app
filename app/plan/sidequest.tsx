@@ -8,7 +8,13 @@ import {
   clock12,
   COMMON,
   kindLabel,
+  goodness,
   haversineMetres,
+  NO_DISCOVER_CONTEXT,
+  pickOrder,
+  type Ask,
+  type DiscoverContext,
+  type Grouped,
   type Spot,
 } from '@kaki/shared';
 import { router } from 'expo-router';
@@ -83,6 +89,24 @@ import { space, useTheme } from '@/theme';
  * they like. Each brings fifty real places round where they are, or round the middle (ADR-098), to pick from, and the picks become a day in that order,
  * from their door and back. Surprise me stays the wheel; this is the one you plan with.
  */
+/** The first dozen weigh close against good the way "How far?" says; the rest stay closest first. */
+const FRONT = 12;
+function weighed(
+  all: Grouped<Spot<ExploreJudged>>[],
+  reach: Ask['reach'],
+  at: { lat: number; lng: number } | null,
+  ctx: DiscoverContext | null,
+) {
+  const own = all.filter((g) => !g.item.similar && g.plain === 0);
+  const front = pickOrder(own, {
+    reach,
+    metres: ({ item: { judged: j } }) => at && j.card.lat != null && j.card.lng != null ? haversineMetres(at, { lat: j.card.lat, lng: j.card.lng }) : null, // prettier-ignore
+    good: (g) => goodness(g.item.judged, ctx ?? NO_DISCOVER_CONTEXT, !!ctx),
+  }).slice(0, FRONT);
+  const had = new Set(front);
+  return [...front, ...all.filter((g) => !had.has(g))];
+}
+
 export default function SidequestScreen() {
   const at = useSidequest((s) => s.at);
   const mode = useSidequest((s) => s.mode);
@@ -345,8 +369,8 @@ function Picking({ at }: { at: number }) {
   const where = !centre ? '' : before ? `near ${before.name}` : from.length > 1 ? 'fair for all of you' : 'near you'; // prettier-ignore
   // One card for each business, its closest branch, under everything there is only one of (ADR-111).
   const groups = useMemo(
-    () => oneEach(spots, { name: (s) => nameOf(s.judged), kinds: (s) => kindsOf(s.judged), like: (s) => !!s.similar, spot: (s) => spotOnMap(s.judged), metres: (s) => (centre ? haversineMetres(centre, { lat: s.judged.card.lat!, lng: s.judged.card.lng! }) : null), said: quest.vibe }), // prettier-ignore
-    [spots, centre, quest.vibe],
+    () => weighed(oneEach(spots, { name: (s) => nameOf(s.judged), kinds: (s) => kindsOf(s.judged), like: (s) => !!s.similar, spot: (s) => spotOnMap(s.judged), metres: (s) => (centre ? haversineMetres(centre, { lat: s.judged.card.lat!, lng: s.judged.card.lng! }) : null), said: quest.vibe }), tune.reach, centre, blind ? null : x.ctx), // prettier-ignore
+    [spots, centre, quest.vibe, tune.reach, blind, x.ctx],
   );
   const mine = picks.filter((p) => p.quest === at);
   const [narrow, setNarrow] = useState(false);

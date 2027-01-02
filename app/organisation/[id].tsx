@@ -150,13 +150,7 @@ function Body(o: {
       ) : null}
 
       {o.location ? (
-        <MapCard
-          id={o.id}
-          name={shortName}
-          address={o.address}
-          lat={o.location.lat}
-          lng={o.location.lng}
-        />
+        <MapCard name={shortName} address={o.address} lat={o.location.lat} lng={o.location.lng} />
       ) : null}
       {o.openData ? (
         <Text variant="caption" tone="secondary">

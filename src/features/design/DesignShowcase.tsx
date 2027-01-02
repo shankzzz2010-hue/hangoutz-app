@@ -611,7 +611,6 @@ export function DesignShowcase() {
             </View>
           </Card>
           <MapCard
-            id="s-map"
             name="SAMPLE · Jurong Lake Gardens"
             address="Yuan Ching Road"
             lat={1.3405}

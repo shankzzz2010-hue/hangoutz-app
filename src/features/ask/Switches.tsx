@@ -7,7 +7,7 @@ import { layout, palette, radius, space } from '@/theme';
 const REACH: readonly { value: Ask['reach']; label: string }[] = [
   { value: 'close', label: 'Close by' },
   { value: 'auto', label: 'If it’s worth it' },
-  { value: 'far', label: 'Anywhere' },
+  { value: 'far', label: 'Any distance' },
 ];
 /** "How far would you go?", the same question on every page that asks it. */
 export function HowFar(props: { value: Ask['reach']; onChange: (r: Ask['reach']) => void }) {

@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BottomSheet, ChipGroup, ExternalLink, PillButton, Text, TextField } from '@/components';
-import { googleMapsSearchUrl, googlePlaceUrl, openExternalUrl } from '@/lib/share';
+import { googleMapsSearchUrl, googlePlaceUrl } from '@/lib/share';
 import { GooglePictures } from '@/features/site/GooglePictures';
+import { openWindow } from '@/features/site/openSite';
 import { radius, space } from '@/theme';
 
 import { MapFrame } from './MapFrame';
@@ -124,7 +125,7 @@ function PlaceMap({ place }: { place: MapPlace }) {
           variant="ghost"
           iconRight={ExternalLink}
           onPress={() =>
-            openExternalUrl(
+            void openWindow(
               place.googleId
                 ? googlePlaceUrl(place.googleId, place.name)
                 : googleMapsSearchUrl(mapQuery(place)),

@@ -11,6 +11,7 @@ export * from './placeHours.ts';
 export * from './stay.ts';
 export * from './nicheness.ts';
 export * from './nearYou.ts';
+export * from './picks.ts';
 export * from './chains.ts';
 export * from './generic.ts';
 export * from './random.ts';
