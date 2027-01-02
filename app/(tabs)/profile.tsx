@@ -361,7 +361,7 @@ function Mine() {
           />
           <LinkRow
             icon={Plus}
-            label="Post a community event"
+            label="Post an event or a place"
             caption="Share what you are running; see what you have posted"
             onPress={() => router.push('/listing/new')}
           />

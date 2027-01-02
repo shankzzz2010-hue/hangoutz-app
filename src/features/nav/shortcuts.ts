@@ -28,7 +28,11 @@ export const MAKE: readonly Shortcut[] = [
   { label: 'Describe your day', icon: WandSparkles, to: '/plan/ai' },
   { label: 'Plan it myself', icon: CalendarPlus, to: '/plan/new' },
   { label: 'Post an event', icon: Pencil, to: '/listing/new' },
-  { label: 'Add a place', icon: MapPin, to: '/find' },
+  {
+    label: 'Add a place',
+    icon: MapPin,
+    to: { pathname: '/listing/new', params: { what: 'place' } },
+  },
   { label: 'Drafts', icon: FileText, to: '/plans/drafts' },
 ];
 

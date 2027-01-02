@@ -430,7 +430,7 @@ export default function Explore() {
                 size="sm"
                 variant="signal"
                 onPress={() => router.push('/listing/new')}
-                accessibilityLabel="Post a community event"
+                accessibilityLabel="Post an event or a place"
               />
             </View>
           </View>

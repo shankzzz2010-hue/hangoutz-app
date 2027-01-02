@@ -29,6 +29,7 @@ import { errorMessage } from '@/components/QueryState';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { PhotoRules } from '@/features/listings/EventPhoto';
 import { planningAreaAt } from '@/features/map/areas';
+import { AddPlaceForm } from '@/features/places/AddPlaceCard';
 import { useAddPhoto, type ReadyPhoto } from '@/features/places/useAddPhoto';
 import { LocationField } from '@/features/plans/LocationField';
 import { WhenPicker } from '@/features/plans/WhenPicker';
@@ -41,7 +42,12 @@ import {
 } from '@/lib/queries';
 import { radius, space } from '@/theme';
 
-const TYPES = SUBMITTABLE_TYPES.map((t) => ({ value: t, label: TYPE_LABELS[t].one }));
+type Posting = SubmittableType | 'place';
+/** A place is not a listing: it has no date, and it is live at once (ADR-119). */
+const POSTING: { value: Posting; label: string }[] = [
+  { value: 'place', label: 'Place' },
+  ...SUBMITTABLE_TYPES.map((t) => ({ value: t, label: TYPE_LABELS[t].one })),
+];
 const CATS = CATEGORIES.filter((c) => c.key !== 'study_spaces').map((c) => ({
   value: c.key,
   label: c.label,
@@ -80,12 +86,13 @@ export default function NewListing() {
   const toast = useToast();
   const { submit } = useSubmissionActions();
   const [now] = useState(() => Date.now());
+  const { org: orgParam, what } = useLocalSearchParams<{ org?: string; what?: string }>();
   const [type, setType] = useState<SubmittableType>('workshop');
+  const [aPlace, setAPlace] = useState(what === 'place' && !orgParam);
   const [audience, setAudience] = useState<'friends' | 'public'>('public');
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<string | null>(null);
   const [description, setDescription] = useState('');
-  const { org: orgParam } = useLocalSearchParams<{ org?: string }>();
   const myOrgs = useMyOrganisations();
   const directory = useOrganisationDirectory();
   // Any published organisation (and your own) can be posted for, with its passkey.
@@ -233,296 +240,324 @@ export default function NewListing() {
   }
 
   const err = (k: string) => errors[k] ?? null;
+  const photoCard = (
+    <Card variant="paper" contentStyle={styles.gap}>
+      <Text variant="h3" accessibilityRole="header">
+        Add a photo
+      </Text>
+      {photo ? (
+        <Image
+          source={photo.full}
+          style={styles.photo}
+          contentFit="cover"
+          accessibilityLabel="The photo you picked"
+        />
+      ) : null}
+      <View style={styles.photoRow}>
+        <PillButton
+          label={picker.stage ?? (photo ? 'Change it' : 'Choose a photo')}
+          size="sm"
+          variant={photo ? 'ghost' : 'ink'}
+          iconLeft={Camera}
+          disabled={!!picker.stage || busy}
+          onPress={() => void picker.pick().then((p) => p && setPhoto(p))}
+        />
+        {photo ? (
+          <PillButton
+            label="Remove it"
+            size="sm"
+            variant="ghost"
+            iconLeft={Trash2}
+            onPress={() => setPhoto(null)}
+          />
+        ) : null}
+      </View>
+      <PhotoRules username={profile?.username} />
+    </Card>
+  );
   return (
     <Screen>
-      <ScreenHeader title="Add a listing" fallback="/ideas" />
+      <ScreenHeader title="Post" fallback="/ideas" />
       <View style={styles.stack}>
-        <Text variant="body" tone="secondary">
-          Know a workshop, event or volunteering opportunity? Share it with your friends straight
-          away, or with everyone once our team has checked it.
-        </Text>
-
-        <PostAgain onPick={(id) => void again(id)} />
-
-        {postingOrg ? null : (
-          <Card variant="paper" contentStyle={styles.gap}>
-            <Text variant="h3" accessibilityRole="header">
-              Who can see it?
-            </Text>
-            <ChipGroup
-              options={[
-                { value: 'friends', label: 'Friends only' },
-                { value: 'public', label: 'Everyone' },
-              ]}
-              selected={[audience]}
-              multiple={false}
-              onChange={(v) => v[0] && setAudience(v[0] as 'friends' | 'public')}
-              accessibilityLabel="Who can see it"
-            />
-            <Text variant="caption" tone="secondary">
-              {audience === 'friends'
-                ? 'Live straight away. Only you and your friends see it, with your name on it.'
-                : 'Our team checks it first, then anyone can find it. Your name is not on it, unless you add a photo.'}
-            </Text>
-          </Card>
-        )}
-
         <Card variant="paper" contentStyle={styles.gap}>
           <Text variant="h3" accessibilityRole="header">
-            Add a photo
-          </Text>
-          {photo ? (
-            <Image
-              source={photo.full}
-              style={styles.photo}
-              contentFit="cover"
-              accessibilityLabel="The photo you picked"
-            />
-          ) : null}
-          <View style={styles.photoRow}>
-            <PillButton
-              label={picker.stage ?? (photo ? 'Change it' : 'Choose a photo')}
-              size="sm"
-              variant={photo ? 'ghost' : 'ink'}
-              iconLeft={Camera}
-              disabled={!!picker.stage || busy}
-              onPress={() => void picker.pick().then((p) => p && setPhoto(p))}
-            />
-            {photo ? (
-              <PillButton
-                label="Remove it"
-                size="sm"
-                variant="ghost"
-                iconLeft={Trash2}
-                onPress={() => setPhoto(null)}
-              />
-            ) : null}
-          </View>
-          <PhotoRules username={profile?.username} />
-        </Card>
-
-        <Card variant="paper" contentStyle={styles.gap}>
-          <Text variant="h3" accessibilityRole="header">
-            What is it?
+            What are you posting?
           </Text>
           <ChipGroup
-            options={TYPES}
-            selected={[type]}
+            options={POSTING}
+            selected={[aPlace ? 'place' : type]}
             multiple={false}
-            onChange={(v) => v[0] && setType(v[0])}
-            accessibilityLabel="Type of listing"
+            wrap
+            onChange={(v) => {
+              if (!v[0]) return;
+              setAPlace(v[0] === 'place');
+              if (v[0] !== 'place') setType(v[0]);
+            }}
+            accessibilityLabel="What are you posting?"
           />
-          <TextField
-            label="Title"
-            value={title}
-            onChangeText={setTitle}
-            maxLength={140}
-            placeholder="e.g. Screen printing for beginners"
-            error={err('title')}
-          />
-          <View style={styles.gapSm}>
-            <Text variant="caption" tone="secondary">
-              Category
-            </Text>
-            <ChipGroup
-              options={CATS}
-              selected={category ? [category] : []}
-              multiple={false}
-              onChange={(v) => setCategory(v[0] ?? null)}
-              accessibilityLabel="Category"
-            />
-            {err('category') ? (
-              <Text variant="caption" tone="accent">
-                {err('category')}
-              </Text>
-            ) : null}
-          </View>
-          <TextField
-            label="Description"
-            value={description}
-            onChangeText={setDescription}
-            maxLength={2000}
-            multiline
-            numberOfLines={5}
-            hint="In your own words: please don't paste someone else's text or poster."
-            error={err('description')}
-          />
-          <View style={styles.gapSm}>
-            <Text variant="caption" tone="secondary">
-              Post as
-            </Text>
-            <ChipGroup
-              options={[
-                { value: 'me', label: 'Just me' },
-                { value: 'org', label: 'An organisation' },
-              ]}
-              selected={[postAs]}
-              multiple={false}
-              onChange={(v) => v[0] && setPostAs(v[0] as 'me' | 'org')}
-              accessibilityLabel="Post as"
-            />
-          </View>
-          {postAs === 'org' ? (
-            <View style={styles.gapSm}>
-              <Autocomplete
-                label="Organisation"
-                placeholder="Type its name"
-                options={postable.map((o) => ({ value: o.id, label: o.name }))}
-                selected={postingOrg ? [{ value: postingOrg.id, label: postingOrg.name }] : []}
-                onChange={(next) => {
-                  setOrgId(next[0]?.value ?? null);
-                  setPasskeyError(null);
-                }}
+          <Text variant="caption" tone="secondary">
+            {aPlace
+              ? 'Anywhere in Singapore people can go. It is live for everyone straight away. Your name is not on it, unless you add a photo.'
+              : 'Share it with your friends straight away, or with everyone once our team has checked it.'}
+          </Text>
+        </Card>
+
+        {aPlace ? (
+          <>
+            {photoCard}
+            <Card variant="paper">
+              <AddPlaceForm
+                photo={photo}
+                onAdded={(id) => router.replace({ pathname: '/place/[id]', params: { id } })}
               />
-              {err('org') ? (
+            </Card>
+          </>
+        ) : (
+          <>
+            <PostAgain onPick={(id) => void again(id)} />
+
+            {postingOrg ? null : (
+              <Card variant="paper" contentStyle={styles.gap}>
+                <Text variant="h3" accessibilityRole="header">
+                  Who can see it?
+                </Text>
+                <ChipGroup
+                  options={[
+                    { value: 'friends', label: 'Friends only' },
+                    { value: 'public', label: 'Everyone' },
+                  ]}
+                  selected={[audience]}
+                  multiple={false}
+                  onChange={(v) => v[0] && setAudience(v[0] as 'friends' | 'public')}
+                  accessibilityLabel="Who can see it"
+                />
+                <Text variant="caption" tone="secondary">
+                  {audience === 'friends'
+                    ? 'Live straight away. Only you and your friends see it, with your name on it.'
+                    : 'Our team checks it first, then anyone can find it. Your name is not on it, unless you add a photo.'}
+                </Text>
+              </Card>
+            )}
+
+            {photoCard}
+
+            <Card variant="paper" contentStyle={styles.gap}>
+              <Text variant="h3" accessibilityRole="header">
+                About it
+              </Text>
+              <TextField
+                label="Title"
+                value={title}
+                onChangeText={setTitle}
+                maxLength={140}
+                placeholder="e.g. Screen printing for beginners"
+                error={err('title')}
+              />
+              <View style={styles.gapSm}>
+                <Text variant="caption" tone="secondary">
+                  Category
+                </Text>
+                <ChipGroup
+                  options={CATS}
+                  selected={category ? [category] : []}
+                  multiple={false}
+                  onChange={(v) => setCategory(v[0] ?? null)}
+                  accessibilityLabel="Category"
+                />
+                {err('category') ? (
+                  <Text variant="caption" tone="accent">
+                    {err('category')}
+                  </Text>
+                ) : null}
+              </View>
+              <TextField
+                label="Description"
+                value={description}
+                onChangeText={setDescription}
+                maxLength={2000}
+                multiline
+                numberOfLines={5}
+                hint="In your own words: please don't paste someone else's text or poster."
+                error={err('description')}
+              />
+              <View style={styles.gapSm}>
+                <Text variant="caption" tone="secondary">
+                  Post as
+                </Text>
+                <ChipGroup
+                  options={[
+                    { value: 'me', label: 'Just me' },
+                    { value: 'org', label: 'An organisation' },
+                  ]}
+                  selected={[postAs]}
+                  multiple={false}
+                  onChange={(v) => v[0] && setPostAs(v[0] as 'me' | 'org')}
+                  accessibilityLabel="Post as"
+                />
+              </View>
+              {postAs === 'org' ? (
+                <View style={styles.gapSm}>
+                  <Autocomplete
+                    label="Organisation"
+                    placeholder="Type its name"
+                    options={postable.map((o) => ({ value: o.id, label: o.name }))}
+                    selected={postingOrg ? [{ value: postingOrg.id, label: postingOrg.name }] : []}
+                    onChange={(next) => {
+                      setOrgId(next[0]?.value ?? null);
+                      setPasskeyError(null);
+                    }}
+                  />
+                  {err('org') ? (
+                    <Text variant="caption" tone="accent">
+                      {err('org')}
+                    </Text>
+                  ) : null}
+                  <TextField
+                    label="Organisation passkey"
+                    value={passkey}
+                    onChangeText={(t) => {
+                      setPasskey(t);
+                      setPasskeyError(null);
+                    }}
+                    secureTextEntry
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    maxLength={64}
+                    hint="Organisations get a passkey from the Hangoutz team. Ask yours for it."
+                    error={passkeyError ?? err('passkey')}
+                  />
+                  {postingOrg ? (
+                    <Text variant="caption" tone="secondary">
+                      {postingOrg.verified
+                        ? `Shown as from ${postingOrg.name}, a verified organiser, once our team has checked it.`
+                        : `Shown as from ${postingOrg.name} once our team has checked it.`}
+                    </Text>
+                  ) : null}
+                </View>
+              ) : (
+                <TextField
+                  label="Who runs it?"
+                  value={organiserText}
+                  onChangeText={setOrganiser}
+                  maxLength={120}
+                  placeholder="Organisation, club or person"
+                  error={err('organiserName')}
+                />
+              )}
+            </Card>
+
+            <Card variant="paper" contentStyle={styles.gap}>
+              <Text variant="h3" accessibilityRole="header">
+                When and where
+              </Text>
+              <WhenPicker value={startsAt} onChange={setStartsAt} now={now} label="Starts" />
+              {err('startsAt') ? (
                 <Text variant="caption" tone="accent">
-                  {err('org')}
+                  {err('startsAt')}
                 </Text>
               ) : null}
+              <WhenPicker
+                value={deadline}
+                onChange={setDeadline}
+                now={now}
+                label="Registration closes (optional)"
+              />
+              <ChipGroup
+                options={MODES}
+                selected={[mode]}
+                multiple={false}
+                onChange={(v) => v[0] && setMode(v[0] as 'place' | 'online')}
+                accessibilityLabel="In person or online"
+              />
+              {online ? null : (
+                <>
+                  <LocationField value={location} onChange={setLocation} label="Where" />
+                  {area ? (
+                    <Text variant="caption" tone="secondary">
+                      {`On the map in ${area}`}
+                    </Text>
+                  ) : null}
+                  {err('locationName') ? (
+                    <Text variant="caption" tone="accent">
+                      {err('locationName')}
+                    </Text>
+                  ) : null}
+                </>
+              )}
+            </Card>
+
+            <Card variant="paper" contentStyle={styles.gap}>
+              <Text variant="h3" accessibilityRole="header">
+                Cost and who can join
+              </Text>
+              <ChipGroup
+                options={PRICES}
+                selected={[price]}
+                multiple={false}
+                onChange={(v) => v[0] && setPrice(v[0])}
+                accessibilityLabel="Price"
+              />
+              {price === 'paid' ? (
+                <TextField
+                  label="Price (S$)"
+                  value={amount}
+                  onChangeText={setAmount}
+                  keyboardType="decimal-pad"
+                  placeholder="15"
+                  error={err('priceMin')}
+                />
+              ) : null}
+              <ChipGroup
+                options={AGES}
+                selected={[age]}
+                multiple={false}
+                onChange={(v) => v[0] && setAge(v[0])}
+                accessibilityLabel="Minimum age"
+              />
+            </Card>
+
+            <Card variant="paper" contentStyle={styles.gap}>
+              <Text variant="h3" accessibilityRole="header">
+                Links
+              </Text>
               <TextField
-                label="Organisation passkey"
-                value={passkey}
-                onChangeText={(t) => {
-                  setPasskey(t);
-                  setPasskeyError(null);
-                }}
-                secureTextEntry
+                label="Registration link"
+                value={registrationUrl}
+                onChangeText={setRegistrationUrl}
                 autoCapitalize="none"
                 autoCorrect={false}
-                maxLength={64}
-                hint="Organisations get a passkey from the Hangoutz team. Ask yours for it."
-                error={passkeyError ?? err('passkey')}
+                keyboardType="url"
+                placeholder="https://"
+                hint="The organiser's own form or page."
+                error={err('registrationUrl')}
               />
-              {postingOrg ? (
-                <Text variant="caption" tone="secondary">
-                  {postingOrg.verified
-                    ? `Shown as from ${postingOrg.name}, a verified organiser, once our team has checked it.`
-                    : `Shown as from ${postingOrg.name} once our team has checked it.`}
-                </Text>
-              ) : null}
-            </View>
-          ) : (
-            <TextField
-              label="Who runs it?"
-              value={organiserText}
-              onChangeText={setOrganiser}
-              maxLength={120}
-              placeholder="Organisation, club or person"
-              error={err('organiserName')}
-            />
-          )}
-        </Card>
-
-        <Card variant="paper" contentStyle={styles.gap}>
-          <Text variant="h3" accessibilityRole="header">
-            When and where
-          </Text>
-          <WhenPicker value={startsAt} onChange={setStartsAt} now={now} label="Starts" />
-          {err('startsAt') ? (
-            <Text variant="caption" tone="accent">
-              {err('startsAt')}
-            </Text>
-          ) : null}
-          <WhenPicker
-            value={deadline}
-            onChange={setDeadline}
-            now={now}
-            label="Registration closes (optional)"
-          />
-          <ChipGroup
-            options={MODES}
-            selected={[mode]}
-            multiple={false}
-            onChange={(v) => v[0] && setMode(v[0] as 'place' | 'online')}
-            accessibilityLabel="In person or online"
-          />
-          {online ? null : (
-            <>
-              <LocationField value={location} onChange={setLocation} label="Where" />
-              {area ? (
-                <Text variant="caption" tone="secondary">
-                  {`On the map in ${area}`}
-                </Text>
-              ) : null}
-              {err('locationName') ? (
+              <TextField
+                label="Where did you see it?"
+                value={sourceUrl}
+                onChangeText={setSourceUrl}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="url"
+                placeholder="https://"
+                hint="A post or page our reviewers can check. Not shown publicly."
+                error={err('sourceUrl')}
+              />
+              <Checkbox
+                label="This is a real opportunity and the details are right, as far as I know"
+                checked={honest}
+                onChange={setHonest}
+              />
+              {err('honest') ? (
                 <Text variant="caption" tone="accent">
-                  {err('locationName')}
+                  {err('honest')}
                 </Text>
               ) : null}
-            </>
-          )}
-        </Card>
+              <PillButton label="Send for review" onPress={send} loading={busy} />
+            </Card>
 
-        <Card variant="paper" contentStyle={styles.gap}>
-          <Text variant="h3" accessibilityRole="header">
-            Cost and who can join
-          </Text>
-          <ChipGroup
-            options={PRICES}
-            selected={[price]}
-            multiple={false}
-            onChange={(v) => v[0] && setPrice(v[0])}
-            accessibilityLabel="Price"
-          />
-          {price === 'paid' ? (
-            <TextField
-              label="Price (S$)"
-              value={amount}
-              onChangeText={setAmount}
-              keyboardType="decimal-pad"
-              placeholder="15"
-              error={err('priceMin')}
-            />
-          ) : null}
-          <ChipGroup
-            options={AGES}
-            selected={[age]}
-            multiple={false}
-            onChange={(v) => v[0] && setAge(v[0])}
-            accessibilityLabel="Minimum age"
-          />
-        </Card>
-
-        <Card variant="paper" contentStyle={styles.gap}>
-          <Text variant="h3" accessibilityRole="header">
-            Links
-          </Text>
-          <TextField
-            label="Registration link"
-            value={registrationUrl}
-            onChangeText={setRegistrationUrl}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-            placeholder="https://"
-            hint="The organiser's own form or page."
-            error={err('registrationUrl')}
-          />
-          <TextField
-            label="Where did you see it?"
-            value={sourceUrl}
-            onChangeText={setSourceUrl}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-            placeholder="https://"
-            hint="A post or page our reviewers can check. Not shown publicly."
-            error={err('sourceUrl')}
-          />
-          <Checkbox
-            label="This is a real opportunity and the details are right, as far as I know"
-            checked={honest}
-            onChange={setHonest}
-          />
-          {err('honest') ? (
-            <Text variant="caption" tone="accent">
-              {err('honest')}
-            </Text>
-          ) : null}
-          <PillButton label="Send for review" onPress={send} loading={busy} />
-        </Card>
-
-        <MySubmissions />
+            <MySubmissions />
+          </>
+        )}
       </View>
     </Screen>
   );
